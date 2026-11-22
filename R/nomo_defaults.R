@@ -43,9 +43,12 @@
 #' [nomo_invariance_longitudinal()], [nomo_network()], and [nomo_run()].
 #'
 #' @return A named list of guidance settings. Each is listed below with its
-#'   default, its unit, and the function and flag it controls. A setting
-#'   changes which evidence is flagged, or how many simulations run; it changes
-#'   no estimate.
+#'   default, its unit, and the function and flag it controls. Most settings
+#'   change only which evidence is flagged. `factor_parallel_iterations`,
+#'   `factor_parallel_quantile`, `factor_cd_population`, `factor_cd_samples`,
+#'   and `factor_cd_alpha` change how [nomo_factors()] computes parallel
+#'   analysis, NEST, Hull, and comparison data, and so the factor counts those
+#'   criteria suggest. No setting changes an estimate of a fitted model.
 #'
 #'   \describe{
 #'     \item{`profile`}{`"teaching"`, the name of the profile. No flag reads
@@ -88,8 +91,8 @@
 #'     \item{`factor_parallel_quantile`}{.95, a quantile between 0 and 1. It
 #'       is the default `quantile` of [nomo_factors()]: the quantile of the
 #'       null eigenvalues an observed eigenvalue must exceed under the
-#'       `"percentile"` and `"crawford"` rules, and the percentile Hull
-#'       compares its fit values with.}
+#'       `"percentile"` and `"crawford"` rules. Hull uses the same quantile in
+#'       the parallel analysis that sets the most factors it considers.}
 #'     \item{`factor_cd_population`}{5000, a number of cases: the size of each
 #'       population that comparison data (`criterion_set = "all"` in
 #'       [nomo_factors()]) simulates. It is raised to the number of cases

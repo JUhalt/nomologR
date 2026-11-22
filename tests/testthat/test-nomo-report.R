@@ -1112,7 +1112,6 @@ test_that("closeout: report rendering dependency and output-directory guards are
 
 
 test_that("closeout B: report deviation extraction handles sparse partial and workflow-decision schemas", {
-
   x <- make_m9_minimal_run()
   x$results$invariance <- structure(list(), class = "synthetic_invariance")
   x$results$network <- NULL

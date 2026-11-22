@@ -74,8 +74,8 @@ coarser too.}
 
 \item{quantile}{Quantile of null eigenvalues used as the parallel-analysis
 reference. If \code{NULL}, the value in
-\code{guidance$factor_parallel_quantile} is used. It also sets the percentile
-Hull compares its fit values with.}
+\code{guidance$factor_parallel_quantile} is used. Hull uses the same quantile
+in the parallel analysis that sets the most factors it considers.}
 
 \item{max_factors}{Maximum number of factors/components evaluated for MAP,
 and the largest factor count comparison data tries. If \code{NULL}, up to 10

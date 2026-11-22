@@ -72,9 +72,12 @@ which data cannot confirm.
 }
 
 \code{print()} shows the prediction, its region in words, the scale, the
-origin, and whether the prediction can be confirmed. Expectations become
-a theory specification when \code{\link[=nomo_hypotheses]{nomo_hypotheses()}} names the relation each
-predicts.
+origin, and whether the prediction can be confirmed. A bound prints with
+the decimals it was given, from two to four, and with its leading zero,
+because the relation is not known yet; the table of \code{\link[=nomo_hypotheses]{nomo_hypotheses()}}
+drops the zero for a standardized association, which cannot exceed 1.
+Expectations become a theory specification when \code{\link[=nomo_hypotheses]{nomo_hypotheses()}}
+names the relation each predicts.
 }
 \description{
 These helpers create machine-readable theoretical expectations for use with

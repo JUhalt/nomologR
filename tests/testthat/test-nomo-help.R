@@ -40,6 +40,42 @@ test_that("?nomo_defaults lists every setting with its default", {
 })
 
 
+test_that("?nomo_defaults names the settings that change what nomo_factors() computes", {
+  value <- nomo_test_rd_text("nomo_defaults", "\\value")
+  expect_match(value, "Most settings change only which evidence is flagged.", fixed = TRUE)
+  expect_match(value, paste(
+    "\\code{factor_parallel_iterations}, \\code{factor_parallel_quantile},",
+    "\\code{factor_cd_population}, \\code{factor_cd_samples}, and",
+    "\\code{factor_cd_alpha} change how"
+  ), fixed = TRUE)
+  expect_match(value, "No setting changes an estimate of a fitted model.", fixed = TRUE)
+  expect_no_match(value, "changes no estimate", fixed = TRUE)
+
+  # Hull's parallel analysis is given the quantile, as both pages say.
+  hull <- paste("Hull uses the same quantile in the parallel analysis that sets the",
+                "most factors it considers.")
+  expect_match(value, hull, fixed = TRUE)
+  expect_match(nomo_test_rd_text("nomo_factors", "\\arguments"), hull, fixed = TRUE)
+  expect_no_match(value, "percentile Hull", fixed = TRUE)
+  # The check below replaces a function of EFAtools, which is not done on CRAN.
+  skip_on_cran()
+  skip_if_not_installed("EFAtools")
+  seen <- NULL
+  local_mocked_bindings(
+    efa_hull = function(...) {
+      seen <<- list(...)
+      stop("Hull was not run.")
+    },
+    .package = "EFAtools"
+  )
+  out <- nomologR:::nomo_factors_hull(diag(6), n_obs = 100, n_iter = 10, quantile = .90,
+                                      seed = 1)
+  expect_identical(seen$percent, 90)
+  expect_identical(seen$n_datasets, 10)
+  expect_false(out$available)
+})
+
+
 test_that("?nomologR lists every exported function by workflow stage", {
   workflow <- nomo_test_rd_text("nomologR-package", "Workflow")
   for (name in getNamespaceExports("nomologR")) {
@@ -62,6 +98,11 @@ test_that("?nomologR lists every exported function by workflow stage", {
     named <- unique(sub("^vignette\\(\"(.*)\"\\)$", "\\1", named))
     expect_true(all(file.exists(file.path(dir, paste0(named, ".Rmd")))))
   }
+  # Some stages read no review reference (the references of scoring are fixed,
+  # and nomo_hypotheses() takes no settings), so the settings are not said to
+  # serve every stage.
+  expect_match(workflow, "holds the review references the analyses read.", fixed = TRUE)
+  expect_false("guidance" %in% names(formals(nomo_hypotheses)))
 })
 
 
@@ -104,6 +145,8 @@ test_that("?nomologR defines the ten columns of a component decision log", {
   defined <- sub("^\\\\code\\{([a-z_]+)\\}:.*$", "\\1", items)
   expect_identical(defined, columns)
   expect_true(grepl("no model selected automatically", text, fixed = TRUE))
+  expect_true(grepl("\"configured review reference = .50\" in the AVE rows", text, fixed = TRUE))
+  expect_true(grepl("the groups, levels, or setting the row compares", text, fixed = TRUE))
 })
 
 
@@ -125,9 +168,11 @@ test_that("decision logs hold what ?nomologR says they hold", {
   expect_true(all(cfa$decision_log$rationale == ""))
   expect_true(any(nzchar(rel$decision_log$rationale)))
   expect_true(any(nzchar(val$decision_log$rationale)))
-  # The validity reference names the configured value it was read against.
-  expect_true(any(grepl("configured review reference = ", val$decision_log$reference,
-                        fixed = TRUE)))
+  # The validity reference names the configured value it was read against, in
+  # the form the page quotes for the AVE rows.
+  ave_rows <- val$decision_log$metric == "AVE"
+  expect_true(any(ave_rows))
+  expect_true(all(val$decision_log$reference[ave_rows] == "configured review reference = .50"))
 
   equal <- nomo_cfa("Agency =~ l*ag1 + l*ag2 + l*ag3 + l*ag4", nomo_demo_network,
                     modification_indices = FALSE)
@@ -150,6 +195,8 @@ test_that("decision logs hold what ?nomologR says they hold", {
                   fixed = TRUE)
   expect_identical(sum(quoted), 1L)
   expect_identical(inv$decision_log$rationale[quoted], "")
+  # Its `reference` can name the levels the row compares.
+  expect_true("configural -> metric" %in% inv$decision_log$reference)
 })
 
 
@@ -216,6 +263,10 @@ test_that("help text reads on its own, without the issue tracker", {
   }
   expect_match(nomo_test_rd_text("nomo_run", "\\arguments"),
                "decision request shows what was observed", fixed = TRUE)
+  expect_match(nomo_test_rd_text("nomo_run", "\\arguments"), paste(
+    "the note after a decision request is left out; and the messages of a",
+    "blocked or complete run are shorter."
+  ), fixed = TRUE)
   expect_match(nomo_test_rd_text("nomo_invariance_longitudinal", "\\value"),
                "\\code{groups} repeats the occasion labels", fixed = TRUE)
 })
@@ -237,6 +288,10 @@ test_that("every plot method has a help page that shows each type", {
     expect_true(grepl("\\item{type}", nomo_test_rd_text(topic, "\\arguments"), fixed = TRUE),
                 label = topic)
   }
+  # Gorsuch's score references are cited with the page and the secondary
+  # source, as every mention of them is in 1.0.1.
+  expect_match(nomo_test_rd_text("plot.nomo_scores", "\\value"),
+               "Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended", fixed = TRUE)
 })
 
 

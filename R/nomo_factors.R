@@ -88,8 +88,8 @@
 #'   coarser too.
 #' @param quantile Quantile of null eigenvalues used as the parallel-analysis
 #'   reference. If `NULL`, the value in
-#'   `guidance$factor_parallel_quantile` is used. It also sets the percentile
-#'   Hull compares its fit values with.
+#'   `guidance$factor_parallel_quantile` is used. Hull uses the same quantile
+#'   in the parallel analysis that sets the most factors it considers.
 #' @param max_factors Maximum number of factors/components evaluated for MAP,
 #'   and the largest factor count comparison data tries. If `NULL`, up to 10
 #'   or `p - 1`, whichever is smaller, are evaluated.

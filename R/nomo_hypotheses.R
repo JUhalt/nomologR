@@ -87,9 +87,12 @@ nomo_expectation_new <- function(prediction,
 #'     which data cannot confirm.
 #'
 #'   `print()` shows the prediction, its region in words, the scale, the
-#'   origin, and whether the prediction can be confirmed. Expectations become
-#'   a theory specification when [nomo_hypotheses()] names the relation each
-#'   predicts.
+#'   origin, and whether the prediction can be confirmed. A bound prints with
+#'   the decimals it was given, from two to four, and with its leading zero,
+#'   because the relation is not known yet; the table of [nomo_hypotheses()]
+#'   drops the zero for a standardized association, which cannot exceed 1.
+#'   Expectations become a theory specification when [nomo_hypotheses()]
+#'   names the relation each predicts.
 #' @family theory-specified nomological network
 #' @name nomo_expectations
 #'
@@ -323,13 +326,17 @@ nomo_expectation_region_label <- function(expectation) {
 # One expectation before it is attached to a relation: the prediction, its
 # region in words, the scale, the origin, and whether it can be confirmed. The
 # relation is not known yet, so a bound keeps its leading zero, as a path's
-# does in the hypothesis table (#145, helppages-10). A region's bounds print as
-# the researcher gave them, so `digits`, which every print method takes, has
-# no statistic to change.
+# does in the hypothesis table; that table drops it only for a standardized
+# association, which cannot exceed 1 (#145, helppages-10). A region's bounds
+# print with the decimals the researcher gave them, from two to four, so
+# `digits`, which every print method takes, has no statistic to change.
 #' @export
 print.nomo_expectation <- function(x, digits = NULL, ...) {
   if (!is.null(digits)) {
-    message("`digits` changes nothing here: a region's bounds print as they were given.")
+    message(
+      "`digits` changes nothing here: a region's bounds print with the ",
+      "decimals they were given, from two to four."
+    )
   }
   shown <- as.data.frame(unclass(x), stringsAsFactors = FALSE)
   nomo_present_header("nomo_expectation", c(

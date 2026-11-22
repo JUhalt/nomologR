@@ -1826,7 +1826,6 @@ test_that("closeout: factor criterion synthesis covers legacy fallback and unres
 
 
 test_that("closeout: unavailable extended factor criteria are recorded as skipped", {
-
   dat <- as.data.frame(matrix(rnorm(180), ncol = 6))
   names(dat) <- paste0("x", 1:6)
   corr <- stats::cor(dat)
@@ -1875,7 +1874,6 @@ test_that("closeout: unavailable extended factor criteria are recorded as skippe
 
 
 test_that("closeout B: factor retention rejects non-finite correlation matrices and keeps explicit defaults", {
-
   dat <- data.frame(
     a = rnorm(40),
     b = rnorm(40),
@@ -1911,7 +1909,6 @@ test_that("closeout B: factor retention rejects non-finite correlation matrices 
 
 
 test_that("closeout B: parallel analysis preserves an existing RNG state and handles all-retained solutions", {
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -1944,7 +1941,6 @@ test_that("closeout B: parallel analysis preserves an existing RNG state and han
 
 
 test_that("closeout B: parallel analysis records smoothed null matrices", {
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
   singular <- matrix(1, 3, 3)
 
@@ -2007,7 +2003,6 @@ test_that("closeout B: parallel analysis skips null matrices that cannot be smoo
 
 
 test_that("closeout B: parallel analysis rejects unusable factor eigenvalues", {
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -2035,7 +2030,6 @@ test_that("closeout B: parallel analysis rejects unusable factor eigenvalues", {
 
 
 test_that("closeout B: parallel analysis retains a qualified partial set of usable null iterations", {
-
   x <- data.frame(a = 1:30, b = 31:60, c = 61:90)
   calls <- 0L
 
@@ -2073,7 +2067,6 @@ test_that("closeout B: MAP truncation and unavailable adequacy engines are expli
     max_factors = 2L
   )
   expect_true(map$truncated)
-
 
   testthat::local_mocked_bindings(
     KMO = function(...) stop("synthetic KMO failure"),
@@ -2248,7 +2241,6 @@ test_that("NEST and Hull without a usable suggestion say so", {
 
 
 test_that("closeout C: parallel analysis leaves the caller's random-number state as it was", {
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -2284,7 +2276,6 @@ test_that("closeout C: parallel analysis leaves the caller's random-number state
 
 
 test_that("closeout C: parallel analysis skips null matrices whose eigen decomposition fails", {
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(

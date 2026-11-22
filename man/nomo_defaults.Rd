@@ -12,9 +12,12 @@ reference values commonly taught in measurement courses.}
 }
 \value{
 A named list of guidance settings. Each is listed below with its
-default, its unit, and the function and flag it controls. A setting
-changes which evidence is flagged, or how many simulations run; it changes
-no estimate.
+default, its unit, and the function and flag it controls. Most settings
+change only which evidence is flagged. \code{factor_parallel_iterations},
+\code{factor_parallel_quantile}, \code{factor_cd_population}, \code{factor_cd_samples},
+and \code{factor_cd_alpha} change how \code{\link[=nomo_factors]{nomo_factors()}} computes parallel
+analysis, NEST, Hull, and comparison data, and so the factor counts those
+criteria suggest. No setting changes an estimate of a fitted model.
 
 \describe{
 \item{\code{profile}}{\code{"teaching"}, the name of the profile. No flag reads
@@ -57,8 +60,8 @@ and Hull. It must be at least 10.}
 \item{\code{factor_parallel_quantile}}{.95, a quantile between 0 and 1. It
 is the default \code{quantile} of \code{\link[=nomo_factors]{nomo_factors()}}: the quantile of the
 null eigenvalues an observed eigenvalue must exceed under the
-\code{"percentile"} and \code{"crawford"} rules, and the percentile Hull
-compares its fit values with.}
+\code{"percentile"} and \code{"crawford"} rules. Hull uses the same quantile in
+the parallel analysis that sets the most factors it considers.}
 \item{\code{factor_cd_population}}{5000, a number of cases: the size of each
 population that comparison data (\code{criterion_set = "all"} in
 \code{\link[=nomo_factors]{nomo_factors()}}) simulates. It is raised to the number of cases

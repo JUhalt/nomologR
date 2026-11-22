@@ -341,4 +341,21 @@ test_that("an expectation prints its prediction, region, scale, origin, and conf
     expect_true(grepl(sprintf("\\code{%s}", field), value, fixed = TRUE), label = field)
   }
   expect_true(grepl("\\code{print()} shows the prediction", value, fixed = TRUE))
+
+  # A bound keeps the decimals it was given, from two to four, and its leading
+  # zero; the hypothesis table drops the zero for a standardized association
+  # only, as the page says.
+  expect_match(value, "with the decimals it was given, from two to four", fixed = TRUE)
+  expect_match(value, "drops the zero for a standardized association", fixed = TRUE)
+  expect_match(shown(positive(min = .125)), "Region: >= 0.125 |", fixed = TRUE)
+  capture.output(expect_message(print(positive(min = .125), digits = 2),
+                                "decimals they were given, from two to four", fixed = TRUE))
+  region <- negligible(within = c(-.15, .15))
+  expect_match(shown(region), "Region: [-0.15, 0.15] |", fixed = TRUE)
+  table <- function(relation) {
+    h <- do.call(nomo_hypotheses, stats::setNames(list(region), relation))
+    paste(capture.output(print(h)), collapse = "\n")
+  }
+  expect_match(table("A <-> C"), "[-.15, .15]", fixed = TRUE)
+  expect_match(table("A -> C"), "[-0.15, 0.15]", fixed = TRUE)
 })

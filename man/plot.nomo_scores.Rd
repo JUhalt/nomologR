@@ -15,11 +15,12 @@ validity, its correlation with its own factor (Grice, 2001).}
 \item{...}{Unused.}
 }
 \value{
-A \code{ggplot2} object. Dashed lines mark the .80, and the .90 for
-scores that stand in for the factors, that Gorsuch (1983) recommended;
-\code{\link[=nomo_scores]{nomo_scores()}} describes them. A validity below .90 is drawn with the
-review shape, as its note in \code{notes} is a review. The references are
-reported, not applied as rules.
+A \code{ggplot2} object. Dashed lines mark .80 and .90: Gorsuch (1983,
+p. 260, as cited in Grice, 2001) recommended a validity of at least .80,
+and above .90 for scores that stand in for the factors. \code{\link[=nomo_scores]{nomo_scores()}}
+describes them. A validity below .90 is drawn with the review shape, as
+its note in \code{notes} is a review. The references are reported, not applied
+as rules.
 }
 \description{
 Plot the validity of scores

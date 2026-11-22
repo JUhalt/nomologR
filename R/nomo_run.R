@@ -316,9 +316,10 @@ nomo_run_resume <- function(resume,
 #' @param mode Presentation mode: `"teaching"` or `"research"`. Mode changes
 #'   only what `print()` shows, never a result. In `"research"` mode, a
 #'   decision request shows what was observed and an example call, without
-#'   its reason, options, and consequence, and the messages of a blocked or
-#'   complete run are one sentence each. `summary()`, [nomo_table()],
-#'   [nomo_report()], and every component result are the same in both modes.
+#'   its reason, options, and consequence; the note after a decision request
+#'   is left out; and the messages of a blocked or complete run are shorter.
+#'   `summary()`, [nomo_table()], [nomo_report()], and every component
+#'   result are the same in both modes.
 #' @param guidance Guidance settings from [nomo_defaults()]. `auto_delete` and
 #'   `auto_respecify` cannot be `TRUE`, since nomologR never deletes an item or
 #'   respecifies a model.

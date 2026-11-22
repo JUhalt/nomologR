@@ -55,10 +55,10 @@ composite as one indicator. Article: \code{vignette("nomological-network")}.
 }
 
 \code{\link[=nomo_table]{nomo_table()}} returns the tables of an analysis result, and
-\code{\link[=nomo_apa_table]{nomo_apa_table()}} formats APA tables for the results that have them. \code{\link[=nomo_revise]{nomo_revise()}}
-revises a guided run, \code{\link[=nomo_report]{nomo_report()}} archives it, and \code{\link[=nomo_methods]{nomo_methods()}}
-lists the methods a result used with their literature. \code{\link[=nomo_defaults]{nomo_defaults()}}
-holds the review references every stage reads.
+\code{\link[=nomo_apa_table]{nomo_apa_table()}} formats APA tables for the results that have them.
+\code{\link[=nomo_revise]{nomo_revise()}} revises a guided run, \code{\link[=nomo_report]{nomo_report()}} archives it, and
+\code{\link[=nomo_methods]{nomo_methods()}} lists the methods a result used with their literature.
+\code{\link[=nomo_defaults]{nomo_defaults()}} holds the review references the analyses read.
 
 More articles: \code{vignette("guided-workflow")} and
 \code{vignette("reproducible-report")} cover the guided run and its report,
@@ -201,11 +201,13 @@ constructs, or a part of the analysis, such as \code{"model"} or \code{"sample"}
 \item \code{value}: the number checked, or \code{NA} when the row records an event
 without one.
 \item \code{reference}: what \code{value} is read against, as text. Its form differs
-from one analysis to another: a configured review reference from
-\code{\link[=nomo_defaults]{nomo_defaults()}} with its value, as in "configured review reference =
-.85" in \code{\link[=nomo_validity]{nomo_validity()}}; a standard stated in prose, as in
-\code{\link[=nomo_cfa]{nomo_cfa()}}; the literature the row follows; or the engine function that
-computed the value. It is context to read, not a number to compare with.
+from one analysis to another. For example, it is a configured review
+reference from \code{\link[=nomo_defaults]{nomo_defaults()}} with its value, as in "configured review
+reference = .50" in the AVE rows of \code{\link[=nomo_validity]{nomo_validity()}}; a standard stated
+in prose, as in \code{\link[=nomo_cfa]{nomo_cfa()}}; the literature the row follows; the engine
+function that computed the value; or the groups, levels, or setting the
+row compares, as in \code{\link[=nomo_invariance]{nomo_invariance()}}. It is context to read, not a
+number to compare with.
 \item \code{severity}: \code{"info"}, \code{"review"}, or \code{"concern"}. A review or a concern
 asks for a second look; no row deletes an item or changes a model.
 \item \code{observation}: what was found, in a sentence.

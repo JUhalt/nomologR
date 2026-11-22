@@ -1327,7 +1327,6 @@ test_that("closeout: measurement request handles components without decision log
 
 
 test_that("closeout: run decision handlers block cleanly when component calls fail", {
-
   x <- make_m9_minimal_run()
 
   testthat::local_mocked_bindings(
@@ -1340,7 +1339,6 @@ test_that("closeout: run decision handlers block cleanly when component calls fa
 
 
 test_that("closeout: CFA workflow decision paths retain failed stages", {
-
   base <- make_m9_minimal_run()
   base$next_stage <- "cfa"
   base$decision_requests <- tibble::tibble(
@@ -1379,7 +1377,6 @@ test_that("closeout: CFA workflow decision paths retain failed stages", {
 
 
 test_that("closeout: reliability and validity failures block their own workflow stages", {
-
   base <- make_m9_minimal_run()
   base$next_stage <- "cfa"
   base$decision_requests <- tibble::tibble(
@@ -1427,7 +1424,6 @@ test_that("closeout: reliability and validity failures block their own workflow 
 
 
 test_that("closeout: downstream run helpers return blocked invariance and network states", {
-
   x <- make_m9_minimal_run()
   x$decisions$cfa_model <- list(value = "S =~ i1 + i2")
   x$settings$invariance <- list(group = "group")
@@ -1514,7 +1510,6 @@ test_that("closeout B: factor decision requests describe fallback and unavailabl
 
 
 test_that("closeout B: downstream workflow stops immediately at blocked invariance or network branches", {
-
   x <- make_m9_minimal_run()
 
   testthat::local_mocked_bindings(
@@ -1554,7 +1549,6 @@ test_that("closeout B: run recipe identifies split-sample network roles", {
 
 
 test_that("closeout B: fresh workflows block transparently when initial screening fails", {
-
   testthat::local_mocked_bindings(
     nomo_screen = function(...) stop("synthetic screening failure"),
     .package = "nomologR"

@@ -46,10 +46,10 @@
 #'    composite as one indicator. Article: `vignette("nomological-network")`.
 #'
 #' [nomo_table()] returns the tables of an analysis result, and
-#' [nomo_apa_table()] formats APA tables for the results that have them. [nomo_revise()]
-#' revises a guided run, [nomo_report()] archives it, and [nomo_methods()]
-#' lists the methods a result used with their literature. [nomo_defaults()]
-#' holds the review references every stage reads.
+#' [nomo_apa_table()] formats APA tables for the results that have them.
+#' [nomo_revise()] revises a guided run, [nomo_report()] archives it, and
+#' [nomo_methods()] lists the methods a result used with their literature.
+#' [nomo_defaults()] holds the review references the analyses read.
 #'
 #' More articles: `vignette("guided-workflow")` and
 #' `vignette("reproducible-report")` cover the guided run and its report,
@@ -183,11 +183,13 @@
 #' * `value`: the number checked, or `NA` when the row records an event
 #'   without one.
 #' * `reference`: what `value` is read against, as text. Its form differs
-#'   from one analysis to another: a configured review reference from
-#'   [nomo_defaults()] with its value, as in "configured review reference =
-#'   .85" in [nomo_validity()]; a standard stated in prose, as in
-#'   [nomo_cfa()]; the literature the row follows; or the engine function that
-#'   computed the value. It is context to read, not a number to compare with.
+#'   from one analysis to another. For example, it is a configured review
+#'   reference from [nomo_defaults()] with its value, as in "configured review
+#'   reference = .50" in the AVE rows of [nomo_validity()]; a standard stated
+#'   in prose, as in [nomo_cfa()]; the literature the row follows; the engine
+#'   function that computed the value; or the groups, levels, or setting the
+#'   row compares, as in [nomo_invariance()]. It is context to read, not a
+#'   number to compare with.
 #' * `severity`: `"info"`, `"review"`, or `"concern"`. A review or a concern
 #'   asks for a second look; no row deletes an item or changes a model.
 #' * `observation`: what was found, in a sentence.

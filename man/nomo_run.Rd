@@ -33,9 +33,10 @@ them.}
 \item{mode}{Presentation mode: \code{"teaching"} or \code{"research"}. Mode changes
 only what \code{print()} shows, never a result. In \code{"research"} mode, a
 decision request shows what was observed and an example call, without
-its reason, options, and consequence, and the messages of a blocked or
-complete run are one sentence each. \code{summary()}, \code{\link[=nomo_table]{nomo_table()}},
-\code{\link[=nomo_report]{nomo_report()}}, and every component result are the same in both modes.}
+its reason, options, and consequence; the note after a decision request
+is left out; and the messages of a blocked or complete run are shorter.
+\code{summary()}, \code{\link[=nomo_table]{nomo_table()}}, \code{\link[=nomo_report]{nomo_report()}}, and every component
+result are the same in both modes.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. \code{auto_delete} and
 \code{auto_respecify} cannot be \code{TRUE}, since nomologR never deletes an item or
