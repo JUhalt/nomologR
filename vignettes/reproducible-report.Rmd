@@ -307,8 +307,8 @@ collects them. A post hoc change should be reported as one.
 **The flagged evidence.** Each component's decision log gives every
 observation a severity: `info` records a result with no flag, `review` asks
 for a second look, and `concern` is the stronger flag. Neither means "delete"
-(`?nomologR` sets out the wording). The flagged rows are the ones a results
-section should discuss:
+(`?nomologR` sets out the wording). The flagged rows belong in the results
+section:
 
 ```{r flagged-evidence}
 component_log <- nomo_table(run, "component_log")
@@ -317,7 +317,10 @@ component_log[flagged, c("pipeline_scope", "stage", "object", "severity")]
 ```
 
 The `observation`, `reference`, and `recommendation` columns explain each
-row, and `?nomo_run` defines every column of both logs.
+row, and `?nomo_run` defines every column of both logs. A row without a flag
+can belong there too: no flag means that no review reference fired, not that
+the result needs no report. The invariance sequence above, for one, is
+reported whether or not a row is flagged.
 
 **The methods and their references.** `nomo_methods(run)` lists the methods
 this workflow used, with short citations, and
