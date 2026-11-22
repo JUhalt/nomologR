@@ -667,10 +667,12 @@ mv
 nomo_table(mv, "reliability")
 ```
 
-The results describe the method variance this marker captures; they are
-not corrected estimates. With a nonideal marker the technique can find
-method variance that is absent (Richardson, Simmering, & Sturman, 2009).
-`nomo_method_variance()` is experimental and stays so after 1.0.0.
+No method variance was built into `nomo_demo_network`, and the
+comparisons find none. The results describe the method variance this
+marker captures; they are not corrected estimates. With a nonideal
+marker the technique can find method variance that is absent
+(Richardson, Simmering, & Sturman, 2009). `nomo_method_variance()` is
+experimental and stays so after 1.0.0.
 
 #### Planning the sample size
 
