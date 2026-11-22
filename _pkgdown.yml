@@ -97,8 +97,8 @@ articles:
       - exploratory-workflow
       - measurement-model-evidence
       - hierarchical-models
-      - measurement-invariance
       - scoring
+      - measurement-invariance
       - nomological-network
       - guided-workflow
       - content-review

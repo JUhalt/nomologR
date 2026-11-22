@@ -66,7 +66,7 @@ run <- nomo_run(
     )
   ),
   settings = list(
-    factors = list(seed = 2026),
+    factors = list(n_iter = 20, seed = 2026),
     invariance = list(group = "group", levels = c("configural", "metric", "scalar")),
     network = list(hypotheses = h)
   )
@@ -75,6 +75,10 @@ run <- nomo_run(
 nomo_table(run, "stages")
 nomo_table(run, "decisions")
 ```
+
+`n_iter = 20` keeps this article quick: parallel analysis draws 20 null data
+sets instead of the default 100. A reported analysis should keep the default or
+use more.
 
 ## Render a report
 
@@ -193,10 +197,10 @@ The report follows the guided workflow. Its main sections are:
 5. CFA;
 6. reliability;
 7. convergent/discriminant evidence;
-8. scores and their properties, if requested;
+8. scores and their properties, if requested with `settings$scores`;
 9. invariance, if requested;
 10. nomological-network evidence, if requested;
-11. missing-data sensitivity, if requested;
+11. missing-data sensitivity, if requested with `settings$missing`;
 12. the decision log: workflow decisions, outstanding decisions, and the
     evidence flagged for review or concern;
 13. the revision lineage: each revision made with `nomo_revise()`, with what
@@ -210,6 +214,11 @@ The report follows the guided workflow. Its main sections are:
 17. reproducibility information: the workflow's calls, package versions, the
     full evidence trace, and session details;
 18. abbreviations: a table that defines every abbreviation the report shows.
+
+The run above requests neither scores nor the missing-data comparison. The
+[calibration and validation example](guided-workflow.html#a-calibration-and-validation-design)
+in [Guided workflow with nomo_run()](guided-workflow.html) requests both, with
+an estimator and a missing-data strategy for the CFA.
 
 The methods table is built from `nomo_methods(run)`, which returns only the
 methods the run used; a method the package offers but the workflow did not use
@@ -228,20 +237,21 @@ A report can also be rendered from a paused or blocked workflow:
 paused_run <- nomo_run(
   data = nomo_demo_network,
   scales = scales,
-  settings = list(factors = list(seed = 2026))
+  settings = list(factors = list(n_iter = 20, seed = 2026))
 )
 
 nomo_table(paused_run, "stages")
 ```
 
-```{r paused-report, eval = pandoc_ok}
-paused_file <- nomo_report(
+It renders the same way as a complete run. This article renders only the
+report above, so the call is shown, not run:
+
+```r
+nomo_report(
   paused_run,
   file = file.path(report_dir, "paused-workflow-audit.html"),
   include_plots = FALSE
 )
-
-file.exists(paused_file)
 ```
 
 Missing stages are labeled as incomplete or not requested rather than silently
@@ -251,7 +261,8 @@ stopped or which consequential decision remained unresolved.
 ## Plots and session information
 
 The default includes a compact, nonredundant set of plots and full
-`sessionInfo()` output. Both can be turned off, as in the paused report above:
+`sessionInfo()` output. The paused report above turned the plots off; both can
+be turned off:
 
 ```r
 nomo_report(
@@ -281,6 +292,71 @@ cat(gsub(dirname(report_file), "<report_dir>", refusal, fixed = TRUE))
 
 The existing report is left as it was. As elsewhere in `nomologR`,
 consequential or destructive behavior is not silently assumed.
+
+## Reporting a validation study
+
+The report archives the workflow. A manuscript reports it, and the run holds
+what its method and results sections need.
+
+**The decisions.** `nomo_table(run, "decisions")`, shown at the top of this
+article, lists each researcher decision with its rationale and source. A
+revision made with `nomo_revise()` also records whether it was prespecified or
+post hoc, and the report's section on deviations and post hoc decisions
+collects them. A post hoc change should be reported as one.
+
+**The flagged evidence.** Each component's decision log gives every
+observation a severity: `info` records a result with no flag, `review` asks
+for a second look, and `concern` is the stronger flag. Neither means "delete"
+(`?nomologR` sets out the wording). The flagged rows are the ones a results
+section should discuss:
+
+```{r flagged-evidence}
+component_log <- nomo_table(run, "component_log")
+flagged <- component_log$severity %in% c("review", "concern")
+component_log[flagged, c("pipeline_scope", "stage", "object", "severity")]
+```
+
+The `observation`, `reference`, and `recommendation` columns explain each
+row, and `?nomo_run` defines every column of both logs.
+
+**The methods and their references.** `nomo_methods(run)` lists the methods
+this workflow used, with short citations, and
+`nomo_methods(run, references = TRUE)` expands them into a reference list.
+They are the basis of a methods paragraph:
+
+```{r methods-used}
+used <- nomo_methods(run)
+nrow(used)
+head(used[, c("stage", "method", "references")], 6)
+```
+
+**The software.** Cite `nomologR` and the engines that computed the results.
+`citation("nomologR")` gives the package's citation, and the report's Software
+section gives those of `psych`, `lavaan`, `semTools`, and `EFAtools` for the
+versions that rendered it.
+
+**The tables.** `nomo_apa_table()`, shown above, formats each result as an APA
+table, and `apa_tables = TRUE` collects them in the report.
+
+**Your own data.** The articles use simulated teaching data, but a study starts
+from a file. Arrange it with one row per respondent and one column per item.
+Code a missing response as `NA`: a code such as `-99` is otherwise analyzed as
+a response. Recode reverse-worded items yourself, as
+[From content review to empirical screening](content-review.html) does, because
+`nomologR` never recodes data. Store items that are ordinal, rather than
+continuous, as ordered factors. This chunk is a template for your own file, so
+it is shown, not run:
+
+```r
+responses <- read.csv("my-study.csv")            # your data: one row per respondent
+responses[responses == -99] <- NA                # your missing-response code
+responses$item2 <- 6 - responses$item2           # a reverse-worded item on a 1-to-5 scale
+
+run <- nomo_run(
+  responses,
+  scales = list(MyScale = c("item1", "item2", "item3", "item4"))
+)
+```
 
 ```{r cleanup, include=FALSE}
 unlink(report_dir, recursive = TRUE)

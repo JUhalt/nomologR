@@ -41,11 +41,15 @@ scales <- list(
 run <- nomo_run(
   data = nomo_demo_network,
   scales = scales,
-  settings = list(factors = list(seed = 2026))
+  settings = list(factors = list(n_iter = 20, seed = 2026))
 )
 
 run
 ```
+
+The runs in this article set `n_iter = 20`, 20 null data sets for parallel
+analysis instead of the default 100, so that the article builds quickly. A
+reported analysis should keep the default or use more.
 
 The initial run audits each scale's items and computes factor-retention
 evidence. It then pauses before EFA. The factor count is not silently copied
@@ -212,7 +216,7 @@ run_prespecified <- nomo_run(
     measurement_model = "proceed"
   ),
   settings = list(
-    factors = list(seed = 2026),
+    factors = list(n_iter = 20, seed = 2026),
     network = list(hypotheses = h)
   )
 )
@@ -222,6 +226,66 @@ run_prespecified
 
 This is still not hidden automation: every consequential decision was explicit
 before the run began.
+
+## A calibration and validation design
+
+Every run above used one sample for everything, and its print says so:
+"Sample design: same sample". A CFA fitted to the data that suggested the
+structure is not an independent test of it. Passing a `nomo_split()` object as
+`data` divides the cases. The exploratory stages (the item audit, factor
+retention, and EFA) use the calibration cases, and the confirmatory stages
+(CFA, reliability, validity, and invariance) use the validation cases.
+
+A prespecified plan also names its estimator, its missing-data strategy, and
+its scoring method. Settings for the `cfa` stage pass arguments to
+`nomo_cfa()`, `scores` asks for scores from the measurement model with a
+method the researcher names, and `missing` asks for a comparison of
+missing-data strategies:
+
+```{r split-run}
+run_split <- nomo_run(
+  data = nomo_split(nomo_demo_network, validation_prop = .5, seed = 2026),
+  scales = scales,
+  mode = "research",
+  decisions = list(
+    factor_count = c(Agency = 1, Persistence = 1, SocialDesirability = 1),
+    cfa_model = nomo_model(scales),
+    measurement_model = "proceed"
+  ),
+  settings = list(
+    factors = list(n_iter = 20, seed = 2026),
+    cfa = list(estimator = "MLR", missing = "fiml"),
+    scores = list(method = "sum"),
+    missing = list()
+  )
+)
+
+run_split
+run_split$sample_n
+```
+
+```{r split-values, include=FALSE}
+split_n <- run_split$sample_n$n
+names(split_n) <- run_split$sample_n$role
+```
+
+The print now reports the two samples separately:
+`r split_n[["exploratory"]]` calibration cases for the exploratory stages and
+`r split_n[["confirmatory"]]` validation cases for the confirmatory ones. The
+CFA's fit is reported with the robust corrections of the MLR estimator.
+`nomo_demo_network` has no
+missing values, so the missing-data comparison records that there was nothing
+to compare; with missing values, it compares listwise deletion with FIML, as in
+[From CFA to a defensible measurement model](measurement-model-evidence.html).
+The settings table shows what the plan asked for:
+
+```{r split-settings}
+nomo_table(run_split, "settings")
+```
+
+Splitting buys independence at the cost of precision: each stage sees half the
+cases. `?nomo_split` describes the options, and a sample collected separately
+is stronger evidence still.
 
 ## Revising with a recorded lineage
 
@@ -395,7 +459,7 @@ that the item membership came from content review, not from these data:
 run_reviewed <- nomo_run(
   responses,
   scales = handoff,
-  settings = list(factors = list(seed = 46))
+  settings = list(factors = list(n_iter = 20, seed = 46))
 )
 run_reviewed$scales
 
@@ -419,7 +483,8 @@ versions named.
 nomo_table(run, "decisions")
 nomo_table(run, "settings")
 nomo_table(run, "recipe")
-head(nomo_table(run, "component_log"), 10)
+component_log <- nomo_table(run, "component_log")
+head(component_log[, c("pipeline_scope", "stage", "object", "metric", "severity")], 10)
 ```
 
 The guided object retains:
@@ -434,7 +499,7 @@ The guided object retains:
 - the sequence of resume calls.
 
 This structure feeds the reproducible report described in
-[Archiving a nomologR workflow](reproducible-report.html).
+[Archiving a nomologR workflow with nomo_report()](reproducible-report.html).
 
 ## Research basis
 
