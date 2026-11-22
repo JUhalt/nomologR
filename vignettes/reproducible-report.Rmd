@@ -164,7 +164,8 @@ coefficients are written without the zero, as APA's own sample tables write
 them. A standardized value of 1 or more, which only an improper solution gives,
 keeps its integer digit. Unstandardized estimates keep the zero. A *p* value
 below .001 reads `<.001` in a table cell, without a space, as APA writes it in
-tables; running text keeps the spaces, *p* < .001.
+tables; running text keeps the spaces, *p* < .001. A negative value is written
+with a true minus sign rather than a hyphen, in the cells and in the notes.
 
 Knitted to HTML, as here, each table carries its own style sheet, so it has
 APA's rules in any HTML document: one above the table, one beneath the column

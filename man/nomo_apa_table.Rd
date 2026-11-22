@@ -71,6 +71,17 @@ Below .001 it reads \verb{<.001}, and a value that would round to 1 reads
 \verb{>.999}, written without a space as APA writes them in tables. Running text
 and notes keep the spaces, "\emph{p} < .001".
 
+\strong{Minus signs.} A negative number in a cell or a note is written with a
+true minus sign (U+2212), as APA sets it, not a hyphen: \code{-.12} becomes
+the minus sign followed by \code{.12}. Only a hyphen that starts a number
+changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
+stub and a column of group names are left as written. The returned table
+holds the minus sign whatever the locale. \code{print()} shows a hyphen instead
+in a session whose locale is not UTF-8, and in a document being knitted to
+PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
+as TeX math for a PDF. The console printouts of the results themselves,
+their decision logs, and their numeric columns keep the hyphen.
+
 \strong{No verdicts.} Table notes keep the package's reference-value language.
 No cell reads PASS or FAIL, and fit indices are not labeled good or poor.
 

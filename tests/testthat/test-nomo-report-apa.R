@@ -22,6 +22,15 @@ report_apa_run <- local({
 })
 
 
+# The same run with one negative loading, for the minus sign of the APA
+# tables (apa-13).
+report_negative_run <- function() {
+  run <- report_apa_run()
+  run$results$cfa$standardized_loadings$loading[[1L]] <- -0.3
+  run
+}
+
+
 test_that("the tables follow the results the run holds, numbered in report order", {
   skip_on_cran()
   tables <- nomologR:::nomo_report_apa_tables(report_apa_run())
@@ -94,14 +103,15 @@ test_that("the appendix appears only when asked for", {
   skip_if_not_installed("knitr")
   skip_if_not(rmarkdown::pandoc_available())
 
-  render <- function(apa_tables) {
-    file <- nomo_report(report_apa_run(), file = tempfile(fileext = ".html"),
+  render <- function(apa_tables, run = report_apa_run()) {
+    file <- nomo_report(run, file = tempfile(fileext = ".html"),
                         include_plots = FALSE, include_session = FALSE,
                         quiet = TRUE, apa_tables = apa_tables)
-    gsub("[[:space:]]+", " ", paste(readLines(file, warn = FALSE), collapse = " "))
+    gsub("[[:space:]]+", " ",
+         paste(readLines(file, warn = FALSE, encoding = "UTF-8"), collapse = " "))
   }
 
-  with_tables <- render(TRUE)
+  with_tables <- render(TRUE, run = report_negative_run())
   expect_match(with_tables, 'id="manuscript-tables"', fixed = TRUE)
   expect_match(with_tables, "<strong>Table 1</strong>", fixed = TRUE)
   expect_match(with_tables, "Standardized Factor Loadings", fixed = TRUE)
@@ -115,6 +125,12 @@ test_that("the appendix appears only when asked for", {
   expect_identical(lengths(gregexpr(".nomo-apa thead th {", with_tables, fixed = TRUE)), 1L)
   expect_identical(lengths(gregexpr('<div class="nomo-apa">', with_tables, fixed = TRUE)),
                    length(nomologR:::nomo_report_apa_tables(report_apa_run())))
+  # A negative loading is written with the minus sign in the appendix, as the
+  # table holds it (apa-13).
+  appendix <- sub('^.*id="manuscript-tables"', "", with_tables)
+  minus_cells <- c("<td>\u2212.30</td>", "<td>&#8722;.30</td>", "<td>&minus;.30</td>")
+  expect_true(any(vapply(minus_cells, grepl, logical(1), x = appendix, fixed = TRUE)))
+  expect_false(grepl("<td>-.30</td>", appendix, fixed = TRUE))
 
   expect_false(grepl('id="manuscript-tables"', render(FALSE), fixed = TRUE))
 })
@@ -170,11 +186,14 @@ test_that("a Word report and a Word document ruled by the reference document hav
   expect_true(file.exists(reference))
   expect_lt(file.size(reference), 20000)
 
-  report <- nomo_report(report_apa_run(), file = file.path(dir, "report.docx"),
+  report <- nomo_report(report_negative_run(), file = file.path(dir, "report.docx"),
                         include_plots = FALSE, include_session = FALSE,
                         quiet = TRUE, apa_tables = TRUE)
   expect_ruled(report)
   expect_match(table_style(report)$document, "Standardized Factor Loadings", fixed = TRUE)
+  # The negative loading of the APA table has the minus sign (apa-13); the
+  # report's own tables keep the hyphen, so only the APA table has one.
+  expect_match(table_style(report)$document, "\u2212.30", fixed = TRUE)
 
   # A researcher's own document names it as its reference document.
   rmd <- file.path(dir, "own.Rmd")

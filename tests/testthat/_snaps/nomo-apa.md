@@ -33,8 +33,8 @@
     Output
                                   Construct    *r* [95% CI] HTMT2 HTMT
       1             Agency with Persistence  .46 [.39, .53]  0.45 0.46
-      2      Agency with SocialDesirability .01 [-.08, .10]  0.02 0.04
-      3 Persistence with SocialDesirability .00 [-.09, .09]  0.04 0.05
+      2      Agency with SocialDesirability .01 [−.08, .10]  0.02 0.04
+      3 Persistence with SocialDesirability .00 [−.09, .09]  0.04 0.05
 
 ---
 
