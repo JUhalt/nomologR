@@ -260,13 +260,18 @@ nomo_screen_missing_codes <- c(-9, -99, -999, -9999, 99, 999, 9999)
 # between it and the other responses is more than twice their span, or, when
 # every value in it is a common code, more than half their span. The other
 # responses must keep half the responses and three distinct values (two when
-# the group holds only common codes). Returns the isolated values with their
-# counts and whether each is a common code, and the range of the rest.
+# the group holds only common codes). The values set apart that are not common
+# codes may hold at most 5% of the responses, so a cluster of real responses at
+# one end of the scale, as on a polarized item, is not named. Returns the
+# isolated values with their counts and whether each is a common code, and the
+# range of the rest.
 nomo_screen_isolated_values <- function(v) {
   u <- sort(unique(v))
   counts <- tabulate(match(v, u), length(u))
   code <- u %in% nomo_screen_missing_codes
   half <- length(v) / 2
+  few <- 0.05 * length(v)
+  other_n <- 0
   lo <- 1L
   hi <- length(u)
   repeat {
@@ -276,6 +281,7 @@ nomo_screen_isolated_values <- function(v) {
     uu <- u[keep]
     cum_n <- cumsum(counts[keep])
     cum_code <- cumsum(code[keep])
+    cum_other <- cumsum(counts[keep] * !code[keep])
     s <- seq_len(m - 2L)
     t <- s + 2L
     # A low group is uu[1..s] with the rest from s + 1; a high group is
@@ -287,14 +293,17 @@ nomo_screen_isolated_values <- function(v) {
       span = c(uu[m] - uu[s + 1L], uu[t - 1L] - uu[1L]),
       only_codes = c(cum_code[s] == s, cum_code[m] - cum_code[t - 1L] == m - t + 1L),
       rest_n = c(cum_n[m] - cum_n[s], cum_n[t - 1L]),
-      rest_k = c(m - s, t - 1L)
+      rest_k = c(m - s, t - 1L),
+      other_n = c(cum_other[s], cum_other[m] - cum_other[t - 1L])
     )
     limit <- ifelse(candidates$only_codes, 0.5, 2)
     score <- candidates$gap / candidates$span / limit
     ok <- score > 1 & candidates$rest_n >= half &
-      candidates$rest_k >= ifelse(candidates$only_codes, 2L, 3L)
+      candidates$rest_k >= ifelse(candidates$only_codes, 2L, 3L) &
+      other_n + candidates$other_n <= few
     if (!any(ok)) break
     best <- which(ok)[which.max(score[ok])]
+    other_n <- other_n + candidates$other_n[[best]]
     if (candidates$low[[best]]) {
       lo <- lo + candidates$at[[best]]
     } else {

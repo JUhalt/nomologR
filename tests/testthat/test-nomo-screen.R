@@ -494,11 +494,10 @@ test_that("print method includes the expanded screening status", {
 
 # ---- consolidated from test-nomo-screen-presentation.R ----
 test_that("summary.nomo_screen integrates item-level evidence", {
-  # No pair is close enough to read as a copy (|r| < .90).
   dat <- data.frame(
     item1 = 1:6,
-    item2 = c(2, 1, 4, 3, 6, 5),
-    reverse_candidate = c(6, 4, 5, 2, 3, 1)
+    item2 = c(1, 2, 2, 4, 5, 6),
+    reverse_candidate = 6:1
   )
 
   out <- nomo_screen(dat)
@@ -841,8 +840,8 @@ test_that("missingness labels are nudged away from the zero axis", {
 test_that("plot legends show only attention levels that are actually present", {
   dat <- data.frame(
     item1 = 1:6,
-    item2 = c(2, 1, 4, 3, 6, 5),
-    reverse_candidate = c(6, 4, 5, 2, 3, 1)
+    item2 = c(1, 2, 2, 4, 5, 6),
+    reverse_candidate = 6:1
   )
 
   out <- nomo_screen(dat)
@@ -1957,7 +1956,7 @@ test_that("print and summary follow the shared output style (#144)", {
   # A small sample gives whole percentages; no item is flagged.
   local_reproducible_output(width = 80)
   small <- capture.output(print(summary(nomo_screen(data.frame(
-    x = c(1, 2, 3, NA, 5), y = c(2, 1, 3, 4, 5), z = c(1, 3, 2, 5, 4)
+    x = c(1, 2, 3, NA, 5), y = c(1, 2, 3, 4, 5), z = c(2, 2, 3, 4, 5)
   )))))
   expect_true(any(grepl("^  x\\s+discrete\\s+20%", small)))
   expect_false("Flagged" %in% small)
@@ -2037,8 +2036,8 @@ test_that("plots draw status by shape and color, with plain titles (#145)", {
 
 
 test_that("a screen saved before declared scales still names its negative pairs", {
-  out <- nomo_screen(data.frame(item1 = 1:6, item2 = c(2, 1, 4, 3, 6, 5),
-                                reverse_candidate = c(6, 4, 5, 2, 3, 1)))
+  out <- nomo_screen(data.frame(item1 = 1:6, item2 = c(1, 2, 2, 4, 5, 6),
+                                reverse_candidate = 6:1))
   out$relationship_summary$scale <- NULL
   out$relationship_summary$scale_item_rest_r <- NULL
   pairs <- summary(out)$negative_pairs

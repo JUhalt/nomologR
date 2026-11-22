@@ -788,22 +788,33 @@ nomo_screen_no_scale_rest_row <- function(log, item, scale, n_items, n_complete)
 # |r| of .99 or more (a concern) or .90 or more (a review): a duplicated
 # column, or a recoded copy of an item, left in the data. Same responses are
 # found in every item that varies, whatever its storage; correlations only
-# among those in the correlation diagnostics. Each item of a pair gets a row
+# among those in the correlation diagnostics. A pair is read only when at
+# least 30 cases answer both items, since in a small example two items can
+# match or mirror each other by construction. Each item of a pair gets a row
 # in the same words, so the summary groups the two.
 nomo_screen_redundancy_log <- function(selected, item_summary, pairs) {
   log <- nomo_log_new()
+  min_n <- 30L
   varies <- item_summary$item[!item_summary$constant & !item_summary$all_missing]
   values <- lapply(selected[varies], function(x) {
     if (is.factor(x)) return(as.character(x))
     attributes(x) <- NULL
     if (is.character(x)) x else as.double(x)
   })
-  same <- lapply(which(duplicated(values)), function(i) {
-    first <- Position(function(v) identical(v, values[[i]]), values)
-    c(varies[[first]], varies[[i]])
-  })
+  # Every pair within a group of identical columns is named.
+  dup <- which(duplicated(values))
+  first <- vapply(dup, function(i) {
+    Position(function(v) identical(v, values[[i]]), values)
+  }, integer(1))
+  same <- list()
+  for (g in split(c(first, dup), c(first, first))) {
+    g <- sort(unique(g))
+    if (sum(!is.na(values[[g[[1L]]]])) < min_n) next
+    for (a in g) for (b in g[g > a]) same[[length(same) + 1L]] <- varies[c(a, b)]
+  }
 
-  close <- pairs[!is.na(pairs$r) & abs(pairs$r) >= 0.90, , drop = FALSE]
+  close <- pairs[!is.na(pairs$r) & abs(pairs$r) >= 0.90 & pairs$n_pair >= min_n, ,
+                 drop = FALSE]
   key <- function(a, b) paste(pmin(a, b), pmax(a, b), sep = "\r")
   same_keys <- vapply(same, function(p) key(p[[1L]], p[[2L]]), character(1))
   close <- close[!key(close$item1, close$item2) %in% same_keys, , drop = FALSE]
@@ -824,26 +835,36 @@ nomo_screen_redundancy_log <- function(selected, item_summary, pairs) {
     }
     log
   }
-  copy_advice <- paste(
-    "Check for a duplicated column or a recoded copy of an item left in the",
-    "data, and name only one of the two in `items`. A pair this close makes",
-    "the correlation matrix singular, and factor analysis stops."
-  )
+  # An exact copy makes the correlation matrix singular; a pair at .99 or more
+  # that is not exact leaves it nearly singular, and factor analysis may run.
+  copy_advice <- function(exact) {
+    paste(
+      "Check for a duplicated column or a recoded copy of an item left in the",
+      "data, and name only one of the two in `items`.",
+      if (exact) {
+        paste("An exact copy makes the correlation matrix singular, and factor",
+              "analysis stops.")
+      } else {
+        "A pair this close leaves the correlation matrix nearly singular."
+      }
+    )
+  }
 
   for (p in same) {
     log <- add(log, p[[1L]], p[[2L]], NA_real_, "concern",
                sprintf("`%s` and `%s` hold the same response in every row.", p[[1L]], p[[2L]]),
-               copy_advice)
+               copy_advice(TRUE))
   }
   for (i in seq_len(nrow(close))) {
     r <- close$r[[i]]
     pair <- sprintf("`%s` and `%s` correlate r = %s (n = %d)", close$item1[[i]],
                     close$item2[[i]], nomo_present_stat(r, "r"), close$n_pair[[i]])
+    exact <- isTRUE(all.equal(abs(r), 1))
     log <- if (abs(r) >= 0.99) {
       add(log, close$item1[[i]], close$item2[[i]], r, "concern",
-          paste0(pair, ", so one nearly repeats the other",
+          paste0(pair, ", so one ", if (exact) "repeats" else "nearly repeats", " the other",
                  if (r < 0) " reversed, as a recoded copy would" else "", "."),
-          copy_advice)
+          copy_advice(exact))
     } else {
       add(log, close$item1[[i]], close$item2[[i]], r, "review",
           paste0(pair, ", at or above the review reference of .90 in absolute value: ",

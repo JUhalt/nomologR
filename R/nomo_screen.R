@@ -93,10 +93,12 @@
 #'
 #' **Redundant items.** A pair of items that correlate at |r| of .90 or more
 #' gets a review, and a pair at .99 or more, or two columns holding the same
-#' response in every row, a concern. A duplicated column or a recoded copy of
-#' an item left in the data looks like this, and it makes the correlation
-#' matrix singular. Both items of the pair are named. These are review
-#' references, not deletion rules.
+#' response in every row, a concern. A pair is read only when at least 30
+#' cases answer both items. A duplicated column or a recoded copy of an item
+#' left in the data looks like this. An exact copy makes the correlation
+#' matrix singular, and factor analysis stops; a pair at .99 or more that is
+#' not exact leaves it nearly singular. Both items of the pair are named.
+#' These are review references, not deletion rules.
 #'
 #' **Missing-value codes.** Without `scale_range`, a numeric item whose most
 #' extreme values sit far from its other responses gets a decision-log row
@@ -105,13 +107,19 @@
 #' their span, or, when every value in it is a common missing-value code (-9,
 #' -99, -999, -9999, 99, 999, or 9999), more than half their span. The other
 #' responses must hold at least half the responses and three distinct values
-#' (two when only common codes are set apart). A common code is a concern, and
-#' any other
-#' isolated value a review. A numeric column with user-defined missing values
-#' declared in an `na_values` or `na_range` attribute, as `haven` keeps them
-#' from an SPSS file, gets a concern for each such value it holds, since
-#' nomologR reads the raw value. Nothing is recoded. Supplying `scale_range`
-#' replaces these checks with the comparison against the response scale.
+#' (two when only common codes are set apart). Values set apart that are not
+#' common codes may hold at most 5% of the item's responses, so a cluster of
+#' real responses at one end of the scale is not named. A common code is a
+#' concern, and any other isolated value a review. A code close to the
+#' responses, such as 9 on a 1 to 5 scale, is not set apart; only the
+#' comparison with `scale_range` finds it. Supplying `scale_range` replaces
+#' this isolated-value check with the comparison against the response scale.
+#'
+#' A numeric column with user-defined missing values declared in an
+#' `na_values` or `na_range` attribute, as `haven` keeps them from an SPSS
+#' file, gets one concern that names the declared values it holds, with or
+#' without `scale_range`, since nomologR reads the raw values. Nothing is
+#' recoded.
 #'
 #' **Item selection.** With `items = NULL`, the print and summary say that
 #' every column was audited, and a review names each column that looks like an
@@ -706,9 +714,9 @@ nomo_screen <- function(data,
 #'
 #' `print()` shows the counts of cases and items by data condition, how many
 #' items are flagged, how many items entered the correlation diagnostics, and
-#' how many decision-log entries are flagged, followed by any review of the
-#' item selection, any values that look like missing-value codes, and any
-#' suggestion to declare scales; [summary.nomo_screen()] shows each item's
+#' how many decision-log entries are flagged, followed by any suggestion to
+#' declare scales, any review of the item selection, and any values that look
+#' like missing-value codes; [summary.nomo_screen()] shows each item's
 #' review. The item flags count items, as the summary does, and the flagged
 #' entries count decision-log rows.
 #'
@@ -852,10 +860,12 @@ nomo_screen_item_flags <- function(attention, relationships) {
 }
 
 
-# The notes under the print's counts: the review of the item selection, the
-# items holding values that look like missing-value codes, and the suggestion
-# to declare scales. Each says what to do.
+# The notes under the print's counts: the suggestion to declare scales, the
+# review of the item selection, and the items holding values that look like
+# missing-value codes. Each says what to do. The suggestion has no status
+# word, so it comes first, where it cannot read as part of a flag.
 nomo_screen_present_notes <- function(log) {
+  nomo_screen_present_hint(log)
   nomo_screen_present_non_items(log, indent = 2L)
   codes <- log[log$metric %in% c("possible_missing_code", "declared_missing_values"), ,
                drop = FALSE]
@@ -873,7 +883,6 @@ nomo_screen_present_notes <- function(log) {
       indent = 2L
     )
   }
-  nomo_screen_present_hint(log)
 }
 
 

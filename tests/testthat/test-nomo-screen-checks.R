@@ -161,6 +161,38 @@ test_that("isolated values are set apart from either end, one group at a time", 
   # The rest keeps three distinct values unless only codes are set apart.
   expect_length(nomologR:::nomo_screen_isolated_values(c(rep(0:1, 20), 7))$values, 0L)
   expect_identical(nomologR:::nomo_screen_isolated_values(c(rep(0:1, 20), -9))$values, -9)
+  # Values that are not common codes hold at most 5% of the responses, counted
+  # over every group set apart; common codes count toward no share.
+  expect_identical(nomologR:::nomo_screen_isolated_values(c(rep(0, 4), rep(8:10, 32)))$values, 0)
+  expect_length(nomologR:::nomo_screen_isolated_values(c(rep(0, 10), rep(8:10, 30)))$values, 0L)
+  expect_identical(
+    nomologR:::nomo_screen_isolated_values(c(rep(-50, 3), rep(5:7, 30), rep(30, 3)))$values, -50
+  )
+  expect_identical(
+    nomologR:::nomo_screen_isolated_values(c(rep(-99, 3), rep(5:7, 30), rep(30, 3)))$values,
+    c(-99, 30)
+  )
+})
+
+
+test_that("a cluster of real responses at one end of the scale is not named", {
+  set.seed(97)
+  data <- data.frame(
+    # 40% of the responses at 1 or 2 of a 1 to 10 item, the rest at 8 to 10.
+    polarized = sample(c(rep(1, 49), rep(2, 71), rep(8:10, 60))),
+    # 45% at 0 or 1 of a 0 to 10 item.
+    split = sample(c(rep(0, 80), rep(1, 55), rep(8:10, 55))),
+    # 10% zeros under a ceiling.
+    ceiling = sample(c(rep(0, 30), rep(8:10, 90))),
+    # 4% zeros under a ceiling: few enough to be named.
+    rare = sample(c(rep(0, 12), rep(8:10, 96)))
+  )
+  rows <- nomo_screen(data)$decision_log
+  rows <- rows[rows$metric == "possible_missing_code", ]
+  expect_identical(rows$object, "rare")
+  expect_identical(rows$severity, "review")
+  expect_match(rows$observation, "`rare` has 12 responses of 0, far from its other responses",
+               fixed = TRUE)
 })
 
 
@@ -216,14 +248,17 @@ test_that("redundant item pairs are named, both items of each", {
   expect_identical(rows$observation[[1L]], "`N1` and `N1dup` hold the same response in every row.")
   expect_identical(rows$observation[[1L]], rows$observation[[2L]])
   expect_match(rows$observation[[3L]], paste(
-    "`C4` and `C4r` correlate r = -1.00 (n = 398), so one nearly repeats the",
-    "other reversed, as a recoded copy would."
+    "`C4` and `C4r` correlate r = -1.00 (n = 398), so one repeats the other",
+    "reversed, as a recoded copy would."
   ), fixed = TRUE)
   expect_match(rows$observation[[5L]], paste(
     "`N2` and `N2near` correlate r = .94 (n = 398), at or above the review",
     "reference of .90 in absolute value: the two may ask the same thing."
   ), fixed = TRUE)
   expect_match(rows$recommendation[[1L]], "name only one of the two in `items`", fixed = TRUE)
+  expect_match(rows$recommendation[[3L]],
+               "An exact copy makes the correlation matrix singular, and factor analysis stops.",
+               fixed = TRUE)
 
   review <- summary(out)$item_review
   expect_identical(as.character(review$attention[review$item %in% c("N1", "N1dup")]),
@@ -266,6 +301,61 @@ test_that("redundancy reads every storage, and a reversed near-copy is a review"
   rows <- rows[rows$metric == "redundant_pair", ]
   expect_identical(rows$severity, c("review", "review"))
   expect_match(rows$observation[[1L]], ": one may be the other reversed.", fixed = TRUE)
+
+  # Three identical columns: each pair holds the same responses.
+  same <- sample(1:5, 200, replace = TRUE)
+  three <- data.frame(a = same, b = same, c = same, d = sample(1:5, 200, replace = TRUE))
+  rows <- nomo_screen(three)$decision_log
+  rows <- rows[rows$metric == "redundant_pair", ]
+  expect_identical(unique(rows$observation), c(
+    "`a` and `b` hold the same response in every row.",
+    "`a` and `c` hold the same response in every row.",
+    "`b` and `c` hold the same response in every row."
+  ))
+
+  # A reversed copy repeats the item; a pair at .99 that is not exact leaves
+  # the matrix nearly singular, and factor analysis still runs.
+  x1 <- stats::rnorm(300)
+  pair <- data.frame(x1 = x1, x1r = 6 - x1, x1b = x1 + stats::rnorm(300, sd = 0.07),
+                     z = stats::rnorm(300))
+  rows <- nomo_screen(pair)$decision_log
+  rows <- rows[rows$metric == "redundant_pair", ]
+  exact <- rows[rows$object == "x1r" & grepl("`x1` and `x1r`", rows$observation), ]
+  expect_match(exact$observation, "so one repeats the other reversed, as a recoded copy would.",
+               fixed = TRUE)
+  expect_match(exact$recommendation, "An exact copy makes the correlation matrix singular",
+               fixed = TRUE)
+  near <- rows[rows$object == "x1b" & grepl("`x1` and `x1b`", rows$observation), ]
+  expect_identical(near$severity, "concern")
+  expect_match(near$observation, "so one nearly repeats the other.", fixed = TRUE)
+  expect_match(near$recommendation,
+               "A pair this close leaves the correlation matrix nearly singular.", fixed = TRUE)
+  expect_false(grepl("factor analysis stops", near$recommendation, fixed = TRUE))
+  expect_s3_class(nomo_factors(pair[c("x1", "x1b", "z")], n_iter = 10, seed = 1), "nomo_factors")
+})
+
+
+test_that("a pair is not read for redundancy on fewer than 30 cases", {
+  # The README's screening example (n = 6) and the ?nomo_screen example (n = 4)
+  # hold mirrored and matching items by construction.
+  readme <- data.frame(item1 = c(1, 2, 3, 4, 5, 5), item2 = c(1, 2, 3, 4, 4, 5),
+                       item3 = c(5, 4, 3, 2, 1, 1), item4 = c(1, 2, NA, 4, 5, 5))
+  expect_false(any(nomo_screen(readme)$decision_log$metric %in% "redundant_pair"))
+  help <- data.frame(item1 = c(1, 2, 3, 4, 5), item2 = c(1, 2, NA, 4, 5),
+                     item3 = c(3, 3, 3, 3, 3))
+  expect_false(any(nomo_screen(help)$decision_log$metric %in% "redundant_pair"))
+
+  # Identical columns are read from 30 answered rows on.
+  set.seed(99)
+  x <- sample(1:5, 30, replace = TRUE)
+  other <- sample(1:5, 30, replace = TRUE)
+  short <- data.frame(a = c(x[-1], NA), b = c(x[-1], NA), c = other)
+  expect_false(any(nomo_screen(short)$decision_log$metric %in% "redundant_pair"))
+  full <- data.frame(a = x, b = x, c = other)
+  expect_identical(
+    nomo_screen(full)$decision_log$object[nomo_screen(full)$decision_log$metric == "redundant_pair"],
+    c("a", "b")
+  )
 })
 
 
@@ -319,6 +409,10 @@ test_that("with items = NULL, columns that look like non-items are named", {
   expect_match(printed, "Candidate items: 28 (all columns)", fixed = TRUE)
   expect_match(printed, "Review: Because `items = NULL`, all 28 columns", fixed = TRUE)
   expect_match(printed, "Give `items` to name the item columns.", fixed = TRUE)
+  # The suggestion to declare scales has no status word, so it comes before
+  # the flags, where it cannot read as part of one.
+  expect_lt(regexpr("If these items belong to several scales", printed, fixed = TRUE),
+            regexpr("Review: Because", printed, fixed = TRUE))
   summary_printed <- paste(trimws(capture.output(print(summary(out)))), collapse = " ")
   expect_match(summary_printed, "Items: 28 (all columns)", fixed = TRUE)
   expect_match(summary_printed, "- Item selection (Review): Because `items = NULL`", fixed = TRUE)

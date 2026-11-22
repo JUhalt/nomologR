@@ -169,10 +169,12 @@ Items declared reverse-keyed, with \code{scale_range}, are read here as recoded.
 
 \strong{Redundant items.} A pair of items that correlate at |r| of .90 or more
 gets a review, and a pair at .99 or more, or two columns holding the same
-response in every row, a concern. A duplicated column or a recoded copy of
-an item left in the data looks like this, and it makes the correlation
-matrix singular. Both items of the pair are named. These are review
-references, not deletion rules.
+response in every row, a concern. A pair is read only when at least 30
+cases answer both items. A duplicated column or a recoded copy of an item
+left in the data looks like this. An exact copy makes the correlation
+matrix singular, and factor analysis stops; a pair at .99 or more that is
+not exact leaves it nearly singular. Both items of the pair are named.
+These are review references, not deletion rules.
 
 \strong{Missing-value codes.} Without \code{scale_range}, a numeric item whose most
 extreme values sit far from its other responses gets a decision-log row
@@ -181,13 +183,19 @@ isolated when the gap between it and the other responses is more than twice
 their span, or, when every value in it is a common missing-value code (-9,
 -99, -999, -9999, 99, 999, or 9999), more than half their span. The other
 responses must hold at least half the responses and three distinct values
-(two when only common codes are set apart). A common code is a concern, and
-any other
-isolated value a review. A numeric column with user-defined missing values
-declared in an \code{na_values} or \code{na_range} attribute, as \code{haven} keeps them
-from an SPSS file, gets a concern for each such value it holds, since
-nomologR reads the raw value. Nothing is recoded. Supplying \code{scale_range}
-replaces these checks with the comparison against the response scale.
+(two when only common codes are set apart). Values set apart that are not
+common codes may hold at most 5\% of the item's responses, so a cluster of
+real responses at one end of the scale is not named. A common code is a
+concern, and any other isolated value a review. A code close to the
+responses, such as 9 on a 1 to 5 scale, is not set apart; only the
+comparison with \code{scale_range} finds it. Supplying \code{scale_range} replaces
+this isolated-value check with the comparison against the response scale.
+
+A numeric column with user-defined missing values declared in an
+\code{na_values} or \code{na_range} attribute, as \code{haven} keeps them from an SPSS
+file, gets one concern that names the declared values it holds, with or
+without \code{scale_range}, since nomologR reads the raw values. Nothing is
+recoded.
 
 \strong{Item selection.} With \code{items = NULL}, the print and summary say that
 every column was audited, and a review names each column that looks like an
