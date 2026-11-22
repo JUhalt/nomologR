@@ -79,7 +79,10 @@ what follows.
 ## Screening the data as they arrive
 
 `nomo_run()` takes the handoff whole: its carried items and facets become the
-run's scales, and each facet is screened on its own.
+run's scales, and each facet is screened on its own. The factor-retention
+setting keeps this article quick: 20 null data sets for parallel analysis
+instead of the default 100. A reported analysis should keep the default or use
+more.
 
 ```{r raw-run}
 run <- nomo_run(
@@ -89,10 +92,6 @@ run <- nomo_run(
 )
 run
 ```
-
-The factor-retention setting keeps this article quick: 20 null data sets for
-parallel analysis instead of the default 100. A reported analysis should keep
-the default or use more.
 
 Every item is flagged. The Effort Regulation audit shows why:
 

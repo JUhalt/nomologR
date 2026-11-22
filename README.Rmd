@@ -744,12 +744,15 @@ summary(rt)
 nomo_table(rt, "reliable_change")
 ```
 
-`interval` records the time between occasions, such as `"two weeks"`, with the
-results, because a test-retest reliability depends on it.
+`interval` records the time between occasions with the results, because a
+test-retest reliability depends on it. The teaching data state no interval, so
+the summary prints "Interval: not recorded"; with your own data, set it, as in
+`interval = "two weeks"`.
 
-It also reports the standard error of measurement, the smallest detectable
-change (Weir, 2005), and each person's reliable change index (Jacobson &
-Truax, 1991). A reliable change is not necessarily a meaningful one.
+`nomo_retest()` also reports the standard error of measurement, the smallest
+detectable change (Weir, 2005), and each person's reliable change index
+(Jacobson & Truax, 1991). A reliable change is not necessarily a meaningful
+one.
 
 #### Convergent evidence is not reliability
 

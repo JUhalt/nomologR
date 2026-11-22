@@ -361,10 +361,10 @@ of overfitting. In Murray and Johnson's (2013) simulation, unless essentially
 no complexity was left unmodeled, the comparison favored the bifactor model
 even when a higher-order model generated the data.
 Whether each factor can be recovered as a score is a separate question,
-answered by factor determinacy (Beauducel, 2011), read beside the
-recommendation of Gorsuch (1983, as cited in Grice, 2001) for when factor score
-estimates may be used, and by construct replicability H (Hancock & Mueller,
-2001).
+answered by factor determinacy (Beauducel, 2011) and by construct
+replicability H (Hancock & Mueller, 2001). Gorsuch (1983, p. 260, as cited in
+Grice, 2001) recommended a determinacy of at least .80, and above .90 where
+factor score estimates are to serve as substitutes for the factors.
 `nomo_model()` writes all three structures, `nomo_hierarchical()` computes the
 indices with their estimands stated and no pass/fail thresholds, and
 `nomo_compare()` compares the structures; see

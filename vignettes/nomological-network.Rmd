@@ -109,8 +109,8 @@ zero. `Performance` enters the model only through the hypotheses, so nothing
 relates it to `SocialDesirability` either. Each restriction is part of the
 model being tested, so if the relation is not zero in fact, the misfit counts
 against the theory. Both are flagged for review for that reason. In these data
-both relations are zero in the population (see `?nomo_demo_network`), so the
-restrictions are harmless. When theory allows a relation, state it: as a
+`SocialDesirability` was simulated independently of the other constructs, so
+both relations are zero in the population and the restrictions are harmless. When theory allows a relation, state it: as a
 hypothesis in `nomo_hypotheses()`, which evaluates it, or as a line such as
 `Persistence ~~ SocialDesirability` in `model`, which estimates it without a
 prediction.

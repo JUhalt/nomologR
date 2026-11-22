@@ -291,15 +291,16 @@ lrt_text <- sprintf(
 )
 ```
 
-The higher-order model generated these data, yet the bifactor model fits at
+The higher-order model generated these data, and the bifactor model fits at
 least as well: chi-square(`r dfree(bifactor_model)`) = `r chisq(bifactor_model)`,
 against chi-square(`r dfree(true_model)`) = `r chisq(true_model)` for the true
-model (`r lrt_text`). That is not evidence for the bifactor model. Because the
-higher-order model is a constrained bifactor model, the bifactor model's fit can
-only be equal or better, and its extra parameters absorb sampling noise; it
-will usually fit at least as well as correlated-factors or higher-order models
-of the same items (Reise, 2012). Equal or better fit from a bifactor model is
-expected, so it says nothing about which structure is correct.
+model (`r lrt_text`, with the difference taken before rounding). That is not
+evidence for the bifactor model. Because the higher-order model is a
+constrained bifactor model, the bifactor model's fit can only be equal or
+better, and its extra parameters absorb sampling noise. It usually fits at
+least as well as a correlated-factors model of the same items, too (Reise,
+2012). Equal or better fit from a bifactor model is expected, so it says
+nothing about which structure is correct.
 
 So the choice between structures has to rest on theory: is there a construct
 that every item measures directly, with subscale content as a secondary

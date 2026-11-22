@@ -317,7 +317,11 @@ component_log[flagged, c("pipeline_scope", "stage", "object", "severity")]
 ```
 
 The `observation`, `reference`, and `recommendation` columns explain each
-row, and `?nomo_run` defines every column of both logs. A row without a flag
+row. `?nomo_run` defines the workflow log's columns, and `?nomologR` the
+columns of each component's log. The component log adds two of its own:
+`pipeline_component` names the analysis that wrote the row, such as `screen`
+or `cfa`, and `pipeline_scope` names the scale or part of the workflow it
+covers. A row without a flag
 can belong there too: no flag means that no review reference fired, not that
 the result needs no report. The invariance sequence above, for one, is
 reported whether or not a row is flagged.
