@@ -163,14 +163,16 @@ lavaan deletes incomplete cases listwise unless \code{missing} says otherwise.
 \code{n_used} gives the cases the models used, and the decision log flags any
 left out for review.
 
-Every level is compared with the configural model, so its fit is checked
-against the review references in \code{guidance$fit_reference}, as \code{\link[=nomo_cfa]{nomo_cfa()}}
-checks a model: CFI or TLI below its reference, or RMSEA or SRMR above it,
-in the versions the fit table shows, is flagged for review. The changes in
-fit then compare models that may all be misspecified, so inspect the
-configural model first. At every level, the improper-solution checks of
-\code{\link[=nomo_cfa]{nomo_cfa()}}, such as a negative variance or a standardized loading beyond
-1, are made in each group, and each signal found is a concern.
+Every later level adds constraints to the configural model, so its fit is
+checked against the review references in \code{guidance$fit_reference}, as
+\code{\link[=nomo_cfa]{nomo_cfa()}} checks a model: CFI or TLI below its reference, or RMSEA or
+SRMR above it, in the versions the fit table shows, is flagged for review.
+The changes in fit then compare models that may all be misspecified, so
+inspect the configural model first. At every level and in each group, the
+solution is checked for the signals of an improper solution: a negative
+variance, a standardized loading or latent correlation beyond 1, and a
+latent or residual covariance matrix that is not positive definite. Each
+signal found is a concern.
 }
 \section{Latent means}{
 

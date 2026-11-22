@@ -31,9 +31,10 @@
 #' 60 free parameters, and the test of close fit reaches power .80 at N = 71.
 #' When `model` is given and the smallest N gives fewer than 5 cases for each
 #' free parameter, `print()` flags it for review. That ratio is nomologR's own
-#' review reference, not a rule from the literature. This is power for the
-#' model's overall fit test, not for any one parameter; [nomo_power_simulate()]
-#' gives that, and the sample size the parameters need.
+#' review reference, a prompt to simulate and not a sample-size rule: the
+#' sample size a model needs varies with its structure (Wolf et al., 2013).
+#' This is power for the model's overall fit test, not for any one parameter;
+#' [nomo_power_simulate()] gives that, and the sample size the parameters need.
 #'
 #' The calculation is for a single-group model. A multi-group `lavaan` fit is
 #' refused, because lavaan's RMSEA for several groups carries a factor of the
@@ -57,7 +58,8 @@
 #'   `rmsea_null`, `rmsea_alt`, `alpha`, `target_power`, `power` (a table of
 #'   sample sizes and their power), `n_required` (the smallest sample size
 #'   reaching `target_power`, or `NA` if none up to one million does), and
-#'   `n_parameters` (the model's free parameters, or `NA` when `df` is given).
+#'   `n_parameters` (the number of free parameters in `model`, or `NA` when
+#'   `df` is given).
 #'   [nomo_table()] returns the `"power"` table, its one `type`. `print()`
 #'   shows the test, its RMSEA values, the power at each sample size, and the
 #'   flag for a small N described in Details; `summary()` shows the same.
@@ -71,6 +73,11 @@
 #' MacCallum, R. C., Browne, M. W., & Sugawara, H. M. (1996). Power analysis
 #' and determination of sample size for covariance structure modeling.
 #' *Psychological Methods, 1*(2), 130-149. \doi{10.1037/1082-989X.1.2.130}
+#'
+#' Wolf, E. J., Harrington, K. M., Clark, S. L., & Miller, M. W. (2013). Sample
+#' size requirements for structural equation models: An evaluation of power,
+#' bias, and solution propriety. *Educational and Psychological Measurement,
+#' 73*(6), 913-934. \doi{10.1177/0013164413495237}
 #'
 #' @seealso [nomo_power_simulate()] for the power to detect particular
 #'   parameters.
@@ -271,9 +278,10 @@ nomo_power_model_df <- function(model) {
 # freedom reaches power for its fit test at a sample size that can be too small
 # to estimate its parameters, as a 25-item, five-factor model reaches power .80
 # for the test of close fit at N = 71, with 60 free parameters. Fewer than 5
-# cases per free parameter is nomologR's own review reference for saying so,
-# not a rule from the literature: the N the parameters need depends on the
-# model, which nomo_power_simulate() estimates.
+# cases per free parameter is nomologR's own review reference for saying so, a
+# prompt to simulate and not a sample-size rule: the N the parameters need
+# varies with the model's structure (Wolf et al., 2013), and
+# nomo_power_simulate() estimates it.
 nomo_power_cases_reference <- 5
 
 

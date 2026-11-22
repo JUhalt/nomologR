@@ -186,12 +186,11 @@ nomo_run_fresh <- function(data,
 # Whether two guidance lists hold the same values. An element one of them lacks
 # is read as its nomo_defaults() value, so a run saved before nomo_defaults()
 # gained an element resumes with the defaults; only a changed value differs.
+# Both are completed as the run completes them, `fit_reference` included.
 nomo_run_same_guidance <- function(a, b) {
   if (!is.list(a) || !is.list(b)) return(identical(a, b))
   complete <- function(g) {
-    defaults <- nomo_defaults()
-    absent <- setdiff(names(defaults), names(g))
-    g[absent] <- defaults[absent]
+    g <- nomo_guidance_complete(g)
     g[order(names(g))]
   }
   identical(complete(a), complete(b))

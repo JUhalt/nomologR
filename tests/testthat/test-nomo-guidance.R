@@ -129,3 +129,27 @@ test_that("the checks behind the completion still refuse what is not guidance", 
   # minimum, still gets the default.
   expect_identical(nomologR:::nomo_screen_long_string_min(list()), 20L)
 })
+
+
+test_that("a resumed run compares guidance completed as the run completed it (helppages-1)", {
+  same <- nomologR:::nomo_run_same_guidance
+  partial <- list(fit_reference = list(cfi = 0.90))
+  stored <- nomologR:::nomo_guidance_complete(partial)
+  # The partial fit_reference the run was started with resumes it.
+  expect_true(same(partial, stored))
+  expect_true(same(list(cfa_loading_reference = 0.50), nomo_defaults()))
+  # A changed value differs; a name that is not a setting is named as such.
+  expect_false(same(list(fit_reference = list(cfi = 0.92)), stored))
+  expect_error(same(list(fit_reference = list(cfi = 0.90, gfi = 0.90)), stored),
+               "unknown index: gfi", fixed = TRUE)
+
+  skip_on_cran()
+  dat <- make_m8_full_data(n = 180L, seed = 8603L)
+  run <- nomo_run(data = dat, scales = list(WellBeing = c("i1", "i2", "i3", "i4")),
+                  settings = m8_full_settings(), guidance = partial)
+  expect_identical(run$guidance$fit_reference$cfi, 0.90)
+  resumed <- nomo_run(resume = run, guidance = partial, decisions = list(factor_count = 1L))
+  expect_identical(resumed$next_stage, "cfa")
+  expect_error(nomo_run(resume = run, guidance = list(item_total_ref = 0.2)),
+               "unknown setting: item_total_ref", fixed = TRUE)
+})

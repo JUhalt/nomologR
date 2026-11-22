@@ -40,7 +40,8 @@ A \code{nomo_power} object. The fields to read are \code{test}, \code{df},
 \code{rmsea_null}, \code{rmsea_alt}, \code{alpha}, \code{target_power}, \code{power} (a table of
 sample sizes and their power), \code{n_required} (the smallest sample size
 reaching \code{target_power}, or \code{NA} if none up to one million does), and
-\code{n_parameters} (the model's free parameters, or \code{NA} when \code{df} is given).
+\code{n_parameters} (the number of free parameters in \code{model}, or \code{NA} when
+\code{df} is given).
 \code{\link[=nomo_table]{nomo_table()}} returns the \code{"power"} table, its one \code{type}. \code{print()}
 shows the test, its RMSEA values, the power at each sample size, and the
 flag for a small N described in Details; \code{summary()} shows the same.
@@ -81,9 +82,10 @@ estimate its parameters stably. A 25-item, five-factor model has 265 df and
 60 free parameters, and the test of close fit reaches power .80 at N = 71.
 When \code{model} is given and the smallest N gives fewer than 5 cases for each
 free parameter, \code{print()} flags it for review. That ratio is nomologR's own
-review reference, not a rule from the literature. This is power for the
-model's overall fit test, not for any one parameter; \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}
-gives that, and the sample size the parameters need.
+review reference, a prompt to simulate and not a sample-size rule: the
+sample size a model needs varies with its structure (Wolf et al., 2013).
+This is power for the model's overall fit test, not for any one parameter;
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}} gives that, and the sample size the parameters need.
 
 The calculation is for a single-group model. A multi-group \code{lavaan} fit is
 refused, because lavaan's RMSEA for several groups carries a factor of the
@@ -99,6 +101,11 @@ nomo_power_rmsea(model, n = c(100, 200, 400), test = "not_close")
 MacCallum, R. C., Browne, M. W., & Sugawara, H. M. (1996). Power analysis
 and determination of sample size for covariance structure modeling.
 \emph{Psychological Methods, 1}(2), 130-149. \doi{10.1037/1082-989X.1.2.130}
+
+Wolf, E. J., Harrington, K. M., Clark, S. L., & Miller, M. W. (2013). Sample
+size requirements for structural equation models: An evaluation of power,
+bias, and solution propriety. \emph{Educational and Psychological Measurement,
+73}(6), 913-934. \doi{10.1177/0013164413495237}
 }
 \seealso{
 \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} for the power to detect particular
