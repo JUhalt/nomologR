@@ -47,8 +47,11 @@ test_that("nomo_split validates arguments", {
   expect_error(nomo_split(data.frame(x = 1:10), 0), "strictly between")
   expect_error(nomo_split(data.frame(x = 1:10), 1), "strictly between")
   expect_error(nomo_split(data.frame(x = 1:10), seed = 1.5), "finite integer")
+  # An empty list is completed from nomo_defaults(); a value that is not a
+  # list is refused.
+  expect_s3_class(nomo_split(data.frame(x = 1:10), guidance = list()), "nomo_split")
   expect_error(
-    nomo_split(data.frame(x = 1:10), guidance = list()),
+    nomo_split(data.frame(x = 1:10), guidance = 1),
     "factor_small_n_reference"
   )
 })
