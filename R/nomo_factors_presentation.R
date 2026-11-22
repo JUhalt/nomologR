@@ -18,7 +18,7 @@ print.nomo_factors <- function(x, ...) {
   nomo_present_header("nomo_factors", "Factor-retention evidence")
   nomo_present_facts(c(
     nomo_factors_cases_text(x$n_cases, x$min_pairwise_n),
-    sprintf("Items: %d", x$n_items),
+    paste0("Items: ", nomo_screen_items_text(x$n_items, x$decision_log)),
     sprintf("Correlation: %s", nomo_factors_correlation_label(x$correlation_method))
   ))
 
@@ -50,6 +50,7 @@ print.nomo_factors <- function(x, ...) {
       "positive definite."
     )
   }
+  nomo_screen_present_non_items(x$decision_log)
   nomo_present_text(paste(
     "MAP = Velicer's minimum average partial criterion,",
     if (revised) "original (TR2) and revised (TR4);" else "original (TR2);",
@@ -194,7 +195,7 @@ print.summary_nomo_factors <- function(x, ...) {
   nomo_present_header("nomo_factors", "Factor-retention evidence", summary = TRUE)
   nomo_present_facts(c(
     nomo_factors_cases_text(x$n_cases, x$min_pairwise_n),
-    sprintf("Items: %d", x$n_items),
+    paste0("Items: ", nomo_screen_items_text(x$n_items, x$decision_log)),
     sprintf("Correlation: %s", nomo_factors_correlation_label(x$correlation_method)),
     sprintf("Criterion set: %s", x$criterion_set),
     if (isTRUE(x$smoothed)) "Correlation matrix: smoothed" else ""

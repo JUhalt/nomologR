@@ -16,6 +16,10 @@
 }
 \description{
 \code{print()} shows the counts of cases and items by data condition, how many
-items entered the correlation diagnostics, and how many decision-log
-entries are flagged; \code{\link[=summary.nomo_screen]{summary.nomo_screen()}} shows each item's review.
+items are flagged, how many items entered the correlation diagnostics, and
+how many decision-log entries are flagged, followed by any review of the
+item selection, any values that look like missing-value codes, and any
+suggestion to declare scales; \code{\link[=summary.nomo_screen]{summary.nomo_screen()}} shows each item's
+review. The item flags count items, as the summary does, and the flagged
+entries count decision-log rows.
 }

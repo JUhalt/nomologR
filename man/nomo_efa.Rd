@@ -76,8 +76,10 @@ when possible; otherwise \code{"pairwise"} is used.}
 \item{smooth}{Optional logical. If \code{NULL} (default), smoothing is inherited
 from a supplied \code{nomo_factors} object when that object explicitly used
 smoothing; otherwise \code{FALSE}. If \code{FALSE}, a non-positive-definite
-correlation matrix stops the analysis. If \code{TRUE}, \code{\link[psych:cor.smooth]{psych::cor.smooth()}} is
-used explicitly and the intervention is recorded.}
+correlation matrix stops the analysis, and the error names the item pairs
+that correlate above .99 in absolute value, or else the items that carry
+the smallest eigenvalue. If \code{TRUE}, \code{\link[psych:cor.smooth]{psych::cor.smooth()}} is used
+explicitly and the intervention is recorded.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. A list holding
 only the settings to change is completed from \code{\link[=nomo_defaults]{nomo_defaults()}}.}

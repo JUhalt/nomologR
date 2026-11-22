@@ -180,7 +180,9 @@ single exclusion rule (Meade & Craig, 2012; Huang et al., 2012; Curran, 2016).
 **What nomologR does.** Reports item and case missingness, response
 distributions, unused categories, response concentration, near-zero variance
 (using heuristics described by Kuhn & Johnson, 2013), corrected item–rest and
-inter-item correlations, and descriptive shape statistics. Flags are review
+inter-item correlations, and descriptive shape statistics. It also names item
+pairs that correlate at .90 or more in absolute value and, when no response
+scale is given, values that look like missing-value codes. Flags are review
 prompts; no item or case is removed or recoded. With `effort = TRUE` it adds
 the careless-responding indices those sources describe (long-string,
 inter-item standard deviation, Mahalanobis distance, even-odd consistency, and

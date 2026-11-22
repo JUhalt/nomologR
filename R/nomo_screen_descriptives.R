@@ -247,3 +247,190 @@ nomo_screen_descriptives <- function(selected, item_summary, guidance,
     )
   )
 }
+
+
+# Common missing-value codes. A response at one of them, set apart from an
+# item's other responses, is read as a code left in the data.
+nomo_screen_missing_codes <- c(-9, -99, -999, -9999, 99, 999, 9999)
+
+
+# The values of a numeric item that sit far from its other responses, as a
+# missing-value code left in the data does (-99 on a 1 to 6 scale). The ends
+# are set apart one group at a time: a group at either end goes when the gap
+# between it and the other responses is more than twice their span, or, when
+# every value in it is a common code, more than half their span. The other
+# responses must keep half the responses and three distinct values (two when
+# the group holds only common codes). Returns the isolated values with their
+# counts and whether each is a common code, and the range of the rest.
+nomo_screen_isolated_values <- function(v) {
+  u <- sort(unique(v))
+  counts <- tabulate(match(v, u), length(u))
+  code <- u %in% nomo_screen_missing_codes
+  half <- length(v) / 2
+  lo <- 1L
+  hi <- length(u)
+  repeat {
+    m <- hi - lo + 1L
+    if (m < 3L) break
+    keep <- lo:hi
+    uu <- u[keep]
+    cum_n <- cumsum(counts[keep])
+    cum_code <- cumsum(code[keep])
+    s <- seq_len(m - 2L)
+    t <- s + 2L
+    # A low group is uu[1..s] with the rest from s + 1; a high group is
+    # uu[t..m] with the rest up to t - 1.
+    candidates <- data.frame(
+      low = c(rep(TRUE, length(s)), rep(FALSE, length(t))),
+      at = c(s, t),
+      gap = c(uu[s + 1L] - uu[s], uu[t] - uu[t - 1L]),
+      span = c(uu[m] - uu[s + 1L], uu[t - 1L] - uu[1L]),
+      only_codes = c(cum_code[s] == s, cum_code[m] - cum_code[t - 1L] == m - t + 1L),
+      rest_n = c(cum_n[m] - cum_n[s], cum_n[t - 1L]),
+      rest_k = c(m - s, t - 1L)
+    )
+    limit <- ifelse(candidates$only_codes, 0.5, 2)
+    score <- candidates$gap / candidates$span / limit
+    ok <- score > 1 & candidates$rest_n >= half &
+      candidates$rest_k >= ifelse(candidates$only_codes, 2L, 3L)
+    if (!any(ok)) break
+    best <- which(ok)[which.max(score[ok])]
+    if (candidates$low[[best]]) {
+      lo <- lo + candidates$at[[best]]
+    } else {
+      hi <- lo + candidates$at[[best]] - 2L
+    }
+  }
+  if (lo == 1L && hi == length(u)) {
+    return(list(values = numeric(), counts = integer(), code = logical(), rest = NULL))
+  }
+  isolated <- setdiff(seq_along(u), lo:hi)
+  list(
+    values = u[isolated],
+    counts = counts[isolated],
+    code = code[isolated],
+    rest = c(u[[lo]], u[[hi]])
+  )
+}
+
+
+# The responses of a column that its own labels declare missing: an
+# `na_values` or `na_range` attribute, as `haven` keeps user-defined missing
+# values from an SPSS file. `v` holds the column's raw values.
+nomo_screen_declared_missing <- function(x, v) {
+  na_range <- attr(x, "na_range", exact = TRUE)
+  declared <- v %in% attr(x, "na_values", exact = TRUE)
+  if (is.numeric(na_range) && length(na_range) == 2L) {
+    declared <- declared | (v >= na_range[[1L]] & v <= na_range[[2L]])
+  }
+  declared
+}
+
+
+# "3 responses of -99", "2 responses of 999 and 1 response of -9". A response
+# code keeps the digits it has.
+nomo_screen_value_counts <- function(values, counts) {
+  nomo_present_or(
+    paste(nomo_present_count(counts, "response"), "of", nomo_screen_code_text(values)),
+    "and"
+  )
+}
+
+nomo_screen_code_text <- function(values) {
+  vapply(values, function(a) {
+    format(a, digits = 15L, trim = TRUE, drop0trailing = TRUE)
+  }, character(1))
+}
+
+
+# A row for each numeric item holding values that look like missing-value
+# codes: values its labels declare missing, always, and, when no response
+# scale was given, values set apart from its other responses. The data are
+# never recoded; the rows say the values are analyzed as responses.
+nomo_screen_code_log <- function(selected, scale_range = NULL) {
+  log <- nomo_log_new()
+  for (item in names(selected)) {
+    x <- selected[[item]]
+    if (!is.numeric(x)) next
+    v <- x
+    attributes(v) <- NULL
+    v <- v[is.finite(v)]
+
+    declared <- nomo_screen_declared_missing(x, v)
+    if (any(declared)) {
+      tab <- table(v[declared])
+      log <- nomo_log_add(
+        log,
+        stage = "screen",
+        object = item,
+        metric = "declared_missing_values",
+        value = sum(declared),
+        reference = "Values the column's labels declare missing",
+        severity = "concern",
+        observation = sprintf(
+          paste(
+            "`%s` has %s that its labels declare missing (user-defined missing",
+            "values, as read from SPSS). nomologR reads the raw values, so they",
+            "can enter the analysis as responses."
+          ),
+          item, nomo_screen_value_counts(as.numeric(names(tab)), as.integer(tab))
+        ),
+        recommendation = paste(
+          "Convert them to `NA` before analysis, for example with",
+          "`haven::zap_missing()`; nomologR never recodes data."
+        )
+      )
+      v <- v[!declared]
+    }
+
+    if (!is.null(scale_range)) next
+    isolated <- nomo_screen_isolated_values(v)
+    if (!length(isolated$values)) next
+    codes <- isolated$values[isolated$code]
+    n_flagged <- sum(isolated$counts)
+    one <- length(isolated$values) == 1L
+    log <- nomo_log_add(
+      log,
+      stage = "screen",
+      object = item,
+      metric = "possible_missing_code",
+      value = n_flagged,
+      reference = "Far from the item's other responses; no response scale was given",
+      severity = if (length(codes)) "concern" else "review",
+      observation = paste(
+        sprintf(
+          "`%s` has %s, far from its other responses (%s).",
+          item, nomo_screen_value_counts(isolated$values, isolated$counts),
+          nomo_screen_range_text(isolated$rest[[1L]], isolated$rest[[2L]])
+        ),
+        paste0(
+          if (length(codes)) {
+            paste(
+              nomo_present_or(nomo_screen_code_text(codes), "and"),
+              if (length(codes) == 1L) {
+                "is a common missing-value code"
+              } else {
+                "are common missing-value codes"
+              }
+            )
+          } else if (one) {
+            "A value set apart like this is often a missing-value code"
+          } else {
+            "Values set apart like these are often missing-value codes"
+          },
+          if (one) {
+            ", and here it is analyzed as a response."
+          } else {
+            ", and here they are analyzed as responses."
+          }
+        ),
+        "Supply `scale_range = c(min, max)` to check responses against the response scale."
+      ),
+      recommendation = paste(
+        "If these values mark missing responses, set them to `NA` in the data",
+        "before analysis and record that you did; nomologR never recodes data."
+      )
+    )
+  }
+  log
+}

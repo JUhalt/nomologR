@@ -104,11 +104,12 @@
       print(scr)
     Output
       <nomo_screen> Item and data audit
-      Cases: 500 | Candidate items: 10
+      Cases: 500 | Candidate items: 10 (all columns)
+      Item flags: 0 concern, 1 review
       Items with missing responses: 2 | Constant: 0 | All missing: 0
       Items in correlation diagnostics: 10 | Item-rest correlations: 10
       Response concentration flags: 0 | Near-zero variance: 0
-      Decision log: 4 entries | Flagged: 0 concern, 1 review
+      Decision log: 4 entries | Flagged entries: 0 concern, 1 review
       No rows or items were removed or modified.
       
       See summary(x) for each item's review and nomo_table(x, "decision_log") for
@@ -120,7 +121,7 @@
       print(summary(scr))
     Output
       <nomo_screen summary> Item and data audit
-      Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review
+      Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review
       Items with missing responses: 2 | Constant: 0 | All missing: 0
       Items in correlation diagnostics: 10
       
@@ -154,7 +155,8 @@
       print(fac)
     Output
       <nomo_factors> Factor-retention evidence
-      Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
+      Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+      Correlation: Pearson
       Criterion set: core | Methods run: 3 | Families: 2 | Not run: 1 | Flags: none
       Parallel analysis (percentile rule): 2 | MAP: 2 (TR2), 2 (TR4) | KMO: .87
       MAP = Velicer's minimum average partial criterion, original (TR2) and revised
@@ -173,8 +175,8 @@
       print(summary(fac))
     Output
       <nomo_factors summary> Factor-retention evidence
-      Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
-      Criterion set: core
+      Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+      Correlation: Pearson | Criterion set: core
       
       Retention evidence
         Method              Factors  Role
