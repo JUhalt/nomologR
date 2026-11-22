@@ -3370,3 +3370,50 @@ test_that("guidance that asks nomologR to delete or respecify is refused (#145)"
     "`guidance$auto_delete` cannot be `TRUE`", fixed = TRUE
   )
 })
+
+
+test_that("the hypothesis table says its estimates rest on the relations fixed to zero (usefulness-10)", {
+  three <- paste(
+    "Agency =~ ag1 + ag2 + ag3 + ag4",
+    "Persistence =~ pe1 + pe2 + pe3 + pe4",
+    "SocialDesirability =~ sd1 + sd2 + sd3",
+    sep = "\n"
+  )
+  one <- nomo_network(three, data = nomo_demo_network,
+                      hypotheses = nomo_hypotheses("Agency <-> Persistence" = positive()))
+  local_reproducible_output(width = 80)
+  expect_false(any(grepl("conditional on", capture.output(print(one)), fixed = TRUE)))
+
+  skip_on_cran()
+  # The paths make Persistence an outcome and bring Performance in, which fixes
+  # two relations to zero; each is flagged, and the table points to them.
+  h <- nomo_hypotheses(
+    "Agency -> Persistence" = positive(min = .20),
+    "Agency <-> SocialDesirability" = negligible(within = c(-.15, .15)),
+    "Agency -> Performance" = positive()
+  )
+  net <- nomo_network(three, data = nomo_demo_network, hypotheses = h)
+  expect_identical(sum(net$model_changes$change %in% c("fixed_to_zero", "not_estimated")), 2L)
+  note <- paste(
+    "These estimates are conditional on 2 relations fixed to zero (see Flagged);",
+    "add them to `model` if the theory allows them."
+  )
+  for (shown in list(net, summary(net))) {
+    text <- gsub("[[:space:]]+", " ", paste(capture.output(print(shown)), collapse = " "))
+    expect_match(text, note, fixed = TRUE)
+    expect_match(text, "Flagged - Persistence <-> SocialDesirability (Review)", fixed = TRUE)
+  }
+
+  # One relation reads in the singular.
+  hs <- nomo_network(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+    data = lavaan::HolzingerSwineford1939,
+    hypotheses = nomo_hypotheses("textual <-> grade" = positive())
+  )
+  expect_identical(sum(hs$model_changes$change %in% c("fixed_to_zero", "not_estimated")), 1L)
+  text <- gsub("[[:space:]]+", " ", paste(capture.output(print(hs)), collapse = " "))
+  expect_match(text, paste(
+    "These estimates are conditional on 1 relation fixed to zero (see Flagged);",
+    "add it to `model` if the theory allows it."
+  ), fixed = TRUE)
+})

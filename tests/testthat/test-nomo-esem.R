@@ -196,9 +196,12 @@ esem_two <- nomo_model(list(Agency = paste0("ag", 1:4), Persistence = paste0("pe
 
 
 test_that("guidance is checked before any model is fitted (#145)", {
-  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = list()),
+  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = 1),
                "`guidance` is missing required setting `efa_crossloading_reference`.",
                fixed = TRUE)
+  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200),
+                         guidance = list(efa_cross_reference = .3)),
+               "`guidance` has an unknown setting: efa_cross_reference.", fixed = TRUE)
   bad <- nomo_defaults()
   bad$efa_loading_reference <- "high"
   expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = bad),

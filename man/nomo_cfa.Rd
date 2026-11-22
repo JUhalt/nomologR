@@ -50,7 +50,9 @@ as quarantined diagnostics. They never trigger automatic respecification.}
 \verb{$top_modification_indices} view. The full table remains available in
 \verb{$modification_indices}.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_cfa} object. The fields to read are:

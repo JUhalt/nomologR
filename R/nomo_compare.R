@@ -832,6 +832,8 @@ nomo_compare_references <- function() {
 #'   reliability ([nomo_reliability()]) and convergent/discriminant
 #'   ([nomo_validity()]) evidence for each model.
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_compare` object. The fields to read are:
 #'
@@ -981,6 +983,7 @@ nomo_compare <- function(...,
   if (!is.logical(evidence) || length(evidence) != 1L || is.na(evidence)) {
     stop("`evidence` must be TRUE or FALSE.", call. = FALSE)
   }
+  guidance <- nomo_guidance_complete(guidance)
   nomo_cfa_validate_guidance(guidance)
 
   context <- nomo_compare_validate_models(models)

@@ -284,6 +284,18 @@ nomo_network_present_evidence <- function(x) {
     paste(nomo_network_evidence_notes(show, x$equivalence_alpha), collapse = " "),
     indent = 2L
   )
+  # The estimates come from the model with these zeros, which the Flagged
+  # section lists one by one (usefulness-10).
+  changes <- x[["model_changes"]]
+  fixed <- sum(changes[["change"]] %in% c("fixed_to_zero", "not_estimated"))
+  if (fixed > 0L) {
+    nomo_present_text(sprintf(
+      paste("These estimates are conditional on %s fixed to zero (see Flagged); add",
+            "%s to `model` if the theory allows %s."),
+      nomo_present_count(fixed, "relation"), nomo_present_noun(fixed, "it", "them"),
+      nomo_present_noun(fixed, "it", "them")
+    ), indent = 2L)
+  }
 
   replication <- x$replication_evidence
   if (!nrow(replication)) return(invisible(NULL))

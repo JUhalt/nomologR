@@ -25,11 +25,14 @@ the corresponding analysis function (for example, \code{\link[=nomo_efa]{nomo_ef
 reference changes which evidence is flagged for review; it never deletes
 items, respecifies models, or declares validity.
 
-Pass a complete list as \code{guidance}: start from \code{nomo_defaults()} and change
-the settings you need, as the example does. A list that holds only some of
-the settings is completed from the defaults by \code{\link[=nomo_efa]{nomo_efa()}} only. Another
-function may stop because a setting it needs is missing, or may run without
-the reference and so not raise the flags that depend on it.
+Every function that takes \code{guidance} completes the list it is given from
+\code{nomo_defaults()}, so a list can hold only the settings to change, such as
+\code{guidance = list(efa_loading_reference = 0.60)}. \code{fit_reference} is
+completed the same way: \code{list(fit_reference = list(cfi = 0.90))} keeps the
+other three fit references. A name that is not a setting is an error, so a
+misspelled setting stops the call instead of changing nothing. Starting from
+\code{nomo_defaults()} and changing the settings you need, as the example does,
+gives the same result.
 
 \code{long_string_min_items} is a count of items, not a reference value for a
 statistic: \code{\link[=nomo_screen]{nomo_screen()}} flags a case on long-string only when at least

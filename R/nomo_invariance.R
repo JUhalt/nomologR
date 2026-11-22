@@ -784,7 +784,9 @@ nomo_invariance_decision_log <- function(group,
                                          partial_declared = partial$releases$level,
                                          cases = NULL,
                                          engine_warnings = list(),
-                                         comparison_warnings = list()) {
+                                         comparison_warnings = list(),
+                                         configural_flags = character(),
+                                         improper = NULL) {
   log <- nomo_log_new()
   across_occasions <- identical(design, "occasions")
 
@@ -995,6 +997,8 @@ nomo_invariance_decision_log <- function(group,
       }
     )
   }
+  log <- nomo_invariance_configural_log(log, configural_flags, across_occasions)
+  log <- nomo_invariance_improper_log(log, improper)
 
   # lavaan's warnings stay visible as review rows (#145): before, they were
   # kept only in `engine_warnings` and the fit table's `warnings` column.
@@ -1055,6 +1059,88 @@ nomo_invariance_decision_log <- function(group,
     )
   }
 
+  log
+}
+
+
+# The configural model's fit against the review references in
+# `guidance$fit_reference`, as nomo_cfa() applies them (usefulness-05). Every
+# later level is compared with this model, so when it misfits, the changes in
+# fit compare models that may all be misspecified. The values are the versions
+# the fit table shows; TLI, which it does not show, is the version of CFI. The
+# flags read as nomo_network()'s do: "CFI .923 is below .950".
+nomo_invariance_configural_flags <- function(fit_evidence, fit_measures, fit_variants, refs) {
+  configural <- fit_evidence[fit_evidence$level == "configural" &
+                               fit_evidence$status == "estimated", , drop = FALSE]
+  if (!nrow(configural)) return(character())
+  tli <- nomo_invariance_first_measure(fit_measures[["configural"]],
+                                       sub("^cfi", "tli", fit_variants[["cfi"]]))
+  nomo_network_fit_flags(
+    data.frame(cfi = configural$cfi[[1L]], tli = tli, rmsea = configural$rmsea[[1L]],
+               srmr = configural$srmr[[1L]]),
+    refs
+  )
+}
+
+
+nomo_invariance_configural_log <- function(log, flags, across_occasions) {
+  if (!length(flags)) return(log)
+  n <- length(flags)
+  nomo_log_add(
+    log,
+    stage = "invariance",
+    object = "configural",
+    metric = "configural_fit",
+    value = n,
+    reference = "Fit references in nomo_defaults()$fit_reference",
+    severity = "review",
+    observation = sprintf(
+      paste(
+        "The configural model's fit is beyond the review %s: %s. The changes in",
+        "fit compare models that may all be misspecified; inspect the configural",
+        "model first."
+      ),
+      nomo_present_noun(n, "reference", "references"), nomo_present_or(flags, "and")
+    ),
+    recommendation = sprintf(
+      paste(
+        "Fit the model %s with nomo_cfa() to see where it misfits, before",
+        "reading the changes in fit at later levels."
+      ),
+      if (across_occasions) "at each occasion" else "in each group"
+    )
+  )
+}
+
+
+# Each improper-solution signal at each level, as a concern (usefulness-03).
+# The level is the unit the Flagged section shows, and the group, when there
+# are groups, is named in the sentence.
+nomo_invariance_improper_log <- function(log, improper) {
+  for (i in seq_len(NROW(improper))) {
+    row <- improper[i, , drop = FALSE]
+    where <- if (is.na(row$group[[1L]])) "" else sprintf(" in group %s", row$group[[1L]])
+    kind <- if (identical(row$issue[[1L]], "standardized_loading_beyond_one")) "loading" else "estimate"
+    log <- nomo_log_add(
+      log,
+      stage = "invariance",
+      object = row$level[[1L]],
+      metric = row$issue[[1L]],
+      value = row$value[[1L]],
+      reference = "Proper solutions should not contain inadmissible variances, loadings, or latent correlations",
+      severity = "concern",
+      observation = sprintf(
+        "%s In the %s model, the value for %s%s is %s.",
+        row$explanation[[1L]], row$level[[1L]], row$object[[1L]], where,
+        nomo_present_stat(row$value[[1L]], kind)
+      ),
+      recommendation = paste(
+        "Do not read this level's fit, or its change from the level before, until",
+        "the improper solution is understood; inspect identification, sampling",
+        "instability, and the sample size."
+      )
+    )
+  }
   log
 }
 
@@ -1348,6 +1434,7 @@ nomo_invariance_fit_levels <- function(levels,
   comparison_warnings <- list()
   evidence_rows <- list()
   score_diagnostics <- list()
+  improper <- list()
   # semTools identifies a model with higher-order factors by unit loadings,
   # whatever `ID.fac` asks for, and says so in a message (#145).
   ID.fac_used <- NULL
@@ -1464,6 +1551,7 @@ nomo_invariance_fit_levels <- function(levels,
         error = NULL
       )
     }
+    if (isTRUE(row$converged[[1L]])) improper[[level]] <- nomo_invariance_improper(fit, level)
 
     if (is.null(fit) || !isTRUE(row$converged[[1L]])) {
       break
@@ -1485,8 +1573,40 @@ nomo_invariance_fit_levels <- function(levels,
       dplyr::bind_rows(evidence_rows), fit_measures, variants
     ),
     fit_variants = variants,
-    ID.fac = ID.fac_used
+    ID.fac = ID.fac_used,
+    improper = dplyr::bind_rows(improper)
   )
+}
+
+
+# The improper-solution checks nomo_cfa() makes (usefulness-03), on one
+# level's fit and in each group: a negative variance, a standardized loading
+# beyond 1, or a latent correlation beyond 1. They are nomo_cfa()'s own checks,
+# so a check added there is made here too. lavaan's warning about the same
+# solution is kept as a review row; the signal itself is a concern, as in
+# nomo_cfa(). The standardized values come from parameterEstimates(), whose
+# std.all column is standardizedSolution()'s est.std; a warning raised while
+# standardizing an improper solution is the signal reported, so it is muffled.
+nomo_invariance_improper <- function(fit, level) {
+  estimates <- tryCatch(
+    suppressWarnings(as.data.frame(lavaan::parameterEstimates(
+      fit, se = FALSE, zstat = FALSE, pvalue = FALSE, ci = FALSE, standardized = TRUE
+    ))),
+    error = function(e) NULL
+  )
+  if (is.null(estimates) || !nrow(estimates)) return(NULL)
+  estimates$est.std <- estimates$std.all
+  grouped <- "group" %in% names(estimates)
+  labels <- as.character(lavaan::lavInspect(fit, "group.label"))
+  latent <- lavaan::lavNames(fit, "lv")
+  observed <- lavaan::lavNames(fit, "ov")
+  dplyr::bind_rows(lapply(if (grouped) sort(unique(estimates$group)) else 1L, function(g) {
+    rows <- if (grouped) estimates[estimates$group == g, , drop = FALSE] else estimates
+    found <- nomo_cfa_heywood(rows, rows, latent_names = latent, observed_names = observed)
+    found$level <- rep(level, nrow(found))
+    found$group <- rep(if (grouped) labels[[g]] else NA_character_, nrow(found))
+    found
+  }))
 }
 
 
@@ -1565,6 +1685,15 @@ nomo_invariance_engine_args <- function(syntax_base,
 #' `n_used` gives the cases the models used, and the decision log flags any
 #' left out for review.
 #'
+#' Every level is compared with the configural model, so its fit is checked
+#' against the review references in `guidance$fit_reference`, as [nomo_cfa()]
+#' checks a model: CFI or TLI below its reference, or RMSEA or SRMR above it,
+#' in the versions the fit table shows, is flagged for review. The changes in
+#' fit then compare models that may all be misspecified, so inspect the
+#' configural model first. At every level, the improper-solution checks of
+#' [nomo_cfa()], such as a negative variance or a standardized loading beyond
+#' 1, are made in each group, and each signal found is a concern.
+#'
 #' @param model A researcher-specified lavaan measurement-model syntax string or
 #'   an object created by `nomo_model()`.
 #' @param data A non-empty data frame.
@@ -1622,7 +1751,10 @@ nomo_invariance_engine_args <- function(syntax_base,
 #'   would not constrain what their names say.
 #' @param parameterization Lavaan categorical parameterization. `"theta"` is
 #'   the default for ordered indicators.
-#' @param guidance Guidance settings from `nomo_defaults()`.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. Its `fit_reference` is applied
+#'   to the configural model (see Details).
 #'
 #' @return A `nomo_invariance` object. The fields to read are:
 #'
@@ -1790,6 +1922,7 @@ nomo_invariance <- function(model,
     stop("Measurement invariance requires at least two observed groups.", call. = FALSE)
   }
 
+  guidance <- nomo_guidance_complete(guidance)
   prepared <- nomo_invariance_prepare(
     data = data,
     ordered = ordered,
@@ -1896,7 +2029,11 @@ nomo_invariance <- function(model,
     partial_declared = prepared$partial_declared,
     cases = cases,
     engine_warnings = engine_warnings,
-    comparison_warnings = comparison_warnings
+    comparison_warnings = comparison_warnings,
+    configural_flags = nomo_invariance_configural_flags(
+      fit_evidence, fit_measures, run$fit_variants, guidance$fit_reference
+    ),
+    improper = run$improper
   )
 
   means <- nomo_invariance_latent_means(

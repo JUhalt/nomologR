@@ -65,13 +65,17 @@
 #'   `c(item1 = "ordinal", item2 = "ordinal")`.
 #' @param missing Missing-data handling for correlation estimation. `"pairwise"`
 #'   uses pairwise-complete observations; `"complete"` restricts the analysis to
-#'   cases complete on all selected items.
+#'   cases complete on all selected items. EKC, NEST, Hull, comparison data, and
+#'   Bartlett's test need one sample size for the whole matrix, so when any
+#'   value is missing, `"pairwise"` skips them; the skip reason gives the number
+#'   of complete cases that `missing = "complete"` would evaluate them on.
 #' @param criterion_set Retention-criterion bundle. `"minimal"` uses parallel
 #'   analysis plus original MAP; `"core"` (default) adds revised MAP and EKC;
 #'   `"extended"` adds NEST and Hull where supported; `"all"` additionally
 #'   requests comparison data and the legacy Kaiser-Guttman rule. Criteria whose
 #'   assumptions are not compatible with the current data are explicitly marked
-#'   as skipped rather than silently substituted.
+#'   as skipped rather than silently substituted. When any value is missing,
+#'   EKC, NEST, Hull, and comparison data run only under `missing = "complete"`.
 #' @param parallel_rule Parallel-analysis decision rule: `"percentile"`
 #'   (default), `"mean"`, or `"crawford"`. A factor is retained while its
 #'   observed eigenvalue exceeds the null reference. `"percentile"` compares
@@ -108,6 +112,8 @@
 #'   correlation matrix blocks factor-retention analysis. If `TRUE`, smoothing
 #'   is explicit, recorded, and performed with [psych::cor.smooth()].
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return An object of class `nomo_factors`. The fields to read are:
 #'
@@ -243,6 +249,7 @@ nomo_factors <- function(data,
     )
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   correlation <- nomo_match_arg(correlation)
   missing <- nomo_match_arg(missing)
@@ -460,7 +467,8 @@ nomo_factors <- function(data,
   bartlett <- nomo_factors_bartlett(
     corr = corr,
     n = nrow(analysis_data),
-    available = missing == "complete" || !any_missing
+    available = missing == "complete" || !any_missing,
+    hint = nomo_factors_complete_hint(analysis_data)
   )
 
   if (is.null(max_factors)) {
@@ -1327,7 +1335,7 @@ nomo_factors_kmo <- function(corr, items) {
 }
 
 
-nomo_factors_bartlett <- function(corr, n, available) {
+nomo_factors_bartlett <- function(corr, n, available, hint = NULL) {
   if (!available) {
     return(
       list(
@@ -1338,7 +1346,8 @@ nomo_factors_bartlett <- function(corr, n, available) {
         n = NA_integer_,
         reason = paste(
           "Bartlett's test was not computed because pairwise missing-data",
-          "handling does not provide one common sample size for the full matrix."
+          "handling does not provide one common sample size for the full matrix.",
+          hint
         )
       )
     )

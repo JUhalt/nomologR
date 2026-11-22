@@ -35,6 +35,8 @@
 #'   `$top_modification_indices` view. The full table remains available in
 #'   `$modification_indices`.
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_cfa` object. The fields to read are:
 #'
@@ -235,6 +237,7 @@ nomo_cfa <- function(model,
     stop("`mi_top` must be a non-negative integer.", call. = FALSE)
   }
   mi_top <- as.integer(mi_top)
+  guidance <- nomo_guidance_complete(guidance)
   nomo_cfa_validate_guidance(guidance)
 
   # Only the model's indicators count as ordered (#145). Declared names outside

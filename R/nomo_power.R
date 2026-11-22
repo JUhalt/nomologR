@@ -25,8 +25,15 @@
 #' tests of close and not-close fit a null above 0.
 #'
 #' Power depends on the degrees of freedom: a model with few of them needs a
-#' large sample to test its fit. This is power for the model's overall fit test,
-#' not for any one parameter; [nomo_power_simulate()] gives that.
+#' large sample to test its fit. The converse holds too: a model with many of
+#' them reaches the target power at a sample size that can be too small to
+#' estimate its parameters stably. A 25-item, five-factor model has 265 df and
+#' 60 free parameters, and the test of close fit reaches power .80 at N = 71.
+#' When `model` is given and the smallest N gives fewer than 5 cases for each
+#' free parameter, `print()` flags it for review. That ratio is nomologR's own
+#' review reference, not a rule from the literature. This is power for the
+#' model's overall fit test, not for any one parameter; [nomo_power_simulate()]
+#' gives that, and the sample size the parameters need.
 #'
 #' The calculation is for a single-group model. A multi-group `lavaan` fit is
 #' refused, because lavaan's RMSEA for several groups carries a factor of the
@@ -48,12 +55,14 @@
 #'
 #' @return A `nomo_power` object. The fields to read are `test`, `df`,
 #'   `rmsea_null`, `rmsea_alt`, `alpha`, `target_power`, `power` (a table of
-#'   sample sizes and their power), and `n_required` (the smallest sample size
-#'   reaching `target_power`, or `NA` if none up to one million does).
+#'   sample sizes and their power), `n_required` (the smallest sample size
+#'   reaching `target_power`, or `NA` if none up to one million does), and
+#'   `n_parameters` (the model's free parameters, or `NA` when `df` is given).
 #'   [nomo_table()] returns the `"power"` table, its one `type`. `print()`
-#'   shows the test, its RMSEA values, and the power at each sample size;
-#'   `summary()` shows the same. `plot()` draws the power curve with the
-#'   target power and the smallest sample size that reaches it.
+#'   shows the test, its RMSEA values, the power at each sample size, and the
+#'   flag for a small N described in Details; `summary()` shows the same.
+#'   `plot()` draws the power curve with the target power and the smallest
+#'   sample size that reaches it.
 #'
 #'   Other fields record the kind of power analysis. They may change between
 #'   releases and are not part of the stable interface (see `?nomologR`).
@@ -178,7 +187,9 @@ nomo_power_rmsea <- function(model = NULL,
     alpha = alpha,
     target_power = power,
     power = tibble::tibble(n = sizes, power = vapply(sizes, power_at, numeric(1))),
-    n_required = n_required
+    n_required = n_required,
+    # The model's free parameters, when `model` is given (usefulness-06).
+    n_parameters = as.integer(c(attr(df, "parameters"), NA)[[1L]])
   )
   class(out) <- c("nomo_power", "list")
   out
@@ -210,10 +221,13 @@ nomo_power_check_probability <- function(x, name) {
 
 
 # A planned model's degrees of freedom, from lavaan itself: the model fitted to
-# an identity covariance matrix, which it reproduces easily.
+# an identity covariance matrix, which it reproduces easily. Its number of free
+# parameters is kept as the attribute "parameters", for the caution about a
+# small N (usefulness-06).
 nomo_power_model_df <- function(model) {
   if (inherits(model, "nomo_cfa")) {
-    return(model$fit_evidence$value[model$fit_evidence$metric == "df"][[1L]])
+    return(structure(model$fit_evidence$value[model$fit_evidence$metric == "df"][[1L]],
+                     parameters = lavaan::lavInspect(model$fit, "npar")))
   }
   if (inherits(model, "lavaan")) {
     # lavaan's RMSEA for several groups carries a factor of the square root of
@@ -234,7 +248,8 @@ nomo_power_model_df <- function(model) {
         call. = FALSE
       )
     }
-    return(unname(lavaan::fitMeasures(model, "df")))
+    return(structure(unname(lavaan::fitMeasures(model, "df")),
+                     parameters = lavaan::lavInspect(model, "npar")))
   }
   if (inherits(model, "nomo_model")) model <- as.character(model)
   if (!is.character(model) || length(model) != 1L || is.na(model) ||
@@ -248,7 +263,35 @@ nomo_power_model_df <- function(model) {
   identity <- diag(length(observed))
   dimnames(identity) <- list(observed, observed)
   fit <- suppressWarnings(lavaan::sem(model, sample.cov = identity, sample.nobs = 500))
-  unname(lavaan::fitMeasures(fit, "df"))
+  structure(unname(lavaan::fitMeasures(fit, "df")), parameters = lavaan::lavInspect(fit, "npar"))
+}
+
+
+# The caution about a small N (usefulness-06). A model with many degrees of
+# freedom reaches power for its fit test at a sample size that can be too small
+# to estimate its parameters, as a 25-item, five-factor model reaches power .80
+# for the test of close fit at N = 71, with 60 free parameters. Fewer than 5
+# cases per free parameter is nomologR's own review reference for saying so,
+# not a rule from the literature: the N the parameters need depends on the
+# model, which nomo_power_simulate() estimates.
+nomo_power_cases_reference <- 5
+
+
+nomo_power_small_n <- function(x) {
+  parameters <- x[["n_parameters"]]
+  if (!length(parameters) || !is.finite(parameters) || !is.finite(x$n_required)) return("")
+  per <- x$n_required / parameters
+  if (per >= nomo_power_cases_reference) return("")
+  sprintf(
+    paste(
+      "With %s df, the fit test reaches power %s at N = %d, which gives %s",
+      "cases for each of the model's %d free parameters, fewer than the review",
+      "reference of %d. Estimates at that N can be unstable or improper; use",
+      "nomo_power_simulate() for the N the parameters need."
+    ),
+    nomo_present_stat(x$df, "df"), nomo_present_stat(x$target_power, "level"), x$n_required,
+    nomo_present_stat(per, "estimate"), as.integer(parameters), nomo_power_cases_reference
+  )
 }
 
 
@@ -716,6 +759,8 @@ nomo_power_present <- function(x, detail = FALSE) {
         more = "nomo_table(x, \"power\")"
       )
     }
+    small_n <- nomo_power_small_n(x)
+    if (nzchar(small_n)) nomo_present_flagged(unit = "Smallest N", status = "review", text = small_n)
     nomo_power_key_note(c("RMSEA", "df", "N"))
     cat("\n")
     nomo_present_text(

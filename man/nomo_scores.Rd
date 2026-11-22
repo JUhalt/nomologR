@@ -20,9 +20,11 @@ higher-order factors.}
 \item{method}{Scoring method. \code{"sum"} and \code{"mean"} are unit weighted;
 \code{"regression"} and \code{"bartlett"} are model weighted.}
 
-\item{guidance}{A \code{nomo_guidance} object from \code{\link[=nomo_defaults]{nomo_defaults()}}. It is
-checked and recorded with the result; the references the notes apply are
-fixed values from the literature (see Details), not settings read from it.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. It is checked and recorded with
+the result; the references the notes apply are fixed values from the
+literature (see Details), not settings read from it.}
 }
 \value{
 An object of class \code{nomo_scores}. The fields to read are:

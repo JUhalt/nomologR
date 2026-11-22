@@ -21,7 +21,9 @@ Must be strictly between 0 and 1.}
 \code{rng_kind}, to make the split reproducible. The session's random-number
 state is restored afterwards.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_split} object. The fields to read are:

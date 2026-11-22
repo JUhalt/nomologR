@@ -38,12 +38,14 @@ for the other tests.}
 \value{
 A \code{nomo_power} object. The fields to read are \code{test}, \code{df},
 \code{rmsea_null}, \code{rmsea_alt}, \code{alpha}, \code{target_power}, \code{power} (a table of
-sample sizes and their power), and \code{n_required} (the smallest sample size
-reaching \code{target_power}, or \code{NA} if none up to one million does).
+sample sizes and their power), \code{n_required} (the smallest sample size
+reaching \code{target_power}, or \code{NA} if none up to one million does), and
+\code{n_parameters} (the model's free parameters, or \code{NA} when \code{df} is given).
 \code{\link[=nomo_table]{nomo_table()}} returns the \code{"power"} table, its one \code{type}. \code{print()}
-shows the test, its RMSEA values, and the power at each sample size;
-\code{summary()} shows the same. \code{plot()} draws the power curve with the
-target power and the smallest sample size that reaches it.
+shows the test, its RMSEA values, the power at each sample size, and the
+flag for a small N described in Details; \code{summary()} shows the same.
+\code{plot()} draws the power curve with the target power and the smallest
+sample size that reaches it.
 
 Other fields record the kind of power analysis. They may change between
 releases and are not part of the stable interface (see \code{?nomologR}).
@@ -73,8 +75,15 @@ contradicts it is refused: the test of exact fit has a null of 0, and the
 tests of close and not-close fit a null above 0.
 
 Power depends on the degrees of freedom: a model with few of them needs a
-large sample to test its fit. This is power for the model's overall fit test,
-not for any one parameter; \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} gives that.
+large sample to test its fit. The converse holds too: a model with many of
+them reaches the target power at a sample size that can be too small to
+estimate its parameters stably. A 25-item, five-factor model has 265 df and
+60 free parameters, and the test of close fit reaches power .80 at N = 71.
+When \code{model} is given and the smallest N gives fewer than 5 cases for each
+free parameter, \code{print()} flags it for review. That ratio is nomologR's own
+review reference, not a rule from the literature. This is power for the
+model's overall fit test, not for any one parameter; \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}
+gives that, and the sample size the parameters need.
 
 The calculation is for a single-group model. A multi-group \code{lavaan} fit is
 refused, because lavaan's RMSEA for several groups carries a factor of the

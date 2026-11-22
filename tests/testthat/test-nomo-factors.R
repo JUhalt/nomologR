@@ -2795,3 +2795,43 @@ test_that("a summary's abbreviations follow the criteria it requested", {
   expect_identical(names(key), c("MAP", "KMO", "EKC", "NEST", "CAF"))
   expect_match(key[["MAP"]], "TR4", fixed = TRUE)
 })
+
+
+test_that("a criterion skipped for pairwise Ns says how to run it (usefulness-14)", {
+  items <- c(paste0("a", 1:5), paste0("b", 1:5))
+  dat <- nomo_demo_continuous[, items]
+  n_complete <- sum(stats::complete.cases(dat))
+  out <- nomo_factors(dat, criterion_set = "extended", n_iter = 10, seed = 2026)
+  status <- out$criterion_status
+  hint <- sprintf(
+    "Rerun with `missing = \"complete\"` to evaluate it on the %d complete cases.", n_complete
+  )
+  for (id in c("ekc", "nest", "hull")) {
+    expect_true(endsWith(status$reason[status$criterion == id], hint), label = id)
+  }
+  expect_true(endsWith(out$bartlett$reason, hint))
+  local_reproducible_output(width = 80)
+  text <- gsub("[[:space:]]+", " ", paste(capture.output(print(summary(out))), collapse = " "))
+  expect_match(text, paste("Empirical Kaiser criterion: EKC needs one common sample size",
+                           "for the analyzed matrix; pairwise missing-data handling produced",
+                           "varying pairwise Ns.", hint), fixed = TRUE)
+  expect_match(text, paste("does not provide one common sample size for the full matrix.",
+                           hint), fixed = TRUE)
+
+  # Under `missing = "complete"` they run, on that many cases.
+  skip_on_cran()
+  complete <- nomo_factors(dat, missing = "complete", n_iter = 10, seed = 2026)
+  expect_identical(complete$n_cases, n_complete)
+  expect_identical(complete$criterion_status$status[complete$criterion_status$criterion == "ekc"],
+                   "available")
+  expect_true(complete$bartlett$available)
+  # With no case complete there is nothing to rerun on, and the reason says so.
+  expect_identical(
+    nomologR:::nomo_factors_complete_hint(data.frame(a = c(1, NA), b = c(NA, 2))),
+    "No case is complete on every item, so `missing = \"complete\"` cannot run it either."
+  )
+  expect_identical(
+    nomologR:::nomo_factors_complete_hint(data.frame(a = c(1, NA), b = c(3, 2))),
+    "Rerun with `missing = \"complete\"` to evaluate it on the 1 complete case."
+  )
+})

@@ -42,7 +42,9 @@ or label. Defaults to the first model.}
 reliability (\code{\link[=nomo_reliability]{nomo_reliability()}}) and convergent/discriminant
 (\code{\link[=nomo_validity]{nomo_validity()}}) evidence for each model.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_compare} object. The fields to read are:

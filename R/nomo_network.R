@@ -2486,7 +2486,9 @@ nomo_network_validate_data <- function(data, label) {
 #'   observed variables that `model` uses and whose values are reliabilities,
 #'   given as one number or as a [nomo_single_indicator()] record. See
 #'   **Single indicators**.
-#' @param guidance Guidance settings returned by `nomo_defaults()`.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @section Relationships estimated between observed variables:
 #' A hypothesis whose endpoints are latent variables is estimated with their
@@ -2737,6 +2739,7 @@ nomo_network <- function(model,
     stop("`guidance` must be a list returned by `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   if (is.null(ordered)) {
     ordered <- character()

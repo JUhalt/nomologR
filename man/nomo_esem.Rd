@@ -27,9 +27,11 @@ the items, and the target.}
 
 \item{estimator, missing}{Optional lavaan \code{estimator} and \code{missing} options.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}; its
-\code{efa_loading_reference} and \code{efa_crossloading_reference} are used, and
-they are checked before any model is fitted.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its \code{efa_loading_reference} and
+\code{efa_crossloading_reference} are used, and they are checked before any
+model is fitted.}
 }
 \value{
 A \code{nomo_esem} object. The fields to read are:

@@ -100,6 +100,22 @@ nomo_factors_criterion_metadata <- function(id) {
 }
 
 
+# The way out of a criterion or test that pairwise missing-data handling
+# leaves without one common sample size (usefulness-14): the complete cases
+# give one. Nearly every survey has some missing values, so without this the
+# default criterion set loses EKC with no word on how to run it.
+nomo_factors_complete_hint <- function(analysis_data) {
+  n <- sum(stats::complete.cases(analysis_data))
+  if (n == 0L) {
+    return("No case is complete on every item, so `missing = \"complete\"` cannot run it either.")
+  }
+  sprintf(
+    "Rerun with `missing = \"complete\"` to evaluate it on the %s complete %s.",
+    nomo_present_stat(n, "count"), nomo_present_noun(n, "case", "cases")
+  )
+}
+
+
 nomo_factors_build_criteria <- function(criterion_set,
                                         pa,
                                         map,
@@ -187,7 +203,8 @@ nomo_factors_build_criteria <- function(criterion_set,
           id,
           paste(
             "EKC needs one common sample size for the analyzed matrix;",
-            "pairwise missing-data handling produced varying pairwise Ns."
+            "pairwise missing-data handling produced varying pairwise Ns.",
+            nomo_factors_complete_hint(analysis_data)
           )
         )
         next
@@ -239,7 +256,8 @@ nomo_factors_build_criteria <- function(criterion_set,
         id,
         paste(
           "This criterion is skipped because the current analysis does not",
-          "have one complete common sample for all selected indicators."
+          "have one complete common sample for all selected indicators.",
+          nomo_factors_complete_hint(analysis_data)
         )
       )
       next

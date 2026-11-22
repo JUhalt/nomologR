@@ -2750,3 +2750,143 @@ test_that("the invariance display helpers cover their edge cases (#144)", {
     "Ordered identification: Wu.Estabrook.2016 | Parameterization: theta"
   ))
 })
+
+
+# The configural model's fit and improper solutions at each level (1.0.1) ------------
+
+# Data whose covariance matrix in each group is exactly `sigma`.
+inv_exact_data <- function(n, sigma, seed) {
+  withr::with_seed(seed, z <- matrix(stats::rnorm(n * ncol(sigma)), n))
+  z <- scale(z, scale = FALSE)
+  z <- z %*% solve(chol(stats::cov(z))) %*% chol(sigma)
+  colnames(z) <- colnames(sigma)
+  as.data.frame(z)
+}
+
+
+test_that("a configural model beyond the fit references is flagged for review (usefulness-05)", {
+  skip_on_cran()
+  hs <- nomo_invariance(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939, group = "school",
+    levels = c("configural", "metric"), localize = FALSE
+  )
+  log <- hs$decision_log
+  row <- log[log$metric == "configural_fit", , drop = FALSE]
+  expect_identical(nrow(row), 1L)
+  expect_identical(row$object, "configural")
+  expect_identical(row$severity, "review")
+  expect_identical(row$value, 3)
+  expect_identical(row$observation, paste(
+    "The configural model's fit is beyond the review references: CFI .923 is",
+    "below .950, TLI 0.885 is below 0.950, and RMSEA 0.097 is above 0.060. The",
+    "changes in fit compare models that may all be misspecified; inspect the",
+    "configural model first."
+  ))
+  expect_match(row$recommendation, "Fit the model in each group with nomo_cfa()", fixed = TRUE)
+
+  local_reproducible_output(width = 80)
+  printed <- paste(capture.output(print(hs)), collapse = "\n")
+  expect_match(printed, "configural (Review): The configural model's fit is beyond the review",
+               fixed = TRUE)
+  summarized <- paste(capture.output(print(summary(hs))), collapse = " ")
+  expect_match(gsub("[[:space:]]+", " ", summarized), "Fit the model in each group with nomo_cfa()",
+               fixed = TRUE)
+
+  # The references are the guidance's: a looser one names only what is beyond it.
+  loose <- nomo_invariance(
+    "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6\nspeed =~ x7 + x8 + x9",
+    data = lavaan::HolzingerSwineford1939, group = "school", levels = "configural",
+    localize = FALSE,
+    guidance = list(fit_reference = list(cfi = 0.90, tli = 0.85))
+  )
+  row <- loose$decision_log[loose$decision_log$metric == "configural_fit", , drop = FALSE]
+  expect_identical(row$value, 1)
+  expect_match(row$observation, "beyond the review reference: RMSEA 0.097 is above 0.060.",
+               fixed = TRUE)
+})
+
+
+test_that("a configural model within the references, or not estimated, is not flagged", {
+  demo <- nomo_invariance("Agency =~ ag1 + ag2 + ag3 + ag4", data = nomo_demo_network,
+                          group = "group", localize = FALSE)
+  expect_false(any(demo$decision_log$metric %in% "configural_fit"))
+  expect_false(any(demo$decision_log$severity %in% c("review", "concern")))
+
+  skip_on_cran()
+  dat <- nomo_demo_continuous
+  dat$half <- rep(c("first", "second"), length.out = nrow(dat))
+  halves <- nomo_invariance("A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5",
+                            data = dat, group = "half", levels = c("configural", "metric"),
+                            localize = FALSE)
+  expect_false(any(halves$decision_log$metric %in% "configural_fit"))
+  expect_false(any(halves$decision_log$severity %in% "concern"))
+
+  failed <- tibble::tibble(level = "configural", status = "fit_error", cfi = NA_real_,
+                           rmsea = NA_real_, srmr = NA_real_)
+  expect_identical(
+    nomologR:::nomo_invariance_configural_flags(failed, list(), c(cfi = "cfi"),
+                                               nomo_defaults()$fit_reference),
+    character()
+  )
+})
+
+
+test_that("an improper solution at any level is a concern, named by group (usefulness-03)", {
+  skip_on_cran()
+  items <- paste0("x", 1:4)
+  proper <- matrix(.5, 4, 4, dimnames = list(items, items))
+  diag(proper) <- 1
+  # One factor fitted to these correlations needs a standardized loading of
+  # x1 above 1, so its residual variance is negative.
+  heywood <- proper
+  heywood[1, 2:3] <- heywood[2:3, 1] <- .75
+  heywood[1, 4] <- heywood[4, 1] <- .6
+  heywood[2, 3] <- heywood[3, 2] <- .45
+  heywood[2:3, 4] <- heywood[4, 2:3] <- .4
+  dat <- rbind(cbind(inv_exact_data(150, proper, 1), g = "A"),
+               cbind(inv_exact_data(150, heywood, 2), g = "B"))
+  inv <- nomo_invariance("F =~ x1 + x2 + x3 + x4", data = dat, group = "g",
+                         levels = c("configural", "metric"), localize = FALSE)
+  log <- inv$decision_log
+  concern <- log[log$severity == "concern", , drop = FALSE]
+  expect_setequal(concern$metric,
+                  c("negative_observed_residual_variance", "standardized_loading_beyond_one"))
+  expect_setequal(concern$object, c("configural", "metric"))
+  residual <- concern[concern$object == "configural" &
+                        concern$metric == "negative_observed_residual_variance", ]
+  expect_lt(residual$value, 0)
+  expect_match(residual$observation,
+               "In the configural model, the value for x1 in group B is -0.18.", fixed = TRUE)
+  loading <- concern[concern$object == "configural" &
+                       concern$metric == "standardized_loading_beyond_one", ]
+  expect_match(loading$observation, "the value for F =~ x1 in group B is 1.09.", fixed = TRUE)
+  # The configural model fits perfectly, so only the improper solution is flagged.
+  expect_false(any(log$metric %in% "configural_fit"))
+
+  local_reproducible_output(width = 80)
+  printed <- capture.output(print(inv))
+  expect_true(any(grepl("configural (Concern): Negative observed residual variance", printed,
+                        fixed = TRUE)))
+
+  # The group with no improper signal gives no row; nor does a fit that
+  # cannot be read.
+  expect_false(any(grepl("group A", concern$observation, fixed = TRUE)))
+  expect_null(nomologR:::nomo_invariance_improper(NULL, "configural"))
+})
+
+
+test_that("an improper solution across occasions names no group", {
+  found <- tibble::tibble(
+    object = "w1_t2", issue = "negative_observed_residual_variance", value = -0.12,
+    severity = "concern", explanation = "Negative observed residual variance is an improper-solution signal.",
+    level = "metric", group = NA_character_
+  )
+  log <- nomologR:::nomo_invariance_improper_log(nomologR:::nomo_log_new(), found)
+  expect_identical(log$severity, "concern")
+  expect_identical(log$object, "metric")
+  expect_identical(log$observation, paste(
+    "Negative observed residual variance is an improper-solution signal. In the",
+    "metric model, the value for w1_t2 is -0.12."
+  ))
+})

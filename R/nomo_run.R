@@ -22,6 +22,7 @@ nomo_run_fresh <- function(data,
     )
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   scales <- nomo_run_validate_scales(scales, roles)
   settings <- nomo_run_validate_settings(settings, scales, roles)
@@ -315,7 +316,9 @@ nomo_run_resume <- function(resume,
 #'   them.
 #' @param mode Presentation mode: `"teaching"` or `"research"`. Mode changes
 #'   presentation, not statistical behavior.
-#' @param guidance Guidance settings from [nomo_defaults()]. `auto_delete` and
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. `auto_delete` and
 #'   `auto_respecify` cannot be `TRUE`, since nomologR never deletes an item or
 #'   respecifies a model.
 #' @param decisions Named list of explicit researcher decisions. Decisions may

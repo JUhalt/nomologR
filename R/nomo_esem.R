@@ -49,9 +49,11 @@
 #' @param rotation `"target"` (default) or `"geomin"`.
 #' @param ordered Optional character vector of ordered indicators.
 #' @param estimator,missing Optional lavaan `estimator` and `missing` options.
-#' @param guidance Guidance settings from [nomo_defaults()]; its
-#'   `efa_loading_reference` and `efa_crossloading_reference` are used, and
-#'   they are checked before any model is fitted.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. Its `efa_loading_reference` and
+#'   `efa_crossloading_reference` are used, and they are checked before any
+#'   model is fitted.
 #'
 #' @return A `nomo_esem` object. The fields to read are:
 #'
@@ -160,6 +162,7 @@ nomo_esem <- function(model,
   nomo_check_model_variables(model, data)
   # Checked before fitting, so a bad setting is named at once rather than
   # failing inside the decision log after both models are fitted (#145).
+  guidance <- nomo_guidance_complete(guidance)
   references <- c(
     cross = nomo_guidance_value(guidance, "efa_crossloading_reference"),
     main = nomo_guidance_value(guidance, "efa_loading_reference")

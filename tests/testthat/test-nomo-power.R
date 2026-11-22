@@ -416,3 +416,48 @@ test_that("plot() draws a simulation's power by sample size for each focus param
                                  analysis = "A =~ zz1 + zz2 + zz3")
   expect_error(plot(failing), "No focus parameter has an estimated power to plot.", fixed = TRUE)
 })
+
+
+test_that("a smallest N that is small for the model's parameters is flagged (usefulness-06)", {
+  # A 25-item, five-factor model: the test of close fit reaches power .80 at
+  # N = 71, 1.18 cases for each of its 60 free parameters.
+  scales <- stats::setNames(lapply(LETTERS[1:5], function(f) paste0(f, 1:5)), LETTERS[1:5])
+  big <- nomo_power_rmsea(nomo_model(scales))
+  expect_identical(big$df, 265L)
+  expect_identical(big$n_required, 71L)
+  expect_identical(big$n_parameters, 60L)
+  local_reproducible_output(width = 80)
+  printed <- capture.output(print(big))
+  text <- gsub("[[:space:]]+", " ", paste(printed, collapse = " "))
+  expect_match(text, paste(
+    "Flagged - Smallest N (Review): With 265 df, the fit test reaches power .80 at",
+    "N = 71, which gives 1.18 cases for each of the model's 60 free parameters,",
+    "fewer than the review reference of 5. Estimates at that N can be unstable or",
+    "improper; use nomo_power_simulate() for the N the parameters need."
+  ), fixed = TRUE)
+  expect_true(all(nchar(printed) <= 80))
+  expect_identical(capture.output(print(summary(big)))[-1L], printed[-1L])
+
+  # A two-factor, eight-item model needs N = 453, 27 cases per parameter.
+  small <- nomo_power_rmsea(nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4))))
+  expect_identical(small$n_parameters, 17L)
+  expect_false(any(grepl("Flagged", capture.output(print(small)), fixed = TRUE)))
+  # With `df` alone the parameters are unknown, so nothing is flagged.
+  by_df <- nomo_power_rmsea(df = 265)
+  expect_identical(by_df$n_parameters, NA_integer_)
+  expect_identical(by_df$n_required, 71L)
+  expect_false(any(grepl("Flagged", capture.output(print(by_df)), fixed = TRUE)))
+  # Nor when no N up to a million reaches the target.
+  never <- nomo_power_rmsea("A =~ a1 + a2 + a3 + a4", rmsea_alt = .05001)
+  expect_identical(nomologR:::nomo_power_small_n(never), "")
+  # A result saved before the field existed prints as before.
+  old <- big
+  old$n_parameters <- NULL
+  expect_identical(nomologR:::nomo_power_small_n(old), "")
+
+  skip_on_cran()
+  cfa <- nomo_cfa("Agency =~ ag1 + ag2 + ag3 + ag4", nomo_demo_network,
+                  modification_indices = FALSE)
+  expect_identical(nomo_power_rmsea(cfa)$n_parameters, 8L)
+  expect_identical(nomo_power_rmsea(cfa$fit)$n_parameters, 8L)
+})
