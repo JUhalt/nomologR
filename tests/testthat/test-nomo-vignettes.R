@@ -105,6 +105,18 @@ test_that("the articles report their sources as the sources say (#145)", {
   hierarchical <- vignette_prose("hierarchical-models.Rmd")
   # lit-16: H is the squared determinacy for a unidimensional construct.
   expect_match(hierarchical, "H equals the squared determinacy", fixed = TRUE)
+  # lit-15: Gorsuch (1983, p. 260) gives the .80; the .90 is Grice's (2001)
+  # and the .70 Rodriguez et al.'s (2016), each credited to the work that
+  # states it.
+  expect_match(hierarchical, "Rodriguez et al. (2016) give above .70 as a reference", fixed = TRUE)
+  for (name in c("hierarchical-models.Rmd", "scoring.Rmd")) {
+    prose <- vignette_prose(name)
+    expect_match(prose, "Gorsuch (1983, p. 260) judged factor score estimates", fixed = TRUE,
+                 info = name)
+    expect_match(prose, "Grice (2001) gives above .90", fixed = TRUE, info = name)
+    expect_match(prose, "gives only the .80 (p. 260)", fixed = TRUE, info = name)
+    expect_false(grepl("as cited in", prose, fixed = TRUE), info = name)
+  }
 
   invariance <- vignette_prose("measurement-invariance.Rmd")
   expect_match(invariance, "CFI change, RMSEA change, SRMR change", fixed = TRUE)

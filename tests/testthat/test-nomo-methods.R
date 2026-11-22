@@ -988,6 +988,22 @@ test_that("registry references are complete (#145, lit-9, lit-11)", {
 })
 
 
+test_that("factor-score references are credited to the works that state them (#145, lit-15)", {
+  registry <- nomologR:::nomo_methods_registry()
+  text <- function(id) registry$assumptions[registry$id == id]
+  cites <- function(id) registry$citations[[match(id, registry$id)]]
+  for (id in c("factor_determinacy", "factor_score_validity")) {
+    expect_match(text(id), "Gorsuch (1983, p. 260) judged factor score estimates", fixed = TRUE,
+                 info = id)
+    expect_match(text(id), "Grice (2001) gives above .90", fixed = TRUE, info = id)
+    expect_false(grepl("as cited in", text(id), fixed = TRUE), info = id)
+    expect_true(all(c("gorsuch_1983", "grice_2001") %in% cites(id)), info = id)
+  }
+  expect_match(text("factor_determinacy"), "Rodriguez et al. (2016) give above .70", fixed = TRUE)
+  expect_true("rodriguez_2016" %in% cites("factor_determinacy"))
+})
+
+
 test_that("each function's help cites what the registry cites for its methods (#145, lit-14)", {
   reg <- nomo_methods(references = TRUE)
   topics <- regmatches(reg$implemented_by,

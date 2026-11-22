@@ -112,12 +112,15 @@ treat the scores as observed are not corrected by this, and the result does
 not extend to nonlinear models. \code{vignette("scoring", package = "nomologR")}
 works through the design.
 
-\strong{Thresholds are context.} Gorsuch (1983, p. 260, as cited in Grice, 2001)
-recommended that validity reach at least .80, and above .90 for scores
-serving as substitutes for the factors themselves. That recommendation is
-reported where a value falls below it and is never applied as a rule. These
-references, and the .05 for a discrepancy between correlations, are fixed
-values from the literature; they are not read from \code{guidance}.
+\strong{Thresholds are context.} Gorsuch (1983, p. 260) judged factor score
+estimates whose validity is about .80 adequate for most scientific purposes,
+and Grice (2001) gives above .90 where the scores are to serve as
+substitutes for the factors themselves. Grice (2001) attributes the .90 to
+Gorsuch (1983), but Gorsuch's text gives only the .80 (p. 260), so each value
+is credited to the work that states it. Both are reported where a value falls
+below them and are never applied as rules. These references, and the .05
+for a discrepancy between correlations, are fixed values from the
+literature; they are not read from \code{guidance}.
 
 The supplied data is never modified, and scores are computed only for the
 cases the model used. \code{rows} records which rows of the data those are, so
@@ -129,7 +132,7 @@ counts. Regression and Bartlett scores use the items a case has.
 \code{print()} shows the score properties with a key to their columns, each
 flagged note's first sentence, and the parallel-model test when it is not
 flagged; \code{summary()} adds the loading spread and every note in full.
-\code{plot()} draws each score's validity against Gorsuch's references.
+\code{plot()} draws each score's validity against the .80 and .90 references.
 }
 \examples{
 model <- '

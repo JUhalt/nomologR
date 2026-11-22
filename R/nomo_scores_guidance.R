@@ -3,9 +3,9 @@
 # Each note's first sentence states what was found, so that print() can show
 # that sentence and summary() the whole note. The references the notes apply
 # are fixed values from the literature, not settings read from `guidance`:
-# the .90 for validity that Gorsuch (1983, p. 260, as cited in Grice, 2001)
-# recommended, and .05 for a discrepancy between correlations, for
-# correlational accuracy and for univocality alike.
+# the .90 for validity that Grice (2001) gives for scores that are to serve as
+# substitutes for the factors, and .05 for a discrepancy between correlations,
+# for correlational accuracy and for univocality alike.
 
 # The size of a discrepancy between correlations that a note raises, for
 # correlational accuracy and for univocality.
@@ -101,10 +101,11 @@ nomo_scores_notes <- function(input, method, diagnostics, unit_weighting,
   if (length(low_validity)) {
     notes <- add(notes, "validity", "review", paste0(
       "Validity is below .90 for ", nomo_present_or(low_validity, "and"),
-      ". Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended at least ",
-      ".80, and above .90 if the scores are to serve as adequate substitutes ",
-      "for the factors themselves. Reported as his recommendation, not applied ",
-      "as a rule."
+      ". Gorsuch (1983, p. 260) judged factor score estimates that correlate ",
+      "about .80 with their factors adequate for most scientific purposes, and ",
+      "Grice (2001) gives above .90 where the scores are to serve as ",
+      "substitutes for the factors themselves. Both are reported as context, ",
+      "not applied as rules."
     ))
   }
 
@@ -353,12 +354,15 @@ nomo_scores_ordered_note <- function(method, k) {
 #' not extend to nonlinear models. `vignette("scoring", package = "nomologR")`
 #' works through the design.
 #'
-#' **Thresholds are context.** Gorsuch (1983, p. 260, as cited in Grice, 2001)
-#' recommended that validity reach at least .80, and above .90 for scores
-#' serving as substitutes for the factors themselves. That recommendation is
-#' reported where a value falls below it and is never applied as a rule. These
-#' references, and the .05 for a discrepancy between correlations, are fixed
-#' values from the literature; they are not read from `guidance`.
+#' **Thresholds are context.** Gorsuch (1983, p. 260) judged factor score
+#' estimates whose validity is about .80 adequate for most scientific purposes,
+#' and Grice (2001) gives above .90 where the scores are to serve as
+#' substitutes for the factors themselves. Grice (2001) attributes the .90 to
+#' Gorsuch (1983), but Gorsuch's text gives only the .80 (p. 260), so each value
+#' is credited to the work that states it. Both are reported where a value falls
+#' below them and are never applied as rules. These references, and the .05
+#' for a discrepancy between correlations, are fixed values from the
+#' literature; they are not read from `guidance`.
 #'
 #' The supplied data is never modified, and scores are computed only for the
 #' cases the model used. `rows` records which rows of the data those are, so
@@ -370,7 +374,7 @@ nomo_scores_ordered_note <- function(method, k) {
 #' `print()` shows the score properties with a key to their columns, each
 #' flagged note's first sentence, and the parallel-model test when it is not
 #' flagged; `summary()` adds the loading spread and every note in full.
-#' `plot()` draws each score's validity against Gorsuch's references.
+#' `plot()` draws each score's validity against the .80 and .90 references.
 #'
 #' @param fit A `nomo_cfa` object or fitted `lavaan` measurement model.
 #'   Single-group and single-level, with every factor measured by observed

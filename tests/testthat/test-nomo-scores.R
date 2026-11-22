@@ -1082,7 +1082,7 @@ test_that("a sentence's end is found without breaking a citation's page (#145)",
 })
 
 
-test_that("plot() draws each score's validity against Gorsuch's references (#145)", {
+test_that("plot() draws each score's validity against the .80 and .90 references (#145)", {
   out <- nomo_scores(scores_fit(), method = "sum")
   p <- plot(out)
   expect_s3_class(p, "ggplot")
@@ -1090,8 +1090,20 @@ test_that("plot() draws each score's validity against Gorsuch's references (#145
   expect_identical(as.character(p$data$status), c("review", "review"))
   built <- ggplot2::ggplot_build(p)
   expect_equal(sort(built$data[[1L]]$xintercept), c(.80, .90))
-  expect_match(flat_text(p$labels$caption),
-               "as Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended", fixed = TRUE)
+  # lit-15: each reference is credited to the work that states it.
+  caption <- flat_text(p$labels$caption)
+  expect_match(caption, ".80, which Gorsuch (1983, p. 260) judged adequate", fixed = TRUE)
+  expect_match(caption, "stand in for the factors (Grice, 2001)", fixed = TRUE)
+  expect_false(grepl("as cited in", caption, fixed = TRUE))
+  note <- out$notes$note[out$notes$topic == "validity"]
+  expect_match(note, "Gorsuch (1983, p. 260) judged factor score estimates", fixed = TRUE)
+  expect_match(note, "Grice (2001) gives above .90 where the scores", fixed = TRUE)
+  expect_false(grepl("as cited in", note, fixed = TRUE))
+  # The help says why the .90 is Grice's although Grice attributes it to Gorsuch.
+  details <- nomo_test_rd_text("nomo_scores", "\\details")
+  expect_match(details, "Grice (2001) attributes the .90 to Gorsuch (1983)", fixed = TRUE)
+  expect_match(details, "gives only the .80 (p. 260)", fixed = TRUE)
+  expect_false(grepl("as cited in", details, fixed = TRUE))
   expect_identical(p$labels$title, "Validity of the scores (Grice, 2001)")
   expect_error(plot(out, type = "scores"), "`type` must be one of", fixed = TRUE)
   skip_on_cran()

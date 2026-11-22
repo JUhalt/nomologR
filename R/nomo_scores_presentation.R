@@ -43,8 +43,8 @@ nomo_scores_scored <- function(scores, factors) {
 
 
 # Grice's (2001) three criteria, as one table for print() and summary(). A
-# validity just below Gorsuch's .90, or a discrepancy just short of .05, shows
-# the decimals that tell it from the reference.
+# validity just below the .90 reference, or a discrepancy just short of .05,
+# shows the decimals that tell it from the reference.
 nomo_scores_present_properties <- function(diagnostics, scored, n_cases) {
   nomo_present_section("Score properties (Grice, 2001)")
   shown <- diagnostics
@@ -289,9 +289,9 @@ nomo_table.nomo_scores <- function(x,
 }
 
 
-# Each score's validity against Gorsuch's (1983) recommendations, which are
-# drawn as references and never applied as rules. A validity below .90 is
-# marked for review, as its note is.
+# Each score's validity against the .80 of Gorsuch (1983) and the .90 of Grice
+# (2001), which are drawn as references and never applied as rules. A validity
+# below .90 is marked for review, as its note is.
 #' @export
 plot.nomo_scores <- function(x, type = c("validity"), ...) {
   type <- nomo_match_arg(type)
@@ -313,9 +313,9 @@ plot.nomo_scores <- function(x, type = c("validity"), ...) {
       ),
       x = "Validity", y = NULL,
       caption = paste(
-        "Dashed lines: .80, and .90 for scores that stand in for the factors,",
-        "as Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended.",
-        "Reported as his recommendations, not applied as rules."
+        "Dashed lines: .80, which Gorsuch (1983, p. 260) judged adequate for",
+        "most scientific purposes, and .90 for scores that stand in for the",
+        "factors (Grice, 2001). Reported as context, not applied as rules."
       )
     ) +
     ggplot2::theme_minimal()

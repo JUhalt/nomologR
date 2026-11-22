@@ -82,11 +82,14 @@ nomo_table(summed, "diagnostics")
 ```
 
 `validity` is the correlation between a score and the factor it estimates.
-Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended at least .80, and
-above .90 where scores are used as substitutes for the factors themselves. For
-`method = "regression"` this quantity is the factor determinacy coefficient
-that [`nomo_hierarchical()`](hierarchical-models.html) reports, because that
-method maximizes it.
+Gorsuch (1983, p. 260) judged factor score estimates that correlate about .80
+with their factors adequate for most scientific purposes, and Grice (2001)
+gives above .90 where scores are used as substitutes for the factors
+themselves. Grice (2001) attributes the .90 to Gorsuch (1983), but Gorsuch's
+text gives only the .80 (p. 260), so each value is credited to the work that
+states it. For `method = "regression"` this quantity is the factor determinacy
+coefficient that [`nomo_hierarchical()`](hierarchical-models.html) reports,
+because that method maximizes it.
 
 `univocality` is a score's largest correlation with a factor it does *not*
 represent. When the factors correlate, a score reaches the others through its
@@ -223,9 +226,10 @@ The data you supply is never modified, and scores are returned only for the
 cases the model actually used, so a case dropped from the fit does not acquire
 a score.
 
-No threshold here is applied as a rule. Gorsuch's recommendations appear where
-a value falls below them, labeled as his, in the same way fixed fit-index
-cutoffs are treated elsewhere in the package.
+No threshold here is applied as a rule. The .80 of Gorsuch (1983) and the .90
+of Grice (2001) appear where a value falls below them, each credited to its
+source, in the same way fixed fit-index cutoffs are treated elsewhere in the
+package.
 
 ## References
 
