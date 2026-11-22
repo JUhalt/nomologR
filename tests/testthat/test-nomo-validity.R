@@ -426,9 +426,6 @@ test_that("single-factor AVE retains the CFA construct name", {
 
 test_that("closeout: validity AVE and HTMT engine failure paths are retained as evidence", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   cfa <- make_m9_report_run()$results$cfa
 
@@ -456,9 +453,6 @@ test_that("closeout: validity AVE and HTMT engine failure paths are retained as 
 
 test_that("closeout: validity HTMT failures and inadmissible values are explicit", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   dat <- lavaan::HolzingerSwineford1939
   fit <- lavaan::cfa(
@@ -520,9 +514,6 @@ test_that("closeout: validity grouped Fornell-Larcker and post-check concern pat
     fixed = TRUE
   )
 
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
   base_cfa <- make_m9_report_run()$results$cfa
   original_measurement_fit <- nomologR:::nomo_measurement_fit
   testthat::local_mocked_bindings(
@@ -542,9 +533,6 @@ test_that("closeout: validity grouped Fornell-Larcker and post-check concern pat
 
 
 test_that("closeout B: validity handles an empty standardized-loading evidence table", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   cfa <- make_m9_report_run()$results$cfa
 
@@ -1007,9 +995,6 @@ test_that("a flagged loading's log row states it beside its reference (#144, #14
           "inspect item content, precision, and model specification.")
   )
 
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
   original <- nomologR:::nomo_validity_standardized_loadings
   testthat::local_mocked_bindings(
     nomo_validity_standardized_loadings = function(...) {

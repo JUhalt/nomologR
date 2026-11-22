@@ -1327,9 +1327,6 @@ test_that("closeout: measurement request handles components without decision log
 
 
 test_that("closeout: run decision handlers block cleanly when component calls fail", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   x <- make_m9_minimal_run()
 
@@ -1343,9 +1340,6 @@ test_that("closeout: run decision handlers block cleanly when component calls fa
 
 
 test_that("closeout: CFA workflow decision paths retain failed stages", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   base <- make_m9_minimal_run()
   base$next_stage <- "cfa"
@@ -1385,9 +1379,6 @@ test_that("closeout: CFA workflow decision paths retain failed stages", {
 
 
 test_that("closeout: reliability and validity failures block their own workflow stages", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   base <- make_m9_minimal_run()
   base$next_stage <- "cfa"
@@ -1436,9 +1427,6 @@ test_that("closeout: reliability and validity failures block their own workflow 
 
 
 test_that("closeout: downstream run helpers return blocked invariance and network states", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   x <- make_m9_minimal_run()
   x$decisions$cfa_model <- list(value = "S =~ i1 + i2")
@@ -1526,9 +1514,6 @@ test_that("closeout B: factor decision requests describe fallback and unavailabl
 
 
 test_that("closeout B: downstream workflow stops immediately at blocked invariance or network branches", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   x <- make_m9_minimal_run()
 
@@ -1569,9 +1554,6 @@ test_that("closeout B: run recipe identifies split-sample network roles", {
 
 
 test_that("closeout B: fresh workflows block transparently when initial screening fails", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     nomo_screen = function(...) stop("synthetic screening failure"),

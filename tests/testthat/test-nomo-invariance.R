@@ -1408,9 +1408,6 @@ test_that("closeout: invariance sequence, level, partial, fit-row, and LRT error
 
 test_that("closeout: invariance score-test handles engine errors, warnings, and missing columns", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_full_report_run()$results$invariance$fits$metric
 
@@ -1525,9 +1522,6 @@ test_that("closeout: invariance public validation covers model, ordered, identif
 
 test_that("closeout: invariance pretty-constraint covers label fallbacks and unmatched labels", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_full_report_run()$results$invariance$fits$metric
 
@@ -1584,9 +1578,6 @@ test_that("closeout: invariance pretty-constraint covers label fallbacks and unm
 
 test_that("closeout B: invariance LRT captures warnings and missing finite comparison values", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     lavTestLRT = function(...) {
@@ -1615,9 +1606,6 @@ test_that("closeout B: invariance LRT captures warnings and missing finite compa
 
 test_that("closeout B: invariance syntax-generation failures are wrapped by level", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     measEq.syntax = function(...) stop("synthetic syntax failure"),
@@ -1642,9 +1630,6 @@ test_that("closeout B: invariance syntax-generation failures are wrapped by leve
 
 test_that("closeout B: invariance captures CFA warnings and unavailable fit-measure detail", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   original_cfa <- lavaan::cfa
 
@@ -1720,9 +1705,6 @@ test_that("closeout B: ordered invariance uses WLSMV and theta parameterization 
 
 test_that("closeout B: invariance pretty constraints cover label-only tables and group-free fallbacks", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- structure(list(), class = "synthetic_fit")
 
@@ -1784,9 +1766,6 @@ test_that("closeout B: invariance pretty constraints cover label-only tables and
 
 test_that("closeout C: invariance LRT returns NA when expected comparison columns are absent", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     lavTestLRT = function(...) {
@@ -1828,9 +1807,6 @@ test_that("closeout C: invariance records researcher estimator and missing-data 
 
 test_that("closeout C: invariance fit failures are retained as evidence instead of escaping the workflow", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   model <- "
     visual =~ x1 + x2 + x3
@@ -2596,9 +2572,6 @@ test_that("lavaan's messages read as plain sentences (#145)", {
 
 test_that("a configural model that is not fitted leaves no fit to report (#145)", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
   # One iteration: the configural model does not converge, and lavaan says so.
   real_cfa <- lavaan::cfa
   testthat::local_mocked_bindings(
