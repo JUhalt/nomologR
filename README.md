@@ -69,23 +69,29 @@ every analysis function’s help page.
   basis](https://juhalt.github.io/nomologR/articles/research-basis.html)
   — where each method came from, what current literature recommends, and
   what `nomologR` implements.
-- Walkthroughs that run on simulated teaching data with known answers:
-  [exploratory
-  structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html),
-  [measurement-model
-  evidence](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html),
-  [total and subscale
-  scores](https://juhalt.github.io/nomologR/articles/hierarchical-models.html),
-  [measurement
-  invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.html),
-  [nomological
-  networks](https://juhalt.github.io/nomologR/articles/nomological-network.html),
-  [guided
-  workflow](https://juhalt.github.io/nomologR/articles/guided-workflow.html),
-  [from content review to empirical
-  screening](https://juhalt.github.io/nomologR/articles/content-review.html),
-  and [reproducible
-  reports](https://juhalt.github.io/nomologR/articles/reproducible-report.html).
+- The learning path, articles that run on simulated teaching data with
+  known answers:
+  1.  [From item audit to exploratory
+      structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html)
+  2.  [From CFA to a defensible measurement
+      model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html)
+  3.  [Total and subscale scores: bifactor and higher-order
+      models](https://juhalt.github.io/nomologR/articles/hierarchical-models.html)
+  4.  [Scoring a measurement model with
+      nomo_scores()](https://juhalt.github.io/nomologR/articles/scoring.html)
+  5.  [Measurement
+      invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.html)
+  6.  [Theory-specified nomological
+      networks](https://juhalt.github.io/nomologR/articles/nomological-network.html)
+  7.  [Guided workflow with
+      nomo_run()](https://juhalt.github.io/nomologR/articles/guided-workflow.html)
+  8.  [From content review to empirical
+      screening](https://juhalt.github.io/nomologR/articles/content-review.html)
+  9.  [Archiving a nomologR workflow with
+      nomo_report()](https://juhalt.github.io/nomologR/articles/reproducible-report.html)
+  10. [Teaching with
+      nomologR](https://juhalt.github.io/nomologR/articles/teaching.html),
+      exercises for a course whose answers come from the teaching data.
 
 The teaching datasets are:
 
@@ -128,7 +134,12 @@ and `nomo_run(data, scales = handoff)` take it directly, so the reasons
 travel with the items:
 
 ``` r
-run <- nomo_run(responses, scales = handoff)
+# The handoff from contentvalidR's walkthrough, which nomologR ships, and the
+# walkthrough's responses
+handoff <- readRDS(
+  system.file("extdata", "content-handoff-walkthrough.rds", package = "nomologR")
+)
+run <- nomo_run(nomo_demo_walkthrough, scales = handoff)
 ```
 
 Only carried items are analyzed. Held-back items are reported in
@@ -142,12 +153,12 @@ The empirical half is this package’s [From content review to empirical
 screening](https://juhalt.github.io/nomologR/articles/content-review.html),
 which shows items that pass one stage and fail the other.
 
-## What works now
+## What the package does
 
 ### 1. `nomo_screen()` — data and item audit
 
-The Milestone 1 module audits candidate items **without modifying the
-supplied data**. Screening includes item/case missingness, response
+`nomo_screen()` audits candidate items **without modifying the supplied
+data**. Screening includes item/case missingness, response
 distributions, category use, zero/near-zero variance, concentration,
 corrected item-rest and inter-item relationships, reverse-key/coding
 review signals, optional continuous-like shape summaries, integrated
@@ -171,7 +182,7 @@ reverse-score, delete, collapse, or recode it.
 
 ### 2. `nomo_factors()` — factor-retention evidence
 
-Milestone 2 asks a different question:
+Factor retention asks a different question:
 
 > **How many latent dimensions deserve investigation?**
 
@@ -286,16 +297,13 @@ ordinal measurement. For numeric Likert items, make the modeling choice
 explicitly:
 
 ``` r
-fac_ord <- nomo_factors(
-  dat_likert,
-  types = c(
-    i1 = "ordinal",
-    i2 = "ordinal",
-    i3 = "ordinal",
-    i4 = "ordinal",
-    i5 = "ordinal"
-  )
-)
+# nomo_demo_ordinal stores ordered factors; stored as integers, its items look
+# like numeric Likert data.
+likert <- as.data.frame(lapply(nomo_demo_ordinal, as.integer))
+ordinal_types <- setNames(rep("ordinal", ncol(likert)), names(likert))
+
+fac_ord <- nomo_factors(likert, types = ordinal_types, seed = 2026)
+fac_ord$item_types
 ```
 
 #### Researcher control with documented guardrails
@@ -311,6 +319,7 @@ levels already encode the intended response order, the researcher can
 declare those items ordinal:
 
 ``` r
+# dat_factor stands for your own data: items q1 to q4 stored as R factors.
 response_levels <- c(
   "Strongly disagree",
   "Disagree",
@@ -353,7 +362,7 @@ remain visible, documented, and protected from silent coercion.
 
 ### 3. `nomo_efa()` — exploratory structure without automatic purification
 
-Milestone 3 turns a researcher-controlled factor count into a
+`nomo_efa()` turns a researcher-controlled factor count into a
 transparent common-factor exploratory model. The default uses MINRES
 with oblimin rotation, keeps factor correlations visible, and reports
 evidence that may deserve review without silently deleting indicators or
@@ -415,7 +424,8 @@ prompts:
 - secondary/cross-loading around `.30`;
 - communality around `.40`.
 
-Each item receives `KEEP`, `REVIEW`, or `STRONG REVIEW`. `KEEP` means no
+Each item receives `KEEP`, `REVIEW`, or `STRONG REVIEW`, which `print()`
+and `summary()` show as no flag, review, and concern. `KEEP` means no
 configured numeric EFA flag fired; it is **not** a declaration that
 theory, content coverage, wording, redundancy, or later validity
 evidence has approved the item.
@@ -430,7 +440,7 @@ plot(efa, type = "factor_correlations")
 ```
 
 The pattern heatmap preserves loading sign; the loading plot
-distinguishes primary from secondary loadings and displays both teaching
+distinguishes primary from secondary loadings and displays both review
 references; residual and factor-correlation plots show unique matrix
 information rather than duplicating symmetric cells.
 
@@ -452,24 +462,17 @@ For numeric Likert indicators, modeling level should be declared rather
 than inferred from integer storage alone:
 
 ``` r
-efa_ord <- nomo_efa(
-  dat_likert,
-  factors = 2,
-  types = c(
-    q1 = "ordinal", q2 = "ordinal",
-    q3 = "ordinal", q4 = "ordinal"
-  )
-)
+efa_ord <- nomo_efa(likert, factors = 2, types = ordinal_types)
 ```
 
-The full Checkpoint A walkthrough is in the **“From item audit to
-exploratory structure”** vignette.
+The full walkthrough is [From item audit to exploratory
+structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html).
 
 ### 4. `nomo_cfa()` — confirmatory measurement-model evidence
 
-Milestone 4 adds a guided CFA layer around `lavaan::cfa()`. The
+`nomo_cfa()` adds a guided CFA layer around `lavaan::cfa()`. The
 underlying `lavaan` fit is retained in `cfa$fit`; `nomologR` adds
-diagnostics, literature-linked teaching references, plots, and decision
+diagnostics, literature-linked review references, plots, and decision
 logging without silently changing the researcher-specified model.
 
 ``` r
@@ -492,7 +495,7 @@ used, standardized loadings with uncertainty, factor correlations,
 chi-square, CFI, TLI, RMSEA with confidence interval, SRMR, localized
 residual correlations, and Heywood/improper-solution diagnostics.
 
-Modification indices are available as **post-hoc diagnostics only**:
+Modification indices are available as **post hoc diagnostics only**:
 
 ``` r
 head(cfa$top_modification_indices)
@@ -509,8 +512,8 @@ plot(cfa, type = "residuals")
 plot(cfa, type = "modification_indices")
 ```
 
-Fit-index values are teaching references rather than pass/fail laws. The
-package deliberately asks users to interpret global fit, localized
+Fit-index references are prompts for review rather than pass/fail laws.
+The package deliberately asks users to interpret global fit, localized
 strain, parameter estimates, estimator, sample characteristics, and
 theory together.
 
@@ -523,10 +526,15 @@ remain explicit researcher choices.
 Declared ordered indicators request WLSMV by default:
 
 ``` r
+ordinal_model <- nomo_model(list(
+  A = c("a1", "a2", "a3", "a4", "a5"),
+  B = c("b1", "b2", "b3", "b4", "b5")
+))
+
 cfa_ord <- nomo_cfa(
-  model,
-  data = dat_ord,
-  ordered = names(dat_ord)
+  ordinal_model,
+  data = nomo_demo_ordinal,
+  ordered = names(nomo_demo_ordinal)
 )
 ```
 
@@ -540,7 +548,12 @@ or under listwise and pairwise deletion for ordered indicators. It
 reports where the estimates, reliability, or theory evidence differ:
 
 ``` r
-nomo_missing(cfa, data = dat2)
+# nomo_demo_continuous has missing values in a2 and b3.
+demo_cfa <- nomo_cfa(
+  "A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5",
+  data = nomo_demo_continuous
+)
+nomo_missing(demo_cfa, data = nomo_demo_continuous)
 ```
 
 Listwise and pairwise deletion require data missing completely at
@@ -552,8 +565,9 @@ sampling variability alone can exceed it. The flag comes with the caveat
 that the difference estimates bias only if the data are missing at
 random. That assumption cannot in general be tested from the data at
 hand, so agreement is reported as insensitivity to the choice, never as
-proof that either strategy is unbiased. See **“From CFA to a defensible
-measurement model”**.
+proof that either strategy is unbiased. See [From CFA to a defensible
+measurement
+model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
 
 #### Calibration and validation samples
 
@@ -573,7 +587,10 @@ cfa_val <- nomo_cfa(model, data = s$validation)
 ```
 
 The split is explicit, reproducible, and logged as a design choice; no
-split ratio is presented as universally optimal.
+split ratio is presented as universally optimal. `nomo_run()` also takes
+a split as its `data`, as the [calibration and validation
+example](https://juhalt.github.io/nomologR/articles/guided-workflow.html#a-calibration-and-validation-design)
+shows.
 
 #### Comparing measurement models
 
@@ -636,10 +653,16 @@ measurement context. Given its indicators, the function tests whether
 marker-based method variance is present, whether its effects are equal,
 and whether it biases the substantive correlations. It then splits each
 factor’s reliability into substantive and method parts, and refits with
-the method loadings at the upper ends of their intervals:
+the method loadings at the upper ends of their intervals. Here the
+social-desirability items of `nomo_demo_network` serve as the marker for
+Agency and Persistence:
 
 ``` r
-mv <- nomo_method_variance(model, data = dat_marker, marker = c("m1", "m2", "m3"))
+mv <- nomo_method_variance(
+  "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+  data = nomo_demo_network,
+  marker = c("sd1", "sd2", "sd3")
+)
 mv
 nomo_table(mv, "reliability")
 ```
@@ -678,10 +701,10 @@ thumb replaces the simulation (Wolf, Harrington, Clark, & Miller, 2013).
 
 ### 5. `nomo_reliability()` + `nomo_validity()` — measurement evidence beyond model fit
 
-Milestone 5 completes the confirmatory measurement-model layer by
-separating **score reliability**, **convergent evidence**, and
-**construct-separation evidence** rather than collapsing them into one
-validity verdict.
+Reliability and validity evidence complete the confirmatory measurement
+model. They keep **score reliability**, **convergent evidence**, and
+**construct-separation evidence** separate rather than collapsing them
+into one validity verdict.
 
 ``` r
 rel <- nomo_reliability(cfa)
@@ -736,15 +759,22 @@ and the mean change are reported beside it, because a systematic shift
 counts as disagreement:
 
 ``` r
+# Wellbeing scores on the first two occasions of nomo_demo_longitudinal
+wellbeing <- nomo_demo_longitudinal
+wellbeing$wellbeing_t1 <- rowMeans(wellbeing[paste0("w", 1:4, "_t1")])
+wellbeing$wellbeing_t2 <- rowMeans(wellbeing[paste0("w", 1:4, "_t2")])
+
 rt <- nomo_retest(
-  dat_retest,
-  scores = list(Agency = c("agency_t1", "agency_t2")),
-  interval = "two weeks"
+  wellbeing,
+  scores = list(Wellbeing = c("wellbeing_t1", "wellbeing_t2"))
 )
 
 summary(rt)
 nomo_table(rt, "reliable_change")
 ```
+
+`interval` records the time between occasions, such as `"two weeks"`,
+with the results, because a test-retest reliability depends on it.
 
 It also reports the standard error of measurement, the smallest
 detectable change (Weir, 2005), and each person’s reliable change index
@@ -799,13 +829,13 @@ still provide weak reliability and convergent evidence. Conversely, two
 constructs can each show strong loadings, omega, and AVE while remaining
 empirically difficult to distinguish from one another.
 
-That is the central Checkpoint B lesson:
+That is the central lesson of the confirmatory stage:
 
 > Good global fit, high reliability, convergent evidence, and construct
 > separation answer different measurement questions.
 
-The full walkthrough is in the **“From CFA to a defensible measurement
-model”** vignette.
+The full walkthrough is [From CFA to a defensible measurement
+model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
 
 #### Total and subscale scores
 
@@ -814,13 +844,24 @@ writes higher-order and bifactor structures, and `nomo_hierarchical()`
 reports how much of each score reflects the general factor:
 
 ``` r
+# Simulated data: twelve items in three subscales, each item reflecting a
+# general factor and its subscale's group factor
+set.seed(2026)
+general <- rnorm(600)
+group_factors <- matrix(rnorm(600 * 3), 600, 3)
+scale_items <- as.data.frame(sapply(1:12, function(i) {
+  0.60 * general + 0.40 * group_factors[, (i - 1) %/% 4 + 1] +
+    rnorm(600, sd = sqrt(1 - 0.60^2 - 0.40^2))
+}))
+names(scale_items) <- paste0("x", 1:12)
+
 subscales <- list(
   Focus = paste0("x", 1:4),
   Drive = paste0("x", 5:8),
   Poise = paste0("x", 9:12)
 )
 
-bifactor <- nomo_cfa(nomo_model(subscales, structure = "bifactor"), data = dat)
+bifactor <- nomo_cfa(nomo_model(subscales, structure = "bifactor"), data = scale_items)
 h <- nomo_hierarchical(bifactor)
 
 nomo_table(h, "indices")    # omega total, omega hierarchical, ECV, PUC
@@ -830,8 +871,9 @@ nomo_table(h, "subscales")  # what each subscale adds beyond the general factor
 The indices carry their estimands and no pass/fail thresholds. A
 bifactor model usually fits at least as well as the alternatives even
 when it did not generate the data, so `nomologR` compares structures
-with `nomo_compare()` but does not choose between them. See **“Total and
-subscale scores”**.
+with `nomo_compare()` but does not choose between them. See [Total and
+subscale scores: bifactor and higher-order
+models](https://juhalt.github.io/nomologR/articles/hierarchical-models.html).
 
 ### `nomo_scores()` — scoring is a modeling decision
 
@@ -840,7 +882,7 @@ mean, regression, or Bartlett scores and reports what they are and are
 not.
 
 ``` r
-scored <- nomo_scores(fit, method = "sum")
+scored <- nomo_scores(cfa, method = "sum")
 nomo_table(scored, "diagnostics")
 ```
 
@@ -863,26 +905,37 @@ factors, Skrondal and Laake (2001) proved that regression-method scores
 for the predictors and Bartlett scores for the outcome, each block
 scored from a measurement model of its own, give consistent
 coefficients. The article applies it next to the two ways of getting it
-wrong. See **“Scoring a measurement model”**.
+wrong. See [Scoring a measurement model with
+nomo_scores()](https://juhalt.github.io/nomologR/articles/scoring.html),
+which also shows how to put scores back with the data when the model
+dropped incomplete cases.
 
 ### 6. `nomo_hypotheses()` + `nomo_network()` — theory specified before evidence
 
-Milestone 6 makes the nomological network an explicit theory test rather
-than a post-hoc collection of correlations. Predictions are
+`nomo_network()` makes the nomological network an explicit theory test
+rather than a post hoc collection of correlations. Predictions are
 machine-readable before the model is interpreted:
 
 ``` r
+net_model <- nomo_model(list(
+  Agency = c("ag1", "ag2", "ag3", "ag4"),
+  Persistence = c("pe1", "pe2", "pe3", "pe4"),
+  SocialDesirability = c("sd1", "sd2", "sd3")
+))
+
 h <- nomo_hypotheses(
-  "A -> B" = positive(min = .20),
-  "A <-> C" = negligible(within = c(-.15, .15)),
-  "A -> criterion" = positive()
+  "Agency -> Persistence" = positive(min = .20),
+  "Agency <-> SocialDesirability" = negligible(within = c(-.15, .15)),
+  "Agency -> Performance" = positive()
 )
 
+net_split <- nomo_split(nomo_demo_network, validation_prop = .40, seed = 2026)
+
 net <- nomo_network(
-  model,
-  data = calibration,
+  net_model,
+  data = net_split$calibration,
   hypotheses = h,
-  validation_data = validation
+  validation_data = net_split$validation
 )
 
 net
@@ -894,8 +947,8 @@ plot(net, type = "replication")
 ```
 
 `nomo_network()` keeps theory concordance, uncertainty, measurement
-context, a-priori/post-hoc provenance, and replication separate. A
-non-significant p-value never establishes negligibility; quantified
+context, a priori or post hoc provenance, and replication separate. A
+non-significant p value never establishes negligibility; quantified
 negligible predictions require a researcher-specified equivalence
 region.
 
@@ -916,13 +969,13 @@ model:
 ``` r
 net_data <- nomo_demo_network
 net_data$persistence <- rowMeans(net_data[c("pe1", "pe2", "pe3", "pe4")])
-rel <- nomo_reliability(nomo_cfa("Persistence =~ pe1 + pe2 + pe3 + pe4", net_data))
+pe_rel <- nomo_reliability(nomo_cfa("Persistence =~ pe1 + pe2 + pe3 + pe4", net_data))
 
 net_si <- nomo_network(
   "Agency =~ ag1 + ag2 + ag3 + ag4",
   data = net_data,
   hypotheses = nomo_hypotheses("Agency -> persistence" = positive(min = .20)),
-  single_indicators = list(persistence = nomo_single_indicator(rel))
+  single_indicators = list(persistence = nomo_single_indicator(pe_rel))
 )
 
 nomo_table(net_si, "single_indicators")
@@ -937,13 +990,15 @@ the standard errors (Oberski & Satorra, 2013).
 
 ### 7. `nomo_invariance()` — identification-aware generalizability evidence
 
-Milestone 7 evaluates equality constraints without treating one
-fit-change cutoff as a universal law:
+`nomo_invariance()` evaluates equality constraints without treating one
+fit-change cutoff as a universal law. In `nomo_demo_network`, the `ag3`
+intercept is higher in the `paper` group, a known source of
+non-invariance:
 
 ``` r
 inv <- nomo_invariance(
-  model,
-  data = dat,
+  "Agency =~ ag1 + ag2 + ag3 + ag4",
+  data = nomo_demo_network,
   group = "group",
   levels = c("configural", "metric", "scalar"),
   localize = TRUE
@@ -964,14 +1019,14 @@ Partial invariance remains an explicit researcher decision:
 
 ``` r
 release <- nomo_partial(
-  level = "metric",
-  syntax = "F =~ x2",
-  rationale = "Substantive and diagnostic review supports inspecting this loading."
+  level = "scalar",
+  syntax = "ag3 ~ 1",
+  rationale = "The ag3 wording was expected to read differently on paper forms."
 )
 
 inv_partial <- nomo_invariance(
-  model,
-  data = dat,
+  "Agency =~ ag1 + ag2 + ag3 + ag4",
+  data = nomo_demo_network,
   group = "group",
   levels = c("configural", "metric", "scalar"),
   partial = release
@@ -1042,18 +1097,20 @@ The release frees the `w3` intercept on every occasion, so the change is
 carried by the other three items. With real data it still needs a reason
 beyond the diagnostics.
 
-The full walkthroughs are in the **“Nomological network”** and
-**“Measurement invariance”** vignettes.
+The full walkthroughs are [Theory-specified nomological
+networks](https://juhalt.github.io/nomologR/articles/nomological-network.html)
+and [Measurement
+invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.html).
 
 ### 8. `nomo_run()` — guided orchestration without hidden decisions
 
-Milestone 8 connects the package components into a resumable workflow
+`nomo_run()` connects the package components into a resumable workflow
 while keeping consequential choices explicit.
 
 ``` r
 run <- nomo_run(
-  data = dat,
-  scales = list(WellBeing = c("w1", "w2", "w3", "w4"))
+  data = nomo_demo_network,
+  scales = list(Agency = c("ag1", "ag2", "ag3", "ag4"))
 )
 
 run <- nomo_run(
@@ -1065,7 +1122,7 @@ run <- nomo_run(
   resume = run,
   decisions = list(
     cfa_model = list(
-      value = "WellBeing =~ w1 + w2 + w3 + w4",
+      value = "Agency =~ ag1 + ag2 + ag3 + ag4",
       rationale = "Prespecified one-factor measurement model."
     )
   )
@@ -1091,8 +1148,8 @@ child workflow that keeps the parent as its documented ancestor:
 ``` r
 revised <- nomo_revise(
   run,
-  cfa_model = "WellBeing =~ w1 + w2 + w3 + w4\nw1 ~~ w2",
-  rationale = "Item wording suggests w1 and w2 share method variance.",
+  cfa_model = "Agency =~ ag1 + ag2 + ag3 + ag4\nag1 ~~ ag2",
+  rationale = "Items ag1 and ag2 use nearly identical wording.",
   origin = "post_hoc"
 )
 
@@ -1101,12 +1158,12 @@ nomo_table(revised, "lineage")
 
 The revision records what changed, why, and whether the change was
 prespecified or post hoc; compares the parent and revised models with
-`nomo_compare()`; and recommends confirming a post-hoc revision in
+`nomo_compare()`; and recommends confirming a post hoc revision in
 independent data. Revisions chain, so `$lineage` and the report keep the
 whole history.
 
-The full walkthrough is in the **“Guided workflow with nomo_run()”**
-vignette.
+The full walkthrough is [Guided workflow with
+nomo_run()](https://juhalt.github.io/nomologR/articles/guided-workflow.html).
 
 ### 9. `nomo_report()` — reproducible reporting
 
@@ -1146,9 +1203,9 @@ notes below — that knits directly into R Markdown or Quarto:
 
 ``` r
 nomo_apa_table(cfa, "loadings", number = 1)
-nomo_apa_table(reliability, number = 2)
-nomo_apa_table(validity, "discriminant", number = 3)
-nomo_apa_table(network, number = 4)
+nomo_apa_table(rel, number = 2)
+nomo_apa_table(val, "discriminant", number = 3)
+nomo_apa_table(net, number = 4)
 ```
 
 Leading zeros follow the statistic rather than its value: reliability,
@@ -1201,74 +1258,6 @@ Both packages tagged it on 2026-11-21, and its tag was the interface
 freeze. `v1.0.0` is released on GitHub and R-universe first; the CRAN
 submission follows it.
 
-### Previous releases
-
-`v0.9.0` was the last minor release before `v1.0.0`. It was about how
-the package presents itself and what it teaches:
-
-- redesigned console output, plots, and report tables, with one flag
-  wording throughout
-  ([\#89](https://github.com/JUhalt/nomologR/issues/89));
-- the historical record in `nomo_methods()`: when each method was
-  introduced, and what took over from each historical one, drawn into a
-  timeline in the research-basis article;
-- two articles, “Teaching with nomologR” and “From content review to
-  empirical screening”, with the walkthrough data shared with
-  `contentvalidR`
-  ([\#60](https://github.com/JUhalt/nomologR/issues/60));
-- APA tables for convergent and discriminant evidence, and an item audit
-  that reviews each item within its declared scale;
-- every help page naming the fields of the object it returns
-  ([\#114](https://github.com/JUhalt/nomologR/issues/114)).
-
-No computed estimate changed from `v0.3.0`; NEWS lists the changes to
-returned columns, wording, and arguments.
-
-`v0.3.0` was the first release submitted to CRAN, which returned it with
-two requests, both since met
-([\#39](https://github.com/JUhalt/nomologR/issues/39)). Its scope was
-kept deliberately lean for that submission
-([\#38](https://github.com/JUhalt/nomologR/issues/38);
-[milestone](https://github.com/JUhalt/nomologR/milestone/3)):
-
-- `nomo_screen()` and `nomo_run()` accept a handoff from
-  `contentvalidR`, so items that passed content review are screened and
-  modeled here, with the reasons for each held-back item quoted in the
-  log ([\#46](https://github.com/JUhalt/nomologR/issues/46));
-- the guided workflow and its report carry careless-responding screens,
-  scores, missing-data sensitivity, and APA tables
-  ([\#73](https://github.com/JUhalt/nomologR/issues/73));
-- a written API-stability and deprecation policy, described under
-  [Stability](#stability) below
-  ([\#74](https://github.com/JUhalt/nomologR/issues/74));
-- full test coverage again, which found four defects, now fixed
-  ([\#72](https://github.com/JUhalt/nomologR/issues/72)).
-
-Certification is recorded in
-[\#75](https://github.com/JUhalt/nomologR/issues/75).
-
-`v0.2.1` completed the v0.2 workflow for what happens after a
-measurement model is established
-([\#70](https://github.com/JUhalt/nomologR/issues/70)). It added
-`nomo_scores()` (#33), careless-responding indices (#34), factor
-determinacy and construct replicability (#56), disclosure of
-relationships estimated between observed variables (#62), a parallel
-reliability bootstrap (#42), `nomo_apa_table()` and Word reports (#35),
-`nomo_missing()` (#32), and reports rendered from inside R Markdown and
-Quarto documents (#40).
-
-`v0.2.0` made the workflow research-backed from historical to
-contemporary practice and more useful to graduate students and
-researchers. Scope was selected in
-[\#22](https://github.com/JUhalt/nomologR/issues/22). It added learning
-foundations (#25) with teaching datasets, runnable vignettes, and the
-research-basis article; readable invariance labels (#31); maintenance
-(#36); model comparison with `nomo_compare()` (#27); auditable revision
-lineage with `nomo_revise()` (#28); the methods registry with
-`nomo_methods()` (#26); interval-based replication-status language for
-sign changes (#30); bifactor and higher-order models with
-`nomo_hierarchical()` (#29); and release certification (#37).
-
 ### Next: `1.x`
 
 Larger extensions, such as IRT/DIF, Bayesian SEM, multiple imputation,
@@ -1276,22 +1265,19 @@ and formative models, are candidates for `1.x`. They are additive, so
 they can arrive within the stability promise. None was rejected, and
 none is a commitment until selected.
 
-### Completed: `v0.1.0`
+### Earlier releases
 
-The complete `v0.1.0` release track is:
-
-1.  Data & Item Audit — `nomo_screen()` **complete**
-2.  Factor-Retention Evidence — `nomo_factors()` **complete**
-3.  Exploratory Factor Analysis — `nomo_efa()` **complete**
-4.  Confirmatory Factor Analysis — `nomo_cfa()` **complete**
-5.  Reliability + convergent/discriminant evidence — **complete**
-6.  Theory-Specified Nomological Network — **complete**
-7.  Measurement Invariance — **complete**
-8.  Guided pipeline — `nomo_run()` **complete**
-9.  Reproducible report — `nomo_report()` **complete**
-10. v0.1 release hardening and infrastructure — **complete**
-
-`v0.1.0` was the first stable public release.
+`v0.1.0`, the first stable public release, completed the staged workflow
+from the item audit through factor retention, EFA, CFA, reliability and
+validity, invariance, and the nomological network to the guided run and
+its report. `v0.2.0` and `v0.2.1` added the research basis and the
+methods registry, model comparison and revision, bifactor and
+higher-order models, scores, careless-responding indices, APA tables,
+and missing-data sensitivity. `v0.3.0` added the `contentvalidR` handoff
+and the stability policy, and `v0.9.0` redesigned the console output,
+plots, and report tables and added the teaching articles. The [release
+notes](https://juhalt.github.io/nomologR/news/index.html) describe each
+release in full.
 
 ## The handoff from contentvalidR
 
