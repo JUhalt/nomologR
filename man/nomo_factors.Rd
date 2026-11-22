@@ -65,7 +65,8 @@ first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 three rules are computed from the same null simulations and retained in
 the result as sensitivity evidence.}
 
-\item{n_iter}{Number of null-data iterations used for parallel analysis. If
+\item{n_iter}{Number of null-data iterations used for parallel analysis, a
+whole number of at least 10. If
 \code{NULL}, the value in \code{guidance$factor_parallel_iterations} is used. It
 also sets the number of simulated data sets for NEST and Hull, which
 default to 1000 in \code{EFAtools}, so a small \code{n_iter} makes those criteria
@@ -246,3 +247,9 @@ Journal of Statistical Psychology, 3}(2), 77-85.
 Kaiser, H. F. (1974). An index of factorial simplicity. \emph{Psychometrika,
 39}(1), 31-36. \doi{10.1007/BF02291575}
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_efa]{nomo_efa()}},
+\code{\link[=nomo_screen]{nomo_screen()}}
+}
+\concept{item audit and exploratory structure}

@@ -288,6 +288,26 @@ nomo_table.nomo_scores <- function(x,
 # Each score's validity against Gorsuch's (1983) recommendations, which are
 # drawn as references and never applied as rules. A validity below .90 is
 # marked for review, as its note is.
+#' Plot the validity of scores
+#'
+#' @param x A `nomo_scores` object.
+#' @param type Plot type. `"validity"`, the only one, draws each score's
+#'   validity, its correlation with its own factor (Grice, 2001).
+#' @param ... Unused.
+#'
+#' @return A `ggplot2` object. Dashed lines mark the .80, and the .90 for
+#'   scores that stand in for the factors, that Gorsuch (1983) recommended;
+#'   [nomo_scores()] describes them. A validity below .90 is drawn with the
+#'   review shape, as its note in `notes` is a review. The references are
+#'   reported, not applied as rules.
+#'
+#' @examples
+#' fit <- nomo_cfa(
+#'   "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+#'   data = nomo_demo_network, modification_indices = FALSE
+#' )
+#' scores <- nomo_scores(fit, method = "regression")
+#' p <- plot(scores, type = "validity")
 #' @export
 plot.nomo_scores <- function(x, type = c("validity"), ...) {
   type <- nomo_match_arg(type)

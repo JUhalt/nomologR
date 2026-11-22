@@ -82,8 +82,10 @@ A \code{nomo_invariance_longitudinal} object, which is also a
 \code{nomo_invariance} object, so \code{\link[=nomo_table]{nomo_table()}}, \code{\link[=nomo_apa_table]{nomo_apa_table()}}, and
 \code{plot()} work as they do for groups, and \code{print()} and \code{summary()} show
 what they show for groups. The fields to read are those of
-\code{\link[=nomo_invariance]{nomo_invariance()}}, with \code{occasions} in place of \code{groups} and without
-\code{group_n}, since every occasion has the same people, and:
+\code{\link[=nomo_invariance]{nomo_invariance()}}, without \code{group_n}, since every occasion has the same
+people, and with \code{occasions}, the occasion labels. \code{groups} repeats the
+occasion labels, and \code{group}, which names a grouping column in
+\code{\link[=nomo_invariance]{nomo_invariance()}}, is \code{NA}. Also:
 \itemize{
 \item \code{latent_means}: at each level that holds intercepts equal, each later
 occasion's latent mean relative to the first, in the first occasion's
@@ -194,4 +196,9 @@ outcomes. \emph{Psychometrika, 81}(4), 1014-1045.
 \seealso{
 \code{\link[=nomo_invariance]{nomo_invariance()}} across groups, and \code{\link[=nomo_partial]{nomo_partial()}} for
 researcher-specified releases.
+
+Other measurement invariance:
+\code{\link[=nomo_invariance]{nomo_invariance()}},
+\code{\link[=nomo_partial]{nomo_partial()}}
 }
+\concept{measurement invariance}

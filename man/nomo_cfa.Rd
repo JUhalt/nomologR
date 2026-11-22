@@ -89,6 +89,19 @@ tables flag in different vocabularies: \code{attention} is \code{"info"},
 \code{heywood} and \code{decision_log} is \code{"info"}, \code{"review"}, or \code{"concern"}. See
 \strong{Conventions in returned tables} in \code{?nomologR}.
 
+In \code{standardized_loadings}, a loading is \code{"REVIEW"} when its absolute
+value is below \code{guidance$cfa_loading_reference} (.50 by default) or when
+no finite standardized loading is available, and \code{"STRONG REVIEW"} when
+its absolute value exceeds 1, a sign of an improper solution; otherwise
+it is \code{"KEEP"}. The same words mean something different in \code{\link[=nomo_efa]{nomo_efa()}},
+where \code{"STRONG REVIEW"} means two or more of a weak primary loading, a
+cross-loading, and a low communality. \code{explanation} gives the reason.
+
+In \code{fit_evidence}, an index beyond its reference in
+\code{guidance$fit_reference} is \code{"review"}: by default, CFI or TLI below .95,
+RMSEA above .06, or SRMR above .08. An index that could not be computed
+is \code{"unavailable"}.
+
 Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
@@ -190,3 +203,15 @@ conditions. \emph{Psychological Methods, 17}(3), 354-373.
 Rosseel, Y. (2012). lavaan: An R package for structural equation modeling.
 \emph{Journal of Statistical Software, 48}(2), 1-36. \doi{10.18637/jss.v048.i02}
 }
+\seealso{
+Other confirmatory measurement model:
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
+}
+\concept{confirmatory measurement model}

@@ -49,6 +49,7 @@
 #' psychological research. *Developmental Review, 41*, 71-90.
 #' \doi{10.1016/j.dr.2016.06.004}
 #'
+#' @family measurement invariance
 #' @export
 #'
 #' @examples

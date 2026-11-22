@@ -164,4 +164,15 @@ of the art. \emph{Psychological Methods, 7}(2), 147-177.
 \seealso{
 \code{\link[=nomo_cfa]{nomo_cfa()}}, \code{\link[=nomo_network]{nomo_network()}}, and \code{\link[=nomo_screen]{nomo_screen()}} for describing
 missingness before a model is fitted.
+
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
 }
+\concept{confirmatory measurement model}

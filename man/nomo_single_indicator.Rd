@@ -133,4 +133,10 @@ variable structural equation methods. \emph{Journal of Applied Psychology,
 \seealso{
 \code{\link[=nomo_network]{nomo_network()}}, whose \code{single_indicators} argument takes these
 records.
+
+Other theory-specified nomological network:
+\code{\link{nomo_expectations}},
+\code{\link[=nomo_hypotheses]{nomo_hypotheses()}},
+\code{\link[=nomo_network]{nomo_network()}}
 }
+\concept{theory-specified nomological network}

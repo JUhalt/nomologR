@@ -25,3 +25,12 @@ point's shape and color show its flag, the same flag as in \code{summary()} and
 \description{
 Plot convergent or discriminant validity evidence
 }
+\examples{
+fit <- nomo_cfa(
+  "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+  data = nomo_demo_network, modification_indices = FALSE
+)
+val <- nomo_validity(fit)
+p <- plot(val, type = "ave")
+p <- plot(val, type = "discriminant")
+}

@@ -323,6 +323,27 @@ print.summary_nomo_missing <- function(x, ...) {
 # Each comparison's difference from the reference, in reference standard
 # errors, with the half-standard-error reference drawn on both sides. A
 # difference beyond it is marked for review, as the decision log flags it.
+#' Plot missing-data sensitivity
+#'
+#' @param x A `nomo_missing` object.
+#' @param type Plot type. `"differences"`, the only one, draws each
+#'   standardized estimate's difference from the reference strategy, in
+#'   reference standard errors, with a panel for each strategy compared when
+#'   there are several.
+#' @param ... Unused.
+#'
+#' @return A `ggplot2` object. Dashed lines mark half a reference standard
+#'   error on either side of zero. A difference beyond them is drawn with the
+#'   review shape, as the decision log flags it. With nothing compared with
+#'   the reference, as when no modeled variable has a missing value, there is
+#'   nothing to draw, and `plot()` stops and says so.
+#'
+#' @examples
+#' \donttest{
+#' fit <- nomo_cfa("A =~ a1 + a2 + a3 + a4 + a5", data = nomo_demo_continuous)
+#' sensitivity <- nomo_missing(fit, data = nomo_demo_continuous, reliability = FALSE)
+#' p <- plot(sensitivity, type = "differences")
+#' }
 #' @export
 plot.nomo_missing <- function(x, type = c("differences"), ...) {
   type <- nomo_match_arg(type)

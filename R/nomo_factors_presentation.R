@@ -337,6 +337,18 @@ nomo_factors_key <- function(status) {
 #' @param ... Additional arguments, currently ignored.
 #'
 #' @return A `ggplot` object.
+#'
+#' @examples
+#' # 20 null-data iterations keep the example short; use the default or more
+#' # for an analysis.
+#' fac <- nomo_factors(nomo_demo_continuous, n_iter = 20, seed = 2026)
+#' p <- plot(fac, type = "retention")
+#' p <- plot(fac, type = "parallel_rules")
+#' p <- plot(fac, type = "scree")
+#' p <- plot(fac, type = "map")
+#' p <- plot(fac, type = "evidence")
+#' p <- plot(fac, type = "concordance")
+#' p <- plot(fac, type = "kmo")
 #' @export
 plot.nomo_factors <- function(x,
                               y = NULL,

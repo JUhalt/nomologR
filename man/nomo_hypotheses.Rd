@@ -60,4 +60,10 @@ Sciences, 115}(11), 2600-2606. \doi{10.1073/pnas.1708274114}
 }
 \seealso{
 \code{\link[=nomo_network]{nomo_network()}} to evaluate the hypotheses.
+
+Other theory-specified nomological network:
+\code{\link{nomo_expectations}},
+\code{\link[=nomo_network]{nomo_network()}},
+\code{\link[=nomo_single_indicator]{nomo_single_indicator()}}
 }
+\concept{theory-specified nomological network}

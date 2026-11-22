@@ -117,6 +117,17 @@ The flag in \code{item_summary}, \code{attention}, is \code{"KEEP"}, \code{"REVI
 \code{"STRONG REVIEW"}; \code{severity} in \code{decision_log} is \code{"info"}, \code{"review"},
 or \code{"concern"}. See \strong{Conventions in returned tables} in \code{?nomologR}.
 
+\code{attention} counts three marks, each a column of \code{item_summary}:
+\code{weak_primary}, an absolute primary loading below
+\code{guidance$efa_loading_reference} (.40 by default); \code{cross_loading}, an
+absolute secondary loading at or above
+\code{guidance$efa_crossloading_reference} (.30); and \code{low_communality}, a
+communality below \code{guidance$efa_communality_reference} (.40). An item
+with none of them is \code{"KEEP"}, with one \code{"REVIEW"}, and with two or three
+\code{"STRONG REVIEW"}, which the decision log records as a concern.
+\code{explanation} names the marks an item has. A flag asks for the item to be
+read again; it never removes it.
+
 Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
@@ -184,3 +195,9 @@ Watkins, M. W. (2018). Exploratory factor analysis: A guide to best
 practice. \emph{Journal of Black Psychology, 44}(3), 219-246.
 \doi{10.1177/0095798418771807}
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_factors]{nomo_factors()}},
+\code{\link[=nomo_screen]{nomo_screen()}}
+}
+\concept{item audit and exploratory structure}

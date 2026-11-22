@@ -70,7 +70,27 @@ nomo_expectation_new <- function(prediction,
 #'   "(post hoc)" wherever their concordance is printed or plotted, and its
 #'   interpretation calls them exploratory.
 #'
-#' @return An object of class `nomo_expectation`.
+#' @return An object of class `nomo_expectation`, a list with these fields:
+#'
+#'   * `prediction`: `"positive"`, `"negative"`, or `"negligible"`.
+#'   * `lower` and `upper`: the bounds of the predicted region. Without `min`,
+#'     `positive()` has `lower` 0, and without `max`, `upper` `Inf`; without
+#'     `max`, `negative()` has `upper` 0, and without `min`, `lower` `-Inf`. A
+#'     `negligible()` without `within` has `NA` for both.
+#'   * `lower_inclusive` and `upper_inclusive`: whether the region includes
+#'     each bound: `TRUE` for a bound given in `min`, `max`, or `within`,
+#'     `FALSE` for a bound of 0 or infinity filled in, and `NA` for a
+#'     `negligible()` without `within`.
+#'   * `scale` and `origin`, as given.
+#'   * `magnitude_specified`: `TRUE` when `min`, `max`, or `within` was given.
+#'   * `confirmable`: `FALSE` only for a `negligible()` without `within`,
+#'     which data cannot confirm.
+#'
+#'   `print()` shows the prediction, its region in words, the scale, the
+#'   origin, and whether the prediction can be confirmed. Expectations become
+#'   a theory specification when [nomo_hypotheses()] names the relation each
+#'   predicts.
+#' @family theory-specified nomological network
 #' @name nomo_expectations
 #'
 #' @examples
@@ -300,6 +320,42 @@ nomo_expectation_region_label <- function(expectation) {
 }
 
 
+# One expectation before it is attached to a relation: the prediction, its
+# region in words, the scale, the origin, and whether it can be confirmed. The
+# relation is not known yet, so a bound keeps its leading zero, as a path's
+# does in the hypothesis table (#145, helppages-10). A region's bounds print as
+# the researcher gave them, so `digits`, which every print method takes, has
+# no statistic to change.
+#' @export
+print.nomo_expectation <- function(x, digits = NULL, ...) {
+  if (!is.null(digits)) {
+    message("`digits` changes nothing here: a region's bounds print as they were given.")
+  }
+  shown <- as.data.frame(unclass(x), stringsAsFactors = FALSE)
+  nomo_present_header("nomo_expectation", c(
+    positive = "Positive relation", negative = "Negative relation",
+    negligible = "Negligible relation"
+  )[[x$prediction]])
+  nomo_present_facts(c(
+    paste0("Region: ", nomo_network_region_text(shown, "estimate")),
+    paste0("Scale: ", x$scale),
+    paste0("Origin: ", nomo_present_origin(x$origin)),
+    paste0("Confirmable: ", if (isTRUE(x$confirmable)) "yes" else "no")
+  ))
+  if (!isTRUE(x$confirmable)) {
+    nomo_present_text(
+      "A negligible() prediction without a region cannot be confirmed merely ",
+      "because p > .05; give `within` to make it confirmable."
+    )
+  }
+  nomo_present_pointer(
+    "nomo_hypotheses(\"A -> B\" = x)",
+    "a relation with this prediction"
+  )
+  invisible(x)
+}
+
+
 #' Specify a priori expectations for a nomological network
 #'
 #' `nomo_hypotheses()` converts named theoretical predictions into a
@@ -343,6 +399,7 @@ nomo_expectation_region_label <- function(expectation) {
 #' Sciences, 115*(11), 2600-2606. \doi{10.1073/pnas.1708274114}
 #'
 #' @seealso [nomo_network()] to evaluate the hypotheses.
+#' @family theory-specified nomological network
 #' @export
 #'
 #' @examples

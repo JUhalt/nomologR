@@ -69,8 +69,10 @@
 #'   `nomo_invariance` object, so [nomo_table()], [nomo_apa_table()], and
 #'   `plot()` work as they do for groups, and `print()` and `summary()` show
 #'   what they show for groups. The fields to read are those of
-#'   [nomo_invariance()], with `occasions` in place of `groups` and without
-#'   `group_n`, since every occasion has the same people, and:
+#'   [nomo_invariance()], without `group_n`, since every occasion has the same
+#'   people, and with `occasions`, the occasion labels. `groups` repeats the
+#'   occasion labels, and `group`, which names a grouping column in
+#'   [nomo_invariance()], is `NA`. Also:
 #'
 #'   * `latent_means`: at each level that holds intercepts equal, each later
 #'     occasion's latent mean relative to the first, in the first occasion's
@@ -136,6 +138,7 @@
 #' )
 #' nomo_table(long_partial, "latent_means")
 #' }
+#' @family measurement invariance
 #' @export
 nomo_invariance_longitudinal <- function(model,
                                          data,

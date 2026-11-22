@@ -80,7 +80,8 @@
 #'   first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 #'   three rules are computed from the same null simulations and retained in
 #'   the result as sensitivity evidence.
-#' @param n_iter Number of null-data iterations used for parallel analysis. If
+#' @param n_iter Number of null-data iterations used for parallel analysis, a
+#'   whole number of at least 10. If
 #'   `NULL`, the value in `guidance$factor_parallel_iterations` is used. It
 #'   also sets the number of simulated data sets for NEST and Hull, which
 #'   default to 1000 in `EFAtools`, so a small `n_iter` makes those criteria
@@ -206,6 +207,7 @@
 #' fac_ord$correlation_method
 #' }
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_factors <- function(data,
                          items = NULL,

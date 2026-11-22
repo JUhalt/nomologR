@@ -295,6 +295,21 @@ nomo_compare_present_evidence <- function(ev, guidance) {
 #'   for each model side by side.
 #' @param ... Unused.
 #'
+#' @examples
+#' congeneric <- nomo_cfa("Agency =~ ag1 + ag2 + ag3 + ag4",
+#'                        data = nomo_demo_network, modification_indices = FALSE)
+#' # Equal loadings: the tau-equivalent model nested in the congeneric one
+#' equal <- nomo_cfa("Agency =~ l*ag1 + l*ag2 + l*ag3 + l*ag4",
+#'                   data = nomo_demo_network, modification_indices = FALSE)
+#' cmp <- nomo_compare(
+#'   congeneric = congeneric,
+#'   tau_equivalent = equal,
+#'   rationale = "Test whether the four Agency items load equally.",
+#'   evidence = FALSE
+#' )
+#' p <- plot(cmp, type = "fit")
+#' p <- plot(cmp, type = "loadings")
+#'
 #' @return A `ggplot2` object. Models are told apart by color and by shapes
 #'   that the package does not use for a status.
 #' @export

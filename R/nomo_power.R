@@ -37,13 +37,16 @@
 #'   object, a fitted [nomo_cfa()] result, or a `lavaan` fit. Its degrees of
 #'   freedom are used. Give `model` or `df`, not both. A multi-group fit is
 #'   refused (see Details).
-#' @param n Optional sample sizes at which to compute power.
-#' @param df The model's degrees of freedom, instead of `model`.
+#' @param n Optional sample sizes at which to compute power, whole numbers of
+#'   at least 2.
+#' @param df The model's degrees of freedom, instead of `model`: a positive
+#'   whole number.
 #' @param power Target power for the smallest sample size. Default `.80`.
 #' @param test `"close"` (default), `"not_close"`, or `"exact"`.
 #' @param rmsea_null,rmsea_alt Optional null and alternative RMSEA values,
 #'   replacing the test's defaults. The null is 0 for `"exact"` and above 0
-#'   for the other tests.
+#'   for the other tests. The alternative is above the null for `"close"` and
+#'   `"exact"`, and below it for `"not_close"`.
 #' @param alpha Significance level. Default `.05`.
 #'
 #' @return A `nomo_power` object. The fields to read are `test`, `df`,
@@ -70,6 +73,7 @@
 #' model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
 #' nomo_power_rmsea(model)
 #' nomo_power_rmsea(model, n = c(100, 200, 400), test = "not_close")
+#' @family confirmatory measurement model
 #' @export
 nomo_power_rmsea <- function(model = NULL,
                              n = NULL,
@@ -273,8 +277,8 @@ nomo_power_model_df <- function(model) {
 #' residual variances of the observed variables are set so that each has unit
 #' variance. Values that explain more than a variable's whole variance leave no
 #' residual variance to set, and lavaan then generates the data in another
-#' metric; a warning names the variances `population` implies when any is not
-#' 1. The `analysis` model, which by default is `population` without its
+#' metric; a warning names the variances `population` implies when any is
+#' not 1. The `analysis` model, which by default is `population` without its
 #' values, is fitted to each data set with `lavaan::sem(std.lv = TRUE)`.
 #'
 #' **The metric.** Each estimate is the analysis model's unstandardized
@@ -310,9 +314,9 @@ nomo_power_model_df <- function(model) {
 #' Summaries use the replications that converged.
 #'
 #' @param population A lavaan model with population values for its parameters.
-#' @param n Sample sizes to simulate.
-#' @param reps Replications per sample size. Default 500; Muthén and Muthén used
-#'   10,000, and more replications give steadier estimates.
+#' @param n Sample sizes to simulate, whole numbers of at least 10.
+#' @param reps Replications per sample size, at least 2. Default 500; Muthén
+#'   and Muthén used 10,000, and more replications give steadier estimates.
 #' @param analysis Optional analysis model. By default, `population` with its
 #'   numeric values removed.
 #' @param focus Optional parameters whose power is of interest, written as in
@@ -376,6 +380,7 @@ nomo_power_model_df <- function(model) {
 #'                           focus = "A~~B", seed = 2026)
 #' pw
 #' }
+#' @family confirmatory measurement model
 #' @export
 nomo_power_simulate <- function(population,
                                 n,
@@ -839,6 +844,38 @@ nomo_power_present <- function(x, detail = FALSE) {
 
 # Plot -------------------------------------------------------------------------------
 
+#' Plot power by sample size
+#'
+#' @param x A `nomo_power` object from [nomo_power_rmsea()] or
+#'   [nomo_power_simulate()].
+#' @param type Plot type. `"power"`, the only one, draws power against the
+#'   sample size.
+#' @param ... Unused.
+#'
+#' @return A `ggplot2` object. For [nomo_power_rmsea()], the power curve of
+#'   the RMSEA test from 10 cases upwards, with a dashed line at the target
+#'   power, a dotted line at the smallest N that reaches it, and the sample
+#'   sizes the object holds marked on the curve. For [nomo_power_simulate()],
+#'   one panel per parameter in `focus`, with a dashed line at power .80; an
+#'   N at which the references of Muthén and Muthén (2002) are not all met is
+#'   drawn with the review shape.
+#'
+#' @examples
+#' model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
+#' p <- plot(nomo_power_rmsea(model), type = "power")
+#'
+#' \donttest{
+#' population <- "
+#'   A =~ 0.7*a1 + 0.7*a2 + 0.6*a3 + 0.5*a4
+#'   B =~ 0.7*b1 + 0.6*b2 + 0.6*b3 + 0.5*b4
+#'   A ~~ 0.3*B
+#' "
+#' # Two replications per N only show the plot; estimating power takes
+#' # hundreds (see ?nomo_power_simulate).
+#' quick <- nomo_power_simulate(population, n = c(100, 200), reps = 2,
+#'                              focus = "A~~B", seed = 2026)
+#' p <- plot(quick, type = "power")
+#' }
 #' @export
 plot.nomo_power <- function(x, type = c("power"), ...) {
   type <- nomo_match_arg(type)

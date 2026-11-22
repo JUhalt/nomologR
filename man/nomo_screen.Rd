@@ -204,9 +204,8 @@ call changed: \code{scales} that replace the handoff's, a \code{reverse} or
 completes keying declared without a response scale. An item is never
 treated as forward keyed because keying was undeclared, and a response scale
 the handoff did not record is never inferred. A handoff with a schema version
-this release does not read is refused, naming both package versions. The
-interface is specified in nomologR issue #46, and \code{contentvalidR} is not
-needed to read it.
+this release does not read is refused, naming both package versions.
+\code{contentvalidR} does not need to be installed to read a handoff.
 }
 \examples{
 dat <- data.frame(
@@ -253,3 +252,9 @@ Kuhn, M., & Johnson, K. (2013). \emph{Applied predictive modeling}. Springer.
 Nunnally, J. C., & Bernstein, I. H. (1994). \emph{Psychometric theory} (3rd ed.).
 McGraw-Hill.
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_efa]{nomo_efa()}},
+\code{\link[=nomo_factors]{nomo_factors()}}
+}
+\concept{item audit and exploratory structure}

@@ -75,9 +75,13 @@
 #'   * `standardized_loadings`, `references`, and `decision_log`.
 #'
 #'   `attention` in `standardized_loadings` is `"KEEP"`, `"REVIEW"`, or
-#'   `"STRONG REVIEW"`, as in [nomo_cfa()]. `attention` in `ave` and
-#'   `discriminant`, and `severity` in `decision_log`, are `"info"`,
-#'   `"review"`, or `"concern"`. `attention` in `fornell_larcker_pairs` is
+#'   `"STRONG REVIEW"`, as in [nomo_cfa()]. `attention` in `ave`,
+#'   `latent_correlations`, and `discriminant`, and `severity` in
+#'   `decision_log`, are `"info"`, `"review"`, or `"concern"`. In `ave` and
+#'   `latent_correlations`, `attention` is also `"unavailable"` for a value
+#'   that was not computed: the AVE of a factor with a cross-loaded indicator,
+#'   or a latent correlation with no finite estimate. `attention` in
+#'   `fornell_larcker_pairs` is
 #'   `"info"` or `"review"`, or `"unavailable"` when the comparison could not
 #'   be computed, as when an AVE is missing or negative and so has no square
 #'   root. See **Conventions in returned tables** in `?nomologR`.
@@ -132,6 +136,7 @@
 #' and proposed remedies. *Journal of the Academy of Marketing Science, 44*(1),
 #' 119-134. \doi{10.1007/s11747-015-0455-4}
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 #'
 #' @examples

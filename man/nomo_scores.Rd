@@ -20,9 +20,10 @@ higher-order factors.}
 \item{method}{Scoring method. \code{"sum"} and \code{"mean"} are unit weighted;
 \code{"regression"} and \code{"bartlett"} are model weighted.}
 
-\item{guidance}{A \code{nomo_guidance} object from \code{\link[=nomo_defaults]{nomo_defaults()}}. It is
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. They are
 checked and recorded with the result; the references the notes apply are
-fixed values from the literature (see Details), not settings read from it.}
+fixed values from the literature (see Details), not settings read from
+them.}
 }
 \value{
 An object of class \code{nomo_scores}. The fields to read are:
@@ -172,4 +173,11 @@ Skrondal, A., & Laake, P. (2001). Regression among factor scores.
 \seealso{
 \code{\link[=nomo_hierarchical]{nomo_hierarchical()}} for factor determinacy and construct
 replicability.
+
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
 }
+\concept{reliability and construct-validity evidence}

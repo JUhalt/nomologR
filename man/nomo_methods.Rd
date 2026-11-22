@@ -79,7 +79,7 @@ reader can interpret older reports, never so \code{nomologR} can act on them.
 
 \strong{The registry describes only what the package actually computes.} Methods
 that are planned but not implemented are discussed in the research-basis
-article and tracked in issues; they are deliberately absent here, so that
+article; they are deliberately absent here, so that
 \code{nomo_methods(run)} can never credit a run with a method it did not use.
 
 Passing a \code{nomologR} result object returns only the methods that object
@@ -107,3 +107,13 @@ old[!is.na(old$contemporary_practice),
 # A reference list for one stage
 nomo_methods(stage = "reliability", references = TRUE)[, c("method", "citation")]
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_run]{nomo_run()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

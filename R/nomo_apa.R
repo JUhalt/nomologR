@@ -423,6 +423,7 @@ nomo_apa_mark <- function(body, marks) {
 #' nomo_apa_table(cfa, "fit", number = 2)
 #' nomo_apa_table(nomo_reliability(cfa), number = 3)
 #'
+#' @family guided workflow and reporting
 #' @export
 nomo_apa_table <- function(x, type = NULL, number = NULL, title = NULL, ...) {
   UseMethod("nomo_apa_table")

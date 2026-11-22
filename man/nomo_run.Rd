@@ -31,7 +31,11 @@ refused, because a guided run needs scales and nomologR does not invent
 them.}
 
 \item{mode}{Presentation mode: \code{"teaching"} or \code{"research"}. Mode changes
-presentation, not statistical behavior.}
+only what \code{print()} shows, never a result. In \code{"research"} mode, a
+decision request shows what was observed and an example call, without
+its reason, options, and consequence, and the messages of a blocked or
+complete run are one sentence each. \code{summary()}, \code{\link[=nomo_table]{nomo_table()}},
+\code{\link[=nomo_report]{nomo_report()}}, and every component result are the same in both modes.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. \code{auto_delete} and
 \code{auto_respecify} cannot be \code{TRUE}, since nomologR never deletes an item or
@@ -239,3 +243,13 @@ psychology: Undisclosed flexibility in data collection and analysis allows
 presenting anything as significant. \emph{Psychological Science, 22}(11),
 1359-1366. \doi{10.1177/0956797611417632}
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

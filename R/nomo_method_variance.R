@@ -83,7 +83,8 @@
 #' @param data A data frame holding the substantive and marker indicators.
 #' @param marker The marker variable's indicators: two or more numeric column
 #'   names that `model` does not use.
-#' @param alpha Significance level for the model comparisons. Default `.05`.
+#' @param alpha Significance level for the model comparisons, one number
+#'   strictly between 0 and .5. Default `.05`.
 #' @param estimator,missing Optional lavaan `estimator` and `missing` options.
 #'   With a robust estimator, the comparisons use lavaan's scaled difference
 #'   tests.
@@ -169,6 +170,7 @@
 #'                            marker = c("sd1", "sd2", "sd3"))
 #' mv
 #' nomo_table(mv, "reliability")
+#' @family confirmatory measurement model
 #' @export
 nomo_method_variance <- function(model,
                                  data,

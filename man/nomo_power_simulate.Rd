@@ -18,10 +18,10 @@ nomo_power_simulate(
 \arguments{
 \item{population}{A lavaan model with population values for its parameters.}
 
-\item{n}{Sample sizes to simulate.}
+\item{n}{Sample sizes to simulate, whole numbers of at least 10.}
 
-\item{reps}{Replications per sample size. Default 500; Muthén and Muthén used
-10,000, and more replications give steadier estimates.}
+\item{reps}{Replications per sample size, at least 2. Default 500; Muthén
+and Muthén used 10,000, and more replications give steadier estimates.}
 
 \item{analysis}{Optional analysis model. By default, \code{population} with its
 numeric values removed.}
@@ -82,11 +82,9 @@ their population values (for example \code{A =~ 0.7*a1}), with
 residual variances of the observed variables are set so that each has unit
 variance. Values that explain more than a variable's whole variance leave no
 residual variance to set, and lavaan then generates the data in another
-metric; a warning names the variances \code{population} implies when any is not
-\enumerate{
-\item The \code{analysis} model, which by default is \code{population} without its
+metric; a warning names the variances \code{population} implies when any is
+not 1. The \code{analysis} model, which by default is \code{population} without its
 values, is fitted to each data set with \code{lavaan::sem(std.lv = TRUE)}.
-}
 
 \strong{The metric.} Each estimate is the analysis model's unstandardized
 estimate, and it is compared with the population value as written. Both are
@@ -151,4 +149,15 @@ bias, and solution propriety. \emph{Educational and Psychological Measurement,
 }
 \seealso{
 \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}} for the power of the overall fit tests.
+
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_split]{nomo_split()}}
 }
+\concept{confirmatory measurement model}

@@ -47,7 +47,7 @@
 #'   repeatedly refitting the same CFA with [lavaan::bootstrapLavaan()].
 #' @param ci_level Confidence level for bootstrap intervals. Default is `0.95`.
 #' @param ci_boot Number of ordinary bootstrap resamples when
-#'   `ci = "bootstrap"`. Default is `1000`.
+#'   `ci = "bootstrap"`, a whole number of at least 20. Default is `1000`.
 #' @param ci_seed Optional integer seed for reproducible bootstrap intervals.
 #'   The session's random-number state is restored afterwards.
 #' @param ci_ncpus Number of worker processes for the bootstrap. The default,
@@ -55,9 +55,9 @@
 #'   works on Windows, macOS, and Linux. The draws depend on the worker count as
 #'   well as the seed, so a result is reproducible for a given seed *and* worker
 #'   count, and both are recorded. More workers are not always faster: each
-#'   worker must start and load its packages, and in the evaluation recorded in
-#'   the package's issue tracker, eight workers were slower than four. Workers
-#'   must be able to load nomologR, lavaan, and semTools from the library.
+#'   worker must start and load its packages, and in the package's own timing,
+#'   eight workers were slower than four. Workers must be able to load
+#'   nomologR, lavaan, and semTools from the library.
 #' @param guidance Guidance settings from [nomo_defaults()]. The configured
 #'   reliability reference is a review prompt, not a pass/fail criterion.
 #'
@@ -127,6 +127,7 @@
 #' of Cronbach's alpha. *Psychometrika, 74*(1), 107-120.
 #' \doi{10.1007/s11336-008-9101-0}
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 #'
 #' @examples

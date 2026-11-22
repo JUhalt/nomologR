@@ -20,3 +20,10 @@ A \code{ggplot2} object.
 \description{
 Plot exploratory factor-analysis evidence
 }
+\examples{
+efa <- nomo_efa(nomo_demo_continuous, factors = 2)
+p <- plot(efa, type = "pattern")
+p <- plot(efa, type = "items")
+p <- plot(efa, type = "residuals")
+p <- plot(efa, type = "factor_correlations")
+}

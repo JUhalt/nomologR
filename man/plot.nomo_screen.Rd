@@ -43,3 +43,11 @@ map and the item-rest plot show each flag by shape, with color repeating it:
 a filled circle for no flag, an open circle for review, a filled square for
 concern, and a cross where a diagnostic was not computed.
 }
+\examples{
+scr <- nomo_screen(nomo_demo_continuous)
+p <- plot(scr, type = "evidence")
+p <- plot(scr, type = "item_rest")
+p <- plot(scr, type = "interitem")
+p <- plot(scr, type = "responses", items = c("a1", "a2", "b1", "b2"))
+p <- plot(scr, type = "missingness")
+}

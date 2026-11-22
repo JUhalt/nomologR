@@ -184,6 +184,7 @@
 #' between the higher-order factor model and the hierarchical factor model.
 #' *Psychometrika, 64*(2), 113-128. \doi{10.1007/BF02294531}
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 #'
 #' @examples

@@ -77,3 +77,15 @@ modifications in covariance structure analysis: The problem of
 capitalization on chance. \emph{Psychological Bulletin, 111}(3), 490-504.
 \doi{10.1037/0033-2909.111.3.490}
 }
+\seealso{
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}}
+}
+\concept{confirmatory measurement model}

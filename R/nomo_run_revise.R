@@ -484,6 +484,7 @@ nomo_revise_content_review_log <- function(log, handoff, scales, lineage) {
 #' nomo_table(revised, "lineage")
 #' nomo_table(revised$revision_comparison, "comparisons")
 #' }
+#' @family guided workflow and reporting
 #' @export
 nomo_revise <- function(run,
                         cfa_model = NULL,

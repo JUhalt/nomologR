@@ -64,6 +64,7 @@
 #' Yung, Y.-F., Thissen, D., & McLeod, L. D. (1999). On the relationship
 #' between the higher-order factor model and the hierarchical factor model.
 #' *Psychometrika, 64*(2), 113-128. \doi{10.1007/BF02294531}
+#' @family confirmatory measurement model
 #' @export
 #'
 #' @examples

@@ -132,3 +132,11 @@ Weir, J. P. (2005). Quantifying test-retest reliability using the intraclass
 correlation coefficient and the SEM. \emph{Journal of Strength and Conditioning
 Research, 19}(1), 231-240. \doi{10.1519/15184.1}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_scores]{nomo_scores()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
+}
+\concept{reliability and construct-validity evidence}

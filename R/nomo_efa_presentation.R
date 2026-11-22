@@ -267,6 +267,13 @@ print.summary_nomo_efa <- function(x, ...) {
 #' @param ... Unused.
 #'
 #' @return A `ggplot2` object.
+#'
+#' @examples
+#' efa <- nomo_efa(nomo_demo_continuous, factors = 2)
+#' p <- plot(efa, type = "pattern")
+#' p <- plot(efa, type = "items")
+#' p <- plot(efa, type = "residuals")
+#' p <- plot(efa, type = "factor_correlations")
 #' @export
 plot.nomo_efa <- function(x,
                           type = c(

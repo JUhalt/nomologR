@@ -720,6 +720,15 @@ print.summary_nomo_validity <- function(x, ...) {
 #'   by default and expands only if an empirical value lies outside it. Each
 #'   point's shape and color show its flag, the same flag as in `summary()` and
 #'   [nomo_table()], with a legend whenever a point is flagged.
+#'
+#' @examples
+#' fit <- nomo_cfa(
+#'   "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+#'   data = nomo_demo_network, modification_indices = FALSE
+#' )
+#' val <- nomo_validity(fit)
+#' p <- plot(val, type = "ave")
+#' p <- plot(val, type = "discriminant")
 #' @export
 plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
   type <- nomo_match_arg(type)

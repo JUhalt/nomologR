@@ -2671,6 +2671,7 @@ nomo_network_validate_data <- function(data, label) {
 #' )
 #' nomo_table(net_si, "single_indicators")
 #' }
+#' @family theory-specified nomological network
 #' @export
 nomo_network <- function(model,
                          data,

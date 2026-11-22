@@ -23,7 +23,8 @@ string or a \code{\link[=nomo_model]{nomo_model()}} object. Indicators load on o
 \item{marker}{The marker variable's indicators: two or more numeric column
 names that \code{model} does not use.}
 
-\item{alpha}{Significance level for the model comparisons. Default \code{.05}.}
+\item{alpha}{Significance level for the model comparisons, one number
+strictly between 0 and .5. Default \code{.05}.}
 
 \item{estimator, missing}{Optional lavaan \code{estimator} and \code{missing} options.
 With a robust estimator, the comparisons use lavaan's scaled difference
@@ -192,3 +193,15 @@ marker variables: A review and comprehensive CFA marker technique.
 \emph{Organizational Research Methods, 13}(3), 477-514.
 \doi{10.1177/1094428110366036}
 }
+\seealso{
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
+}
+\concept{confirmatory measurement model}

@@ -79,9 +79,13 @@ as information rather than as missing evidence.
 }
 
 \code{attention} in \code{standardized_loadings} is \code{"KEEP"}, \code{"REVIEW"}, or
-\code{"STRONG REVIEW"}, as in \code{\link[=nomo_cfa]{nomo_cfa()}}. \code{attention} in \code{ave} and
-\code{discriminant}, and \code{severity} in \code{decision_log}, are \code{"info"},
-\code{"review"}, or \code{"concern"}. \code{attention} in \code{fornell_larcker_pairs} is
+\code{"STRONG REVIEW"}, as in \code{\link[=nomo_cfa]{nomo_cfa()}}. \code{attention} in \code{ave},
+\code{latent_correlations}, and \code{discriminant}, and \code{severity} in
+\code{decision_log}, are \code{"info"}, \code{"review"}, or \code{"concern"}. In \code{ave} and
+\code{latent_correlations}, \code{attention} is also \code{"unavailable"} for a value
+that was not computed: the AVE of a factor with a cross-loaded indicator,
+or a latent correlation with no finite estimate. \code{attention} in
+\code{fornell_larcker_pairs} is
 \code{"info"} or \code{"review"}, or \code{"unavailable"} when the comparison could not
 be computed, as when an AVE is missing or negative and so has no square
 root. See \strong{Conventions in returned tables} in \code{?nomologR}.
@@ -164,3 +168,11 @@ Discriminant validity testing in marketing: An analysis, causes for concern,
 and proposed remedies. \emph{Journal of the Academy of Marketing Science, 44}(1),
 119-134. \doi{10.1007/s11747-015-0455-4}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_scores]{nomo_scores()}}
+}
+\concept{reliability and construct-validity evidence}

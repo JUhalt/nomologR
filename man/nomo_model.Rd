@@ -92,3 +92,15 @@ Yung, Y.-F., Thissen, D., & McLeod, L. D. (1999). On the relationship
 between the higher-order factor model and the hierarchical factor model.
 \emph{Psychometrika, 64}(2), 113-128. \doi{10.1007/BF02294531}
 }
+\seealso{
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
+}
+\concept{confirmatory measurement model}

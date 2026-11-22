@@ -52,6 +52,7 @@
 #' capitalization on chance. *Psychological Bulletin, 111*(3), 490-504.
 #' \doi{10.1037/0033-2909.111.3.490}
 #'
+#' @family confirmatory measurement model
 #' @export
 #'
 #' @examples

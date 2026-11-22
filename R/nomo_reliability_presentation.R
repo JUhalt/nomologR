@@ -395,6 +395,14 @@ nomo_plot_x_limits <- function(values, conceptual = c(0, 1), step = 0.05) {
 #'   a legend whenever a coefficient is flagged. The conceptual 0-to-1
 #'   reliability range is shown by default and expands only if an estimate or
 #'   interval lies outside it.
+#'
+#' @examples
+#' fit <- nomo_cfa(
+#'   "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+#'   data = nomo_demo_network, modification_indices = FALSE
+#' )
+#' rel <- nomo_reliability(fit)
+#' p <- plot(rel, type = "coefficients")
 #' @export
 plot.nomo_reliability <- function(x, type = "coefficients", ...) {
   # Every plot method takes `type`, as the shared style asks (#144).

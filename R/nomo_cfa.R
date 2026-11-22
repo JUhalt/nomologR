@@ -71,6 +71,19 @@
 #'   `heywood` and `decision_log` is `"info"`, `"review"`, or `"concern"`. See
 #'   **Conventions in returned tables** in `?nomologR`.
 #'
+#'   In `standardized_loadings`, a loading is `"REVIEW"` when its absolute
+#'   value is below `guidance$cfa_loading_reference` (.50 by default) or when
+#'   no finite standardized loading is available, and `"STRONG REVIEW"` when
+#'   its absolute value exceeds 1, a sign of an improper solution; otherwise
+#'   it is `"KEEP"`. The same words mean something different in [nomo_efa()],
+#'   where `"STRONG REVIEW"` means two or more of a weak primary loading, a
+#'   cross-loading, and a low communality. `explanation` gives the reason.
+#'
+#'   In `fit_evidence`, an index beyond its reference in
+#'   `guidance$fit_reference` is `"review"`: by default, CFI or TLI below .95,
+#'   RMSEA above .06, or SRMR above .08. An index that could not be computed
+#'   is `"unavailable"`.
+#'
 #'   Other fields record the call, the settings used, and intermediate engine
 #'   results. They may change between releases and are not part of the stable
 #'   interface (see `?nomologR`).
@@ -138,6 +151,7 @@
 #' Rosseel, Y. (2012). lavaan: An R package for structural equation modeling.
 #' *Journal of Statistical Software, 48*(2), 1-36. \doi{10.18637/jss.v048.i02}
 #'
+#' @family confirmatory measurement model
 #' @export
 #'
 #' @examples
