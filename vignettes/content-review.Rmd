@@ -79,10 +79,17 @@ what follows.
 ## Screening the data as they arrive
 
 `nomo_run()` takes the handoff whole: its carried items and facets become the
-run's scales, and each facet is screened on its own.
+run's scales, and each facet is screened on its own. The factor-retention
+setting keeps this article quick: 20 null data sets for parallel analysis
+instead of the default 100. A reported analysis should keep the default or use
+more.
 
 ```{r raw-run}
-run <- nomo_run(nomo_demo_walkthrough, scales = handoff)
+run <- nomo_run(
+  nomo_demo_walkthrough,
+  scales = handoff,
+  settings = list(factors = list(n_iter = 20, seed = 2026))
+)
 run
 ```
 
@@ -123,7 +130,10 @@ records the change.
 run <- nomo_run(
   walk,
   scales = handoff,
-  settings = list(screen = list(reverse = character(0)))
+  settings = list(
+    screen = list(reverse = character(0)),
+    factors = list(n_iter = 20, seed = 2026)
+  )
 )
 run$decision_log$observation[run$decision_log$id == "keying"]
 ef <- run$results$screen$EF

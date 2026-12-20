@@ -9,7 +9,7 @@ Contributions, bug reports, methodological questions, and feature proposals are 
 Contributions should preserve the package's central principles:
 
 - flag, explain, and document rather than silently modify data or models;
-- treat statistical cutoffs as teaching references rather than universal laws;
+- treat statistical cutoffs as review references rather than universal laws;
 - keep consequential researcher decisions explicit and reproducible;
 - distinguish measurement problems from structural/theoretical problems;
 - avoid automatic item deletion or automatic model respecification;
@@ -50,11 +50,13 @@ A proposed statistical feature should identify:
 Methodological references are expected for statistical methods. Add them to the
 function's `@references` with DOIs where available, verify that each DOI
 resolves to the cited work, and update the
-[research basis](vignettes/research-basis.Rmd) article.
+[research basis](https://juhalt.github.io/nomologR/articles/research-basis.html)
+article (`vignettes/research-basis.Rmd`).
 
 Examples and vignettes should run on the teaching datasets
-(`nomo_demo_continuous`, `nomo_demo_ordinal`, `nomo_demo_network`) or other
-data with a known answer. Avoid `\dontrun{}` for code that can run; use
+(`nomo_demo_continuous`, `nomo_demo_ordinal`, `nomo_demo_network`,
+`nomo_demo_walkthrough`, and `nomo_demo_longitudinal`) or other data with a
+known answer. Avoid `\dontrun{}` for code that can run; use
 `\donttest{}` for slow examples.
 
 ## Testing expectations
@@ -73,7 +75,7 @@ Useful tests include:
 
 Pull requests should describe what changed, why it changed, how it was tested, and any statistical or API decisions that deserve review.
 
-The current development specification is maintained in [ROADMAP.md](ROADMAP.md).
+The current development specification is maintained in [ROADMAP.md](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md).
 Every accepted finding, code-review outcome, or research idea should have a
 linked issue before implementation. Keep uncommitted proposals separate from
 release scope; add a milestone only when the intended outcome and exit criteria

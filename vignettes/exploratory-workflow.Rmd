@@ -140,7 +140,39 @@ Inter-item standard deviation detects *random* responding (Marjanovic et al.,
 would keep exactly the respondents long-string exists to find, which is why
 Curran (2016) recommends using these methods in series.
 
-Two further cautions come from the sources. Huang et al. (2012) found the
+Because the data are simulated, the flags can be checked against the
+respondents who were planted: rows 1 to 15 gave the same answer throughout,
+rows 16 to 30 answered at random, and the rest answered attentively.
+
+```{r effort-known-answer}
+effort <- nomo_table(careful, "effort")
+planted <- cut(effort$row, c(0, 15, 30, Inf),
+               labels = c("same answer", "random", "attentive"))
+table(planted, flagged = effort$flagged_by != "")
+```
+
+```{r effort-values, include=FALSE}
+flagged <- effort$flagged_by != ""
+hits <- function(group) sum(flagged[planted == group])
+attentive_flags <- effort$flagged_by[planted == "attentive" & flagged]
+by_pair_index <- all(attentive_flags %in% c("antonym", "synonym", "antonym, synonym"))
+attentive_n <- sum(planted == "attentive")
+# A percentage on a base of 100 or more takes one decimal, rounded half away
+# from zero as the package prints it.
+attentive_pct <- formatC(floor(1000 * hits("attentive") / attentive_n + 0.5 + 1e-9) / 10,
+                         format = "f", digits = 1)
+which_index <- if (by_pair_index) "all of them" else "most of them"
+```
+
+Every respondent who gave the same answer is flagged
+(`r hits("same answer")` of `r sum(planted == "same answer")`), but only
+`r hits("random")` of the `r sum(planted == "random")` random responders are.
+And `r hits("attentive")` of the `r attentive_n` attentive respondents
+(`r attentive_pct`%) are flagged as well, `r which_index` by the antonym index,
+the synonym index, or both. A flag is a reason to look at a respondent, not a
+finding that the respondent was careless.
+
+Both results are what the sources lead one to expect. Huang et al. (2012) found the
 indices they recommended identified attentive respondents well and random
 responders poorly, so a case with no flag has not been shown to be attentive.
 And each antonym, synonym, and even-odd value is a correlation computed across
@@ -156,10 +188,15 @@ research decision, made with the design and the data collection in view.
 fac <- nomo_factors(
   nomo_demo_continuous,
   criterion_set = "core",
+  n_iter = 20,
   seed = 2026
 )
 summary(fac)
 ```
+
+`n_iter = 20` draws 20 null data sets for parallel analysis instead of the
+default 100, so that this article builds quickly. A reported analysis should
+keep the default or use more.
 
 Parallel analysis is the primary retention evidence, with MAP and the empirical
 Kaiser criterion (EKC) providing complementary evidence. Here parallel analysis
@@ -330,7 +367,7 @@ Many rating scales produce ordered categories rather than continuous scores.
 factors, so `nomologR` uses polychoric correlations automatically:
 
 ```{r ordinal-factors}
-fac_ord <- nomo_factors(nomo_demo_ordinal, seed = 2026)
+fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 20, seed = 2026)
 fac_ord$correlation_method
 
 efa_ord <- nomo_efa(nomo_demo_ordinal, factors = fac_ord)
