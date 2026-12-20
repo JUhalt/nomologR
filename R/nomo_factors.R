@@ -86,7 +86,8 @@
 #'   first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 #'   three rules are computed from the same null simulations and retained in
 #'   the result as sensitivity evidence.
-#' @param n_iter Number of null-data iterations used for parallel analysis. If
+#' @param n_iter Number of null-data iterations used for parallel analysis, a
+#'   whole number of at least 10. If
 #'   `NULL`, the value in `guidance$factor_parallel_iterations` is used. It
 #'   also sets the number of simulated data sets for NEST and Hull, which
 #'   default to 1000 in `EFAtools`, so a small `n_iter` makes those criteria
@@ -98,8 +99,8 @@
 #'   coarser.
 #' @param quantile Quantile of null eigenvalues used as the parallel-analysis
 #'   reference. If `NULL`, the value in
-#'   `guidance$factor_parallel_quantile` is used. It also sets the percentile
-#'   Hull compares its fit values with.
+#'   `guidance$factor_parallel_quantile` is used. Hull uses the same quantile
+#'   in the parallel analysis that sets the most factors it considers.
 #' @param max_factors Maximum number of factors/components evaluated for MAP,
 #'   and the largest factor count comparison data tries. If `NULL`, up to 10
 #'   or `p - 1`, whichever is smaller, are evaluated.
@@ -236,6 +237,7 @@
 #' fac_ord$correlation_method
 #' }
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_factors <- function(data,
                          items = NULL,

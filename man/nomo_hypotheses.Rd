@@ -65,4 +65,10 @@ bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics, 15}(6),
 }
 \seealso{
 \code{\link[=nomo_network]{nomo_network()}} to evaluate the hypotheses.
+
+Other theory-specified nomological network:
+\code{\link{nomo_expectations}},
+\code{\link[=nomo_network]{nomo_network()}},
+\code{\link[=nomo_single_indicator]{nomo_single_indicator()}}
 }
+\concept{theory-specified nomological network}

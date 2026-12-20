@@ -121,6 +121,7 @@
 #'                   interval = "two weeks")
 #' rt
 #' nomo_table(rt, "reliable_change")
+#' @family reliability and construct-validity evidence
 #' @export
 nomo_retest <- function(data, scores, interval = NULL) {
   if (!is.data.frame(data) || !nrow(data)) {

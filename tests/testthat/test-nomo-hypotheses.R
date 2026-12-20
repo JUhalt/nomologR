@@ -297,3 +297,65 @@ test_that("closeout: small public validators cover remaining malformed inputs", 
   names(dup) <- c("F", "F")
   expect_error(nomo_model(dup), "unique, non-empty factor names")
 })
+
+
+test_that("an expectation prints its prediction, region, scale, origin, and confirmability", {
+  local_reproducible_output(width = 80)
+  expect_identical(capture.output(out <- print(positive(min = .20))), c(
+    "<nomo_expectation> Positive relation",
+    "Region: >= 0.20 | Scale: standardized | Origin: a priori | Confirmable: yes",
+    "",
+    "See nomo_hypotheses(\"A -> B\" = x) for a relation with this prediction."
+  ))
+  expect_s3_class(out, "nomo_expectation")
+  capture.output(expect_invisible(print(negative())))
+  # The bounds print as given, so `digits` has nothing to change and says so.
+  capture.output(expect_message(print(positive(min = .20), digits = 3),
+                                "`digits` changes nothing here", fixed = TRUE))
+  expect_silent(capture.output(print(positive(min = .20))))
+
+  shown <- function(x) paste(capture.output(print(x)), collapse = "\n")
+  expect_match(shown(positive()), "Region: > 0 |", fixed = TRUE)
+  expect_match(shown(negative()), "<nomo_expectation> Negative relation\nRegion: < 0 |",
+               fixed = TRUE)
+  expect_match(shown(negative(max = -.20, min = -.60)), "Region: [-0.60, -0.20]", fixed = TRUE)
+  expect_match(shown(positive(max = .50)), "Region: (0, 0.50]", fixed = TRUE)
+  post_hoc <- shown(negligible(within = c(-.15, .15), scale = "unstandardized",
+                               origin = "post_hoc"))
+  expect_match(post_hoc, "<nomo_expectation> Negligible relation", fixed = TRUE)
+  expect_match(post_hoc, "Region: [-0.15, 0.15] | Scale: unstandardized", fixed = TRUE)
+  expect_match(post_hoc, "Origin: post hoc", fixed = TRUE)
+  expect_match(post_hoc, "Confirmable: yes", fixed = TRUE)
+  expect_false(grepl("cannot be confirmed", post_hoc, fixed = TRUE))
+
+  # A bare negligible() says why it cannot be confirmed and which argument to give.
+  bare <- shown(negligible())
+  expect_match(bare, "Region: not specified", fixed = TRUE)
+  expect_match(bare, "Confirmable: no", fixed = TRUE)
+  expect_match(bare, "give `within` to make it confirmable", fixed = TRUE)
+  expect_false(grepl("attr(", bare, fixed = TRUE))
+
+  # The help page names the fields and says what print() shows.
+  value <- nomo_test_rd_text("nomo_expectations", "\\value")
+  for (field in names(unclass(positive()))) {
+    expect_true(grepl(sprintf("\\code{%s}", field), value, fixed = TRUE), label = field)
+  }
+  expect_true(grepl("\\code{print()} shows the prediction", value, fixed = TRUE))
+
+  # A bound keeps the decimals it was given, from two to four, and its leading
+  # zero; the hypothesis table drops the zero for a standardized association
+  # only, as the page says.
+  expect_match(value, "with the decimals it was given, from two to four", fixed = TRUE)
+  expect_match(value, "drops the zero for a standardized association", fixed = TRUE)
+  expect_match(shown(positive(min = .125)), "Region: >= 0.125 |", fixed = TRUE)
+  capture.output(expect_message(print(positive(min = .125), digits = 2),
+                                "decimals they were given, from two to four", fixed = TRUE))
+  region <- negligible(within = c(-.15, .15))
+  expect_match(shown(region), "Region: [-0.15, 0.15] |", fixed = TRUE)
+  table <- function(relation) {
+    h <- do.call(nomo_hypotheses, stats::setNames(list(region), relation))
+    paste(capture.output(print(h)), collapse = "\n")
+  }
+  expect_match(table("A <-> C"), "[-.15, .15]", fixed = TRUE)
+  expect_match(table("A -> C"), "[-0.15, 0.15]", fixed = TRUE)
+})

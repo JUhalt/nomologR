@@ -174,4 +174,11 @@ Skrondal, A., & Laake, P. (2001). Regression among factor scores.
 \seealso{
 \code{\link[=nomo_hierarchical]{nomo_hierarchical()}} for factor determinacy and construct
 replicability.
+
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
 }
+\concept{reliability and construct-validity evidence}

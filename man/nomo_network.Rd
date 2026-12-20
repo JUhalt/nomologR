@@ -527,3 +527,10 @@ satisfaction and commitment in turnover models: A reanalysis using latent
 variable structural equation methods. \emph{Journal of Applied Psychology,
 71}(2), 219-231. \doi{10.1037/0021-9010.71.2.219}
 }
+\seealso{
+Other theory-specified nomological network:
+\code{\link{nomo_expectations}},
+\code{\link[=nomo_hypotheses]{nomo_hypotheses()}},
+\code{\link[=nomo_single_indicator]{nomo_single_indicator()}}
+}
+\concept{theory-specified nomological network}

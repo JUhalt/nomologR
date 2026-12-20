@@ -194,9 +194,8 @@
 #' completes keying declared without a response scale. An item is never
 #' treated as forward keyed because keying was undeclared, and a response scale
 #' the handoff did not record is never inferred. A handoff with a schema version
-#' this release does not read is refused, naming both package versions. The
-#' interface is specified in nomologR issue #46, and `contentvalidR` is not
-#' needed to read it.
+#' this release does not read is refused, naming both package versions.
+#' `contentvalidR` does not need to be installed to read a handoff.
 #'
 #' @return An object of class `nomo_screen`. The fields to read are:
 #'
@@ -292,6 +291,7 @@
 #' scr <- nomo_screen(nomo_demo_continuous)
 #' summary(scr)
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_screen <- function(data,
                         items = NULL,

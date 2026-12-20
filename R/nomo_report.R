@@ -1951,6 +1951,7 @@ nomo_report_title_yaml <- function(title) {
 #' }
 #' }
 #'
+#' @family guided workflow and reporting
 #' @export
 nomo_report <- function(x,
                         file,

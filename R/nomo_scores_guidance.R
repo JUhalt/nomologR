@@ -446,6 +446,7 @@ nomo_scores_ordered_note <- function(method, k) {
 #' scored[refined$rows, names(refined$scores)] <- refined$scores
 #' head(scored[, c("id", names(refined$scores))])
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 nomo_scores <- function(fit,
                         method = c("sum", "mean", "regression", "bartlett"),

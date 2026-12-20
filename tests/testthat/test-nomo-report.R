@@ -1097,9 +1097,6 @@ test_that("closeout: report template preparation fails closed when copy is impos
 
 test_that("closeout: report rendering dependency and output-directory guards are explicit", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   run <- make_m9_report_run()
 
@@ -1123,10 +1120,6 @@ test_that("closeout: report rendering dependency and output-directory guards are
 
 
 test_that("closeout B: report deviation extraction handles sparse partial and workflow-decision schemas", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- make_m9_minimal_run()
   x$results$invariance <- structure(list(), class = "synthetic_invariance")
   x$results$network <- NULL
@@ -1196,9 +1189,6 @@ test_that("closeout B: report package metadata helpers can represent unavailable
 
 test_that("closeout B: report dependency guards distinguish rmarkdown, knitr, and Pandoc", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   run <- make_m9_report_run()
 
@@ -2756,9 +2746,6 @@ test_that("the finished report is copied to the path asked for, or the failure i
 
 test_that("a render that stops part-way leaves nothing behind (CRAN)", {
   report_can_render()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   run <- make_m9_report_run()
   out <- tempfile("nomo-report-stopped-")

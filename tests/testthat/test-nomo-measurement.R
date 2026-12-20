@@ -454,9 +454,6 @@ test_that("closeout: measurement helper fallback schemas cover data-frame, list,
 
 test_that("closeout: latent-correlation helper covers missing-CI and cor.lv list fallbacks", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
   original_lav_names <- lavaan::lavNames
@@ -502,9 +499,6 @@ test_that("closeout: latent-correlation helper covers missing-CI and cor.lv list
 
 test_that("closeout B: measurement-fit fallbacks normalize absent parameter metadata and group-level counts", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
   original_inspect <- lavaan::lavInspect
@@ -532,9 +526,6 @@ test_that("closeout B: measurement-fit fallbacks normalize absent parameter meta
 
 test_that("closeout B: measurement fit-context and latent-correlation helpers preserve empty and unnamed fallbacks", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
 
@@ -581,9 +572,6 @@ test_that("closeout B: measurement fit-context and latent-correlation helpers pr
 
 test_that("closeout B: HTMT input recovery handles one-element data lists and unavailable raw data", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- lavaan::cfa(
     "

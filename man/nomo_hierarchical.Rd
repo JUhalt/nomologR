@@ -231,3 +231,11 @@ Yung, Y.-F., Thissen, D., & McLeod, L. D. (1999). On the relationship
 between the higher-order factor model and the hierarchical factor model.
 \emph{Psychometrika, 64}(2), 113-128. \doi{10.1007/BF02294531}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_scores]{nomo_scores()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
+}
+\concept{reliability and construct-validity evidence}

@@ -128,6 +128,7 @@
 #' es <- nomo_esem(model, nomo_demo_network)
 #' es
 #' nomo_table(es, "factor_correlations")
+#' @family confirmatory measurement model
 #' @export
 nomo_esem <- function(model,
                       data,

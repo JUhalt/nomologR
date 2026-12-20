@@ -131,3 +131,13 @@ inv <- nomo_invariance(
 nomo_table(inv, "fit")
 head(nomo_table(inv, "local_strain"))
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_run]{nomo_run()}}
+}
+\concept{guided workflow and reporting}

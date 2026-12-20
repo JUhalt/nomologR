@@ -160,6 +160,7 @@ nomo_missing_half_se_reference <- paste(
 #' sensitivity <- nomo_missing(fit, data = nomo_demo_continuous, reliability = FALSE)
 #' sensitivity
 #' nomo_table(sensitivity, "strategies")
+#' @family confirmatory measurement model
 #' @export
 nomo_missing <- function(fit, data, strategies = NULL, ...) {
   UseMethod("nomo_missing")

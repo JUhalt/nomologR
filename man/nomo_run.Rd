@@ -31,7 +31,12 @@ refused, because a guided run needs scales and nomologR does not invent
 them.}
 
 \item{mode}{Presentation mode: \code{"teaching"} or \code{"research"}. Mode changes
-presentation, not statistical behavior.}
+only what \code{print()} shows, never a result. In \code{"research"} mode, a
+decision request shows what was observed and an example call, without
+its reason, options, and consequence; the note after a decision request
+is left out; and the messages of a blocked or complete run are shorter.
+\code{summary()}, \code{\link[=nomo_table]{nomo_table()}}, \code{\link[=nomo_report]{nomo_report()}}, and every component
+result are the same in both modes.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
 A list holding only the settings to change is completed from the defaults;
@@ -261,3 +266,13 @@ planning, running, analyzing, and reporting psychological studies: A
 checklist to avoid p-hacking. \emph{Frontiers in Psychology, 7}, 1832.
 \doi{10.3389/fpsyg.2016.01832}
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

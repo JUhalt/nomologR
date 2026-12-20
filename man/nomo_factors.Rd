@@ -71,7 +71,8 @@ first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 three rules are computed from the same null simulations and retained in
 the result as sensitivity evidence.}
 
-\item{n_iter}{Number of null-data iterations used for parallel analysis. If
+\item{n_iter}{Number of null-data iterations used for parallel analysis, a
+whole number of at least 10. If
 \code{NULL}, the value in \code{guidance$factor_parallel_iterations} is used. It
 also sets the number of simulated data sets for NEST and Hull, which
 default to 1000 in \code{EFAtools}, so a small \code{n_iter} makes those criteria
@@ -84,8 +85,8 @@ coarser.}
 
 \item{quantile}{Quantile of null eigenvalues used as the parallel-analysis
 reference. If \code{NULL}, the value in
-\code{guidance$factor_parallel_quantile} is used. It also sets the percentile
-Hull compares its fit values with.}
+\code{guidance$factor_parallel_quantile} is used. Hull uses the same quantile
+in the parallel analysis that sets the most factors it considers.}
 
 \item{max_factors}{Maximum number of factors/components evaluated for MAP,
 and the largest factor count comparison data tries. If \code{NULL}, up to 10
@@ -276,3 +277,9 @@ continuous and categorical SEM estimation methods under suboptimal
 conditions. \emph{Psychological Methods, 17}(3), 354-373.
 \doi{10.1037/a0029315}
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_efa]{nomo_efa()}},
+\code{\link[=nomo_screen]{nomo_screen()}}
+}
+\concept{item audit and exploratory structure}

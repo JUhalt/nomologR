@@ -186,3 +186,13 @@ Rönkkö, M., & Cho, E. (2022). An updated guideline for assessing
 discriminant validity. \emph{Organizational Research Methods, 25}(1), 6-47.
 \doi{10.1177/1094428120968614}
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_run]{nomo_run()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

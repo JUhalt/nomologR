@@ -1098,9 +1098,6 @@ test_that("closeout: CFA accepts nomo_model and rejects non-list guidance", {
 
 test_that("closeout: CFA captures residual and modification-index warnings and MI errors", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   dat <- lavaan::HolzingerSwineford1939
   model <- "visual =~ x1 + x2 + x3"
@@ -1143,9 +1140,6 @@ test_that("closeout: CFA captures residual and modification-index warnings and M
 
 test_that("closeout B: CFA fallbacks recover names when standardized output is unavailable and nobs is unusable", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   dat <- lavaan::HolzingerSwineford1939
   original_inspect <- lavaan::lavInspect

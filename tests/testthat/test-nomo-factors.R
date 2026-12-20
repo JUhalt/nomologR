@@ -1834,10 +1834,6 @@ test_that("closeout: factor criterion synthesis covers legacy fallback and unres
 
 
 test_that("closeout: unavailable extended factor criteria are recorded as skipped", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   dat <- as.data.frame(matrix(rnorm(180), ncol = 6))
   names(dat) <- paste0("x", 1:6)
   corr <- stats::cor(dat)
@@ -1886,10 +1882,6 @@ test_that("closeout: unavailable extended factor criteria are recorded as skippe
 
 
 test_that("closeout B: factor retention rejects non-finite correlation matrices and keeps explicit defaults", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   dat <- data.frame(
     a = rnorm(40),
     b = rnorm(40),
@@ -1925,10 +1917,6 @@ test_that("closeout B: factor retention rejects non-finite correlation matrices 
 
 
 test_that("closeout B: parallel analysis preserves an existing RNG state and handles all-retained solutions", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -1961,10 +1949,6 @@ test_that("closeout B: parallel analysis preserves an existing RNG state and han
 
 
 test_that("closeout B: parallel analysis records smoothed null matrices", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
   singular <- matrix(1, 3, 3)
 
@@ -1995,9 +1979,6 @@ test_that("closeout B: parallel analysis records smoothed null matrices", {
 
 test_that("closeout B: parallel analysis skips null matrices that cannot be smoothed", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
   singular <- matrix(1, 3, 3)
@@ -2030,10 +2011,6 @@ test_that("closeout B: parallel analysis skips null matrices that cannot be smoo
 
 
 test_that("closeout B: parallel analysis rejects unusable factor eigenvalues", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -2061,10 +2038,6 @@ test_that("closeout B: parallel analysis rejects unusable factor eigenvalues", {
 
 
 test_that("closeout B: parallel analysis retains a qualified partial set of usable null iterations", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:30, b = 31:60, c = 61:90)
   calls <- 0L
 
@@ -2102,10 +2075,6 @@ test_that("closeout B: MAP truncation and unavailable adequacy engines are expli
     max_factors = 2L
   )
   expect_true(map$truncated)
-
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     KMO = function(...) stop("synthetic KMO failure"),
@@ -2229,9 +2198,6 @@ test_that("closeout B: KMO decision-log severity distinguishes concern and revie
 
 test_that("closeout B: EKC and comparison-data helpers preserve no-suggestion outcomes", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   testthat::local_mocked_bindings(
     efa_ekc = function(...) list(n_factors = NA_real_),
@@ -2283,10 +2249,6 @@ test_that("NEST and Hull without a usable suggestion say so", {
 
 
 test_that("closeout C: parallel analysis leaves the caller's random-number state as it was", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(
@@ -2322,10 +2284,6 @@ test_that("closeout C: parallel analysis leaves the caller's random-number state
 
 
 test_that("closeout C: parallel analysis skips null matrices whose eigen decomposition fails", {
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
-
   x <- data.frame(a = 1:20, b = 21:40, c = 41:60)
 
   testthat::local_mocked_bindings(

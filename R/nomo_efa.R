@@ -119,6 +119,17 @@
 #'   `"STRONG REVIEW"`; `severity` in `decision_log` is `"info"`, `"review"`,
 #'   or `"concern"`. See **Conventions in returned tables** in `?nomologR`.
 #'
+#'   `attention` counts three marks, each a column of `item_summary`:
+#'   `weak_primary`, an absolute primary loading below
+#'   `guidance$efa_loading_reference` (.40 by default); `cross_loading`, an
+#'   absolute secondary loading at or above
+#'   `guidance$efa_crossloading_reference` (.30); and `low_communality`, a
+#'   communality below `guidance$efa_communality_reference` (.40). An item
+#'   with none of them is `"KEEP"`, with one `"REVIEW"`, and with two or three
+#'   `"STRONG REVIEW"`, which the decision log records as a concern.
+#'   `explanation` names the marks an item has. A flag asks for the item to be
+#'   read again; it never removes it.
+#'
 #'   Other fields record the call, the settings used, and intermediate engine
 #'   results. They may change between releases and are not part of the stable
 #'   interface (see `?nomologR`).
@@ -165,6 +176,7 @@
 #' efa_from_evidence <- nomo_efa(nomo_demo_continuous, factors = fac)
 #' summary(efa_from_evidence)
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_efa <- function(data,
                      items = NULL,

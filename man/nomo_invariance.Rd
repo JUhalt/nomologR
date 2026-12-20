@@ -283,4 +283,9 @@ outcomes. \emph{Psychometrika, 81}(4), 1014-1045.
 }
 \seealso{
 \code{\link[=nomo_partial]{nomo_partial()}} for researcher-specified releases.
+
+Other measurement invariance:
+\code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}},
+\code{\link[=nomo_partial]{nomo_partial()}}
 }
+\concept{measurement invariance}

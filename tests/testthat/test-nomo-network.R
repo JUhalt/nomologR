@@ -1603,9 +1603,6 @@ test_that("closeout: network presentation covers empty evidence and replication 
 
 test_that("closeout B: network fitting captures warnings and explicit researcher estimator selection", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   dat <- lavaan::HolzingerSwineford1939
   model <- "visual =~ x1 + x2 + x3"

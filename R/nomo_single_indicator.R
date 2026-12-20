@@ -115,6 +115,7 @@
 #' # Omega from the composite's own measurement model in this sample.
 #' cfa <- nomo_cfa("Persistence =~ pe1 + pe2 + pe3 + pe4", nomo_demo_network)
 #' nomo_single_indicator(nomo_reliability(cfa), construct = "Persistence")
+#' @family theory-specified nomological network
 #' @export
 nomo_single_indicator <- function(reliability,
                                   se = NULL,

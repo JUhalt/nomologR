@@ -1965,6 +1965,7 @@ nomo_invariance_engine_args <- function(syntax_base,
 #' nomo_table(inv_partial, "fit")
 #' nomo_table(inv_partial, "partial")
 #' }
+#' @family measurement invariance
 #' @export
 nomo_invariance <- function(model,
                             data,

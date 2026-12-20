@@ -44,7 +44,7 @@ repeatedly refitting the same CFA with \code{\link[lavaan:bootstrapLavaan]{lavaa
 \item{ci_level}{Confidence level for bootstrap intervals. Default is \code{0.95}.}
 
 \item{ci_boot}{Number of ordinary bootstrap resamples when
-\code{ci = "bootstrap"}. Default is \code{1000}.}
+\code{ci = "bootstrap"}, a whole number of at least 20. Default is \code{1000}.}
 
 \item{ci_seed}{Optional integer seed for reproducible bootstrap intervals.
 The session's random-number state is restored afterwards.}
@@ -54,9 +54,9 @@ The session's random-number state is restored afterwards.}
 works on Windows, macOS, and Linux. The draws depend on the worker count as
 well as the seed, so a result is reproducible for a given seed \emph{and} worker
 count, and both are recorded. More workers are not always faster: each
-worker must start and load its packages, and in the evaluation recorded in
-the package's issue tracker, eight workers were slower than four. Workers
-must be able to load nomologR, lavaan, and semTools from the library.}
+worker must start and load its packages, and in the package's own timing,
+eight workers were slower than four. Workers must be able to load
+nomologR, lavaan, and semTools from the library.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
 A list holding only the settings to change is completed from the defaults;
@@ -180,3 +180,11 @@ Sijtsma, K. (2009). On the use, the misuse, and the very limited usefulness
 of Cronbach's alpha. \emph{Psychometrika, 74}(1), 107-120.
 \doi{10.1007/s11336-008-9101-0}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_scores]{nomo_scores()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
+}
+\concept{reliability and construct-validity evidence}

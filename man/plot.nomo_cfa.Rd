@@ -22,3 +22,10 @@ filled square for concern), with a legend whenever a flag is drawn.
 \description{
 Plot confirmatory factor-analysis evidence
 }
+\examples{
+fit <- nomo_cfa("Agency =~ ag1 + ag2 + ag3 + ag4", data = nomo_demo_network)
+p <- plot(fit, type = "loadings")
+p <- plot(fit, type = "fit")
+p <- plot(fit, type = "residuals")
+p <- plot(fit, type = "modification_indices")
+}

@@ -21,9 +21,11 @@ object, a fitted \code{\link[=nomo_cfa]{nomo_cfa()}} result, or a \code{lavaan} 
 freedom are used. Give \code{model} or \code{df}, not both. A multi-group fit is
 refused (see Details).}
 
-\item{n}{Optional sample sizes at which to compute power.}
+\item{n}{Optional sample sizes at which to compute power, whole numbers of
+at least 2.}
 
-\item{df}{The model's degrees of freedom, instead of \code{model}.}
+\item{df}{The model's degrees of freedom, instead of \code{model}: a positive
+whole number.}
 
 \item{power}{Target power for the smallest sample size. Default \code{.80}.}
 
@@ -31,7 +33,8 @@ refused (see Details).}
 
 \item{rmsea_null, rmsea_alt}{Optional null and alternative RMSEA values,
 replacing the test's defaults. The null is 0 for \code{"exact"} and above 0
-for the other tests.}
+for the other tests. The alternative is above the null for \code{"close"} and
+\code{"exact"}, and below it for \code{"not_close"}.}
 
 \item{alpha}{Significance level. Default \code{.05}.}
 }
@@ -110,4 +113,15 @@ bias, and solution propriety. \emph{Educational and Psychological Measurement,
 \seealso{
 \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} for the power to detect particular
 parameters.
+
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
 }
+\concept{confirmatory measurement model}

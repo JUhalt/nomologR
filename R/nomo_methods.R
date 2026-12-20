@@ -2662,7 +2662,7 @@ nomo_methods_short_citations <- function(keys, bib) {
 #'
 #' **The registry describes only what the package actually computes.** Methods
 #' that are planned but not implemented are discussed in the research-basis
-#' article and tracked in issues; they are deliberately absent here, so that
+#' article; they are deliberately absent here, so that
 #' `nomo_methods(run)` can never credit a run with a method it did not use.
 #'
 #' Passing a `nomologR` result object returns only the methods that object
@@ -2695,6 +2695,7 @@ nomo_methods_short_citations <- function(keys, bib) {
 #'   The result is an ordinary tibble with no `print()` or `summary()` method
 #'   of its own, so the console shortens its long text columns; select columns,
 #'   or call `as.list()` on one row, to read an entry in full.
+#' @family guided workflow and reporting
 #' @export
 #'
 #' @examples

@@ -949,6 +949,7 @@ nomo_compare_references <- function() {
 #' summary(cmp_evidence)
 #' plot(cmp_evidence, type = "loadings")
 #' }
+#' @family confirmatory measurement model
 #' @export
 nomo_compare <- function(...,
                          rationale,

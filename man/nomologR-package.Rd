@@ -21,6 +21,53 @@ pointer to where to look next; \code{summary()} shows the full evidence, with th
 reason for every flag. Either printout takes \code{digits} for the decimals of
 the statistics it shows; see \link{printing}.
 }
+\section{Workflow}{
+
+Start with \code{vignette("nomologR")}, which introduces the package and suggests
+an order for the articles. \code{\link[=nomo_run]{nomo_run()}} is the guided entry point: it
+runs the stages in order, pauses at each consequential decision for the
+researcher to make, and logs every design choice. Each stage can also be run
+on its own:
+\enumerate{
+\item Item and data audit: \code{\link[=nomo_screen]{nomo_screen()}}.
+\item Dimensionality and exploratory structure: \code{\link[=nomo_factors]{nomo_factors()}}, then
+\code{\link[=nomo_efa]{nomo_efa()}}. Article: \code{vignette("exploratory-workflow")}.
+\item Confirmatory measurement model: \code{\link[=nomo_model]{nomo_model()}} writes the model and
+\code{\link[=nomo_cfa]{nomo_cfa()}} fits it. \code{\link[=nomo_split]{nomo_split()}} holds out validation cases and
+\code{\link[=nomo_compare]{nomo_compare()}} compares rival models. \code{\link[=nomo_esem]{nomo_esem()}} checks the model
+against cross-loadings, \code{\link[=nomo_missing]{nomo_missing()}} against the missing-data
+strategy, and \code{\link[=nomo_method_variance]{nomo_method_variance()}} against a method marker.
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}} and \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} plan the sample size.
+Article: \code{vignette("measurement-model-evidence")}.
+\item Reliability and construct-validity evidence: \code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_validity]{nomo_validity()}}, \code{\link[=nomo_hierarchical]{nomo_hierarchical()}} for bifactor and higher-order
+models, and \code{\link[=nomo_retest]{nomo_retest()}}. Articles:
+\code{vignette("measurement-model-evidence")} and
+\code{vignette("hierarchical-models")}.
+\item Measurement invariance: \code{\link[=nomo_invariance]{nomo_invariance()}} across groups and
+\code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}} across occasions, with \code{\link[=nomo_partial]{nomo_partial()}}
+for releases the researcher specifies. Article:
+\code{vignette("measurement-invariance")}.
+\item Scoring: \code{\link[=nomo_scores]{nomo_scores()}}. Article: \code{vignette("scoring")}.
+\item Theory-specified nomological network: \code{\link[=nomo_hypotheses]{nomo_hypotheses()}} records the
+predictions made with \code{\link[=positive]{positive()}}, \code{\link[=negative]{negative()}}, and \code{\link[=negligible]{negligible()}},
+and \code{\link[=nomo_network]{nomo_network()}} evaluates them; \code{\link[=nomo_single_indicator]{nomo_single_indicator()}} models a
+composite as one indicator. Article: \code{vignette("nomological-network")}.
+}
+
+\code{\link[=nomo_table]{nomo_table()}} returns the tables of an analysis result, and
+\code{\link[=nomo_apa_table]{nomo_apa_table()}} formats APA tables for the results that have them.
+\code{\link[=nomo_revise]{nomo_revise()}} revises a guided run, \code{\link[=nomo_report]{nomo_report()}} archives it, and
+\code{\link[=nomo_methods]{nomo_methods()}} lists the methods a result used with their literature.
+\code{\link[=nomo_defaults]{nomo_defaults()}} holds the review references the analyses read.
+
+More articles: \code{vignette("guided-workflow")} and
+\code{vignette("reproducible-report")} cover the guided run and its report,
+\code{vignette("content-review")} starts from a \code{contentvalidR} review,
+\code{vignette("research-basis")} places each method in its literature, and
+\code{vignette("teaching")} suggests uses in a course.
+}
+
 \section{Stability and deprecation}{
 
 From version 1.0.0, the public interface changes only after a deprecation
@@ -34,8 +81,9 @@ period. Code written against one release keeps working in the next.
 \item the \code{type} values \code{\link[=nomo_table]{nomo_table()}} accepts;
 \item the columns of decision logs. Each analysis's decision log has the
 columns \code{stage}, \code{object}, \code{metric}, \code{value}, \code{reference}, \code{severity},
-\code{observation}, \code{recommendation}, \code{decision}, and \code{rationale}; the guided
-workflow keeps its own log, described in \code{\link[=nomo_run]{nomo_run()}}.
+\code{observation}, \code{recommendation}, \code{decision}, and \code{rationale}, which
+\strong{Decision logs} below defines; the guided workflow keeps its own log,
+described in \code{\link[=nomo_run]{nomo_run()}}.
 }
 
 Functions reached only with \code{:::}, undocumented fields, the wording of
@@ -138,6 +186,47 @@ The \strong{Fit tables} section of \code{\link[=nomo_table]{nomo_table()}} names
 each fit table.
 }
 
+\section{Decision logs}{
+
+Most analyses return a \code{decision_log}, one row per check, event, or
+recorded choice, which \code{nomo_table(x, "decision_log")} also returns. A
+guided run gathers its components' logs in \code{nomo_table(run, "component_log")}, with the columns \code{pipeline_component} and
+\code{pipeline_scope} in front. The columns are:
+\itemize{
+\item \code{stage}: the analysis that wrote the row, such as \code{"screen"}, \code{"cfa"},
+or \code{"validity"}.
+\item \code{object}: what the row is about: an item, a construct, a pair of
+constructs, or a part of the analysis, such as \code{"model"} or \code{"sample"}.
+\item \code{metric}: a short name for what was checked, such as \code{"kmo"} or
+\code{"corrected_item_rest"}.
+\item \code{value}: the number checked, or \code{NA} when the row records an event
+without one.
+\item \code{reference}: what \code{value} is read against, as text. Its form differs
+from one analysis to another. For example, it is a configured review
+reference from \code{\link[=nomo_defaults]{nomo_defaults()}} with its value, as in "configured review
+reference = .50" in the AVE rows of \code{\link[=nomo_validity]{nomo_validity()}}; a standard stated
+in prose, as in \code{\link[=nomo_cfa]{nomo_cfa()}}; the literature the row follows; the engine
+function that computed the value; or the groups, levels, or setting the
+row compares, as in \code{\link[=nomo_invariance]{nomo_invariance()}}. It is context to read, not a
+number to compare with.
+\item \code{severity}: \code{"info"}, \code{"review"}, or \code{"concern"}. A review or a concern
+asks for a second look; no row deletes an item or changes a model.
+\item \code{observation}: what was found, in a sentence.
+\item \code{recommendation}: what to examine next, written by the package.
+\item \code{decision}: empty (\code{""}) unless the row records a decision. In these
+logs only \code{\link[=nomo_compare]{nomo_compare()}} writes one, "no model selected
+automatically". A researcher's decisions in a guided run are recorded in
+the log of \code{\link[=nomo_run]{nomo_run()}}.
+\item \code{rationale}: in \code{\link[=nomo_reliability]{nomo_reliability()}}, \code{\link[=nomo_validity]{nomo_validity()}}, and
+\code{\link[=nomo_compare]{nomo_compare()}}, why the row's guidance holds, written by the package;
+empty in the other analyses. The row of \code{\link[=nomo_compare]{nomo_compare()}} that records
+the comparison is the exception: its \code{rationale} is the researcher's, as
+given to that function's \code{rationale} argument. The rationale of a release
+from \code{\link[=nomo_partial]{nomo_partial()}} is quoted in the \code{recommendation} of the row
+\code{\link[=nomo_invariance]{nomo_invariance()}} writes for that release.
+}
+}
+
 \section{Status words shared with contentvalidR}{
 
 \code{nomologR} and \code{contentvalidR}, which reviews item content before the
@@ -177,4 +266,3 @@ Authors:
 }
 
 }
-\keyword{internal}

@@ -322,7 +322,12 @@ nomo_run_resume <- function(resume,
 #'   refused, because a guided run needs scales and nomologR does not invent
 #'   them.
 #' @param mode Presentation mode: `"teaching"` or `"research"`. Mode changes
-#'   presentation, not statistical behavior.
+#'   only what `print()` shows, never a result. In `"research"` mode, a
+#'   decision request shows what was observed and an example call, without
+#'   its reason, options, and consequence; the note after a decision request
+#'   is left out; and the messages of a blocked or complete run are shorter.
+#'   `summary()`, [nomo_table()], [nomo_report()], and every component
+#'   result are the same in both modes.
 #' @param guidance Guidance settings from [nomo_defaults()].
 #'   A list holding only the settings to change is completed from the defaults;
 #'   a name that is not a setting is an error. `auto_delete` and
@@ -502,6 +507,7 @@ nomo_run_resume <- function(resume,
 #' nomo_table(run, "stages")
 #' }
 #'
+#' @family guided workflow and reporting
 #' @export
 nomo_run <- function(data = NULL,
                      scales = NULL,
