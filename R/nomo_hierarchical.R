@@ -154,8 +154,6 @@
 #' a bifactor model as a structure of psychopathology. *Clinical Psychological
 #' Science, 5*(1), 184-186. \doi{10.1177/2167702616657069}
 #'
-#' Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
-#'
 #' Grice, J. W. (2001). Computing and evaluating factor scores.
 #' *Psychological Methods, 6*(4), 430-450.
 #' \doi{10.1037/1082-989X.6.4.430}
