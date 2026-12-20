@@ -62,8 +62,10 @@
 #'   worker must start and load its packages, and in the evaluation recorded in
 #'   the package's issue tracker, eight workers were slower than four. Workers
 #'   must be able to load nomologR, lavaan, and semTools from the library.
-#' @param guidance Guidance settings from [nomo_defaults()]. The configured
-#'   reliability reference is a review prompt, not a pass/fail criterion.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. The configured reliability
+#'   reference is a review prompt, not a pass/fail criterion.
 #'
 #' @return A `nomo_reliability` object. The fields to read are:
 #'
@@ -199,6 +201,7 @@ nomo_reliability <- function(fit,
   }
   ci_ncpus <- as.integer(ci_ncpus)
 
+  guidance <- nomo_guidance_complete(guidance)
   reference <- nomo_guidance_value(guidance, "reliability_reference")
   nomo_defaults_check_safeguards(guidance)
   fit_info <- nomo_measurement_fit(fit)

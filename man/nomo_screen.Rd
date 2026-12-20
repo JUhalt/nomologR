@@ -25,9 +25,11 @@ see \strong{Item selection}.
 May also be a handoff from \code{contentvalidR}'s \code{content_handoff()}; see
 \strong{Items from content review}.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. A list that sets
-\code{auto_delete} or \code{auto_respecify} to \code{TRUE} is refused, since nomologR
-never deletes an item on its own.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. A list that sets \code{auto_delete}
+or \code{auto_respecify} to \code{TRUE} is refused, since nomologR never deletes an
+item on its own.}
 
 \item{effort}{Logical. If \code{TRUE}, case-level indices of careless or
 insufficient-effort responding are added. See \strong{Careless responding}.}

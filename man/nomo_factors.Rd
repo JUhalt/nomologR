@@ -49,14 +49,18 @@ item with more is refused with the alternatives. For example,
 
 \item{missing}{Missing-data handling for correlation estimation. \code{"pairwise"}
 uses pairwise-complete observations; \code{"complete"} restricts the analysis to
-cases complete on all selected items.}
+cases complete on all selected items. EKC, NEST, Hull, comparison data, and
+Bartlett's test need one sample size for the whole matrix, so when any
+value is missing, \code{"pairwise"} skips them; the skip reason gives the number
+of complete cases that \code{missing = "complete"} would evaluate them on.}
 
 \item{criterion_set}{Retention-criterion bundle. \code{"minimal"} uses parallel
 analysis plus original MAP; \code{"core"} (default) adds revised MAP and EKC;
 \code{"extended"} adds NEST and Hull where supported; \code{"all"} additionally
 requests comparison data and the legacy Kaiser-Guttman rule. Criteria whose
 assumptions are not compatible with the current data are explicitly marked
-as skipped rather than silently substituted.}
+as skipped rather than silently substituted. When any value is missing,
+EKC, NEST, Hull, and comparison data run only under \code{missing = "complete"}.}
 
 \item{parallel_rule}{Parallel-analysis decision rule: \code{"percentile"}
 (default), \code{"mean"}, or \code{"crawford"}. A factor is retained while its
@@ -107,7 +111,9 @@ the item pairs that correlate above .99 in absolute value, or else the
 items that carry the smallest eigenvalue. If \code{TRUE}, smoothing is
 explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 An object of class \code{nomo_factors}. The fields to read are:

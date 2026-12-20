@@ -81,8 +81,9 @@ that correlate above .99 in absolute value, or else the items that carry
 the smallest eigenvalue. If \code{TRUE}, \code{\link[psych:cor.smooth]{psych::cor.smooth()}} is used
 explicitly and the intervention is recorded.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. A list holding
-only the settings to change is completed from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 An object of class \code{nomo_efa}. The fields to read are:

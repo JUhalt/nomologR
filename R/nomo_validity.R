@@ -47,8 +47,10 @@
 #' @param fornell_larcker Logical. If `TRUE`, also produce a legacy
 #'   Fornell-Larcker matrix and pairwise comparison where available. It is not
 #'   used as the primary discriminant-validity criterion.
-#' @param guidance Guidance settings from [nomo_defaults()]. The AVE and HTMT
-#'   references are review prompts rather than universal pass/fail cutoffs.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. The AVE and HTMT references are
+#'   review prompts rather than universal pass/fail cutoffs.
 #'
 #' @return A `nomo_validity` object. The fields to read are:
 #'
@@ -179,6 +181,7 @@ nomo_validity <- function(fit,
     stop("`fornell_larcker` must be TRUE or FALSE.", call. = FALSE)
   }
 
+  guidance <- nomo_guidance_complete(guidance)
   loading_reference <- nomo_guidance_value(guidance, "cfa_loading_reference")
   ave_reference <- nomo_guidance_value(guidance, "ave_reference")
   htmt_reference <- nomo_guidance_value(guidance, "htmt_reference")

@@ -58,8 +58,10 @@ worker must start and load its packages, and in the evaluation recorded in
 the package's issue tracker, eight workers were slower than four. Workers
 must be able to load nomologR, lavaan, and semTools from the library.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. The configured
-reliability reference is a review prompt, not a pass/fail criterion.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. The configured reliability
+reference is a review prompt, not a pass/fail criterion.}
 }
 \value{
 A \code{nomo_reliability} object. The fields to read are:

@@ -223,7 +223,7 @@ test_that("nomo_cfa validates key inputs", {
   expect_error(nomo_cfa(model, dat, ordered = "missing_item"), "not found")
   expect_error(nomo_cfa(model, dat, std.lv = NA), "TRUE or FALSE")
   expect_error(nomo_cfa(model, dat, mi_top = -1), "non-negative integer")
-  expect_error(nomo_cfa(model, dat, guidance = list()), "missing required")
+  expect_error(nomo_cfa(model, dat, guidance = list(cfa_loading = .5)), "unknown setting")
 })
 
 
@@ -588,7 +588,7 @@ test_that("additional CFA validation branches are explicit", {
       dat,
       guidance = list(
         cfa_loading_reference = .5,
-        fit_reference = list(cfi = .95)
+        fit_reference = c(cfi = .95)
       )
     ),
     "must contain cfi, tli, rmsea, and srmr"

@@ -37,9 +37,11 @@ variants such as \code{"MLR"} remain explicit researcher choices.}
 \item{missing}{Optional \code{lavaan} missing-data option such as \code{"fiml"} for
 continuous ML models.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}; its
-\code{efa_loading_reference} and \code{efa_crossloading_reference} are used, and
-they are checked before any model is fitted.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its \code{efa_loading_reference} and
+\code{efa_crossloading_reference} are used, and they are checked before any
+model is fitted.}
 }
 \value{
 A \code{nomo_esem} object. The fields to read are:

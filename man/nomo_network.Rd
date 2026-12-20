@@ -75,7 +75,9 @@ observed variables that \code{model} uses and whose values are reliabilities,
 given as one number or as a \code{\link[=nomo_single_indicator]{nomo_single_indicator()}} record. See
 \strong{Single indicators}.}
 
-\item{guidance}{Guidance settings returned by \code{nomo_defaults()}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_network} object. The fields to read are:

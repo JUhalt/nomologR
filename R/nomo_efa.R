@@ -63,8 +63,9 @@
 #'   that correlate above .99 in absolute value, or else the items that carry
 #'   the smallest eigenvalue. If `TRUE`, [psych::cor.smooth()] is used
 #'   explicitly and the intervention is recorded.
-#' @param guidance Guidance settings from [nomo_defaults()]. A list holding
-#'   only the settings to change is completed from [nomo_defaults()].
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @details
 #' The decision log also records what can make a solution improper or hard to
@@ -191,7 +192,7 @@ nomo_efa <- function(data,
   nomo_defaults_check_safeguards(guidance)
   # A list holding only the settings to change is completed from the defaults
   # (#145, efa-6), as nomo_factors() reads a missing setting as its default.
-  guidance <- utils::modifyList(nomo_defaults(), guidance)
+  guidance <- nomo_guidance_complete(guidance)
   if (!is.character(rotation) || length(rotation) != 1L ||
       is.na(rotation) || rotation == "") {
     stop("`rotation` must be a single non-empty character value.", call. = FALSE)

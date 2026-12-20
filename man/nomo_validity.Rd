@@ -42,8 +42,10 @@ decision log.}
 Fornell-Larcker matrix and pairwise comparison where available. It is not
 used as the primary discriminant-validity criterion.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. The AVE and HTMT
-references are review prompts rather than universal pass/fail cutoffs.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. The AVE and HTMT references are
+review prompts rather than universal pass/fail cutoffs.}
 }
 \value{
 A \code{nomo_validity} object. The fields to read are:

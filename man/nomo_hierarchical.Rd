@@ -25,7 +25,9 @@ observed covariances in each omega's denominator; \code{FALSE} uses
 model-implied covariances, which reproduces the formulas in Rodriguez,
 Reise, and Haviland (2016).}
 
-\item{guidance}{Guidance settings returned by \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_hierarchical} object. The fields to read are:

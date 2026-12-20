@@ -380,9 +380,11 @@ nomo_scores_ordered_note <- function(method, k) {
 #'   higher-order factors.
 #' @param method Scoring method. `"sum"` and `"mean"` are unit weighted;
 #'   `"regression"` and `"bartlett"` are model weighted.
-#' @param guidance A `nomo_guidance` object from [nomo_defaults()]. It is
-#'   checked and recorded with the result; the references the notes apply are
-#'   fixed values from the literature (see Details), not settings read from it.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. It is checked and recorded with
+#'   the result; the references the notes apply are fixed values from the
+#'   literature (see Details), not settings read from it.
 #'
 #' @return An object of class `nomo_scores`. The fields to read are:
 #'
@@ -455,6 +457,7 @@ nomo_scores <- function(fit,
     stop("`guidance` must be a list returned by `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
   input <- nomo_scores_input(fit)
 
   scores <- if (method %in% c("sum", "mean")) {

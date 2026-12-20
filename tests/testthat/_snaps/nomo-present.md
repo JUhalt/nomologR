@@ -193,7 +193,8 @@
       Criteria requested but not run
         - Empirical Kaiser criterion: EKC needs one common sample size for the
           analyzed matrix; pairwise missing-data handling produced varying pairwise
-          Ns.
+          Ns. Rerun with `missing = "complete"` to evaluate it on the 473 complete
+          cases.
       
       Concordance across criterion families
         Factors  Families  Which
@@ -202,7 +203,8 @@
       Supporting adequacy evidence
         - KMO: .87
         - Bartlett's test was not computed because pairwise missing-data handling
-          does not provide one common sample size for the full matrix.
+          does not provide one common sample size for the full matrix. Rerun with
+          `missing = "complete"` to evaluate it on the 473 complete cases.
       
       Synthesis
         Both available criterion families (3 methods) point to 2 factors. Agreement
@@ -993,6 +995,8 @@
         Estimates are standardized. CI = confidence interval (95%); for H2, a
         negligible() prediction, it is the 90% equivalence interval the concordance
         is judged on.
+        These estimates are conditional on 2 relations fixed to zero (see Flagged);
+        add them to `model` if the theory allows them.
       
       Flagged
         - Persistence <-> SocialDesirability (Review): The relation, estimated in
@@ -1049,6 +1053,8 @@
         Estimates are standardized. CI = confidence interval (95%); for H2, a
         negligible() prediction, it is the 90% equivalence interval the concordance
         is judged on.
+        These estimates are conditional on 2 relations fixed to zero (see Flagged);
+        add them to `model` if the theory allows them.
       
       Predictions and context
         ID  Prediction  Region       Evidence scope              Origin

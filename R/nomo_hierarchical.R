@@ -111,7 +111,9 @@
 #'   observed covariances in each omega's denominator; `FALSE` uses
 #'   model-implied covariances, which reproduces the formulas in Rodriguez,
 #'   Reise, and Haviland (2016).
-#' @param guidance Guidance settings returned by [nomo_defaults()].
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_hierarchical` object. The fields to read are:
 #'
@@ -229,6 +231,7 @@ nomo_hierarchical <- function(fit,
     stop("`guidance` must be a list from `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   input <- nomo_hierarchical_input(fit)
   structure <- nomo_hierarchical_structure(input, general)

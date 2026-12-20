@@ -278,6 +278,16 @@ nomo_invariance_fit_abbr <- function(fit, columns) {
 }
 
 
+# TLI, which no column shows, defined after CFI when the configural model's
+# fit flag in `log` names it (usefulness-05).
+nomo_invariance_with_flag_abbr <- function(abbr, log) {
+  if (!any(log$metric %in% "configural_fit" & grepl("TLI ", log$observation, fixed = TRUE))) {
+    return(abbr)
+  }
+  append(abbr, "TLI", after = match("CFI", abbr, nomatch = 0L))
+}
+
+
 # Labels ----------------------------------------------------------------------------
 
 # Labels use ASCII so figures render on every graphics device. Non-ASCII
@@ -600,7 +610,10 @@ print.nomo_invariance <- function(x, digits = NULL, ...) {
   nomo_invariance_present_flagged(x$decision_log)
 
   nomo_invariance_key_note(c(
-    nomo_invariance_fit_abbr(fit, c("cfi", "rmsea", "srmr", "delta_cfi", "delta_rmsea")),
+    nomo_invariance_with_flag_abbr(
+      nomo_invariance_fit_abbr(fit, c("cfi", "rmsea", "srmr", "delta_cfi", "delta_rmsea")),
+      x$decision_log
+    ),
     if (tested) "LRT", x$estimator_shown
   ))
   cat("\n")
@@ -790,6 +803,7 @@ print.summary_nomo_invariance <- function(x, digits = NULL, ...) {
     if (changes) c("delta_cfi", "delta_rmsea", "delta_srmr", "lrt_df")
   ))
   if (nrow(x$top_local_strain)) shown <- union(shown, "df")
+  shown <- nomo_invariance_with_flag_abbr(shown, x$decision_log)
   nomo_present_key(
     nomo_invariance_key_entries(c(shown, if (has_means) "CI", x$estimator_shown)),
     title = if (has_fit) "What these columns mean" else "Abbreviations"

@@ -14,11 +14,14 @@
 #' reference changes which evidence is flagged for review; it never deletes
 #' items, respecifies models, or declares validity.
 #'
-#' Pass a complete list as `guidance`: start from `nomo_defaults()` and change
-#' the settings you need, as the example does. A list that holds only some of
-#' the settings is completed from the defaults by [nomo_efa()] only. Another
-#' function may stop because a setting it needs is missing, or may run without
-#' the reference and so not raise the flags that depend on it.
+#' Every function that takes `guidance` completes the list it is given from
+#' `nomo_defaults()`, so a list can hold only the settings to change, such as
+#' `guidance = list(efa_loading_reference = 0.60)`. `fit_reference` is
+#' completed the same way: `list(fit_reference = list(cfi = 0.90))` keeps the
+#' other three fit references. A name that is not a setting is an error, so a
+#' misspelled setting stops the call instead of changing nothing. Starting from
+#' `nomo_defaults()` and changing the settings you need, as the example does,
+#' gives the same result.
 #'
 #' `long_string_min_items` is a count of items, not a reference value for a
 #' statistic: [nomo_screen()] flags a case on long-string only when at least
@@ -116,4 +119,55 @@ nomo_defaults_check_safeguards <- function(guidance) {
     )
   }
   invisible(guidance)
+}
+
+
+# A guidance list completed from nomo_defaults() (helppages-1). Every function
+# that takes `guidance` calls this first, so a list holding only the settings
+# to change gets the defaults for the rest, and no function runs without a
+# reference and so drops the flags that depend on it. `fit_reference` is
+# completed the same way. A complete list is returned as given, so it gives
+# the results it gave before. A name that is not a setting is refused: a
+# misspelled setting would otherwise change nothing. A value that is not a list
+# is returned as given, for the caller's own check to refuse.
+nomo_guidance_complete <- function(guidance) {
+  if (!is.list(guidance)) return(guidance)
+  defaults <- nomo_defaults()
+  guidance <- nomo_guidance_fill(
+    guidance, defaults, "`guidance`", c("setting", "settings"),
+    "The settings are the names of `nomo_defaults()`."
+  )
+  if (is.list(guidance$fit_reference)) {
+    guidance$fit_reference <- nomo_guidance_fill(
+      guidance$fit_reference, defaults$fit_reference, "`guidance$fit_reference`",
+      c("index", "indices"), "The indices are cfi, tli, rmsea, and srmr."
+    )
+  }
+  guidance
+}
+
+
+# `given` with every entry of `defaults` it lacks or holds as NULL, in the
+# order of `defaults`; `given` itself when it lacks none.
+nomo_guidance_fill <- function(given, defaults, label, nouns, known) {
+  given_names <- names(given)
+  if (length(given) && (is.null(given_names) || any(!nzchar(given_names)))) {
+    stop(sprintf("Every entry of %s must be named, as in `nomo_defaults()`.", label),
+         call. = FALSE)
+  }
+  unknown <- setdiff(given_names, names(defaults))
+  if (length(unknown)) {
+    stop(
+      sprintf("%s has %s: %s. %s", label,
+              nomo_present_noun(length(unknown), paste("an unknown", nouns[[1L]]),
+                                paste("unknown", nouns[[2L]])),
+              paste(unknown, collapse = ", "), known),
+      call. = FALSE
+    )
+  }
+  empty <- vapply(given, is.null, logical(1))
+  if (!any(empty) && all(names(defaults) %in% given_names)) return(given)
+  out <- defaults
+  out[given_names[!empty]] <- given[!empty]
+  out
 }

@@ -33,7 +33,9 @@ them.}
 \item{mode}{Presentation mode: \code{"teaching"} or \code{"research"}. Mode changes
 presentation, not statistical behavior.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. \code{auto_delete} and
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. \code{auto_delete} and
 \code{auto_respecify} cannot be \code{TRUE}, since nomologR never deletes an item or
 respecifies a model.}
 

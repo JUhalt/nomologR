@@ -75,7 +75,10 @@ would not constrain what their names say.}
 \item{parameterization}{Lavaan categorical parameterization. \code{"theta"} is
 the default for ordered indicators.}
 
-\item{guidance}{Guidance settings from \code{nomo_defaults()}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its \code{fit_reference} is applied
+to the configural model (see Details).}
 }
 \value{
 A \code{nomo_invariance_longitudinal} object, which is also a
@@ -121,8 +124,9 @@ biases the estimates (Widaman et al., 2010). \code{auto} sets how many lags they
 span.
 
 \strong{The sequence.} The levels, the ordered-item identification, partial
-releases, and score diagnostics are those of \code{\link[=nomo_invariance]{nomo_invariance()}}, applied
-across occasions instead of groups. A partial release names the item as in
+releases, score diagnostics, and the checks of the configural model's fit
+and of improper solutions are those of \code{\link[=nomo_invariance]{nomo_invariance()}}, applied across
+occasions instead of groups. A partial release names the item as in
 \code{model}, and frees that parameter across all occasions: \code{"w3 ~ 1"} releases
 the intercept of \code{w3}. A release naming a column, such as \code{"w3_t2 ~ 1"}, is
 an error, as is any release that frees no parameter. Ordered items follow

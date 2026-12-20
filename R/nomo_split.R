@@ -23,6 +23,8 @@
 #'   `rng_kind`, to make the split reproducible. The session's random-number
 #'   state is restored afterwards.
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_split` object. The fields to read are:
 #'
@@ -75,6 +77,7 @@ nomo_split <- function(data,
   if (!nomo_is_whole_number(seed)) {
     stop("`seed` must be one finite integer.", call. = FALSE)
   }
+  guidance <- nomo_guidance_complete(guidance)
   if (!is.list(guidance) ||
       !"factor_small_n_reference" %in% names(guidance)) {
     stop(

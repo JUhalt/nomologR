@@ -16,9 +16,11 @@
 #'   see **Item selection**.
 #'   May also be a handoff from `contentvalidR`'s `content_handoff()`; see
 #'   **Items from content review**.
-#' @param guidance Guidance settings from [nomo_defaults()]. A list that sets
-#'   `auto_delete` or `auto_respecify` to `TRUE` is refused, since nomologR
-#'   never deletes an item on its own.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. A list that sets `auto_delete`
+#'   or `auto_respecify` to `TRUE` is refused, since nomologR never deletes an
+#'   item on its own.
 #' @param effort Logical. If `TRUE`, case-level indices of careless or
 #'   insufficient-effort responding are added. See **Careless responding**.
 #' @param scales Optional named list of character vectors assigning items to
@@ -315,6 +317,7 @@ nomo_screen <- function(data,
     stop("`guidance` must be a list, typically returned by `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   # A contentvalidR handoff supplies the carried items, and, where the call
   # leaves them unset, its scales and declared keying (#46). Arguments given in
