@@ -12,8 +12,8 @@
 nomo_apa_dash <- "\u2014"
 
 
-# A null default, written out because the base R operator for it arrived only in
-# R 4.4 and this package supports R 4.2.
+# A null default. It predates the R 4.5.0 minimum; base R's `%||%` (R 4.4.0
+# and later) does the same and could replace it at the call sites.
 nomo_apa_or <- function(x, y) if (is.null(x)) y else x
 
 

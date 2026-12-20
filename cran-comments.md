@@ -86,9 +86,9 @@ tarball was checked on, with their results: the cran-conditions workflow
 (ubuntu-latest and windows-latest, R release, `NOT_CRAN` unset); win-builder
 (R release and R-devel); the macOS builder; R-hub (linux, windows, and macos,
 through the rhub.yaml workflow); and the R-CMD-check workflow (macOS, Windows,
-and Ubuntu devel, release, and oldrel-1, plus Ubuntu with the minimum versions
-declared in `Imports`). The results reported with 0.3.0 describe the version
-that was reviewed and are not repeated.
+and Ubuntu devel, release, oldrel-1, and 4.5.0, the minimum R version, plus
+Ubuntu with the minimum versions declared in `Imports`). The results reported
+with 0.3.0 describe the version that was reviewed and are not repeated.
 
 ## Notes for the reviewer
 

@@ -20,6 +20,9 @@ explanations, decision logging, and theory-aware guidance.
 
 ## Installation
 
+From version 1.0.1, `nomologR` requires R 4.5.0 or later. On an older R,
+install 1.0.0 from GitHub with `pak::pak("JUhalt/nomologR@v1.0.0")`.
+
 Install the stable release from the JUhalt R-universe:
 
 ``` r

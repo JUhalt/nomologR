@@ -1,10 +1,18 @@
 # nomologR (development version)
 
-Changes since 1.0.0, made before the first CRAN submission (#175). They fix
+Changes since 1.0.0, made before the first CRAN submission (#175). Most fix
 the findings of the audit before the interface freeze (#145) that 1.0.0 left
-open. Every change fits a 1.0.x patch under the stability policy in
-`?nomologR`. Nothing that is computed changes. A few changes correct APA
-formatting, as the policy allows, and they are described here.
+open; one raises the minimum version of R (#185). Every change fits a 1.0.x
+patch under the stability policy in `?nomologR`. Nothing that is computed
+changes. A few changes correct APA formatting, as the policy allows, and they
+are described here.
+
+## Requirements
+
+- nomologR now requires R 4.5.0 or later; 1.0.0 required R 4.2 or later
+  (#185). No code needed the change: R 4.5.0 is now the minimum for every R
+  package by the same maintainer. On an older R,
+  `pak::pak("JUhalt/nomologR@v1.0.0")` installs 1.0.0 from GitHub.
 
 ## A change a script may notice
 
@@ -143,6 +151,8 @@ formatting, as the policy allows, and they are described here.
 - The CRAN-conditions check in continuous integration now sets CRAN's limit of
   2.5 for the ratio of CPU time to elapsed time in examples, tests, and
   vignettes, so it notes what CRAN's incoming checks would note.
+- The R-CMD-check workflow has a job on R 4.5.0, the minimum version of R
+  (#185).
 
 # nomologR 1.0.0
 
