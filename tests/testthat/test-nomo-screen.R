@@ -1650,10 +1650,11 @@ test_that("forward items flagged by an unrecoded reverse-keyed item are told so 
   local_reproducible_output(width = 80)
   lines <- capture.output(print(summary(out)))
   printed <- paste(trimws(lines), collapse = " ")
+  # Grouped, the reason is written for each item, not as "Its".
   expect_match(printed, paste(
-    "- TF1, TF3, TF4, TF6 (Review): Its correlation with TF2 is negative. TF2 is",
-    "declared reverse-keyed and not yet recoded in the data, so recode it first",
-    "and read this correlation again."
+    "- TF1, TF3, TF4, TF6 (Review): Each item's correlation with TF2 is negative.",
+    "TF2 is declared reverse-keyed and not yet recoded in the data, so recode it",
+    "first and read these correlations again."
   ), fixed = TRUE)
   expect_match(printed, "r = .56. Its correlation with EF2 is negative. - EF2 (Review)",
                fixed = TRUE)
@@ -1875,7 +1876,10 @@ test_that("log rows and printed counts agree in number (#145)", {
   local_reproducible_output(width = 80)
   printed <- capture.output(print(out))
   expect_true("Items in correlation diagnostics: 1 of 3 | Item-rest correlations: 0" %in% printed)
-  expect_true("Decision log: 10 entries | Flagged: 2 concern, 1 review" %in% printed)
+  # Items are counted beside the cases, decision-log entries on their own line.
+  expect_true("Cases: 4 | Candidate items: 3 (all columns) | Item flags: 1 concern, 1 review" %in%
+                printed)
+  expect_true("Decision log: 11 entries | Flagged entries: 2 concern, 2 review" %in% printed)
 })
 
 
@@ -1894,21 +1898,24 @@ test_that("the print says why category items have no correlations (#145)", {
   local_reproducible_output(width = 80)
   printed <- capture.output(print(nomo_screen(nomo_demo_ordinal)))
   expect_true("Items in correlation diagnostics: 0 of 10 | Item-rest correlations: 0" %in% printed)
+  # The checks that did not run are a review line, and the item flags beside
+  # them say they count only the checks that ran.
   expect_true(any(grepl(
-    "Correlations were not computed for 10 ordered items: nomologR does not turn",
+    "Review: Correlations were not computed for 10 ordered items, so they had no",
     printed, fixed = TRUE
   )))
-  text <- paste(printed, collapse = " ")
+  text <- paste(trimws(printed), collapse = " ")
   expect_match(text, "Supply numeric scores to include them.", fixed = TRUE)
-  expect_match(text, "Decision log: 3 entries | Flagged: none", fixed = TRUE)
+  expect_match(text, "Item flags: none among the checks run", fixed = TRUE)
+  expect_match(text, "Decision log: 3 entries | Flagged entries: none", fixed = TRUE)
   mixed <- nomo_screen(data.frame(x = 1:6, y = c(2, 1, 4, 3, 6, 5),
                                   t = c("a", "b", "c", "d", "e", "f"),
                                   o = ordered(c(1, 2, 3, 1, 2, 3))))
   text <- paste(capture.output(print(mixed)), collapse = " ")
   expect_match(text, "not computed for 1 text and 1 ordered items", fixed = TRUE)
   one <- nomo_screen(data.frame(x = 1:6, y = c(2, 1, 4, 3, 6, 5), t = letters[1:6]))
-  text <- paste(capture.output(print(one)), collapse = " ")
-  expect_match(text, "for 1 text item: nomologR", fixed = TRUE)
+  text <- paste(trimws(capture.output(print(one))), collapse = " ")
+  expect_match(text, "for 1 text item, so it had no item-rest", fixed = TRUE)
   expect_match(text, "Supply numeric scores to include it.", fixed = TRUE)
 
   # The summary says the same, and shows no item-rest column.
@@ -1928,7 +1935,13 @@ test_that("print and summary follow the shared output style (#144)", {
                fixed = TRUE)
   summary_printed <- capture.output(print(summary(scr)))
   expect_identical(summary_printed[[1L]], "<nomo_screen summary> Item and data audit")
-  expect_true("Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review" %in% summary_printed)
+  expect_true("Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review" %in%
+                summary_printed)
+  # The print counts flagged items as the summary does, and labels the
+  # decision-log count as entries.
+  expect_true(all(c("Cases: 500 | Candidate items: 10 (all columns)",
+                    "Item flags: 0 concern, 1 review") %in% printed))
+  expect_true("Decision log: 4 entries | Flagged entries: 0 concern, 1 review" %in% printed)
   expect_true(any(grepl("^  b5\\s+continuous\\s+0\\.0%\\s+1\\.4%\\s+\\.28  Review$", summary_printed)))
   expect_true("Flagged" %in% summary_printed)
   expect_match(paste(summary_printed, collapse = " "),

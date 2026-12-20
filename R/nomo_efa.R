@@ -59,8 +59,10 @@
 #' @param smooth Optional logical. If `NULL` (default), smoothing is inherited
 #'   from a supplied `nomo_factors` object when that object explicitly used
 #'   smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
-#'   correlation matrix stops the analysis. If `TRUE`, [psych::cor.smooth()] is
-#'   used explicitly and the intervention is recorded.
+#'   correlation matrix stops the analysis, and the error names the item pairs
+#'   that correlate above .99 in absolute value, or else the items that carry
+#'   the smallest eigenvalue. If `TRUE`, [psych::cor.smooth()] is used
+#'   explicitly and the intervention is recorded.
 #' @param guidance Guidance settings from [nomo_defaults()]. A list holding
 #'   only the settings to change is completed from [nomo_defaults()].
 #'
@@ -456,10 +458,8 @@ nomo_efa <- function(data,
   if (original_min_eigen <= 1e-08) {
     if (!smooth) {
       stop(
-        paste(
-          "The observed correlation matrix is not positive definite.",
-          "Inspect redundant items, sparse categories, missingness, or coding.",
-          "If smoothing is substantively justified, rerun with `smooth = TRUE`."
+        nomo_factors_npd_message(
+          corr, "If smoothing is substantively justified, rerun with `smooth = TRUE`."
         ),
         call. = FALSE
       )

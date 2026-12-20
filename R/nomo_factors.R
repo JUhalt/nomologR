@@ -46,7 +46,9 @@
 #'
 #' @param data A data frame containing candidate items.
 #' @param items Optional character vector identifying item columns. If `NULL`,
-#'   all columns are treated as candidate items.
+#'   all columns are treated as candidate items, the print says so, and a
+#'   review names each column that looks like an identifier, a demographic, or
+#'   a grouping variable, as [nomo_screen()] does (see its **Item selection**).
 #' @param correlation Correlation strategy: `"auto"`, `"pearson"`,
 #'   `"polychoric"`, `"tetrachoric"`, or `"mixed"`.
 #' @param types Optional named character vector overriding modeling types for
@@ -110,8 +112,10 @@
 #'   two or more factors). `"minrank"` is not supported, because
 #'   [psych::fa()] needs the `Rcsdp` package for it.
 #' @param smooth Logical. If `FALSE` (default), a non-positive-definite observed
-#'   correlation matrix blocks factor-retention analysis. If `TRUE`, smoothing
-#'   is explicit, recorded, and performed with [psych::cor.smooth()].
+#'   correlation matrix blocks factor-retention analysis, and the error names
+#'   the item pairs that correlate above .99 in absolute value, or else the
+#'   items that carry the smallest eigenvalue. If `TRUE`, smoothing is
+#'   explicit, recorded, and performed with [psych::cor.smooth()].
 #' @param guidance Guidance settings from [nomo_defaults()].
 #'
 #' @return An object of class `nomo_factors`. The fields to read are:
@@ -269,7 +273,8 @@ nomo_factors <- function(data,
   criterion_set <- nomo_match_arg(criterion_set)
   parallel_rule <- nomo_match_arg(parallel_rule)
 
-  if (is.null(items)) {
+  all_columns <- is.null(items)
+  if (all_columns) {
     items <- names(data)
   } else {
     if (!is.character(items) || length(items) == 0L) {
@@ -457,12 +462,10 @@ nomo_factors <- function(data,
   if (original_min_eigen <= 1e-08) {
     if (!smooth) {
       stop(
-        paste(
-          "The observed correlation matrix is not positive definite.",
-          "Inspect redundant items, sparse categories, missingness, or coding.",
+        nomo_factors_npd_message(corr, paste(
           "If smoothing is substantively justified, rerun with `smooth = TRUE`",
           "so that the intervention is explicit and recorded."
-        ),
+        )),
         call. = FALSE
       )
     }
@@ -575,6 +578,9 @@ nomo_factors <- function(data,
     synthesis = synthesis,
     guidance = guidance
   )
+  if (all_columns) {
+    decision_log <- dplyr::bind_rows(nomo_factors_selection_log(selected), decision_log)
+  }
 
   out <- list(
     call = match.call(),
@@ -619,6 +625,84 @@ nomo_factors <- function(data,
 
   class(out) <- c("nomo_factors", "list")
   out
+}
+
+
+# With `items = NULL`, the log records that every column was analyzed and, as
+# nomo_screen() does, names each column that looks like an identifier, a
+# demographic, or a grouping variable rather than an item.
+nomo_factors_selection_log <- function(selected) {
+  log <- nomo_log_add(
+    nomo_log_new(),
+    stage = "factors",
+    object = "item_selection",
+    metric = "all_columns_selected",
+    value = ncol(selected),
+    severity = "info",
+    observation = "Because `items = NULL`, all columns in `data` were analyzed as items.",
+    recommendation = paste(
+      "Verify that identifiers, demographics, grouping variables, and other",
+      "non-item columns are not being analyzed as items."
+    )
+  )
+  dplyr::bind_rows(log, nomo_screen_non_item_log(
+    selected, "factors", "analyzed",
+    "A column that is not an item changes the correlation model and the factor count."
+  ))
+}
+
+
+# The error for a correlation matrix that is not positive definite, saying
+# what makes it so where that can be seen: the item pairs that correlate above
+# .99 in absolute value, for which smoothing would hide a duplicated or
+# recoded item rather than remove it, or else the items that carry the
+# smallest eigenvalue. `smooth_advice` ends the message when smoothing may be
+# justified.
+nomo_factors_npd_message <- function(corr, smooth_advice) {
+  r <- corr
+  r[lower.tri(r, diag = TRUE)] <- NA
+  close <- which(abs(r) > 0.99, arr.ind = TRUE)
+  if (nrow(close)) {
+    pairs <- sprintf("%s and %s (r = %s)", rownames(corr)[close[, 1L]],
+                     colnames(corr)[close[, 2L]], nomo_present_stat(r[close], "r"))
+    found <- if (nrow(close) == 1L) {
+      sprintf(paste(
+        "%s and %s correlate r = %s, above .99 in absolute value, so one nearly",
+        "repeats the other."
+      ), rownames(corr)[close[, 1L]], colnames(corr)[close[, 2L]],
+      nomo_present_stat(r[close], "r"))
+    } else {
+      sprintf(paste(
+        "These pairs correlate above .99 in absolute value, so one item of each",
+        "nearly repeats the other: %s."
+      ), paste(pairs, collapse = "; "))
+    }
+    return(paste(
+      "The observed correlation matrix is not positive definite.", found,
+      "Look for a duplicated column or a recoded copy of an item, and name only",
+      "one item of each such pair in `items`; smoothing would hide the",
+      "redundancy, not remove it."
+    ))
+  }
+  vectors <- eigen(corr, symmetric = TRUE)$vectors
+  weight <- abs(vectors[, ncol(vectors)])
+  carriers <- order(weight, decreasing = TRUE)
+  carriers <- carriers[weight[carriers] >= max(weight) / 2]
+  carriers <- utils::head(carriers, 5L)
+  paste(
+    "The observed correlation matrix is not positive definite.",
+    sprintf(
+      paste(
+        "Its smallest eigenvalue is carried mostly by %s; check whether %s a",
+        "sum, a copy, or a recode of %s."
+      ),
+      nomo_present_or(colnames(corr)[carriers], "and"),
+      if (length(carriers) == 1L) "it is" else "one of them is",
+      if (length(carriers) == 1L) "other items" else "the others"
+    ),
+    "Inspect redundant items, sparse categories, missingness, or coding.",
+    smooth_advice
+  )
 }
 
 

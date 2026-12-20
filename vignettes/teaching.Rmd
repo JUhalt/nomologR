@@ -245,6 +245,9 @@ flagged:
   of them with social-desirability items. Correlations around zero are negative
   about half the time.
 
+Because most items have a negative or near-zero inter-item correlation and no
+scales were declared, the summary ends by suggesting `scales`.
+
 With the scales declared, each item is correlated with the rest of its own
 scale, the total it is scored on (Nunnally & Bernstein, 1994; Clark & Watson,
 2019), and negative correlations are reviewed only within a scale. Nothing is

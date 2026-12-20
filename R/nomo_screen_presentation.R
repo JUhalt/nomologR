@@ -83,8 +83,8 @@ print.summary_nomo_screen <- function(x, digits = NULL, ...) {
   nomo_present_header("nomo_screen", "Item and data audit", summary = TRUE)
   nomo_present_facts(c(
     sprintf("Cases: %d", overview$n_cases),
-    sprintf("Items: %d", overview$n_items),
-    paste0("Item flags: ", nomo_present_flag_counts(x$item_review$attention))
+    paste0("Items: ", nomo_screen_items_text(overview$n_items, x$decision_log)),
+    paste0("Item flags: ", nomo_screen_item_flags(x$item_review$attention, x$item_review))
   ))
   nomo_present_facts(c(
     sprintf("Items with missing responses: %d", overview$n_items_with_missing),
@@ -123,14 +123,15 @@ print.summary_nomo_screen <- function(x, digits = NULL, ...) {
   log <- x$decision_log
   other <- log[!log$object %in% review$item & log$severity %in% c("review", "concern"), ,
                drop = FALSE]
+  item_text <- nomo_screen_flag_text(review, log, x$negative_pairs,
+                                     nomo_screen_unrecoded_items(log))
   nomo_present_flagged(
     unit = c(review$item, nomo_screen_unit_label(other$object)),
     status = c(as.character(review$attention), other$severity),
-    text = c(
-      nomo_screen_flag_text(review, log, x$negative_pairs, nomo_screen_unrecoded_items(log)),
-      other$observation
-    )
+    text = c(nomo_screen_group_text(item_text, review$attention), other$observation)
   )
+  if (any(log$metric %in% "scales_not_declared")) cat("\n")
+  nomo_screen_present_hint(log, indent = 0L)
 
   cat("\n")
   nomo_present_text(
@@ -286,6 +287,22 @@ nomo_screen_pair_text <- function(item, pairs, unrecoded = character()) {
     if (one) "it" else "them",
     if (length(partners) == 1L) "this correlation" else "these correlations"
   ))
+}
+
+
+# The Flagged section groups items whose status and reasons are the same, and
+# a reason written about one item ("Its correlation with A1 is negative.")
+# reads wrongly under several. A text shared by items of one status is
+# written for each of them: "Each item's correlation with A1 is negative."
+nomo_screen_group_text <- function(text, status) {
+  key <- paste(status, text, sep = "\r")
+  shared <- key %in% key[duplicated(key)]
+  text[shared] <- gsub("(^|\\. )Its ", "\\1Each item's ", text[shared])
+  text[shared] <- gsub("(^|\\. )It leaves ", "\\1Each item leaves ", text[shared])
+  text[shared] <- gsub("Some of its ", "Some of each item's ", text[shared], fixed = TRUE)
+  text[shared] <- gsub("read this correlation again", "read these correlations again",
+                       text[shared], fixed = TRUE)
+  text
 }
 
 
@@ -524,7 +541,9 @@ nomo_screen_evidence_data <- function(x, items) {
     "near_zero_variance",
     "corrected_item_rest",
     "negative_interitem_pairs",
-    "unused_response_categories"
+    "unused_response_categories",
+    # Shown only when a pair was flagged, so the usual map keeps its columns.
+    if (any(x$decision_log$metric %in% "redundant_pair")) "redundant_pair"
   )
 
   grid <- expand.grid(
@@ -544,6 +563,8 @@ nomo_screen_evidence_data <- function(x, items) {
     ceiling_concentration = "response_concentration",
     non_finite_scores = "coding",
     out_of_range = "coding",
+    possible_missing_code = "coding",
+    declared_missing_values = "coding",
     item_rest_not_computed = "corrected_item_rest"
   )
   map_metric <- function(metric) {
@@ -637,7 +658,8 @@ nomo_screen_evidence_data <- function(x, items) {
     near_zero_variance = "Near-zero variance",
     corrected_item_rest = "Item-rest",
     negative_interitem_pairs = "Negative inter-item",
-    unused_response_categories = "Unused categories"
+    unused_response_categories = "Unused categories",
+    redundant_pair = "Redundant pair"
   )
 
   grid$metric_label <- unname(labels[grid$metric])

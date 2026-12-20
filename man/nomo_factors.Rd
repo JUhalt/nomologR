@@ -25,7 +25,9 @@ nomo_factors(
 \item{data}{A data frame containing candidate items.}
 
 \item{items}{Optional character vector identifying item columns. If \code{NULL},
-all columns are treated as candidate items.}
+all columns are treated as candidate items, the print says so, and a
+review names each column that looks like an identifier, a demographic, or
+a grouping variable, as \code{\link[=nomo_screen]{nomo_screen()}} does (see its \strong{Item selection}).}
 
 \item{correlation}{Correlation strategy: \code{"auto"}, \code{"pearson"},
 \code{"polychoric"}, \code{"tetrachoric"}, or \code{"mixed"}.}
@@ -100,8 +102,10 @@ two or more factors). \code{"minrank"} is not supported, because
 \code{\link[psych:fa]{psych::fa()}} needs the \code{Rcsdp} package for it.}
 
 \item{smooth}{Logical. If \code{FALSE} (default), a non-positive-definite observed
-correlation matrix blocks factor-retention analysis. If \code{TRUE}, smoothing
-is explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
+correlation matrix blocks factor-retention analysis, and the error names
+the item pairs that correlate above .99 in absolute value, or else the
+items that carry the smallest eigenvalue. If \code{TRUE}, smoothing is
+explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
 }
