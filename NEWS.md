@@ -54,12 +54,11 @@ described here.
   It is pandoc's default, except that its table style draws APA's three rules.
   A Word report from `nomo_report()` uses it. `?nomo_apa_table` shows how to
   name it as `reference_docx` in your own Word document.
-
 - A negative number in a cell or a note takes the minus sign (U+2212), as
   APA sets it: only a hyphen that starts a number changes, so "Tucker-Lewis"
-  and a range such as "1-2" keep theirs, and the stub and a column of group
-  names are left as written. HTML and Word keep the character, and a PDF gets
-  it as TeX math. `print()` shows a hyphen where the character cannot be
+  and a range such as "1-2" keep theirs, and the stub and the names of
+  groups, in a column or a note, are left as written. HTML and Word keep the
+  character, and a PDF gets it as TeX math. `print()` shows a hyphen where the character cannot be
   shown: in a locale that is not UTF-8, and in a document knitted to PDF.
   Console printouts of the results, decision logs, and `nomo_table()` keep
   the hyphen. `contentvalidR` 1.0.1 follows the same rule.
@@ -145,19 +144,14 @@ described here.
   in `?nomo_run`; Grice (2001) in `?nomo_hierarchical`; and Flake and Fried
   (2020) and Wicherts et al. (2016) in a new references section of
   `?nomo_report`. A test now holds each help page to the registry.
-- Gorsuch's (1983, p. 260) recommendation for factor score estimates is now
-  stated one way throughout, as Grice (2001) cites it: at least .80, and above
-  .90 for scores that serve as substitutes for the factors.
-  `nomo_hierarchical()` and the hierarchical-models vignette gave .90 alone.
-  Every mention cites it as Gorsuch (1983, p. 260, as cited in Grice, 2001),
-  and his .70 for two competing sets of scores as Gorsuch (1983, p. 260, as
-  cited in Rodriguez et al., 2016). No flag changes: determinacy and score
-  validity are still flagged at .90.
-- Gorsuch (1983) is no longer an entry in a reference list, since the package
-  knows the book only through Grice (2001) and Rodriguez et al. (2016), and
-  APA 7 (section 8.6) lists the work that was read. The help pages, the
-  articles, `nomo_methods(references = TRUE)`, and the report's reference list
-  give those two.
+- Each reference for factor score estimates is credited to the work that
+  states it, checked against the book. Gorsuch (1983, p. 260) judged estimates
+  that correlate about .80 with their factors adequate for most scientific
+  purposes. The .90 for scores that substitute for the factors is Grice's
+  (2001), and the .70 for competing sets of scores Rodriguez et al.'s (2016);
+  both attribute theirs to Gorsuch, whose text does not give them. 1.0.0
+  credited all three to him. No flag changes: determinacy and score validity
+  are still flagged at .90.
 
 ## What the analyses now say (#183)
 

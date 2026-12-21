@@ -23,10 +23,22 @@ nomo_apa_dash <- "\u2014"
 nomo_apa_minus_sign <- "\u2212"
 
 # A hyphen becomes the minus only where it starts a number: not after a
-# letter, a digit, an underscore, a point, or another hyphen, so
-# "Tucker-Lewis", "A-1", "1-2", "pp. 6-47", and "--" keep theirs.
+# letter or digit of any script, an underscore, a point, a closing
+# parenthesis, a percent sign, a slash, or another hyphen, so
+# "Tucker-Lewis", "A-1", "1-2", "50%-60%", "pp. 6-47", and "--" keep theirs.
 nomo_apa_minus <- function(x) {
-  gsub("(?<![A-Za-z0-9_.-])-(?=[.0-9])", nomo_apa_minus_sign, x, perl = TRUE)
+  gsub("(?<![\\p{L}\\p{N}_.)%/-])-(?=[.0-9])", nomo_apa_minus_sign, x, perl = TRUE)
+}
+
+# A name the user gave, such as a group's, written into a note. Its hyphens
+# are held by a control character while the note takes the minus sign, so a
+# group named "-1" reads the same in a note as in the table (#145, apa-13).
+nomo_apa_held_hyphen <- "\001"
+nomo_apa_keep <- function(name) {
+  gsub("-", nomo_apa_held_hyphen, as.character(name), fixed = TRUE)
+}
+nomo_apa_note_minus <- function(note) {
+  gsub(nomo_apa_held_hyphen, "-", nomo_apa_minus(note), fixed = TRUE)
 }
 
 
@@ -101,7 +113,8 @@ nomo_apa_interval <- function(estimate, lower, upper, digits = 2L,
 
 # A table's cells take APA's minus sign in every column but the stub and the
 # columns named in `labels`, whose cells are names, such as a group's, kept
-# as written; its notes take it too (#145, apa-13).
+# as written; its notes take it too, except in a name held by
+# nomo_apa_keep() (#145, apa-13).
 nomo_apa_new <- function(body, title, stub, general = character(),
                          specific = character(), probability = character(),
                          number = NULL, source = "", labels = character()) {
@@ -124,7 +137,7 @@ nomo_apa_new <- function(body, title, stub, general = character(),
     title = title,
     body = body,
     stub = stub,
-    notes = lapply(notes, nomo_apa_minus),
+    notes = lapply(notes, nomo_apa_note_minus),
     source = source
   )
   class(out) <- c("nomo_apa_table", "list")
@@ -335,7 +348,7 @@ nomo_apa_mark <- function(body, marks) {
 #' true minus sign (U+2212), as APA sets it, not a hyphen: `-.12` becomes
 #' the minus sign followed by `.12`. Only a hyphen that starts a number
 #' changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
-#' stub and a column of group names are left as written. The returned table
+#' stub and the names of groups, in a column or a note, are left as written. The returned table
 #' holds the minus sign whatever the locale. `print()` shows a hyphen instead
 #' in a session whose locale is not UTF-8, and in a document being knitted to
 #' PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
@@ -862,13 +875,14 @@ nomo_apa_table.nomo_invariance <- function(x, type = NULL, number = NULL,
   design <- if (across_occasions) {
     sprintf(
       "Occasions: %s. Each item's residuals are correlated across occasions.",
-      paste(x$occasions, collapse = ", ")
+      paste(nomo_apa_keep(x$occasions), collapse = ", ")
     )
   } else if (is.data.frame(sizes) && nrow(sizes)) {
-    sprintf("Grouping variable: %s, with %s.", x$group,
-            nomo_present_or(sprintf("*n* = %d (%s)", as.integer(sizes$n), sizes$group), "and"))
+    sprintf("Grouping variable: %s, with %s.", nomo_apa_keep(x$group),
+            nomo_present_or(sprintf("*n* = %d (%s)", as.integer(sizes$n),
+                                    nomo_apa_keep(sizes$group)), "and"))
   } else {
-    sprintf("Grouping variable: %s.", x$group)
+    sprintf("Grouping variable: %s.", nomo_apa_keep(x$group))
   }
   variants <- nomo_apa_or(x[["fit_variants"]], character())
   version <- function(name) {
@@ -1282,7 +1296,7 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
       },
       if (nrow(fixed)) {
         sprintf("Correlations the model fixes are not shown: %s.",
-                nomo_present_or(fixed$label, "and"))
+                nomo_present_or(nomo_apa_keep(fixed$label), "and"))
       },
       nomo_apa_dash_note(
         body, if (nrow(fixed)) "fixed by the model or not computed" else "not computed"

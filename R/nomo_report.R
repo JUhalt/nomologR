@@ -1011,9 +1011,9 @@ nomo_report_scores <- function(scores) {
   }
 
   # In the report's table, validity and correlational accuracy show the
-  # decimals that tell them from the reference beside them, Gorsuch's .90 and
-  # a discrepancy of .05, as print() does (#145). `diagnostics` stays the
-  # result's own table.
+  # decimals that tell them from the reference beside them, the .90 that Grice
+  # (2001) gives and a discrepancy of .05, as print() does (#145). `diagnostics`
+  # stays the result's own table.
   diagnostics_table <- scores$diagnostics
   references <- list()
   if (is.numeric(diagnostics_table[["validity"]])) {

@@ -288,10 +288,11 @@ test_that("every plot method has a help page that shows each type", {
     expect_true(grepl("\\item{type}", nomo_test_rd_text(topic, "\\arguments"), fixed = TRUE),
                 label = topic)
   }
-  # Gorsuch's score references are cited with the page and the secondary
-  # source, as every mention of them is in 1.0.1.
+  # Each score reference is credited to the work that states it (lit-15).
   expect_match(nomo_test_rd_text("plot.nomo_scores", "\\value"),
-               "Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended", fixed = TRUE)
+               "Gorsuch (1983, p. 260) judged a validity of about .80 adequate", fixed = TRUE)
+  expect_match(nomo_test_rd_text("plot.nomo_scores", "\\value"),
+               "Grice (2001) gives above .90", fixed = TRUE)
 })
 
 

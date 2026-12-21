@@ -1920,11 +1920,12 @@ nomo_methods_registry <- function() {
       "Correlation between a factor and its estimated factor score.",
       paste(
         "Computed from the model-reproduced correlation matrix, so it does not",
-        "depend on the omega denominator. Gorsuch (1983, p. 260, as cited in",
-        "Grice, 2001) recommended at least .80, and above .90 for scores used",
-        "as substitutes for the factors. Gorsuch (1983, p. 260, as cited in",
-        "Rodriguez et al., 2016) suggested that competing score sets correlate",
-        "above .70. Both are reported as his recommendations and not applied."
+        "depend on the omega denominator. Gorsuch (1983, p. 260) judged factor",
+        "score estimates that correlate about .80 with their factors adequate",
+        "for most scientific purposes. Grice (2001) gives above .90 for scores",
+        "used as substitutes for the factors, and Rodriguez et al. (2016) give",
+        "above .70 as a reference for the minimum correlation between competing",
+        "score sets. These are reported as context and not applied."
       ),
       "nomo_hierarchical()", "nomologR",
       c("beauducel_2011", "gorsuch_1983", "grice_2001", "rodriguez_2016")
@@ -2235,9 +2236,10 @@ nomo_methods_registry <- function() {
       "Correlation between a factor score estimate and the factor it estimates.",
       paste(
         "Equals the factor determinacy coefficient for regression scores, which",
-        "maximize it. Gorsuch (1983, p. 260, as cited in Grice, 2001)",
-        "recommended at least .80, and above .90 for scores used as substitutes",
-        "for the factors. This is reported as his recommendation and not",
+        "maximize it. Gorsuch (1983, p. 260) judged factor score estimates that",
+        "correlate about .80 with their factors adequate for most scientific",
+        "purposes, and Grice (2001) gives above .90 for scores used as",
+        "substitutes for the factors. These are reported as context and not",
         "applied."
       ),
       "nomo_scores()", "nomologR",

@@ -323,8 +323,8 @@ about a problem now says so. 1.0.0 stays on GitHub for R 4.2 to 4.4.
 - [ ] [#145](https://github.com/JUhalt/nomologR/issues/145) The findings of
   the audit before the freeze that 1.0.0 left open: APA table formatting,
   with the minus sign `contentvalidR` uses; cases in printouts; one plot
-  design for global fit; citations, with Gorsuch (1983) cited through Grice
-  (2001).
+  design for global fit; citations, with each factor-score reference
+  credited to the work that states it.
 - [ ] [#183](https://github.com/JUhalt/nomologR/issues/183) The fresh audit of
   1.0.0: help pages, articles and README, and use on real data.
 - [ ] [#185](https://github.com/JUhalt/nomologR/issues/185) R 4.5.0 or later,

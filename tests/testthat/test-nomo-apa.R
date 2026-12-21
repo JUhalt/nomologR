@@ -1410,6 +1410,29 @@ test_that("a group's name in a validity table is kept as written", {
 })
 
 
+test_that("a group's name in a note is kept as written (#145, apa-13)", {
+  skip_on_cran()
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"), localize = FALSE)
+  inv$group_n$group <- c("-1", "Site -2")
+  note <- paste(nomo_apa_table(inv)$notes$general, collapse = " ")
+  expect_match(note, "(-1)", fixed = TRUE)
+  expect_match(note, "(Site -2)", fixed = TRUE)
+  expect_false(grepl("\001", note, fixed = TRUE))
+
+  # A number in the same note still takes the minus.
+  expect_identical(
+    nomologR:::nomo_apa_note_minus(paste0("From -1 (", nomologR:::nomo_apa_keep("-1"), ")")),
+    "From \u22121 (-1)"
+  )
+  # A hyphen after a letter of any script, or closing a range, is not a sign.
+  kept <- c("Caf\u00e9-1", "\u5b66\u6821-3", "(A)-1", "50%-60%", "1/-1")
+  expect_identical(nomologR:::nomo_apa_minus(kept), kept)
+  expect_identical(nomologR:::nomo_apa_minus(c("-1", "[-.15, -2]", "\u2264 -.20")),
+                   c("\u22121", "[\u2212.15, \u22122]", "\u2264 \u2212.20"))
+})
+
+
 test_that("print() shows the minus sign only where the console can show it", {
   skip_if_not_installed("knitr")
   tab <- apa_minus_table()

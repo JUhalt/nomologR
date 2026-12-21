@@ -1919,7 +1919,7 @@ test_that("report cells follow print() where a column's name cannot say how (#14
   primary <- nomologR:::nomo_report_component_table(net, "network", "primary")
   expect_identical(primary$theoretical_region, ">= 0.10")
 
-  # Scores: a validity just below Gorsuch's .90, or a discrepancy just short
+  # Scores: a validity just below the .90 reference, or a discrepancy just short
   # of .05, shows the decimals that tell it from the reference.
   scores <- nomologR:::nomo_report_scores(list(
     weighting = "unit", method = "sum", scores = data.frame(A = 1:3),

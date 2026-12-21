@@ -146,14 +146,17 @@ prefer either, so both are reported.
 Determinacy is always computed from the model-reproduced matrix, whatever
 \code{obs.var} is set to, because that is what the formula is defined on.
 
-Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended a determinacy
-of at least .80, and above .90 where factor score estimates are to serve as
-substitutes for the factors. Gorsuch (1983, p. 260, as cited in Rodriguez et
-al., 2016) also suggested that competing score sets correlate above .70, and
-Hancock and Mueller (2001) proposed .70 as a standard for H. These are
-reported as their authors' recommendations where a value falls below them,
-as with fixed fit-index cutoffs elsewhere in the package, and are never
-applied as rules.
+Gorsuch (1983, p. 260) judged factor score estimates that correlate about
+.80 with their factors adequate for most scientific purposes. Grice (2001)
+gives above .90 where the scores are to serve as substitutes for the
+factors, Rodriguez et al. (2016) give above .70 as a reference for the
+minimum correlation between competing score sets, and Hancock and Mueller
+(2001) proposed .70 as a standard for H. Grice (2001) and Rodriguez et al.
+(2016) attribute the .90 and the .70 to Gorsuch (1983), but his text gives
+only the .80 (p. 260), so each value is credited to the work that states it.
+These are reported as their authors' references where a value falls below
+them, as with fixed fit-index cutoffs elsewhere in the package, and are
+never applied as rules.
 
 \strong{Improper solutions.} A negative variance estimate, a residual variance or
 the variance of a general or group source (in a higher-order model, a

@@ -43,8 +43,8 @@ nomo_scores_scored <- function(scores, factors) {
 
 
 # Grice's (2001) three criteria, as one table for print() and summary(). A
-# validity just below Gorsuch's .90, or a discrepancy just short of .05, shows
-# the decimals that tell it from the reference.
+# validity just below the .90 reference, or a discrepancy just short of .05,
+# shows the decimals that tell it from the reference.
 nomo_scores_present_properties <- function(diagnostics, scored, n_cases) {
   nomo_present_section("Score properties (Grice, 2001)")
   shown <- diagnostics
@@ -289,9 +289,9 @@ nomo_table.nomo_scores <- function(x,
 }
 
 
-# Each score's validity against Gorsuch's (1983) recommendations, which are
-# drawn as references and never applied as rules. A validity below .90 is
-# marked for review, as its note is.
+# Each score's validity against the .80 of Gorsuch (1983) and the .90 of Grice
+# (2001), which are drawn as references and never applied as rules. A validity
+# below .90 is marked for review, as its note is.
 #' Plot the validity of scores
 #'
 #' @param x A `nomo_scores` object.
@@ -299,14 +299,16 @@ nomo_table.nomo_scores <- function(x,
 #'   validity, its correlation with its own factor (Grice, 2001).
 #' @param ... Unused.
 #'
-#' @return A `ggplot2` object. Dashed lines mark .80 and .90: Gorsuch (1983,
-#'   p. 260, as cited in Grice, 2001) recommended a validity of at least .80,
-#'   and above .90 for scores that stand in for the factors. [nomo_scores()]
-#'   describes them. A validity below .90 is drawn with the review shape, as
-#'   its note in `notes` is a review. The references are reported, not applied
-#'   as rules.
+#' @return A `ggplot2` object. Dashed lines mark .80 and .90. Gorsuch (1983,
+#'   p. 260) judged a validity of about .80 adequate for most scientific
+#'   purposes, and Grice (2001) gives above .90 for scores that stand in for the
+#'   factors. [nomo_scores()] describes them. A validity below .90 is drawn with
+#'   the review shape, as its note in `notes` is a review. The references are
+#'   reported, not applied as rules.
 #'
 #' @references
+#' Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+#'
 #' Grice, J. W. (2001). Computing and evaluating factor scores.
 #' *Psychological Methods, 6*(4), 430-450.
 #' \doi{10.1037/1082-989X.6.4.430}
@@ -339,9 +341,9 @@ plot.nomo_scores <- function(x, type = c("validity"), ...) {
       ),
       x = "Validity", y = NULL,
       caption = paste(
-        "Dashed lines: .80, and .90 for scores that stand in for the factors,",
-        "as Gorsuch (1983, p. 260, as cited in Grice, 2001) recommended.",
-        "Reported as his recommendations, not applied as rules."
+        "Dashed lines: .80, which Gorsuch (1983, p. 260) judged adequate for",
+        "most scientific purposes, and .90 for scores that stand in for the",
+        "factors (Grice, 2001). Reported as context, not applied as rules."
       )
     ) +
     ggplot2::theme_minimal()
