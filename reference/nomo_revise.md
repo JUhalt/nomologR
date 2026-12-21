@@ -146,6 +146,14 @@ checklist to avoid p-hacking. *Frontiers in Psychology, 7*, 1832.
 [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
 
+Other guided workflow and reporting:
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md),
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md),
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+
 ## Examples
 
 ``` r
@@ -161,6 +169,8 @@ run <- nomo_run(
     cfa_model = "Agency =~ ag1 + ag2 + ag3 + ag4"
   )
 )
+#> Estimating factor-retention evidence for `Agency`...
+#> Fitting the CFA model...
 
 revised <- nomo_revise(
   run,
@@ -171,6 +181,8 @@ revised <- nomo_revise(
   ),
   origin = "post_hoc"
 )
+#> Estimating factor-retention evidence for `Agency`...
+#> Fitting the CFA model...
 
 nomo_table(revised, "lineage")
 #> # A tibble: 1 × 10

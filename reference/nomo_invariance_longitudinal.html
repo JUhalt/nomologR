@@ -13,7 +13,7 @@ constraints across occasions, as nomo_invariance() does across groups."></head><
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,9 @@ constraints across occasions, as nomo_invariance() does across groups."></head><
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -54,7 +54,7 @@ constraints across occasions, as nomo_invariance() does across groups."></head><
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Evaluate measurement invariance across occasions</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_invariance_longitudinal.R" class="external-link"><code>R/nomo_invariance_longitudinal.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_invariance_longitudinal.R" class="external-link"><code>R/nomo_invariance_longitudinal.R</code></a></small>
       <div class="d-none name"><code>nomo_invariance_longitudinal.Rd</code></div>
     </div>
 
@@ -171,7 +171,10 @@ the default for ordered indicators.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its <code>fit_reference</code> is applied
+to the configural model (see Details).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -180,8 +183,10 @@ the default for ordered indicators.</p></dd>
 <code>nomo_invariance</code> object, so <code><a href="nomo_table.html">nomo_table()</a></code>, <code><a href="nomo_apa_table.html">nomo_apa_table()</a></code>, and
 <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> work as they do for groups, and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> show
 what they show for groups. The fields to read are those of
-<code><a href="nomo_invariance.html">nomo_invariance()</a></code>, with <code>occasions</code> in place of <code>groups</code> and without
-<code>group_n</code>, since every occasion has the same people, and:</p><ul><li><p><code>latent_means</code>: at each level that holds intercepts equal, each later
+<code><a href="nomo_invariance.html">nomo_invariance()</a></code>, without <code>group_n</code>, since every occasion has the same
+people, and with <code>occasions</code>, the occasion labels. <code>groups</code> repeats the
+occasion labels, and <code>group</code>, which names a grouping column in
+<code><a href="nomo_invariance.html">nomo_invariance()</a></code>, is <code>NA</code>. Also:</p><ul><li><p><code>latent_means</code>: at each level that holds intercepts equal, each later
 occasion's latent mean relative to the first, in the first occasion's
 latent standard deviations, with its interval.</p></li>
 <li><p><code>longitudinal_model</code>: the configural model across occasions, before
@@ -208,8 +213,9 @@ the construct is usually stable too, and leaving those covariances out
 biases the estimates (Widaman et al., 2010). <code>auto</code> sets how many lags they
 span.</p>
 <p><strong>The sequence.</strong> The levels, the ordered-item identification, partial
-releases, and score diagnostics are those of <code><a href="nomo_invariance.html">nomo_invariance()</a></code>, applied
-across occasions instead of groups. A partial release names the item as in
+releases, score diagnostics, and the checks of the configural model's fit
+and of improper solutions are those of <code><a href="nomo_invariance.html">nomo_invariance()</a></code>, applied across
+occasions instead of groups. A partial release names the item as in
 <code>model</code>, and frees that parameter across all occasions: <code>"w3 ~ 1"</code> releases
 the intercept of <code>w3</code>. A release naming a column, such as <code>"w3_t2 ~ 1"</code>, is
 an error, as is any release that frees no parameter. Ordered items follow
@@ -231,6 +237,8 @@ every intercept of a factor's items released, its later means are fixed at
 (2017). Testing measurement invariance in longitudinal data with
 ordered-categorical measures. <em>Psychological Methods, 22</em>(3), 486-506.
 <a href="https://doi.org/10.1037/met0000075" class="external-link">doi:10.1037/met0000075</a></p>
+<p>Meredith, W. (1993). Measurement invariance, factor analysis and factorial
+invariance. <em>Psychometrika, 58</em>(4), 525-543. <a href="https://doi.org/10.1007/BF02294825" class="external-link">doi:10.1007/BF02294825</a></p>
 <p>Widaman, K. F., Ferrer, E., &amp; Conger, R. D. (2010). Factorial invariance
 within longitudinal structural equation models: Measuring the same construct
 across time. <em>Child Development Perspectives, 4</em>(1), 10-18.
@@ -243,7 +251,10 @@ outcomes. <em>Psychometrika, 81</em>(4), 1014-1045.
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="nomo_invariance.html">nomo_invariance()</a></code> across groups, and <code><a href="nomo_partial.html">nomo_partial()</a></code> for
-researcher-specified releases.</p></div>
+researcher-specified releases.</p>
+<p>Other measurement invariance:
+<code><a href="nomo_invariance.html">nomo_invariance()</a></code>,
+<code><a href="nomo_partial.html">nomo_partial()</a></code></p></div>
     </div>
 
     <div class="section level2">

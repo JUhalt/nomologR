@@ -1,4 +1,4 @@
-# Theory-Specified Nomological Networks with nomologR
+# Theory-specified nomological networks
 
 ## Why theory comes before the network
 
@@ -112,6 +112,8 @@ net
 #>   Estimates are standardized. CI = confidence interval (95%); for H2, a
 #>   negligible() prediction, it is the 90% equivalence interval the concordance
 #>   is judged on.
+#>   These estimates are conditional on 2 relations fixed to zero (see Flagged);
+#>   add them to `model` if the theory allows them.
 #> 
 #> Flagged
 #>   - Persistence <-> SocialDesirability (Review): The relation, estimated in
@@ -139,6 +141,28 @@ The measurement model supplies only the factor definitions.
 Theory-specified paths absent from that model are added transparently,
 and the exact fitted syntax and unchanged `lavaan` fit remain available
 in the returned object.
+
+Adding paths changes more than the paths, and the print flags what else
+changed. In the measurement model, `SocialDesirability` covaries freely
+with the other factors. With the hypothesized paths, `Persistence` is an
+outcome, and lavaan does not covary an outcome’s residual with a
+variable that does not predict it, so the
+`Persistence <-> SocialDesirability` relation is fixed to zero.
+`Performance` enters the model only through the hypotheses, so nothing
+relates it to `SocialDesirability` either. Each restriction is part of
+the model being tested, so if the relation is not zero in fact, the
+misfit counts against the theory. Both are flagged for review for that
+reason. In these data `SocialDesirability` was simulated independently
+of the other constructs, so both relations are zero in the population
+and the restrictions are harmless. When theory allows a relation, state
+it: as a hypothesis in
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md),
+which evaluates it, or as a line such as
+`Persistence ~~ SocialDesirability` in `model`, which estimates it
+without a prediction.
+
+The one concern is H4, the prediction that is not true in the
+population. It is read with the other relations below.
 
 ## Read relation-level evidence
 
@@ -212,35 +236,11 @@ For:
 ``` r
 
 negligible(within = c(-.15, .15))
-#> $prediction
-#> [1] "negligible"
+#> <nomo_expectation> Negligible relation
+#> Region: [-0.15, 0.15] | Scale: standardized | Origin: a priori
+#> Confirmable: yes
 #> 
-#> $lower
-#> [1] -0.15
-#> 
-#> $upper
-#> [1] 0.15
-#> 
-#> $lower_inclusive
-#> [1] TRUE
-#> 
-#> $upper_inclusive
-#> [1] TRUE
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] TRUE
-#> 
-#> $confirmable
-#> [1] TRUE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 ```
 
 the researcher has supplied a quantitative negligible-effect region.

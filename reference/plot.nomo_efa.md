@@ -27,3 +27,13 @@ plot(x, type = c("pattern", "items", "residuals", "factor_correlations"), ...)
 ## Value
 
 A `ggplot2` object.
+
+## Examples
+
+``` r
+efa <- nomo_efa(nomo_demo_continuous, factors = 2)
+p <- plot(efa, type = "pattern")
+p <- plot(efa, type = "items")
+p <- plot(efa, type = "residuals")
+p <- plot(efa, type = "factor_correlations")
+```

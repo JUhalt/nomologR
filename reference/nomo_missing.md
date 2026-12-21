@@ -191,6 +191,16 @@ and
 [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
 for describing missingness before a model is fitted.
 
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+
 ## Examples
 
 ``` r

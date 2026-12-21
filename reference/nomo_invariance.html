@@ -11,7 +11,7 @@ fitted lavaan model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,9 +28,9 @@ fitted lavaan model."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -52,7 +52,7 @@ fitted lavaan model."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Evaluate measurement invariance across groups</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_invariance.R" class="external-link"><code>R/nomo_invariance.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_invariance.R" class="external-link"><code>R/nomo_invariance.R</code></a></small>
       <div class="d-none name"><code>nomo_invariance.Rd</code></div>
     </div>
 
@@ -156,7 +156,10 @@ the default for ordered indicators.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its <code>fit_reference</code> is applied
+to the configural model (see Details).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -236,6 +239,16 @@ change in fit never compares two versions; <code>fit_variants</code> names it, a
 <p>lavaan deletes incomplete cases listwise unless <code>missing</code> says otherwise.
 <code>n_used</code> gives the cases the models used, and the decision log flags any
 left out for review.</p>
+<p>Every later level adds constraints to the configural model, so its fit is
+checked against the review references in <code>guidance$fit_reference</code>, as
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code> checks a model: CFI or TLI below its reference, or RMSEA or
+SRMR above it, in the versions the fit table shows, is flagged for review.
+The changes in fit then compare models that may all be misspecified, so
+inspect the configural model first. At every level and in each group, the
+solution is checked for the signals of an improper solution: a negative
+variance, a standardized loading or latent correlation beyond 1, and a
+latent or residual covariance matrix that is not positive definite. Each
+signal found is a concern.</p>
     </div>
     <div class="section level2">
     <h2 id="latent-means">Latent means<a class="anchor" aria-label="anchor" href="#latent-means"></a></h2>
@@ -306,7 +319,10 @@ outcomes. <em>Psychometrika, 81</em>(4), 1014-1045.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="nomo_partial.html">nomo_partial()</a></code> for researcher-specified releases.</p></div>
+    <div class="dont-index"><p><code><a href="nomo_partial.html">nomo_partial()</a></code> for researcher-specified releases.</p>
+<p>Other measurement invariance:
+<code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>,
+<code><a href="nomo_partial.html">nomo_partial()</a></code></p></div>
     </div>
 
     <div class="section level2">

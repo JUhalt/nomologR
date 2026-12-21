@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>Get started with nomologR</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/nomologR.Rmd" class="external-link"><code>vignettes/nomologR.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/nomologR.Rmd" class="external-link"><code>vignettes/nomologR.Rmd</code></a></small>
       <div class="d-none name"><code>nomologR.Rmd</code></div>
     </div>
 
@@ -93,7 +93,7 @@ understand <em>why</em> each analysis is performed, not only how to run
 it;</li>
 <li>
 <strong>faculty and advisors</strong> who teach measurement and want
-output that explains its own reasoning; and</li>
+output that explains its own reasoning, with exercises in <a href="teaching.html">Teaching with nomologR</a>; and</li>
 <li>
 <strong>researchers</strong> who need a defensible, reproducible
 record of how a measure was evaluated.</li>
@@ -203,6 +203,21 @@ strain, such as cross-loadings or shared method?</td>
 measurement model</a></td>
 </tr>
 <tr class="even">
+<td>Comparing models</td>
+<td>Does a competing model fit the same data better, and was it planned
+or suggested by the results?</td>
+<td><code><a href="../reference/nomo_compare.html">nomo_compare()</a></code></td>
+<td><a href="measurement-model-evidence.html">From CFA to a defensible
+measurement model</a></td>
+</tr>
+<tr class="odd">
+<td>Missing data</td>
+<td>Does a result depend on how missing data were handled?</td>
+<td><code><a href="../reference/nomo_missing.html">nomo_missing()</a></code></td>
+<td><a href="measurement-model-evidence.html">From CFA to a defensible
+measurement model</a></td>
+</tr>
+<tr class="even">
 <td>5. Reliability and construct-validity evidence</td>
 <td>How precise and how stable are scores, and are constructs
 distinguishable?</td>
@@ -212,6 +227,24 @@ distinguishable?</td>
 </td>
 <td><a href="measurement-model-evidence.html">From CFA to a defensible
 measurement model</a></td>
+</tr>
+<tr class="odd">
+<td>Total and subscale scores</td>
+<td>Is a total score defensible, and what does each subscale add beyond
+it?</td>
+<td>
+<code><a href="../reference/nomo_model.html">nomo_model()</a></code>, <code><a href="../reference/nomo_hierarchical.html">nomo_hierarchical()</a></code>
+</td>
+<td><a href="hierarchical-models.html">Total and subscale scores:
+bifactor and higher-order models</a></td>
+</tr>
+<tr class="even">
+<td>Scoring</td>
+<td>What do the scores carried into later analyses estimate, and what do
+they distort?</td>
+<td><code><a href="../reference/nomo_scores.html">nomo_scores()</a></code></td>
+<td><a href="scoring.html">Scoring a measurement model with
+nomo_scores()</a></td>
 </tr>
 <tr class="odd">
 <td>6. Generalizability</td>
@@ -237,9 +270,13 @@ networks</a></td>
 </tr>
 <tr class="odd">
 <td>Guided workflow</td>
-<td>How do the stages fit together with explicit decisions?</td>
-<td><code><a href="../reference/nomo_run.html">nomo_run()</a></code></td>
-<td><a href="guided-workflow.html">Guided workflow</a></td>
+<td>How do the stages fit together with explicit decisions, and how is a
+revision recorded?</td>
+<td>
+<code><a href="../reference/nomo_run.html">nomo_run()</a></code>, <code><a href="../reference/nomo_revise.html">nomo_revise()</a></code>
+</td>
+<td><a href="guided-workflow.html">Guided workflow with
+nomo_run()</a></td>
 </tr>
 <tr class="even">
 <td>Starting from content review</td>
@@ -253,11 +290,14 @@ screening</a></td>
 </tr>
 <tr class="odd">
 <td>Reporting</td>
-<td>How do I archive the evidence and decisions?</td>
+<td>How do I archive the evidence and decisions, and report them in a
+manuscript?</td>
 <td>
-<code><a href="../reference/nomo_report.html">nomo_report()</a></code>, <code><a href="../reference/nomo_table.html">nomo_table()</a></code>
+<code><a href="../reference/nomo_report.html">nomo_report()</a></code>, <code><a href="../reference/nomo_table.html">nomo_table()</a></code>,
+<code><a href="../reference/nomo_apa_table.html">nomo_apa_table()</a></code>, <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code>
 </td>
-<td><a href="reproducible-report.html">Archiving a workflow</a></td>
+<td><a href="reproducible-report.html">Archiving a nomologR workflow
+with nomo_report()</a></td>
 </tr>
 </tbody>
 </table>
@@ -321,31 +361,44 @@ latent change, and a known intercept drift in <code>w3</code>
 <code><a href="../reference/nomo_demo_ordinal.html">?nomo_demo_ordinal</a></code>, <code><a href="../reference/nomo_demo_network.html">?nomo_demo_network</a></code>,
 <code><a href="../reference/nomo_demo_walkthrough.html">?nomo_demo_walkthrough</a></code>, and
 <code><a href="../reference/nomo_demo_longitudinal.html">?nomo_demo_longitudinal</a></code> for the full population models.</p>
+<p><code>EF2</code> and <code>TF2</code> in
+<code>nomo_demo_walkthrough</code> are reverse-worded.
+<code>nomologR</code> never recodes data. Screen the items as answered,
+then recode reverse-keyed items before fitting factor models or
+estimating reliability: an item left as answered loads against its
+factor, so omega and alpha count it against the construct. On a 1 to 5
+scale the recoded response is 6 minus the response, and
+<code>walk</code> is the data those analyses would use:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">walk</span> <span class="op">&lt;-</span> <span class="va">nomo_demo_walkthrough</span></span>
+<span><span class="va">walk</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EF2"</span>, <span class="st">"TF2"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">6L</span> <span class="op">-</span> <span class="va">walk</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EF2"</span>, <span class="st">"TF2"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="a-first-look">A first look<a class="anchor" aria-label="anchor" href="#a-first-look"></a>
 </h2>
 <p>An item audit describes the data without changing it:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_screen.html">nomo_screen</a></span><span class="op">(</span><span class="va">nomo_demo_continuous</span><span class="op">)</span></span>
 <span><span class="va">scr</span></span>
 <span><span class="co">#&gt; &lt;nomo_screen&gt; Item and data audit</span></span>
-<span><span class="co">#&gt; Cases: 500 | Candidate items: 10</span></span>
+<span><span class="co">#&gt; Cases: 500 | Candidate items: 10 (all columns)</span></span>
+<span><span class="co">#&gt; Item flags: 0 concern, 1 review</span></span>
 <span><span class="co">#&gt; Items with missing responses: 2 | Constant: 0 | All missing: 0</span></span>
 <span><span class="co">#&gt; Items in correlation diagnostics: 10 | Item-rest correlations: 10</span></span>
 <span><span class="co">#&gt; Response concentration flags: 0 | Near-zero variance: 0</span></span>
-<span><span class="co">#&gt; Decision log: 4 entries | Flagged: 0 concern, 1 review</span></span>
+<span><span class="co">#&gt; Decision log: 4 entries | Flagged entries: 0 concern, 1 review</span></span>
 <span><span class="co">#&gt; No rows or items were removed or modified.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See summary(x) for each item's review and nomo_table(x, "decision_log") for</span></span>
 <span><span class="co">#&gt; every log entry.</span></span></code></pre></div>
 <p>Factor-retention evidence triangulates several criteria rather than
 trusting a single rule:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">nomo_demo_continuous</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">nomo_demo_continuous</span>, n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">fac</span></span>
 <span><span class="co">#&gt; &lt;nomo_factors&gt; Factor-retention evidence</span></span>
-<span><span class="co">#&gt; Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson</span></span>
+<span><span class="co">#&gt; Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)</span></span>
+<span><span class="co">#&gt; Correlation: Pearson</span></span>
 <span><span class="co">#&gt; Criterion set: core | Methods run: 3 | Families: 2 | Not run: 1 | Flags: none</span></span>
 <span><span class="co">#&gt; Parallel analysis (percentile rule): 2 | MAP: 2 (TR2), 2 (TR4) | KMO: .87</span></span>
 <span><span class="co">#&gt; MAP = Velicer's minimum average partial criterion, original (TR2) and revised</span></span>
@@ -357,6 +410,9 @@ trusting a single rule:</p>
 <span><span class="co">#&gt; nomo_table(x, "criteria") gives the reason.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See summary(x) for the evidence by method and the criteria that did not run.</span></span></code></pre></div>
+<p><code>n_iter = 20</code> draws 20 null data sets for parallel
+analysis instead of the default 100, so that this article builds
+quickly. A reported analysis should keep the default or use more.</p>
 <p>The population model for these data has two factors, and the
 retention evidence points to investigating two. Notice the wording: the
 evidence supports <em>investigating</em> a two-factor solution; it does
@@ -416,10 +472,19 @@ decisions and rationales across stages.</li>
 structure</a> — screening, factor retention, and EFA.</li>
 <li>
 <a href="measurement-model-evidence.html">From CFA to a defensible
-measurement model</a> — confirmatory fit, reliability, and convergent
-and discriminant evidence; then ESEM beside the CFA, test-retest
-reliability, method variance from a marker variable, and sample-size
-planning.</li>
+measurement model</a> — confirmatory fit, model comparison, missing
+data, reliability, and convergent and discriminant evidence; then ESEM
+beside the CFA, test-retest reliability, method variance from a marker
+variable, and sample-size planning.</li>
+<li>
+<a href="hierarchical-models.html">Total and subscale scores:
+bifactor and higher-order models</a> — whether a total score is
+defensible and what each subscale adds, and why fit cannot choose the
+structure.</li>
+<li>
+<a href="scoring.html">Scoring a measurement model with
+nomo_scores()</a> — what sum and factor scores assume, what they
+distort, and how to put them back with the data.</li>
 <li>
 <a href="measurement-invariance.html">Measurement invariance</a> —
 comparability across groups, localized strain, researcher-controlled
@@ -430,15 +495,20 @@ invariance across occasions.</li>
 networks</a> — predictions, equivalence regions, replication, and
 observed composites corrected for their unreliability.</li>
 <li>
-<a href="guided-workflow.html">Guided workflow</a> — the stages
-combined with explicit decisions.</li>
+<a href="guided-workflow.html">Guided workflow with nomo_run()</a> —
+the stages combined with explicit decisions, a calibration and
+validation design, and revisions with a recorded lineage.</li>
 <li>
 <a href="content-review.html">From content review to empirical
 screening</a> — the items a <code>contentvalidR</code> review carried
 forward, screened, including where the two stages disagree.</li>
 <li>
-<a href="reproducible-report.html">Archiving a workflow</a> — a
-reproducible report.</li>
+<a href="reproducible-report.html">Archiving a nomologR workflow
+with nomo_report()</a> — a reproducible report, manuscript tables, and
+reporting a validation study.</li>
+<li>
+<a href="teaching.html">Teaching with nomologR</a> — exercises whose
+answers come from the teaching datasets’ population models.</li>
 </ol>
 <p>Throughout, the <a href="research-basis.html">research basis</a>
 article explains where each method came from, what the contemporary
@@ -460,12 +530,12 @@ issues</a>.</p>
 <div class="section level2">
 <h2 id="citing-nomologr">Citing nomologR<a class="anchor" aria-label="anchor" href="#citing-nomologr"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"nomologR"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; To cite nomologR in publications, please use:</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Uhalt, J. (2026). nomologR: Guided scale development and construct</span></span>
-<span><span class="co">#&gt;   validation (Version 1.0.0) [Computer software].</span></span>
+<span><span class="co">#&gt;   validation (Version 1.0.1) [Computer software].</span></span>
 <span><span class="co">#&gt;   https://github.com/JUhalt/nomologR</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; A BibTeX entry for LaTeX users is</span></span>
@@ -474,7 +544,7 @@ issues</a>.</p>
 <span><span class="co">#&gt;     title = {{nomologR}: Guided Scale Development and Construct Validation},</span></span>
 <span><span class="co">#&gt;     author = {Joshua Uhalt},</span></span>
 <span><span class="co">#&gt;     year = {2026},</span></span>
-<span><span class="co">#&gt;     note = {(Version 1.0.0) [Computer software]},</span></span>
+<span><span class="co">#&gt;     note = {(Version 1.0.1) [Computer software]},</span></span>
 <span><span class="co">#&gt;     url = {https://github.com/JUhalt/nomologR},</span></span>
 <span><span class="co">#&gt;   }</span></span></code></pre></div>
 </div>

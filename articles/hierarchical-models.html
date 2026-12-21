@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>Total and subscale scores: bifactor and higher-order models</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/hierarchical-models.Rmd" class="external-link"><code>vignettes/hierarchical-models.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/hierarchical-models.Rmd" class="external-link"><code>vignettes/hierarchical-models.Rmd</code></a></small>
       <div class="d-none name"><code>hierarchical-models.Rmd</code></div>
     </div>
 
@@ -199,7 +199,7 @@ model and reports the indices:</p>
 <span><span class="co">#&gt; &lt;nomo_hierarchical&gt; Hierarchical model evaluation</span></span>
 <span><span class="co">#&gt; Rodriguez, Reise, and Haviland (2016).</span></span>
 <span><span class="co">#&gt; Bifactor model | General factor: G | Group factors: Focus, Drive, Poise</span></span>
-<span><span class="co">#&gt; Estimand: unit-weighted observed composite</span></span>
+<span><span class="co">#&gt; Cases: 600 | Estimand: unit-weighted observed composite</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Total score</span></span>
 <span><span class="co">#&gt;   Index                         Estimate</span></span>
@@ -226,12 +226,12 @@ model and reports the indices:</p>
 <span><span class="co">#&gt;   Poise   group            .70             -.02              .49</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Flagged</span></span>
-<span><span class="co">#&gt;   - Review: Factor determinacy is at or below .90 for G, Focus, Drive, Poise,</span></span>
-<span><span class="co">#&gt;     the value above which Gorsuch (1983) recommended using factor score</span></span>
-<span><span class="co">#&gt;     estimates.</span></span>
+<span><span class="co">#&gt;   - Review: Factor determinacy is at or below .90 for G, Focus, Drive, Poise;</span></span>
+<span><span class="co">#&gt;     Grice (2001) gives above .90 for factor score estimates that serve as</span></span>
+<span><span class="co">#&gt;     substitutes for the factors.</span></span>
 <span><span class="co">#&gt;   - Review: Two equally valid sets of factor scores could correlate as low as</span></span>
-<span><span class="co">#&gt;     G (.61), Focus (.01), Drive (-.18), Poise (-.02), below the .70 Gorsuch</span></span>
-<span><span class="co">#&gt;     (1983) suggested.</span></span>
+<span><span class="co">#&gt;     G (.61), Focus (.01), Drive (-.18), Poise (-.02), below the .70 that</span></span>
+<span><span class="co">#&gt;     Rodriguez et al. (2016) give as a reference.</span></span>
 <span><span class="co">#&gt;   - Review: Construct replicability H is below .70, the standard Hancock and</span></span>
 <span><span class="co">#&gt;     Mueller (2001) proposed, for Focus, Drive, Poise.</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -315,12 +315,18 @@ answers it two ways:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Poise  group                0.699        -<span style="color: #BB0000;">0.022</span><span style="color: #BB0000; text-decoration: underline;">2</span></span></span></code></pre></div>
 <p><code>factor_determinacy</code> is the correlation between a factor
 and its estimated factor score (Beauducel, 2011; Rodriguez et al.,
-2016). Gorsuch (1983) recommended using factor score estimates only
-above .90. <code>min_competing_r</code> is the lowest correlation two
-equally valid sets of scores could have. When it is negative, two
-researchers scoring the same data with equally defensible methods could
-rank people in opposite orders, and both would be consistent with the
-model.</p>
+2016). Gorsuch (1983, p. 260) judged factor score estimates that
+correlate about .80 with their factors adequate for most scientific
+purposes, and Grice (2001) gives above .90 where the scores are to serve
+as substitutes for the factors. <code>min_competing_r</code> is the
+lowest correlation two equally valid sets of scores could have, and
+Rodriguez et al. (2016) give above .70 as a reference for it. When it is
+negative, two researchers scoring the same data with equally defensible
+methods could rank people in opposite orders, and both would be
+consistent with the model. Grice (2001) and Rodriguez et al. (2016)
+attribute the .90 and the .70 to Gorsuch (1983), but his text gives only
+the .80 (p. 260), so each value is credited to the work that states
+it.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">factors</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"factor"</span>, <span class="st">"construct_replicability"</span>, <span class="st">"determinacy_r2"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
@@ -403,12 +409,16 @@ model is the true one:</p>
 <span></span>
 <span><span class="va">true_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="fu"><a href="../reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="va">subscales</span>, <span class="st">"higher_order"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">dat_higher</span><span class="op">)</span></span>
 <span><span class="va">bifactor_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="fu"><a href="../reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="va">subscales</span>, <span class="st">"bifactor"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">dat_higher</span><span class="op">)</span></span></code></pre></div>
-<p>The higher-order model generated these data, yet the bifactor model
-fits better: chi-square(42) = 38.14, against chi-square(51) = 42.48 for
-the true model. That is not a sign that the bifactor model is correct.
-Its extra parameters absorb sampling noise, and it will usually fit at
-least as well as correlated-factors or higher-order models of the same
-items (Reise, 2012).</p>
+<p>The higher-order model generated these data, and the bifactor model
+fits at least as well: chi-square(42) = 38.14, against chi-square(51) =
+42.48 for the true model (Delta chi-square(9) = 4.33, <em>p</em> = .888,
+with the difference taken before rounding). That is not evidence for the
+bifactor model. Because the higher-order model is a constrained bifactor
+model, the bifactor model’s fit can only be equal or better, and its
+extra parameters absorb sampling noise. It usually fits at least as well
+as a correlated-factors model of the same items, too (Reise, 2012).
+Equal or better fit from a bifactor model is expected, so it says
+nothing about which structure is correct.</p>
 <p>So the choice between structures has to rest on theory: is there a
 construct that every item measures directly, with subscale content as a
 secondary source? Or is the general construct what the subscales have in
@@ -496,6 +506,8 @@ slightly misspecified confirmatory factor models. <em>Journal of Modern
 Applied Statistical Methods, 10</em>(2), 583–598. <a href="https://doi.org/10.22237/jmasm/1320120900" class="external-link uri">https://doi.org/10.22237/jmasm/1320120900</a></p>
 <p>Gorsuch, R. L. (1983). <em>Factor analysis</em> (2nd ed.). Lawrence
 Erlbaum.</p>
+<p>Grice, J. W. (2001). Computing and evaluating factor scores.
+<em>Psychological Methods, 6</em>(4), 430–450. <a href="https://doi.org/10.1037/1082-989X.6.4.430" class="external-link uri">https://doi.org/10.1037/1082-989X.6.4.430</a></p>
 <p>Hancock, G. R., &amp; Mueller, R. O. (2001). Rethinking construct
 reliability within latent variable systems. In R. Cudeck, S. du Toit,
 &amp; D. Sörbom (Eds.), <em>Structural equation modeling: Present and

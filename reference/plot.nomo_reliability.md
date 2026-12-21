@@ -31,3 +31,14 @@ drawn larger than alpha. Each point's shape and color show its flag,
 with a legend whenever a coefficient is flagged. The conceptual 0-to-1
 reliability range is shown by default and expands only if an estimate or
 interval lies outside it.
+
+## Examples
+
+``` r
+fit <- nomo_cfa(
+  "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+  data = nomo_demo_network, modification_indices = FALSE
+)
+rel <- nomo_reliability(fit)
+p <- plot(rel, type = "coefficients")
+```

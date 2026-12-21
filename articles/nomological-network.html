@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Theory-Specified Nomological Networks with nomologR • nomologR</title>
+<title>Theory-specified nomological networks • nomologR</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Theory-Specified Nomological Networks with nomologR">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Theory-specified nomological networks">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -70,10 +70,10 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Theory-Specified Nomological Networks with nomologR</h1>
+      <h1>Theory-specified nomological networks</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/nomological-network.Rmd" class="external-link"><code>vignettes/nomological-network.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/nomological-network.Rmd" class="external-link"><code>vignettes/nomological-network.Rmd</code></a></small>
       <div class="d-none name"><code>nomological-network.Rmd</code></div>
     </div>
 
@@ -191,6 +191,8 @@ confirmation of negligibility.</p>
 <span><span class="co">#&gt;   Estimates are standardized. CI = confidence interval (95%); for H2, a</span></span>
 <span><span class="co">#&gt;   negligible() prediction, it is the 90% equivalence interval the concordance</span></span>
 <span><span class="co">#&gt;   is judged on.</span></span>
+<span><span class="co">#&gt;   These estimates are conditional on 2 relations fixed to zero (see Flagged);</span></span>
+<span><span class="co">#&gt;   add them to `model` if the theory allows them.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Flagged</span></span>
 <span><span class="co">#&gt;   - Persistence &lt;-&gt; SocialDesirability (Review): The relation, estimated in</span></span>
@@ -216,6 +218,25 @@ confirmation of negligibility.</p>
 Theory-specified paths absent from that model are added transparently,
 and the exact fitted syntax and unchanged <code>lavaan</code> fit remain
 available in the returned object.</p>
+<p>Adding paths changes more than the paths, and the print flags what
+else changed. In the measurement model, <code>SocialDesirability</code>
+covaries freely with the other factors. With the hypothesized paths,
+<code>Persistence</code> is an outcome, and lavaan does not covary an
+outcome’s residual with a variable that does not predict it, so the
+<code>Persistence &lt;-&gt; SocialDesirability</code> relation is fixed
+to zero. <code>Performance</code> enters the model only through the
+hypotheses, so nothing relates it to <code>SocialDesirability</code>
+either. Each restriction is part of the model being tested, so if the
+relation is not zero in fact, the misfit counts against the theory. Both
+are flagged for review for that reason. In these data
+<code>SocialDesirability</code> was simulated independently of the other
+constructs, so both relations are zero in the population and the
+restrictions are harmless. When theory allows a relation, state it: as a
+hypothesis in <code><a href="../reference/nomo_hypotheses.html">nomo_hypotheses()</a></code>, which evaluates it, or as
+a line such as <code>Persistence ~~ SocialDesirability</code> in
+<code>model</code>, which estimates it without a prediction.</p>
+<p>The one concern is H4, the prediction that is not true in the
+population. It is read with the other relations below.</p>
 </div>
 <div class="section level2">
 <h2 id="read-relation-level-evidence">Read relation-level evidence<a class="anchor" aria-label="anchor" href="#read-relation-level-evidence"></a>
@@ -289,35 +310,11 @@ network would have produced the wrong conclusion.</p>
 <p>For:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_expectations.html">negligible</a></span><span class="op">(</span>within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.15</span>, <span class="fl">.15</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $prediction</span></span>
-<span><span class="co">#&gt; [1] "negligible"</span></span>
+<span><span class="co">#&gt; &lt;nomo_expectation&gt; Negligible relation</span></span>
+<span><span class="co">#&gt; Region: [-0.15, 0.15] | Scale: standardized | Origin: a priori</span></span>
+<span><span class="co">#&gt; Confirmable: yes</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lower</span></span>
-<span><span class="co">#&gt; [1] -0.15</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $upper</span></span>
-<span><span class="co">#&gt; [1] 0.15</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $lower_inclusive</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $upper_inclusive</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $scale</span></span>
-<span><span class="co">#&gt; [1] "standardized"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $origin</span></span>
-<span><span class="co">#&gt; [1] "a_priori"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $magnitude_specified</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $confirmable</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; attr(,"class")</span></span>
-<span><span class="co">#&gt; [1] "nomo_expectation" "list"</span></span></code></pre></div>
+<span><span class="co">#&gt; See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span></span></code></pre></div>
 <p>the researcher has supplied a quantitative negligible-effect region.
 With the default <code>equivalence_alpha = .05</code>,
 <code><a href="../reference/nomo_network.html">nomo_network()</a></code> evaluates a 90% equivalence confidence

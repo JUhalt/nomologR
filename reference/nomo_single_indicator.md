@@ -155,6 +155,11 @@ Psychology, 71*(2), 219-231.
 [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md),
 whose `single_indicators` argument takes these records.
 
+Other theory-specified nomological network:
+[`nomo_expectations`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md),
+[`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md)
+
 ## Examples
 
 ``` r

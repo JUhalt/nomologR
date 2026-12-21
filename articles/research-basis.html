@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>Research basis: from historical to contemporary practice</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/research-basis.Rmd" class="external-link"><code>vignettes/research-basis.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/research-basis.Rmd" class="external-link"><code>vignettes/research-basis.Rmd</code></a></small>
       <div class="d-none name"><code>research-basis.Rmd</code></div>
     </div>
 
@@ -88,8 +88,8 @@ responses to the computing and theory of their time, and several have
 since been refined or replaced. This article maps each
 <code>nomologR</code> workflow stage from <strong>historical
 practice</strong> to <strong>contemporary practice</strong>, states
-<strong>what <code>nomologR</code> does</strong>, and notes what is
-<strong>planned</strong>.</p>
+<strong>what <code>nomologR</code> does</strong>, and notes what is a
+<strong>candidate</strong> for a later release.</p>
 <p>How to read the labels:</p>
 <ul>
 <li>
@@ -103,8 +103,8 @@ the same as “always wrong.”</li>
 methodological literature recommends. These methods provide
 <code>nomologR</code>’s primary evidence.</li>
 <li>
-<strong>Planned</strong> — work accepted for a future release,
-linked to its issue.</li>
+<strong>Candidate (1.x)</strong> — work proposed for a 1.x release
+but not yet committed to, linked to its issue.</li>
 </ul>
 <p>Full references appear at the end of this article and in each
 function’s help page.</p>
@@ -172,8 +172,8 @@ decision:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> cfa     Fixed fit-index cutoffs                                         cont…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 11 more rows</span></span></span></code></pre></div>
 <p>The registry lists only what the package actually computes. Methods
-that are planned but not yet implemented appear in this article and in
-the issue tracker, not in the registry, so that
+that are candidates but not yet implemented appear in this article and
+in the issue tracker, not in the registry, so that
 <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code> never describes a capability the package
 lacks.</p>
 <p>Given a workflow object, <code>nomo_methods(run)</code> returns only
@@ -182,7 +182,7 @@ the methods that workflow used. For any selection,
 list:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"reliability"</span>, references <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"method"</span>, <span class="st">"citation"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 2</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 31 × 2</span></span></span>
 <span><span class="co">#&gt;    method                                         citation                      </span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                         </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Model-based coefficient omega                  Dunn, T. J., Baguley, T., &amp; B…</span></span>
@@ -195,7 +195,7 @@ list:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Bootstrap confidence intervals for reliability Kelley, K., &amp; Pornprasertmani…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Omega hierarchical                             Reise, S. P. (2012). The redi…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Omega hierarchical                             Reise, S. P., Bonifay, W. E.,…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 21 more rows</span></span></span></code></pre></div>
 <p>This is what the <strong>Methods and citations</strong> section of
 <code><a href="../reference/nomo_report.html">nomo_report()</a></code> is built from, so an archived report cites
 the methods a run used rather than every method the package knows about.
@@ -714,13 +714,16 @@ exclusion rule (Meade &amp; Craig, 2012; Huang et al., 2012; Curran,
 missingness, response distributions, unused categories, response
 concentration, near-zero variance (using heuristics described by Kuhn
 &amp; Johnson, 2013), corrected item–rest and inter-item correlations,
-and descriptive shape statistics. Flags are review prompts; no item or
-case is removed or recoded. With <code>effort = TRUE</code> it adds the
-careless-responding indices those sources describe (long-string,
-inter-item standard deviation, Mahalanobis distance, even-odd
-consistency, and psychometric antonyms and synonyms). They are reported
-side by side because they detect different failures, and a case is
-flagged only where a source states a rule.</p>
+and descriptive shape statistics. It also names item pairs that
+correlate at .90 or more in absolute value and, when no response scale
+is given, values that look like missing-value codes. Flags are review
+prompts; no item or case is removed or recoded. With
+<code>effort = TRUE</code> it adds the careless-responding indices those
+sources describe (long-string, inter-item standard deviation [Marjanovic
+et al., 2015], Mahalanobis distance, even-odd consistency, and
+psychometric antonyms and synonyms). They are reported side by side
+because they detect different failures, and a case is flagged only where
+a source states a rule.</p>
 <p>Items can arrive from content review: a handoff from
 <code>contentvalidR</code> supplies the carried items and their
 construct mapping. Held-back items are reported in that package’s own
@@ -794,7 +797,7 @@ Bollen, 2012). Model-specific (“dynamic”) fit-index cutoffs are an
 emerging alternative to fixed thresholds (McNeish &amp; Wolf, 2023).</p>
 <p><strong>What nomologR does.</strong> Retains the unchanged
 <code>lavaan</code> fit (Rosseel, 2012) and reports chi-square, CFI
-(Bentler, 1990), TLI, RMSEA with its interval, and SRMR against teaching
+(Bentler, 1990), TLI, RMSEA with its interval, and SRMR against review
 references; localized residual correlations; Heywood and convergence
 diagnostics; and modification indices quarantined as post hoc
 diagnostics that never change the model. Declared ordered indicators
@@ -860,7 +863,7 @@ and exact fit from the model’s degrees of freedom (MacCallum et al.,
 a population model, checking bias, coverage, and power together (Muthén
 &amp; Muthén, 2002). <code><a href="../reference/nomo_power_rmsea.html">nomo_power_rmsea()</a></code> and
 <code><a href="../reference/nomo_power_simulate.html">nomo_power_simulate()</a></code> implement both.</p>
-<p><strong>Planned.</strong> Model-specific fit cutoffs remain a
+<p><strong>Candidate (1.x).</strong> Model-specific fit cutoffs remain a
 research proposal (<a href="https://github.com/JUhalt/nomologR/issues/23" class="external-link">#23</a>).</p>
 </div>
 <div class="section level2">
@@ -893,11 +896,22 @@ and the percentage of uncontaminated correlations (Reise, 2012; Reise et
 al., 2013; Rodriguez et al., 2016). A bifactor model will usually fit at
 least as well as the alternatives even when it did not generate the data
 (Reise, 2012), and a higher-order model is a constrained bifactor model
-(Yung et al., 1999), so fit alone cannot choose between them.
-<code><a href="../reference/nomo_model.html">nomo_model()</a></code> writes all three structures,
+(Yung et al., 1999), so fit alone cannot choose between them. Bonifay et
+al. (2017) treat the bifactor model’s tendency to fit better as a
+possible symptom of overfitting. In Murray and Johnson’s (2013)
+simulation, unless essentially no complexity was left unmodeled, the
+comparison favored the bifactor model even when a higher-order model
+generated the data. Whether each factor can be recovered as a score is a
+separate question, answered by factor determinacy (Beauducel, 2011) and
+by construct replicability H (Hancock &amp; Mueller, 2001). Gorsuch
+(1983, p. 260) judged factor score estimates that correlate about .80
+with their factors adequate for most scientific purposes, and Grice
+(2001) gives above .90 where the estimates are to serve as substitutes
+for the factors. <code><a href="../reference/nomo_model.html">nomo_model()</a></code> writes all three structures,
 <code><a href="../reference/nomo_hierarchical.html">nomo_hierarchical()</a></code> computes the indices with their
 estimands stated and no pass/fail thresholds, and
-<code><a href="../reference/nomo_compare.html">nomo_compare()</a></code> compares the structures; see <a href="hierarchical-models.html">Total and subscale scores</a>.</p>
+<code><a href="../reference/nomo_compare.html">nomo_compare()</a></code> compares the structures; see <a href="hierarchical-models.html">Total and subscale scores: bifactor and
+higher-order models</a>.</p>
 <p><strong>Stability over time.</strong> Historically, test-retest
 reliability was a Pearson correlation between occasions, which ignores
 systematic change (Weir, 2005), or an intraclass correlation whose form
@@ -1065,9 +1079,9 @@ variability alone can exceed it. Because MAR cannot in general be tested
 from the data at hand (Schafer &amp; Graham, 2002), agreement between
 strategies is reported as insensitivity, not as evidence that either is
 unbiased. Mean substitution is explained and not offered.</p>
-<p><strong>Planned.</strong> Multiple-imputation integration is a
-candidate for a 1.x release after 1.0.0. The reasons for deferring it
-are recorded in <a href="https://github.com/JUhalt/nomologR/issues/38" class="external-link">#38</a> and <a href="https://github.com/JUhalt/nomologR/issues/113" class="external-link">#113</a>.</p>
+<p><strong>Candidate (1.x).</strong> Multiple-imputation integration is
+proposed for a 1.x release. The reasons for deferring it are recorded in
+<a href="https://github.com/JUhalt/nomologR/issues/38" class="external-link">#38</a> and <a href="https://github.com/JUhalt/nomologR/issues/113" class="external-link">#113</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

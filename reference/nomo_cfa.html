@@ -13,7 +13,7 @@ Heywood diagnostics, and modification indices."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,9 @@ Heywood diagnostics, and modification indices."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -54,7 +54,7 @@ Heywood diagnostics, and modification indices."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Guided confirmatory factor analysis</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_cfa.R" class="external-link"><code>R/nomo_cfa.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_cfa.R" class="external-link"><code>R/nomo_cfa.R</code></a></small>
       <div class="d-none name"><code>nomo_cfa.Rd</code></div>
     </div>
 
@@ -100,13 +100,21 @@ Model indicators stored as ordered factors are treated as declared whether
 or not they are named here, because <code>lavaan</code> fits them as categorical; the
 decision log flags them for review. Names that are not variables in the
 model are not used, and the decision log lists them. When any indicator is
-ordered and <code>estimator = NULL</code>, <code>nomo_cfa()</code> explicitly requests <code>WLSMV</code>.</p></dd>
+ordered and <code>estimator = NULL</code>, <code>nomo_cfa()</code> explicitly requests <code>WLSMV</code>.
+When none is ordered and the estimator is ML or a robust ML, numeric
+indicators with 4 or fewer observed categories are flagged for review,
+and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> names this argument as the remedy (Rhemtulla et al., 2012).
+An indicator's categories are those its factor's indicators use between
+them, so a five-point item whose answers fall in three categories is not
+flagged; <code><a href="nomo_screen.html">nomo_screen()</a></code> reports its distribution.</p></dd>
 
 
 <dt id="arg-estimator">estimator<a class="anchor" aria-label="anchor" href="#arg-estimator"></a></dt>
 <dd><p>Optional <code>lavaan</code> estimator. For continuous indicators,
 leaving this as <code>NULL</code> preserves <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code>'s default. Robust ML
-variants such as <code>"MLR"</code> remain explicit researcher choices.</p></dd>
+variants such as <code>"MLR"</code> remain explicit researcher choices; with 5 to 7
+observed categories under ML, the decision log notes that <code>"MLR"</code> suits
+non-normal responses.</p></dd>
 
 
 <dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
@@ -136,7 +144,9 @@ as quarantined diagnostics. They never trigger automatic respecification.</p></d
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -146,18 +156,25 @@ as quarantined diagnostics. They never trigger automatic respecification.</p></d
 <li><p><code>converged</code>, <code>estimator</code>, <code>data_n</code>, <code>n_used</code>, and <code>sample_summary</code>.
 <code>estimator</code> is stored in upper case, so <code>"mlr"</code> is stored as <code>"MLR"</code> and
 a requested <code>"default"</code> as <code>"DEFAULT"</code>.</p></li>
-<li><p><code>fit_evidence</code>: global fit indices with their teaching references;
+<li><p><code>fit_evidence</code>: global fit indices with their review references;
 <code>variant</code> names the <code>lavaan</code> measure each value comes from. Robust
 values are preferred, then scaled ones, then standard ones. When
 <code>lavaan</code> was asked for a scaled test statistic but could not compute it,
 every value is the standard one, and the decision log says so.</p></li>
 <li><p><code>standardized_loadings</code>: one row per loading, with its interval, flag,
-and explanation.</p></li>
+and explanation. A loading whose sign is opposite to most loadings on
+its factor, as a reverse-keyed item's is until it is recoded, is
+flagged for review; cross-loadings are not compared.</p></li>
 <li><p><code>factor_correlations</code>: latent correlations with intervals. A
 correlation the model fixes, such as the zero correlations of a
 bifactor model, is listed at its fixed value; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows it as
 fixed rather than estimated.</p></li>
-<li><p><code>heywood</code>: improper-solution signals, if any.</p></li>
+<li><p><code>heywood</code>: improper-solution signals, if any: a negative variance, a
+standardized loading or latent correlation beyond 1, or a latent or
+residual covariance matrix that is not positive definite, whose <code>value</code>
+is the smallest eigenvalue of the matrix as correlations. The decision
+log also flags for review a model fitted to fewer cases than it has
+free parameters.</p></li>
 <li><p><code>parameter_estimates</code> and <code>standardized_solution</code>: <code>lavaan</code>'s parameter
 tables, as tibbles.</p></li>
 <li><p><code>residual_matrix</code> and <code>residual_pairs</code>: residual correlations, the pairs
@@ -172,6 +189,17 @@ tables flag in different vocabularies: <code>attention</code> is <code>"info"</c
 <code>"REVIEW"</code>, or <code>"STRONG REVIEW"</code> in <code>standardized_loadings</code>; <code>severity</code> in
 <code>heywood</code> and <code>decision_log</code> is <code>"info"</code>, <code>"review"</code>, or <code>"concern"</code>. See
 <strong>Conventions in returned tables</strong> in <code><a href="nomologR-package.html">?nomologR</a></code>.</p>
+<p>In <code>standardized_loadings</code>, a loading is <code>"REVIEW"</code> when its absolute
+value is below <code>guidance$cfa_loading_reference</code> (.50 by default) or when
+no finite standardized loading is available, and <code>"STRONG REVIEW"</code> when
+its absolute value exceeds 1, a sign of an improper solution; otherwise
+it is <code>"KEEP"</code>. The same words mean something different in <code><a href="nomo_efa.html">nomo_efa()</a></code>,
+where <code>"STRONG REVIEW"</code> means two or more of a weak primary loading, a
+cross-loading, and a low communality. <code>explanation</code> gives the reason.</p>
+<p>In <code>fit_evidence</code>, an index beyond its reference in
+<code>guidance$fit_reference</code> is <code>"review"</code>: by default, CFI or TLI below .95,
+RMSEA above .06, or SRMR above .08. An index that could not be computed
+is <code>"unavailable"</code>.</p>
 <p>Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see <code><a href="nomologR-package.html">?nomologR</a></code>).</p>
@@ -214,6 +242,12 @@ indexes and dangers in overgeneralizing Hu and Bentler's (1999) findings.
 <em>Structural Equation Modeling, 11</em>(3), 320-341.
 <a href="https://doi.org/10.1207/s15328007sem1103_2" class="external-link">doi:10.1207/s15328007sem1103_2</a></p>
 <p>Estimation, respecification, and improper solutions:</p>
+<p>Bollen, K. A. (1989). <em>Structural equations with latent variables</em>. Wiley.
+<a href="https://doi.org/10.1002/9781118619179" class="external-link">doi:10.1002/9781118619179</a></p>
+<p>Enders, C. K., &amp; Bandalos, D. L. (2001). The relative performance of full
+information maximum likelihood estimation for missing data in structural
+equation models. <em>Structural Equation Modeling, 8</em>(3), 430-457.
+<a href="https://doi.org/10.1207/S15328007SEM0803_5" class="external-link">doi:10.1207/S15328007SEM0803_5</a></p>
 <p>Flora, D. B., &amp; Curran, P. J. (2004). An empirical evaluation of alternative
 methods of estimation for confirmatory factor analysis with ordinal data.
 <em>Psychological Methods, 9</em>(4), 466-491. <a href="https://doi.org/10.1037/1082-989X.9.4.466" class="external-link">doi:10.1037/1082-989X.9.4.466</a></p>
@@ -231,6 +265,21 @@ conditions. <em>Psychological Methods, 17</em>(3), 354-373.
 <a href="https://doi.org/10.1037/a0029315" class="external-link">doi:10.1037/a0029315</a></p>
 <p>Rosseel, Y. (2012). lavaan: An R package for structural equation modeling.
 <em>Journal of Statistical Software, 48</em>(2), 1-36. <a href="https://doi.org/10.18637/jss.v048.i02" class="external-link">doi:10.18637/jss.v048.i02</a></p>
+<p>Schafer, J. L., &amp; Graham, J. W. (2002). Missing data: Our view of the state
+of the art. <em>Psychological Methods, 7</em>(2), 147-177.
+<a href="https://doi.org/10.1037/1082-989X.7.2.147" class="external-link">doi:10.1037/1082-989X.7.2.147</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other confirmatory measurement model:
+<code><a href="nomo_compare.html">nomo_compare()</a></code>,
+<code><a href="nomo_esem.html">nomo_esem()</a></code>,
+<code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>,
+<code><a href="nomo_missing.html">nomo_missing()</a></code>,
+<code><a href="nomo_model.html">nomo_model()</a></code>,
+<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code>,
+<code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>,
+<code><a href="nomo_split.html">nomo_split()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -252,7 +301,7 @@ conditions. <em>Psychological Methods, 17</em>(3), 354-373.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   TLI    0.896      0.950                  Review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   RMSEA  0.092      0.060  [0.071, 0.114]  Review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   SRMR   0.065      0.080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   References are teaching values for review, not cutoffs.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   References are review values, not cutoffs.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Standardized loadings</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Factor   Indicator  Loading    SE  95% CI        Flag</span>
@@ -295,12 +344,12 @@ conditions. <em>Psychological Methods, 17</em>(3), 354-373.
 <span class="r-out co"><span class="r-pr">#&gt;</span>   parameter, and nomologR never does so automatically.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Flagged</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   - CFI (Review): The value, .931, is below the teaching reference of .950;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - CFI (Review): The value, .931, is below the review reference .950; inspect</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     global and localized model strain.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - TLI (Review): The value, 0.896, is below the review reference 0.950;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     inspect global and localized model strain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   - TLI (Review): The value, 0.896, is below the teaching reference of 0.950;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   - RMSEA (Review): The value, 0.092, is above the review reference 0.060;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     inspect global and localized model strain.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   - RMSEA (Review): The value, 0.092, is above the teaching reference of</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     0.060; inspect global and localized model strain.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   - x2 on visual (Review): Standardized loading 0.42 is below the review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     reference 0.50 in absolute value; inspect item content, precision, and</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     model specification.</span>
@@ -342,12 +391,12 @@ conditions. <em>Psychological Methods, 17</em>(3), 354-373.
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> chi_square     93.5         chisq.s…     <span style="color: #BB0000;">NA</span>    informat… info      Descriptiv…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> df             34           df.scal…     <span style="color: #BB0000;">NA</span>    informat… info      Descriptiv…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span> p_value         0.000<span style="text-decoration: underline;">000</span>188 pvalue.…     <span style="color: #BB0000;">NA</span>    informat… info      Descriptiv…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> CFI             0.971       cfi.rob…      0.95 higher    info      At or abov…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> TLI             0.961       tli.rob…      0.95 higher    info      At or abov…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> RMSEA           0.053<span style="text-decoration: underline;">5</span>      rmsea.r…      0.06 lower     info      At or belo…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span> CFI             0.971       cfi.rob…      0.95 higher    info      CFI .971 i…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span> TLI             0.961       tli.rob…      0.95 higher    info      TLI 0.961 …</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span> RMSEA           0.053<span style="text-decoration: underline;">5</span>      rmsea.r…      0.06 lower     info      RMSEA 0.05…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span> RMSEA_CI_lower  0.034<span style="text-decoration: underline;">8</span>      rmsea.c…     <span style="color: #BB0000;">NA</span>    informat… info      Descriptiv…</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span> RMSEA_CI_upper  0.071<span style="text-decoration: underline;">9</span>      rmsea.c…     <span style="color: #BB0000;">NA</span>    informat… info      Descriptiv…</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span> SRMR            0.047<span style="text-decoration: underline;">5</span>      srmr          0.08 lower     info      At or belo…</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span> SRMR            0.047<span style="text-decoration: underline;">5</span>      srmr          0.08 lower     info      SRMR 0.047…</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

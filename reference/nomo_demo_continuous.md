@@ -49,8 +49,8 @@ instructions to delete `a5` or `b5`; whether such items remain depends
 on theory, content coverage, and later evidence.
 
 Population model: factors A and B are standard normal with correlation
-.40. Each indicator is a linear function of its factor(s) plus normal
-unique variance chosen so that the indicator has unit population
+.40. Each indicator is a linear function of the factors it loads on plus
+normal unique variance chosen so that the indicator has unit population
 variance. Scores are reported on a continuous rating metric (population
 mean 4, SD 1) and rounded to two decimals; the linear transformation
 does not affect correlations or standardized estimates.
@@ -84,11 +84,12 @@ colSums(is.na(nomo_demo_continuous))
 scr <- nomo_screen(nomo_demo_continuous)
 scr
 #> <nomo_screen> Item and data audit
-#> Cases: 500 | Candidate items: 10
+#> Cases: 500 | Candidate items: 10 (all columns)
+#> Item flags: 0 concern, 1 review
 #> Items with missing responses: 2 | Constant: 0 | All missing: 0
 #> Items in correlation diagnostics: 10 | Item-rest correlations: 10
 #> Response concentration flags: 0 | Near-zero variance: 0
-#> Decision log: 4 entries | Flagged: 0 concern, 1 review
+#> Decision log: 4 entries | Flagged entries: 0 concern, 1 review
 #> No rows or items were removed or modified.
 #> 
 #> See summary(x) for each item's review and nomo_table(x, "decision_log") for

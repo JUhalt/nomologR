@@ -71,8 +71,8 @@ nomo_reliability(
 
 - ci_boot:
 
-  Number of ordinary bootstrap resamples when `ci = "bootstrap"`.
-  Default is `1000`.
+  Number of ordinary bootstrap resamples when `ci = "bootstrap"`, a
+  whole number of at least 20. Default is `1000`.
 
 - ci_seed:
 
@@ -87,16 +87,16 @@ nomo_reliability(
   well as the seed, so a result is reproducible for a given seed *and*
   worker count, and both are recorded. More workers are not always
   faster: each worker must start and load its packages, and in the
-  evaluation recorded in the package's issue tracker, eight workers were
-  slower than four. Workers must be able to load nomologR, lavaan, and
-  semTools from the library.
+  package's own timing, eight workers were slower than four. Workers
+  must be able to load nomologR, lavaan, and semTools from the library.
 
 - guidance:
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  The configured reliability reference is a review prompt, not a
-  pass/fail criterion.
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. The configured
+  reliability reference is a review prompt, not a pass/fail criterion.
 
 ## Value
 
@@ -130,12 +130,13 @@ results. They may change between releases and are not part of the stable
 interface (see
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)).
 
-[`print()`](https://rdrr.io/r/base/print.html) shows the range of omega,
-the flags it raised against the review reference, and how uncertainty
-was handled; [`summary()`](https://rdrr.io/r/base/summary.html) adds
-each construct's omega and alpha with their intervals and score scales,
-the reason any alpha was not computed, and every flag in the decision
-log with its reason.
+[`print()`](https://rdrr.io/r/base/print.html) shows the cases the model
+analyzed, the range of omega, the flags it raised against the review
+reference, and how uncertainty was handled;
+[`summary()`](https://rdrr.io/r/base/summary.html) adds each construct's
+omega and alpha with their intervals and score scales, the reason any
+alpha was not computed, and every flag in the decision log with its
+reason.
 
 ## Details
 
@@ -143,7 +144,12 @@ The function is deliberately measurement-first: it refuses nonconverged
 models, structural SEMs, higher-order models, and cross-loaded
 first-order indicators. When global CFA strain or an improper solution
 is present, reliability is still inspectable but the decision log warns
-that model-based reliability can be distorted by misspecification.
+that model-based reliability can be distorted by misspecification. An
+indicator that loads on its factor with the opposite sign to the
+factor's other indicators, as a reverse-keyed item does until it is
+recoded, is a concern: omega and alpha describe the unit-weighted sum,
+in which such an item counts against the factor. Recode reverse-keyed
+items before fitting the CFA.
 
 For ordered indicators, the observed-score omega
 (`ordinal_scale = TRUE`) is the same whether lavaan fitted the model
@@ -207,6 +213,14 @@ Sijtsma, K. (2009). On the use, the misuse, and the very limited
 usefulness of Cronbach's alpha. *Psychometrika, 74*(1), 107-120.
 [doi:10.1007/s11336-008-9101-0](https://doi.org/10.1007/s11336-008-9101-0)
 
+## See also
+
+Other reliability and construct-validity evidence:
+[`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md),
+[`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md),
+[`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md),
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+
 ## Examples
 
 ``` r
@@ -219,7 +233,7 @@ cfa <- nomo_cfa(model, data = lavaan::HolzingerSwineford1939)
 rel <- nomo_reliability(cfa)
 summary(rel)
 #> <nomo_reliability summary> Reliability
-#> Constructs: 3 | Review reference: .70
+#> Cases: 301 | Constructs: 3 | Review reference: .70
 #> 
 #> Coefficients
 #>   Construct  Indicators  Omega  Alpha  Flag
@@ -270,16 +284,16 @@ rel$decision_log
 # \donttest{
 # Bootstrap intervals refit the same CFA repeatedly; use more resamples
 # (for example 1000) for final reporting.
-rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 100, ci_seed = 2026)
+rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 50, ci_seed = 2026)
 summary(rel_ci)
 #> <nomo_reliability summary> Reliability
-#> Constructs: 3 | Review reference: .70
+#> Cases: 301 | Constructs: 3 | Review reference: .70
 #> 
 #> Coefficients
 #>   Construct  Indicators  Omega  95% CI      Alpha  95% CI      Flag
-#>   visual     continuous    .61  [.54, .69]    .63  [.55, .69]  Review
+#>   visual     continuous    .61  [.55, .68]    .63  [.55, .68]  Review
 #>   textual    continuous    .89  [.86, .90]    .88  [.85, .90]
-#>   speed      continuous    .69  [.59, .75]    .69  [.63, .74]  Review
+#>   speed      continuous    .69  [.59, .74]    .69  [.63, .74]  Review
 #> 
 #> Flagged
 #>   - visual (Review): Omega .61 is below the review reference .70. Inspect

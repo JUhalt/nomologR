@@ -11,7 +11,7 @@ explanation in downstream nomologR functions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,9 +28,9 @@ explanation in downstream nomologR functions."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -52,7 +52,7 @@ explanation in downstream nomologR functions."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Default guidance settings for nomologR</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_defaults.R" class="external-link"><code>R/nomo_defaults.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_defaults.R" class="external-link"><code>R/nomo_defaults.R</code></a></small>
       <div class="d-none name"><code>nomo_defaults.Rd</code></div>
     </div>
 
@@ -78,8 +78,151 @@ reference values commonly taught in measurement courses.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A named list of guidance settings.</p>
-    </div>
+    <p>A named list of guidance settings. Each is listed below with its
+default, its unit, and the function and flag it controls. Most settings
+change only which evidence is flagged. <code>factor_parallel_iterations</code>,
+<code>factor_parallel_quantile</code>, <code>factor_cd_population</code>, <code>factor_cd_samples</code>,
+and <code>factor_cd_alpha</code> change how <code><a href="nomo_factors.html">nomo_factors()</a></code> computes parallel
+analysis, NEST, Hull, and comparison data, and so the factor counts those
+criteria suggest. No setting changes an estimate of a fitted model.</p>
+<dl><dt><code>profile</code></dt>
+<dd><p><code>"teaching"</code>, the name of the profile. No flag reads
+it.</p></dd>
+
+<dt><code>item_total_reference</code></dt>
+<dd><p>.30, a correlation. <code><a href="nomo_screen.html">nomo_screen()</a></code> flags
+an item for review when its corrected item-rest correlation is below
+it (metric <code>corrected_item_rest</code> in the decision log). A negative
+item-rest correlation is flagged whatever this value is.</p></dd>
+
+<dt><code>response_concentration_reference</code></dt>
+<dd><p>.80, a proportion of an
+item's observed responses. <code><a href="nomo_screen.html">nomo_screen()</a></code> flags an item for review
+when at least this share falls in one category (metric
+<code>response_concentration</code>, or <code>floor_concentration</code> or
+<code>ceiling_concentration</code> at an end of the scale).</p></dd>
+
+<dt><code>nzv_frequency_ratio_reference</code></dt>
+<dd><p>19, a ratio: the count of the
+most common response over the count of the second most common.
+<code><a href="nomo_screen.html">nomo_screen()</a></code> flags an item for near-zero variance (metric
+<code>near_zero_variance</code>) when its ratio is at or above this value and its
+<code>percent_unique</code> is at or below <code>nzv_percent_unique_reference</code>.</p></dd>
+
+<dt><code>nzv_percent_unique_reference</code></dt>
+<dd><p>10, a percentage from 0 to 100:
+distinct responses as a percentage of the observed responses, the
+scale of <code>percent_unique</code> in the item summary of <code><a href="nomo_screen.html">nomo_screen()</a></code>.
+See <code>nzv_frequency_ratio_reference</code>.</p></dd>
+
+<dt><code>long_string_min_items</code></dt>
+<dd><p>20, a number of items. <code><a href="nomo_screen.html">nomo_screen()</a></code>
+with <code>effort = TRUE</code> flags a case on long-string only when at least
+this many items are screened; see Details.</p></dd>
+
+<dt><code>factor_small_n_reference</code></dt>
+<dd><p>100, a number of cases.
+<code><a href="nomo_factors.html">nomo_factors()</a></code> (metric <code>small_sample_prompt</code>) and <code><a href="nomo_efa.html">nomo_efa()</a></code>
+(metric <code>sample_size</code>) flag for review a smallest number of cases
+observed jointly on an item pair below it, and <code><a href="nomo_split.html">nomo_split()</a></code> (metric
+<code>split_sample_size</code>) a calibration or validation sample below it.</p></dd>
+
+<dt><code>factor_kmo_review_reference</code></dt>
+<dd><p>.60, an overall KMO, from 0 to 1.
+<code><a href="nomo_factors.html">nomo_factors()</a></code> and <code><a href="nomo_efa.html">nomo_efa()</a></code> flag an overall KMO below it for
+review (metric <code>kmo</code>).</p></dd>
+
+<dt><code>factor_kmo_concern_reference</code></dt>
+<dd><p>.50, an overall KMO. Below it, the
+<code>kmo</code> row of <code><a href="nomo_factors.html">nomo_factors()</a></code> and <code><a href="nomo_efa.html">nomo_efa()</a></code> is a concern instead.</p></dd>
+
+<dt><code>factor_parallel_iterations</code></dt>
+<dd><p>100, a number of simulated data
+sets. It is the default <code>n_iter</code> of <code><a href="nomo_factors.html">nomo_factors()</a></code>: the null-data
+iterations of parallel analysis and the simulated data sets of NEST
+and Hull. It must be at least 10.</p></dd>
+
+<dt><code>factor_parallel_quantile</code></dt>
+<dd><p>.95, a quantile between 0 and 1. It
+is the default <code>quantile</code> of <code><a href="nomo_factors.html">nomo_factors()</a></code>: the quantile of the
+null eigenvalues an observed eigenvalue must exceed under the
+<code>"percentile"</code> and <code>"crawford"</code> rules. Hull uses the same quantile in
+the parallel analysis that sets the most factors it considers.</p></dd>
+
+<dt><code>factor_cd_population</code></dt>
+<dd><p>5000, a number of cases: the size of each
+population that comparison data (<code>criterion_set = "all"</code> in
+<code><a href="nomo_factors.html">nomo_factors()</a></code>) simulates. It is raised to the number of cases
+analyzed when that is larger.</p></dd>
+
+<dt><code>factor_cd_samples</code></dt>
+<dd><p>100, the number of samples comparison data
+draws from each simulated population.</p></dd>
+
+<dt><code>factor_cd_alpha</code></dt>
+<dd><p>.30, a significance level. Comparison data
+stops adding factors when one more factor does not improve the fit
+at this level.</p></dd>
+
+<dt><code>efa_loading_reference</code></dt>
+<dd><p>.40, an absolute pattern loading.
+<code><a href="nomo_efa.html">nomo_efa()</a></code> marks a primary loading below it as weak
+(<code>weak_primary</code>), and <code><a href="nomo_esem.html">nomo_esem()</a></code> flags a main loading below it for
+review.</p></dd>
+
+<dt><code>efa_crossloading_reference</code></dt>
+<dd><p>.30, an absolute pattern loading.
+<code><a href="nomo_efa.html">nomo_efa()</a></code> marks a secondary loading at or above it as a
+cross-loading (<code>cross_loading</code>), and <code><a href="nomo_esem.html">nomo_esem()</a></code> flags a
+cross-loading at or above it for review.</p></dd>
+
+<dt><code>efa_communality_reference</code></dt>
+<dd><p>.40, a communality, the proportion
+of an item's variance the factors explain. <code><a href="nomo_efa.html">nomo_efa()</a></code> marks a
+communality below it as low (<code>low_communality</code>). How the three marks
+set <code>attention</code> is stated in <code><a href="nomo_efa.html">nomo_efa()</a></code>.</p></dd>
+
+<dt><code>cfa_loading_reference</code></dt>
+<dd><p>.50, an absolute standardized loading.
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code> and <code><a href="nomo_validity.html">nomo_validity()</a></code> mark a loading below it
+<code>"REVIEW"</code> in <code>standardized_loadings</code>, and <code><a href="nomo_network.html">nomo_network()</a></code> flags a
+measurement loading below it for review in the <code>loadings</code> table of
+<code>measurement_context</code>.</p></dd>
+
+<dt><code>fit_reference</code></dt>
+<dd><p>A list of four fit-index references: <code>cfi</code> .95
+and <code>tli</code> .95, below which an index is flagged, and <code>rmsea</code> .06 and
+<code>srmr</code> .08, above which it is. <code><a href="nomo_cfa.html">nomo_cfa()</a></code> marks such an index
+<code>"review"</code> in <code>fit_evidence</code>. <code><a href="nomo_reliability.html">nomo_reliability()</a></code> then records that
+the model shows strain (<code>model_strain</code>). <code><a href="nomo_network.html">nomo_network()</a></code> flags the
+indices beyond them for the fitted network and for its measurement
+model.</p></dd>
+
+<dt><code>reliability_reference</code></dt>
+<dd><p>.70, a reliability coefficient.
+<code><a href="nomo_reliability.html">nomo_reliability()</a></code> flags an omega or alpha below it for review.</p></dd>
+
+<dt><code>ave_reference</code></dt>
+<dd><p>.50, an average variance extracted, a
+proportion. <code><a href="nomo_validity.html">nomo_validity()</a></code> flags an AVE below it for review.</p></dd>
+
+<dt><code>htmt_reference</code></dt>
+<dd><p>.85, a heterotrait-monotrait ratio.
+<code><a href="nomo_validity.html">nomo_validity()</a></code> flags for review an HTMT2 or HTMT above it, and a
+latent correlation whose interval limit farthest from zero, or whose
+estimate when there is no interval, is above it.</p></dd>
+
+<dt><code>auto_delete</code>, <code>auto_respecify</code></dt>
+<dd><p><code>FALSE</code>. Neither can be <code>TRUE</code>;
+see Details.</p></dd>
+
+<dt><code>interpretation</code></dt>
+<dd><p>A sentence saying that the references prompt
+discussion and decide nothing. It is kept with the settings; no
+function reads it.</p></dd>
+
+
+</dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Each value is a commonly taught reference point from the literature cited in
@@ -87,11 +230,14 @@ the corresponding analysis function (for example, <code><a href="nomo_efa.html">
 <code><a href="nomo_cfa.html">nomo_cfa()</a></code>, <code><a href="nomo_reliability.html">nomo_reliability()</a></code>, and <code><a href="nomo_validity.html">nomo_validity()</a></code>). Changing a
 reference changes which evidence is flagged for review; it never deletes
 items, respecifies models, or declares validity.</p>
-<p>Pass a complete list as <code>guidance</code>: start from <code>nomo_defaults()</code> and change
-the settings you need, as the example does. A list that holds only some of
-the settings is completed from the defaults by <code><a href="nomo_efa.html">nomo_efa()</a></code> only. Another
-function may stop because a setting it needs is missing, or may run without
-the reference and so not raise the flags that depend on it.</p>
+<p>Every function that takes <code>guidance</code> completes the list it is given from
+<code>nomo_defaults()</code>, so a list can hold only the settings to change, such as
+<code>guidance = list(efa_loading_reference = 0.60)</code>. <code>fit_reference</code> is
+completed the same way: <code>list(fit_reference = list(cfi = 0.90))</code> keeps the
+other three fit references. A name that is not a setting is an error, so a
+misspelled setting stops the call instead of changing nothing. Starting from
+<code>nomo_defaults()</code> and changing the settings you need, as the example does,
+gives the same result.</p>
 <p><code>long_string_min_items</code> is a count of items, not a reference value for a
 statistic: <code><a href="nomo_screen.html">nomo_screen()</a></code> flags a case on long-string only when at least
 that many items are screened, because half the length of a shorter item set
@@ -111,6 +257,16 @@ with an explanation when either is set to <code>TRUE</code>: <code><a href="nomo
 <code><a href="nomo_compare.html">nomo_compare()</a></code>, <code><a href="nomo_split.html">nomo_split()</a></code>, <code><a href="nomo_reliability.html">nomo_reliability()</a></code>, <code><a href="nomo_validity.html">nomo_validity()</a></code>,
 <code><a href="nomo_hierarchical.html">nomo_hierarchical()</a></code>, <code><a href="nomo_scores.html">nomo_scores()</a></code>, <code><a href="nomo_invariance.html">nomo_invariance()</a></code>,
 <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, <code><a href="nomo_network.html">nomo_network()</a></code>, and <code><a href="nomo_run.html">nomo_run()</a></code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other guided workflow and reporting:
+<code><a href="nomo_apa_table.html">nomo_apa_table()</a></code>,
+<code><a href="nomo_methods.html">nomo_methods()</a></code>,
+<code><a href="nomo_report.html">nomo_report()</a></code>,
+<code><a href="nomo_revise.html">nomo_revise()</a></code>,
+<code><a href="nomo_run.html">nomo_run()</a></code>,
+<code><a href="nomo_table.html">nomo_table()</a></code></p></div>
     </div>
 
     <div class="section level2">

@@ -15,7 +15,7 @@ observations from recommendations."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,9 +32,9 @@ observations from recommendations."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -56,7 +56,7 @@ observations from recommendations."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Audit item-level data before factor modeling</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_screen.R" class="external-link"><code>R/nomo_screen.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_screen.R" class="external-link"><code>R/nomo_screen.R</code></a></small>
       <div class="d-none name"><code>nomo_screen.Rd</code></div>
     </div>
 
@@ -93,15 +93,18 @@ observations from recommendations.</p>
 <dt id="arg-items">items<a class="anchor" aria-label="anchor" href="#arg-items"></a></dt>
 <dd><p>Optional character vector identifying item columns. If <code>NULL</code>,
 all columns are audited and the decision log reminds the user to verify that
-identifiers, demographics, and other non-item columns were not included.
+identifiers, demographics, and other non-item columns were not included;
+see <strong>Item selection</strong>.
 May also be a handoff from <code>contentvalidR</code>'s <code>content_handoff()</code>; see
 <strong>Items from content review</strong>.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>. A list that sets
-<code>auto_delete</code> or <code>auto_respecify</code> to <code>TRUE</code> is refused, since nomologR
-never deletes an item on its own.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. A list that sets <code>auto_delete</code>
+or <code>auto_respecify</code> to <code>TRUE</code> is refused, since nomologR never deletes an
+item on its own.</p></dd>
 
 
 <dt id="arg-effort">effort<a class="anchor" aria-label="anchor" href="#arg-effort"></a></dt>
@@ -138,7 +141,9 @@ numeric item's responses are compared with it: an item with responses
 outside it gets a concern in the decision log, and with <code>effort = TRUE</code> a
 reverse-keyed item with responses outside it is refused, since recoding
 it on that scale would give wrong values. It also sets the floor and
-ceiling of numeric-discrete items (see Details).</p></dd>
+ceiling of numeric-discrete items (see Details). Without it, values that
+look like missing-value codes are flagged instead; see <strong>Missing-value
+codes</strong>.</p></dd>
 
 
 <dt id="arg-pair-magnitude">pair_magnitude<a class="anchor" aria-label="anchor" href="#arg-pair-magnitude"></a></dt>
@@ -153,7 +158,17 @@ argument rather than a constant.</p></dd>
     <p>An object of class <code>nomo_screen</code>. The fields to read are:</p><ul><li><p><code>items</code>: the items screened, and <code>n_cases</code>, the number of rows.</p></li>
 <li><p><code>item_summary</code>: one row per item, with its storage, inferred type,
 missingness, most common response, descriptive statistics, and
-near-zero-variance indicators.</p></li>
+near-zero-variance indicators. <code>item_type</code> is one of <code>"empty"</code> (no
+observed value); <code>"binary"</code> (a logical column, a factor with two or
+fewer levels, or a numeric or text column with two or fewer distinct
+observed values, so a constant numeric item is <code>"binary"</code>);
+<code>"ordered"</code> (an ordered factor with three or more levels); <code>"nominal"</code>
+(an unordered factor with three or more levels); <code>"numeric_discrete"</code>
+(finite whole numbers with 3 to 10 distinct values);
+<code>"numeric_continuous"</code> (any other numeric column); <code>"text"</code> (a
+character column with three or more distinct values); or <code>"other"</code>.
+The logical columns <code>constant</code> and <code>all_missing</code> mark an item with one
+distinct observed value and an item with none.</p></li>
 <li><p><code>response_distribution</code>: counts and proportions of each response.</p></li>
 <li><p><code>case_summary</code>: missingness per row.</p></li>
 <li><p><code>relationship_summary</code>: each item's corrected item-rest correlation and
@@ -179,23 +194,29 @@ states it. See <strong>Conventions in returned tables</strong> in <code><a href=
 results. They may change between releases and are not part of the stable
 interface (see <code><a href="nomologR-package.html">?nomologR</a></code>).</p>
 <p>Printed, the object shows the counts of cases and items by data
-condition and how many decision-log entries are flagged. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>
-shows each item's review in a table, with the reason for each flag in a
-Flagged section.</p>
+condition, how many items are flagged, as <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> counts them, and
+how many decision-log entries are flagged, labeled apart since an item
+can have several entries and an entry can concern no single item.
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows each item's review in a table, with the reason for each
+flag in a Flagged section.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The function never removes rows or items, changes scores, reverse-keys items,
 or decides whether a scale is valid.</p>
-<p>Item-type labels are descriptive, not modeling decisions. In particular,
-<code>numeric_discrete</code> means that the observed numeric values are integer-like
-with 10 or fewer distinct observed values. It does <strong>not</strong> automatically mean
-that the item should be treated as ordinal in later analyses.</p>
-<p>A <code>constant</code> item has only one distinct observed value. An <code>all_missing</code> item
-has no observed values. These are hard data conditions rather than
-psychometric cutoff rules.</p>
+<p>Item-type labels (<code>item_type</code> in <code>item_summary</code>, listed under Value) are
+descriptive, not modeling decisions. In particular, <code>numeric_discrete</code> means
+that the observed numeric values are integer-like with 10 or fewer distinct
+observed values. It does <strong>not</strong> automatically mean that the item should be
+treated as ordinal in later analyses.</p>
+<p>Two logical columns of <code>item_summary</code> mark hard data conditions rather than
+psychometric cutoff rules: <code>constant</code> is <code>TRUE</code> for an item with only one
+distinct observed value, and <code>all_missing</code> for an item with no observed
+values. They are not item types. A numeric item with one observed value is
+typed <code>"binary"</code>, since it has two or fewer, and an item with none is typed
+<code>"empty"</code>.</p>
 <p>Response concentration and near-zero-variance flags use configurable
-teaching references from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>. They are screening heuristics,
+review references from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>. They are screening heuristics,
 not psychometric laws or automatic item-retention rules. Ordered and
 numeric-discrete items also receive descriptive boundary concentration
 summaries, <code>floor_prop</code> and <code>ceiling_prop</code>. An ordered item's boundaries are
@@ -211,6 +232,46 @@ that scale. When it has none there, because it is the only item of its scale
 in the diagnostics or too few cases are complete on the scale's items, it is
 not reviewed on the pooled value, which would judge it against other
 constructs; the decision log says why there is no value.</p>
+<p>When fewer than two scales are declared and at least half the items in the
+correlation diagnostics have a negative inter-item correlation or a mean
+inter-item correlation below .10, as a pool of several scales or of
+reverse-keyed items not yet declared has, the decision log, the print, and
+the summary suggest giving <code>scales</code>, and <code>reverse</code> with <code>scale_range</code>.
+Items declared reverse-keyed, with <code>scale_range</code>, are read here as recoded.</p>
+<p><strong>Redundant items.</strong> A pair of items that correlate at |r| of .90 or more
+gets a review, and a pair at .99 or more, or two columns holding the same
+response in every row, a concern. A pair is read only when at least 30
+cases answer both items. A duplicated column or a recoded copy of an item
+left in the data looks like this. An exact copy makes the correlation
+matrix singular, and factor analysis stops; a pair at .99 or more that is
+not exact leaves it nearly singular. Both items of the pair are named.
+These are review references, not deletion rules.</p>
+<p><strong>Missing-value codes.</strong> Without <code>scale_range</code>, a numeric item whose most
+extreme values sit far from its other responses gets a decision-log row
+naming those values and their counts. A group of values at either end is
+isolated when the gap between it and the other responses is more than twice
+their span, or, when every value in it is a common missing-value code (-9,
+-99, -999, -9999, 99, 999, or 9999), more than half their span. The other
+responses must hold at least half the responses and three distinct values
+(two when only common codes are set apart). Values set apart that are not
+common codes may hold at most 5% of the item's responses, so a cluster of
+real responses at one end of the scale is not named. A common code is a
+concern, and any other isolated value a review. A code close to the
+responses, such as 9 on a 1 to 5 scale, is not set apart; only the
+comparison with <code>scale_range</code> finds it. Supplying <code>scale_range</code> replaces
+this isolated-value check with the comparison against the response scale.</p>
+<p>A numeric column with user-defined missing values declared in an
+<code>na_values</code> or <code>na_range</code> attribute, as <code>haven</code> keeps them from an SPSS
+file, gets one concern that names the declared values it holds, with or
+without <code>scale_range</code>, since nomologR reads the raw values. Nothing is
+recoded.</p>
+<p><strong>Item selection.</strong> With <code>items = NULL</code>, the print and summary say that
+every column was audited, and a review names each column that looks like an
+identifier, a demographic, or a grouping variable rather than an item: by
+its name (<code>id</code>, <code>age</code>, <code>gender</code>, <code>sex</code>, <code>education</code>, <code>group</code>, <code>cohort</code>, and
+similar words), by text or unordered-factor storage, by two values where
+most columns have more, or by whole numbers that differ in every row or
+take more than 10 values where most columns take 10 or fewer.</p>
 <p><strong>Careless responding.</strong> With <code>effort = TRUE</code>, each case receives the indices
 Meade and Craig (2012), Huang et al. (2012), and Curran (2016) describe:
 long-string, inter-item standard deviation (Marjanovic et al., 2015),
@@ -267,19 +328,23 @@ call changed: <code>scales</code> that replace the handoff's, a <code>reverse</c
 completes keying declared without a response scale. An item is never
 treated as forward keyed because keying was undeclared, and a response scale
 the handoff did not record is never inferred. A handoff with a schema version
-this release does not read is refused, naming both package versions. The
-interface is specified in nomologR issue #46, and <code>contentvalidR</code> is not
-needed to read it.</p>
+this release does not read is refused, naming both package versions.
+<code>contentvalidR</code> does not need to be installed to read a handoff.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Curran, P. G. (2016). Methods for the detection of carelessly invalid
+    <p>Clark, L. A., &amp; Watson, D. (2019). Constructing validity: New developments
+in creating objective measuring instruments. <em>Psychological Assessment,
+31</em>(12), 1412-1427. <a href="https://doi.org/10.1037/pas0000626" class="external-link">doi:10.1037/pas0000626</a></p>
+<p>Curran, P. G. (2016). Methods for the detection of carelessly invalid
 responses in survey data. <em>Journal of Experimental Social Psychology, 66</em>,
 4-19. <a href="https://doi.org/10.1016/j.jesp.2015.07.006" class="external-link">doi:10.1016/j.jesp.2015.07.006</a></p>
 <p>Huang, J. L., Curran, P. G., Keeney, J., Poposki, E. M., &amp; DeShon, R. P.
 (2012). Detecting and deterring insufficient effort responding to surveys.
 <em>Journal of Business and Psychology, 27</em>(1), 99-114.
 <a href="https://doi.org/10.1007/s10869-011-9231-8" class="external-link">doi:10.1007/s10869-011-9231-8</a></p>
+<p>Kuhn, M., &amp; Johnson, K. (2013). <em>Applied predictive modeling</em>. Springer.
+<a href="https://doi.org/10.1007/978-1-4614-6849-3" class="external-link">doi:10.1007/978-1-4614-6849-3</a></p>
 <p>Marjanovic, Z., Holden, R., Struthers, W., Cribbie, R., &amp; Greenglass, E.
 (2015). The inter-item standard deviation (ISD): An index that discriminates
 between conscientious and random responders. <em>Personality and Individual
@@ -287,13 +352,14 @@ Differences, 84</em>, 79-83. <a href="https://doi.org/10.1016/j.paid.2014.08.021
 <p>Meade, A. W., &amp; Craig, S. B. (2012). Identifying careless responses in
 survey data. <em>Psychological Methods, 17</em>(3), 437-455.
 <a href="https://doi.org/10.1037/a0028085" class="external-link">doi:10.1037/a0028085</a></p>
-<p>Clark, L. A., &amp; Watson, D. (2019). Constructing validity: New developments
-in creating objective measuring instruments. <em>Psychological Assessment,
-31</em>(12), 1412-1427. <a href="https://doi.org/10.1037/pas0000626" class="external-link">doi:10.1037/pas0000626</a></p>
-<p>Kuhn, M., &amp; Johnson, K. (2013). <em>Applied predictive modeling</em>. Springer.
-<a href="https://doi.org/10.1007/978-1-4614-6849-3" class="external-link">doi:10.1007/978-1-4614-6849-3</a></p>
 <p>Nunnally, J. C., &amp; Bernstein, I. H. (1994). <em>Psychometric theory</em> (3rd ed.).
 McGraw-Hill.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other item audit and exploratory structure:
+<code><a href="nomo_efa.html">nomo_efa()</a></code>,
+<code><a href="nomo_factors.html">nomo_factors()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -331,7 +397,7 @@ McGraw-Hill.</p>
 <span class="r-in"><span><span class="va">scr</span> <span class="op">&lt;-</span> <span class="fu">nomo_screen</span><span class="op">(</span><span class="va">nomo_demo_continuous</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">scr</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_screen summary&gt; Item and data audit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Items with missing responses: 2 | Constant: 0 | All missing: 0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Items in correlation diagnostics: 10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

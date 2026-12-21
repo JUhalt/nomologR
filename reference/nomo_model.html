@@ -13,7 +13,7 @@ cross-loadings, equality constraints, or other post hoc changes."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,9 @@ cross-loadings, equality constraints, or other post hoc changes."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -54,7 +54,7 @@ cross-loadings, equality constraints, or other post hoc changes."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Build confirmatory factor-analysis syntax</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_model.R" class="external-link"><code>R/nomo_model.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_model.R" class="external-link"><code>R/nomo_model.R</code></a></small>
       <div class="d-none name"><code>nomo_model.Rd</code></div>
     </div>
 
@@ -136,14 +136,33 @@ or bifactor model.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Holzinger, K. J., &amp; Swineford, F. (1937). The bi-factor method.
+    <p>Bonifay, W., Lane, S. P., &amp; Reise, S. P. (2017). Three concerns with applying
+a bifactor model as a structure of psychopathology. <em>Clinical Psychological
+Science, 5</em>(1), 184-186. <a href="https://doi.org/10.1177/2167702616657069" class="external-link">doi:10.1177/2167702616657069</a></p>
+<p>Holzinger, K. J., &amp; Swineford, F. (1937). The bi-factor method.
 <em>Psychometrika, 2</em>(1), 41-54. <a href="https://doi.org/10.1007/BF02287965" class="external-link">doi:10.1007/BF02287965</a></p>
+<p>Murray, A. L., &amp; Johnson, W. (2013). The limitations of model fit in
+comparing the bi-factor versus higher-order models of human cognitive
+ability structure. <em>Intelligence, 41</em>(5), 407-422.
+<a href="https://doi.org/10.1016/j.intell.2013.06.004" class="external-link">doi:10.1016/j.intell.2013.06.004</a></p>
 <p>Reise, S. P. (2012). The rediscovery of bifactor measurement models.
 <em>Multivariate Behavioral Research, 47</em>(5), 667-696.
 <a href="https://doi.org/10.1080/00273171.2012.715555" class="external-link">doi:10.1080/00273171.2012.715555</a></p>
 <p>Yung, Y.-F., Thissen, D., &amp; McLeod, L. D. (1999). On the relationship
 between the higher-order factor model and the hierarchical factor model.
 <em>Psychometrika, 64</em>(2), 113-128. <a href="https://doi.org/10.1007/BF02294531" class="external-link">doi:10.1007/BF02294531</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other confirmatory measurement model:
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code>,
+<code><a href="nomo_compare.html">nomo_compare()</a></code>,
+<code><a href="nomo_esem.html">nomo_esem()</a></code>,
+<code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>,
+<code><a href="nomo_missing.html">nomo_missing()</a></code>,
+<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code>,
+<code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>,
+<code><a href="nomo_split.html">nomo_split()</a></code></p></div>
     </div>
 
     <div class="section level2">

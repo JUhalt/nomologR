@@ -11,7 +11,7 @@ network is evaluated."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,9 +28,9 @@ network is evaluated."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -52,7 +52,7 @@ network is evaluated."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Specify directional or negligible theoretical expectations</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_hypotheses.R" class="external-link"><code>R/nomo_hypotheses.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_hypotheses.R" class="external-link"><code>R/nomo_hypotheses.R</code></a></small>
       <div class="d-none name"><code>nomo_expectations.Rd</code></div>
     </div>
 
@@ -126,7 +126,26 @@ negligible-effect region. The interval must contain zero.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of class <code>nomo_expectation</code>.</p>
+    <p>An object of class <code>nomo_expectation</code>, a list with these fields:</p><ul><li><p><code>prediction</code>: <code>"positive"</code>, <code>"negative"</code>, or <code>"negligible"</code>.</p></li>
+<li><p><code>lower</code> and <code>upper</code>: the bounds of the predicted region. Without <code>min</code>,
+<code>positive()</code> has <code>lower</code> 0, and without <code>max</code>, <code>upper</code> <code>Inf</code>; without
+<code>max</code>, <code>negative()</code> has <code>upper</code> 0, and without <code>min</code>, <code>lower</code> <code>-Inf</code>. A
+<code>negligible()</code> without <code>within</code> has <code>NA</code> for both.</p></li>
+<li><p><code>lower_inclusive</code> and <code>upper_inclusive</code>: whether the region includes
+each bound: <code>TRUE</code> for a bound given in <code>min</code>, <code>max</code>, or <code>within</code>,
+<code>FALSE</code> for a bound of 0 or infinity filled in, and <code>NA</code> for a
+<code>negligible()</code> without <code>within</code>.</p></li>
+<li><p><code>scale</code> and <code>origin</code>, as given.</p></li>
+<li><p><code>magnitude_specified</code>: <code>TRUE</code> when <code>min</code>, <code>max</code>, or <code>within</code> was given.</p></li>
+<li><p><code>confirmable</code>: <code>FALSE</code> only for a <code>negligible()</code> without <code>within</code>,
+which data cannot confirm.</p></li>
+</ul><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the prediction, its region in words, the scale, the
+origin, and whether the prediction can be confirmed. A bound prints with
+the decimals it was given, from two to four, and with its leading zero,
+because the relation is not known yet; the table of <code><a href="nomo_hypotheses.html">nomo_hypotheses()</a></code>
+drops the zero for a standardized association, which cannot exceed 1.
+Expectations become a theory specification when <code><a href="nomo_hypotheses.html">nomo_hypotheses()</a></code>
+names the relation each predicts.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -138,159 +157,45 @@ smallest effect size of interest (SESOI) region.</p>
 non-significant p value. Supply <code>within = c(lower, upper)</code> when theory or the
 study design provides a defensible negligible-effect region.</p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other theory-specified nomological network:
+<code><a href="nomo_hypotheses.html">nomo_hypotheses()</a></code>,
+<code><a href="nomo_network.html">nomo_network()</a></code>,
+<code><a href="nomo_single_indicator.html">nomo_single_indicator()</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">positive</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "positive"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_expectation&gt; Positive relation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Region: &gt; 0 | Scale: standardized | Origin: a priori | Confirmable: yes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] Inf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "standardized"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_priori"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $magnitude_specified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $confirmable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nomo_expectation" "list"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span>
 <span class="r-in"><span><span class="fu">positive</span><span class="op">(</span>min <span class="op">=</span> <span class="fl">.20</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "positive"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_expectation&gt; Positive relation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Region: &gt;= 0.20 | Scale: standardized | Origin: a priori | Confirmable: yes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] Inf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "standardized"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_priori"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $magnitude_specified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $confirmable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nomo_expectation" "list"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span>
 <span class="r-in"><span><span class="fu">negative</span><span class="op">(</span>max <span class="op">=</span> <span class="op">-</span><span class="fl">.20</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "negative"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_expectation&gt; Negative relation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Region: &lt;= -0.20 | Scale: standardized | Origin: a priori | Confirmable: yes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -Inf</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "standardized"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_priori"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $magnitude_specified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $confirmable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nomo_expectation" "list"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span>
 <span class="r-in"><span><span class="fu">negligible</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "negligible"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_expectation&gt; Negligible relation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Region: not specified | Scale: standardized | Origin: a priori</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confirmable: no</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A negligible() prediction without a region cannot be confirmed merely because</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> p &gt; .05; give `within` to make it confirmable.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "standardized"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_priori"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $magnitude_specified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $confirmable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nomo_expectation" "list"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span>
 <span class="r-in"><span><span class="fu">negligible</span><span class="op">(</span>within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.10</span>, <span class="fl">.10</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $prediction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "negligible"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_expectation&gt; Negligible relation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Region: [-0.10, 0.10] | Scale: standardized | Origin: a priori</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Confirmable: yes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] -0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $lower_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $upper_inclusive</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "standardized"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $origin</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "a_priori"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $magnitude_specified</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $confirmable</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "nomo_expectation" "list"            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_hypotheses("A -&gt; B" = x) for a relation with this prediction.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

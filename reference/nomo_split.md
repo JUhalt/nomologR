@@ -39,6 +39,8 @@ nomo_split(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -60,9 +62,9 @@ results. They may change between releases and are not part of the stable
 interface (see
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)).
 
-[`print()`](https://rdrr.io/r/base/print.html) shows the sizes of the
-two samples, the proportion requested and realized, the seed, and the
-random-number generator.
+[`print()`](https://rdrr.io/r/base/print.html) shows the cases split,
+the sizes of the two samples, the proportion requested and realized, the
+seed, and the random-number generator.
 
 ## Details
 
@@ -91,13 +93,25 @@ modifications in covariance structure analysis: The problem of
 capitalization on chance. *Psychological Bulletin, 111*(3), 490-504.
 [doi:10.1037/0033-2909.111.3.490](https://doi.org/10.1037/0033-2909.111.3.490)
 
+## See also
+
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
+
 ## Examples
 
 ``` r
 split <- nomo_split(nomo_demo_continuous, validation_prop = 0.40, seed = 2026)
 split
 #> <nomo_split> Calibration and validation split
-#> Rows: 500 | Calibration: 300 | Validation: 200
+#> Cases: 500 | Calibration: 300 | Validation: 200
 #> Validation proportion: .40 requested, .40 realized | Seed: 2026
 #> Generator: Mersenne-Twister, Inversion, Rejection
 #> 

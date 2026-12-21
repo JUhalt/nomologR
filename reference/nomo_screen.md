@@ -32,15 +32,18 @@ nomo_screen(
   Optional character vector identifying item columns. If `NULL`, all
   columns are audited and the decision log reminds the user to verify
   that identifiers, demographics, and other non-item columns were not
-  included. May also be a handoff from `contentvalidR`'s
-  `content_handoff()`; see **Items from content review**.
+  included; see **Item selection**. May also be a handoff from
+  `contentvalidR`'s `content_handoff()`; see **Items from content
+  review**.
 
 - guidance:
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  A list that sets `auto_delete` or `auto_respecify` to `TRUE` is
-  refused, since nomologR never deletes an item on its own.
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. A list that sets
+  `auto_delete` or `auto_respecify` to `TRUE` is refused, since nomologR
+  never deletes an item on its own.
 
 - effort:
 
@@ -78,7 +81,8 @@ nomo_screen(
   `effort = TRUE` a reverse-keyed item with responses outside it is
   refused, since recoding it on that scale would give wrong values. It
   also sets the floor and ceiling of numeric-discrete items (see
-  Details).
+  Details). Without it, values that look like missing-value codes are
+  flagged instead; see **Missing-value codes**.
 
 - pair_magnitude:
 
@@ -95,7 +99,17 @@ An object of class `nomo_screen`. The fields to read are:
 
 - `item_summary`: one row per item, with its storage, inferred type,
   missingness, most common response, descriptive statistics, and
-  near-zero-variance indicators.
+  near-zero-variance indicators. `item_type` is one of `"empty"` (no
+  observed value); `"binary"` (a logical column, a factor with two or
+  fewer levels, or a numeric or text column with two or fewer distinct
+  observed values, so a constant numeric item is `"binary"`);
+  `"ordered"` (an ordered factor with three or more levels); `"nominal"`
+  (an unordered factor with three or more levels); `"numeric_discrete"`
+  (finite whole numbers with 3 to 10 distinct values);
+  `"numeric_continuous"` (any other numeric column); `"text"` (a
+  character column with three or more distinct values); or `"other"`.
+  The logical columns `constant` and `all_missing` mark an item with one
+  distinct observed value and an item with none.
 
 - `response_distribution`: counts and proportions of each response.
 
@@ -135,7 +149,10 @@ interface (see
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)).
 
 Printed, the object shows the counts of cases and items by data
-condition and how many decision-log entries are flagged.
+condition, how many items are flagged, as
+[`summary()`](https://rdrr.io/r/base/summary.html) counts them, and how
+many decision-log entries are flagged, labeled apart since an item can
+have several entries and an entry can concern no single item.
 [`summary()`](https://rdrr.io/r/base/summary.html) shows each item's
 review in a table, with the reason for each flag in a Flagged section.
 
@@ -144,18 +161,21 @@ review in a table, with the reason for each flag in a Flagged section.
 The function never removes rows or items, changes scores, reverse-keys
 items, or decides whether a scale is valid.
 
-Item-type labels are descriptive, not modeling decisions. In particular,
-`numeric_discrete` means that the observed numeric values are
-integer-like with 10 or fewer distinct observed values. It does **not**
-automatically mean that the item should be treated as ordinal in later
-analyses.
+Item-type labels (`item_type` in `item_summary`, listed under Value) are
+descriptive, not modeling decisions. In particular, `numeric_discrete`
+means that the observed numeric values are integer-like with 10 or fewer
+distinct observed values. It does **not** automatically mean that the
+item should be treated as ordinal in later analyses.
 
-A `constant` item has only one distinct observed value. An `all_missing`
-item has no observed values. These are hard data conditions rather than
-psychometric cutoff rules.
+Two logical columns of `item_summary` mark hard data conditions rather
+than psychometric cutoff rules: `constant` is `TRUE` for an item with
+only one distinct observed value, and `all_missing` for an item with no
+observed values. They are not item types. A numeric item with one
+observed value is typed `"binary"`, since it has two or fewer, and an
+item with none is typed `"empty"`.
 
 Response concentration and near-zero-variance flags use configurable
-teaching references from
+review references from
 [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
 They are screening heuristics, not psychometric laws or automatic
 item-retention rules. Ordered and numeric-discrete items also receive
@@ -175,6 +195,54 @@ of its scale in the diagnostics or too few cases are complete on the
 scale's items, it is not reviewed on the pooled value, which would judge
 it against other constructs; the decision log says why there is no
 value.
+
+When fewer than two scales are declared and at least half the items in
+the correlation diagnostics have a negative inter-item correlation or a
+mean inter-item correlation below .10, as a pool of several scales or of
+reverse-keyed items not yet declared has, the decision log, the print,
+and the summary suggest giving `scales`, and `reverse` with
+`scale_range`. Items declared reverse-keyed, with `scale_range`, are
+read here as recoded.
+
+**Redundant items.** A pair of items that correlate at \|r\| of .90 or
+more gets a review, and a pair at .99 or more, or two columns holding
+the same response in every row, a concern. A pair is read only when at
+least 30 cases answer both items. A duplicated column or a recoded copy
+of an item left in the data looks like this. An exact copy makes the
+correlation matrix singular, and factor analysis stops; a pair at .99 or
+more that is not exact leaves it nearly singular. Both items of the pair
+are named. These are review references, not deletion rules.
+
+**Missing-value codes.** Without `scale_range`, a numeric item whose
+most extreme values sit far from its other responses gets a decision-log
+row naming those values and their counts. A group of values at either
+end is isolated when the gap between it and the other responses is more
+than twice their span, or, when every value in it is a common
+missing-value code (-9, -99, -999, -9999, 99, 999, or 9999), more than
+half their span. The other responses must hold at least half the
+responses and three distinct values (two when only common codes are set
+apart). Values set apart that are not common codes may hold at most 5%
+of the item's responses, so a cluster of real responses at one end of
+the scale is not named. A common code is a concern, and any other
+isolated value a review. A code close to the responses, such as 9 on a 1
+to 5 scale, is not set apart; only the comparison with `scale_range`
+finds it. Supplying `scale_range` replaces this isolated-value check
+with the comparison against the response scale.
+
+A numeric column with user-defined missing values declared in an
+`na_values` or `na_range` attribute, as `haven` keeps them from an SPSS
+file, gets one concern that names the declared values it holds, with or
+without `scale_range`, since nomologR reads the raw values. Nothing is
+recoded.
+
+**Item selection.** With `items = NULL`, the print and summary say that
+every column was audited, and a review names each column that looks like
+an identifier, a demographic, or a grouping variable rather than an
+item: by its name (`id`, `age`, `gender`, `sex`, `education`, `group`,
+`cohort`, and similar words), by text or unordered-factor storage, by
+two values where most columns have more, or by whole numbers that differ
+in every row or take more than 10 values where most columns take 10 or
+fewer.
 
 **Careless responding.** With `effort = TRUE`, each case receives the
 indices Meade and Craig (2012), Huang et al. (2012), and Curran (2016)
@@ -243,10 +311,15 @@ records what the call changed: `scales` that replace the handoff's, a
 An item is never treated as forward keyed because keying was undeclared,
 and a response scale the handoff did not record is never inferred. A
 handoff with a schema version this release does not read is refused,
-naming both package versions. The interface is specified in nomologR
-issue \#46, and `contentvalidR` is not needed to read it.
+naming both package versions. `contentvalidR` does not need to be
+installed to read a handoff.
 
 ## References
+
+Clark, L. A., & Watson, D. (2019). Constructing validity: New
+developments in creating objective measuring instruments. *Psychological
+Assessment, 31*(12), 1412-1427.
+[doi:10.1037/pas0000626](https://doi.org/10.1037/pas0000626)
 
 Curran, P. G. (2016). Methods for the detection of carelessly invalid
 responses in survey data. *Journal of Experimental Social Psychology,
@@ -258,6 +331,9 @@ Huang, J. L., Curran, P. G., Keeney, J., Poposki, E. M., & DeShon, R. P.
 surveys. *Journal of Business and Psychology, 27*(1), 99-114.
 [doi:10.1007/s10869-011-9231-8](https://doi.org/10.1007/s10869-011-9231-8)
 
+Kuhn, M., & Johnson, K. (2013). *Applied predictive modeling*. Springer.
+[doi:10.1007/978-1-4614-6849-3](https://doi.org/10.1007/978-1-4614-6849-3)
+
 Marjanovic, Z., Holden, R., Struthers, W., Cribbie, R., & Greenglass, E.
 (2015). The inter-item standard deviation (ISD): An index that
 discriminates between conscientious and random responders. *Personality
@@ -268,16 +344,14 @@ Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in
 survey data. *Psychological Methods, 17*(3), 437-455.
 [doi:10.1037/a0028085](https://doi.org/10.1037/a0028085)
 
-Clark, L. A., & Watson, D. (2019). Constructing validity: New
-developments in creating objective measuring instruments. *Psychological
-Assessment, 31*(12), 1412-1427.
-[doi:10.1037/pas0000626](https://doi.org/10.1037/pas0000626)
-
-Kuhn, M., & Johnson, K. (2013). *Applied predictive modeling*. Springer.
-[doi:10.1007/978-1-4614-6849-3](https://doi.org/10.1007/978-1-4614-6849-3)
-
 Nunnally, J. C., & Bernstein, I. H. (1994). *Psychometric theory* (3rd
 ed.). McGraw-Hill.
+
+## See also
+
+Other item audit and exploratory structure:
+[`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
+[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
 
 ## Examples
 
@@ -315,7 +389,7 @@ out$decision_log
 scr <- nomo_screen(nomo_demo_continuous)
 summary(scr)
 #> <nomo_screen summary> Item and data audit
-#> Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review
+#> Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review
 #> Items with missing responses: 2 | Constant: 0 | All missing: 0
 #> Items in correlation diagnostics: 10
 #> 

@@ -76,6 +76,12 @@ conventions and reporting: The state of the art and future directions
 for psychological research. *Developmental Review, 41*, 71-90.
 [doi:10.1016/j.dr.2016.06.004](https://doi.org/10.1016/j.dr.2016.06.004)
 
+## See also
+
+Other measurement invariance:
+[`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md),
+[`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md)
+
 ## Examples
 
 ``` r

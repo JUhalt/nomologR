@@ -116,8 +116,10 @@ nomo_network(
 
 - guidance:
 
-  Guidance settings returned by
+  Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -514,6 +516,11 @@ in practice: A review and recommended two-step approach. *Psychological
 Bulletin, 103*(3), 411-423.
 [doi:10.1037/0033-2909.103.3.411](https://doi.org/10.1037/0033-2909.103.3.411)
 
+Bagozzi, R. P., & Heatherton, T. F. (1994). A general approach to
+representing multifaceted personality constructs: Application to state
+self-esteem. *Structural Equation Modeling, 1*(1), 35-67.
+[doi:10.1080/10705519409539961](https://doi.org/10.1080/10705519409539961)
+
 Bollen, K. A. (1989). *Structural equations with latent variables*.
 Wiley.
 [doi:10.1002/9781118619179](https://doi.org/10.1002/9781118619179)
@@ -521,6 +528,19 @@ Wiley.
 Cronbach, L. J., & Meehl, P. E. (1955). Construct validity in
 psychological tests. *Psychological Bulletin, 52*(4), 281-302.
 [doi:10.1037/h0040957](https://doi.org/10.1037/h0040957)
+
+DeShon, R. P. (1998). A cautionary note on measurement error corrections
+in structural equation models. *Psychological Methods, 3*(4), 412-423.
+[doi:10.1037/1082-989X.3.4.412](https://doi.org/10.1037/1082-989X.3.4.412)
+
+Fokkema, M., & Greiff, S. (2017). How performing PCA and CFA on the same
+data equals trouble: Overfitting in the assessment of internal structure
+and some editorial thoughts on it. *European Journal of Psychological
+Assessment, 33*(6), 399-402.
+[doi:10.1027/1015-5759/a000460](https://doi.org/10.1027/1015-5759/a000460)
+
+Hayduk, L. A. (1987). *Structural equation modeling with LISREL:
+Essentials and advances*. Johns Hopkins University Press.
 
 Lakens, D., Scheel, A. M., & Isager, P. M. (2018). Equivalence testing
 for psychological research: A tutorial. *Advances in Methods and
@@ -556,6 +576,23 @@ Skrondal, A., & Laake, P. (2001). Regression among factor scores.
 *Psychometrika, 66*(4), 563-575.
 [doi:10.1007/BF02296196](https://doi.org/10.1007/BF02296196)
 
+Spearman, C. (1904). The proof and measurement of association between
+two things. *The American Journal of Psychology, 15*(1), 72-101.
+[doi:10.2307/1412159](https://doi.org/10.2307/1412159)
+
+Williams, L. J., & Hazer, J. T. (1986). Antecedents and consequences of
+satisfaction and commitment in turnover models: A reanalysis using
+latent variable structural equation methods. *Journal of Applied
+Psychology, 71*(2), 219-231.
+[doi:10.1037/0021-9010.71.2.219](https://doi.org/10.1037/0021-9010.71.2.219)
+
+## See also
+
+Other theory-specified nomological network:
+[`nomo_expectations`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md),
+[`nomo_single_indicator()`](https://juhalt.github.io/nomologR/reference/nomo_single_indicator.md)
+
 ## Examples
 
 ``` r
@@ -587,6 +624,8 @@ net
 #>   Estimates are standardized. CI = confidence interval (95%); for H2, a
 #>   negligible() prediction, it is the 90% equivalence interval the concordance
 #>   is judged on.
+#>   These estimates are conditional on 2 relations fixed to zero (see Flagged);
+#>   add them to `model` if the theory allows them.
 #> 
 #> Flagged
 #>   - Persistence <-> SocialDesirability (Review): The relation, estimated in

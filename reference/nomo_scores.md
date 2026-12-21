@@ -30,11 +30,12 @@ nomo_scores(
 
 - guidance:
 
-  A `nomo_guidance` object from
+  Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  It is checked and recorded with the result; the references the notes
-  apply are fixed values from the literature (see Details), not settings
-  read from it.
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. It is checked and
+  recorded with the result; the references the notes apply are fixed
+  values from the literature (see Details), not settings read from it.
 
 ## Value
 
@@ -134,12 +135,15 @@ by this, and the result does not extend to nonlinear models.
 [`vignette("scoring", package = "nomologR")`](https://juhalt.github.io/nomologR/articles/scoring.md)
 works through the design.
 
-**Thresholds are context.** Gorsuch's (1983) recommendation that
-validity reach .80, and above .90 for scores serving as substitutes for
-the factors themselves, is reported where a value falls below it and is
-never applied as a rule. These references, and the .05 for a discrepancy
-between correlations, are fixed values from the literature; they are not
-read from `guidance`.
+**Thresholds are context.** Gorsuch (1983, p. 260) judged factor score
+estimates whose validity is about .80 adequate for most scientific
+purposes, and Grice (2001) gives above .90 where the scores are to serve
+as substitutes for the factors themselves. Grice (2001) attributes the
+.90 to Gorsuch (1983), but Gorsuch's text gives only the .80 (p. 260),
+so each value is credited to the work that states it. Both are given
+when a value falls below .90 and are never applied as rules. These
+references, and the .05 for a discrepancy between correlations, are
+fixed values from the literature; they are not read from `guidance`.
 
 The supplied data is never modified, and scores are computed only for
 the cases the model used. `rows` records which rows of the data those
@@ -155,7 +159,7 @@ sentence, and the parallel-model test when it is not flagged;
 [`summary()`](https://rdrr.io/r/base/summary.html) adds the loading
 spread and every note in full.
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws each
-score's validity against Gorsuch's references.
+score's validity against the .80 and .90 references.
 
 ## References
 
@@ -177,6 +181,12 @@ Skrondal, A., & Laake, P. (2001). Regression among factor scores.
 
 [`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md)
 for factor determinacy and construct replicability.
+
+Other reliability and construct-validity evidence:
+[`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md),
+[`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+[`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md),
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
 
 ## Examples
 

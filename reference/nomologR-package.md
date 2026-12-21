@@ -14,7 +14,114 @@ investigation rather than universal deletion or validity rules.
 [`print()`](https://rdrr.io/r/base/print.html) shows a result's main
 evidence and any flags and ends with a pointer to where to look next;
 [`summary()`](https://rdrr.io/r/base/summary.html) shows the full
-evidence, with the reason for every flag.
+evidence, with the reason for every flag. Either printout takes `digits`
+for the decimals of the statistics it shows; see
+[printing](https://juhalt.github.io/nomologR/reference/printing.md).
+
+## Workflow
+
+Start with
+[`vignette("nomologR")`](https://juhalt.github.io/nomologR/articles/nomologR.md),
+which introduces the package and suggests an order for the articles.
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md)
+is the guided entry point: it runs the stages in order, pauses at each
+consequential decision for the researcher to make, and logs every design
+choice. Each stage can also be run on its own:
+
+1.  Item and data audit:
+    [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md).
+
+2.  Dimensionality and exploratory structure:
+    [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
+    then
+    [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md).
+    Article:
+    [`vignette("exploratory-workflow")`](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md).
+
+3.  Confirmatory measurement model:
+    [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md)
+    writes the model and
+    [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
+    fits it.
+    [`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+    holds out validation cases and
+    [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
+    compares rival models.
+    [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md)
+    checks the model against cross-loadings,
+    [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
+    against the missing-data strategy, and
+    [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md)
+    against a method marker.
+    [`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md)
+    and
+    [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
+    plan the sample size. Article:
+    [`vignette("measurement-model-evidence")`](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md).
+
+4.  Reliability and construct-validity evidence:
+    [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+    [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md),
+    [`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md)
+    for bifactor and higher-order models, and
+    [`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md).
+    Articles:
+    [`vignette("measurement-model-evidence")`](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md)
+    and
+    [`vignette("hierarchical-models")`](https://juhalt.github.io/nomologR/articles/hierarchical-models.md).
+
+5.  Measurement invariance:
+    [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
+    across groups and
+    [`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md)
+    across occasions, with
+    [`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
+    for releases the researcher specifies. Article:
+    [`vignette("measurement-invariance")`](https://juhalt.github.io/nomologR/articles/measurement-invariance.md).
+
+6.  Scoring:
+    [`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md).
+    Article:
+    [`vignette("scoring")`](https://juhalt.github.io/nomologR/articles/scoring.md).
+
+7.  Theory-specified nomological network:
+    [`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
+    records the predictions made with
+    [`positive()`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+    [`negative()`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+    and
+    [`negligible()`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+    and
+    [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md)
+    evaluates them;
+    [`nomo_single_indicator()`](https://juhalt.github.io/nomologR/reference/nomo_single_indicator.md)
+    models a composite as one indicator. Article:
+    [`vignette("nomological-network")`](https://juhalt.github.io/nomologR/articles/nomological-network.md).
+
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+returns the tables of an analysis result, and
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md)
+formats APA tables for the results that have them.
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md)
+revises a guided run,
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md)
+archives it, and
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md)
+lists the methods a result used with their literature.
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md)
+holds the review references the analyses read.
+
+More articles:
+[`vignette("guided-workflow")`](https://juhalt.github.io/nomologR/articles/guided-workflow.md)
+and
+[`vignette("reproducible-report")`](https://juhalt.github.io/nomologR/articles/reproducible-report.md)
+cover the guided run and its report,
+[`vignette("content-review")`](https://juhalt.github.io/nomologR/articles/content-review.md)
+starts from a `contentvalidR` review,
+[`vignette("research-basis")`](https://juhalt.github.io/nomologR/articles/research-basis.md)
+places each method in its literature, and
+[`vignette("teaching")`](https://juhalt.github.io/nomologR/articles/teaching.md)
+suggests uses in a course.
 
 ## Stability and deprecation
 
@@ -36,8 +143,9 @@ the next.
 
 - the columns of decision logs. Each analysis's decision log has the
   columns `stage`, `object`, `metric`, `value`, `reference`, `severity`,
-  `observation`, `recommendation`, `decision`, and `rationale`; the
-  guided workflow keeps its own log, described in
+  `observation`, `recommendation`, `decision`, and `rationale`, which
+  **Decision logs** below defines; the guided workflow keeps its own
+  log, described in
   [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md).
 
 Functions reached only with `:::`, undocumented fields, the wording of
@@ -174,6 +282,72 @@ table differ:
 The **Fit tables** section of
 [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
 names the index columns of each fit table.
+
+## Decision logs
+
+Most analyses return a `decision_log`, one row per check, event, or
+recorded choice, which `nomo_table(x, "decision_log")` also returns. A
+guided run gathers its components' logs in
+`nomo_table(run, "component_log")`, with the columns
+`pipeline_component` and `pipeline_scope` in front. The columns are:
+
+- `stage`: the analysis that wrote the row, such as `"screen"`, `"cfa"`,
+  or `"validity"`.
+
+- `object`: what the row is about: an item, a construct, a pair of
+  constructs, or a part of the analysis, such as `"model"` or
+  `"sample"`.
+
+- `metric`: a short name for what was checked, such as `"kmo"` or
+  `"corrected_item_rest"`.
+
+- `value`: the number checked, or `NA` when the row records an event
+  without one.
+
+- `reference`: what `value` is read against, as text. Its form differs
+  from one analysis to another. For example, it is a configured review
+  reference from
+  [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md)
+  with its value, as in "configured review reference = .50" in the AVE
+  rows of
+  [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md);
+  a standard stated in prose, as in
+  [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md);
+  the literature the row follows; the engine function that computed the
+  value; or the groups, levels, or setting the row compares, as in
+  [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md).
+  It is context to read, not a number to compare with.
+
+- `severity`: `"info"`, `"review"`, or `"concern"`. A review or a
+  concern asks for a second look; no row deletes an item or changes a
+  model.
+
+- `observation`: what was found, in a sentence.
+
+- `recommendation`: what to examine next, written by the package.
+
+- `decision`: empty (`""`) unless the row records a decision. In these
+  logs only
+  [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
+  writes one, "no model selected automatically". A researcher's
+  decisions in a guided run are recorded in the log of
+  [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md).
+
+- `rationale`: in
+  [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+  [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md),
+  and
+  [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+  why the row's guidance holds, written by the package; empty in the
+  other analyses. The row of
+  [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
+  that records the comparison is the exception: its `rationale` is the
+  researcher's, as given to that function's `rationale` argument. The
+  rationale of a release from
+  [`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
+  is quoted in the `recommendation` of the row
+  [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
+  writes for that release.
 
 ## Status words shared with contentvalidR
 

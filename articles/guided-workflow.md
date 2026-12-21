@@ -26,7 +26,7 @@ scales <- list(
 run <- nomo_run(
   data = nomo_demo_network,
   scales = scales,
-  settings = list(factors = list(seed = 2026))
+  settings = list(factors = list(n_iter = 20, seed = 2026))
 )
 
 run
@@ -65,6 +65,10 @@ run
 #> See summary(x) for the stages and recorded decisions and
 #> nomo_table(x, "requests") for the decision requests.
 ```
+
+The runs in this article set `n_iter = 20`, 20 null data sets for
+parallel analysis instead of the default 100, so that the article builds
+quickly. A reported analysis should keep the default or use more.
 
 The initial run audits each scale’s items and computes factor-retention
 evidence. It then pauses before EFA. The factor count is not silently
@@ -376,7 +380,7 @@ run_prespecified <- nomo_run(
     measurement_model = "proceed"
   ),
   settings = list(
-    factors = list(seed = 2026),
+    factors = list(n_iter = 20, seed = 2026),
     network = list(hypotheses = h)
   )
 )
@@ -409,6 +413,112 @@ run_prespecified
 
 This is still not hidden automation: every consequential decision was
 explicit before the run began.
+
+## A calibration and validation design
+
+Every run above used one sample for everything, and its print says so:
+“Sample design: same sample”. A CFA fitted to the data that suggested
+the structure is not an independent test of it. Passing a
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+object as `data` divides the cases. The exploratory stages (the item
+audit, factor retention, and EFA) use the calibration cases, and the
+confirmatory stages (CFA, reliability, validity, and invariance) use the
+validation cases.
+
+A prespecified plan also names its estimator, its missing-data strategy,
+and its scoring method. Settings for the `cfa` stage pass arguments to
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+`scores` asks for scores from the measurement model with a method the
+researcher names, and `missing` asks for a comparison of missing-data
+strategies:
+
+``` r
+
+run_split <- nomo_run(
+  data = nomo_split(nomo_demo_network, validation_prop = .5, seed = 2026),
+  scales = scales,
+  mode = "research",
+  decisions = list(
+    factor_count = c(Agency = 1, Persistence = 1, SocialDesirability = 1),
+    cfa_model = nomo_model(scales),
+    measurement_model = "proceed"
+  ),
+  settings = list(
+    factors = list(n_iter = 20, seed = 2026),
+    cfa = list(estimator = "MLR", missing = "fiml"),
+    scores = list(method = "sum"),
+    missing = list()
+  )
+)
+
+run_split
+#> <nomo_run> Guided workflow
+#> Status: Complete | Mode: research
+#> Sample design: calibration and validation samples
+#> Calibration cases: 400 | Validation cases: 400 | Scales: 3
+#> Completed: screen -> factors -> EFA -> CFA -> reliability -> validity
+#> 
+#> Key evidence
+#>   - Item audit: 11 items; flags: none
+#>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
+#>   - EFA item flags: 0 concern, 1 review
+#>   - CFA: CFI .994 (robust), RMSEA 0.023 (robust), SRMR 0.025; loading flags:
+#>     none
+#>   - Reliability: omega .72 to .84
+#>   - Validity: convergent flags 0 concern, 1 review; separation flags none
+#>   - Scores: sum method
+#>   - Missing-data sensitivity: no modeled variable of the measurement model has
+#>     missing values, so no strategies were compared
+#> 
+#> Requested workflow complete; no item was deleted and no model respecified.
+#> 
+#> EFA = exploratory factor analysis; CFA = confirmatory factor analysis;
+#> CFI = comparative fit index; RMSEA = root mean square error of approximation;
+#> SRMR = standardized root mean square residual.
+#> 
+#> See summary(x) for the stages and recorded decisions and
+#> nomo_report(x, file = "report.html") for an archived report.
+run_split$sample_n
+#> # A tibble: 2 × 2
+#>   role             n
+#>   <chr>        <int>
+#> 1 exploratory    400
+#> 2 confirmatory   400
+```
+
+The print now reports the two samples separately: 400 calibration cases
+for the exploratory stages and 400 validation cases for the confirmatory
+ones. The CFA’s fit is reported with the robust corrections of the MLR
+estimator. `nomo_demo_network` has no missing values, so the
+missing-data comparison records that there was nothing to compare; with
+missing values, it compares listwise deletion with FIML, as in [From CFA
+to a defensible measurement
+model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md).
+The settings table shows what the plan asked for:
+
+``` r
+
+nomo_table(run_split, "settings")
+#> # A tibble: 10 × 4
+#>    stage       configured setting_names        values                           
+#>    <chr>       <lgl>      <chr>                <chr>                            
+#>  1 screen      FALSE      ""                   ""                               
+#>  2 factors     TRUE       "n_iter, seed"       "n_iter = 20, seed = 2026"       
+#>  3 efa         FALSE      ""                   ""                               
+#>  4 cfa         TRUE       "estimator, missing" "estimator = \"MLR\", missing = …
+#>  5 reliability FALSE      ""                   ""                               
+#>  6 validity    FALSE      ""                   ""                               
+#>  7 invariance  FALSE      ""                   ""                               
+#>  8 network     FALSE      ""                   ""                               
+#>  9 scores      TRUE       "method"             "method = \"sum\""               
+#> 10 missing     TRUE       ""                   "list()"
+```
+
+Splitting buys independence at the cost of precision: each stage sees
+half the cases.
+[`?nomo_split`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+describes the options, and a sample collected separately is stronger
+evidence still.
 
 ## Revising with a recorded lineage
 
@@ -631,7 +741,7 @@ these data:
 run_reviewed <- nomo_run(
   responses,
   scales = handoff,
-  settings = list(factors = list(seed = 46))
+  settings = list(factors = list(n_iter = 20, seed = 46))
 )
 run_reviewed$scales
 #> $EF
@@ -688,7 +798,7 @@ nomo_table(run, "settings")
 #>    stage       configured setting_names             values                      
 #>    <chr>       <lgl>      <chr>                     <chr>                       
 #>  1 screen      FALSE      ""                        ""                          
-#>  2 factors     TRUE       "seed"                    "seed = 2026"               
+#>  2 factors     TRUE       "n_iter, seed"            "n_iter = 20, seed = 2026"  
 #>  3 efa         FALSE      ""                        ""                          
 #>  4 cfa         FALSE      ""                        ""                          
 #>  5 reliability FALSE      ""                        ""                          
@@ -715,22 +825,21 @@ nomo_table(run, "recipe")
 #> 12 validity    measurement_mo… nomo_validit… confirma… compl… evidence computed…
 #> 13 invariance  configured_bra… nomo_invaria… confirma… compl… requested through…
 #> 14 network     configured_bra… nomo_network… same sam… compl… requested through…
-head(nomo_table(run, "component_log"), 10)
-#> # A tibble: 10 × 12
-#>    pipeline_component pipeline_scope stage   object  metric      value reference
-#>    <chr>              <chr>          <chr>   <chr>   <chr>       <dbl> <chr>    
-#>  1 factors            Agency         factors correl… corre… NA         Indicato…
-#>  2 factors            Agency         factors cases   pairw…  8   e+  2 Minimum …
-#>  3 factors            Agency         factors correl… kmo     8.21e-  1 .60 and …
-#>  4 factors            Agency         factors correl… bartl…  1.89e-279 Supporti…
-#>  5 factors            Agency         factors retent… paral…  1   e+  0 Common-f…
-#>  6 factors            Agency         factors retent… paral…  1   e+  0 Agreemen…
-#>  7 factors            Agency         factors retent… map_o…  1   e+  0 Velicer …
-#>  8 factors            Agency         factors retent… map_r…  1   e+  0 Velicer …
-#>  9 factors            Agency         factors retent… ekc     1   e+  0 Braeken …
-#> 10 factors            Agency         factors retent… reten…  3   e+  0 Converge…
-#> # ℹ 5 more variables: severity <chr>, observation <chr>, recommendation <chr>,
-#> #   decision <chr>, rationale <chr>
+component_log <- nomo_table(run, "component_log")
+head(component_log[, c("pipeline_scope", "stage", "object", "metric", "severity")], 10)
+#> # A tibble: 10 × 5
+#>    pipeline_scope stage   object             metric                     severity
+#>    <chr>          <chr>   <chr>              <chr>                      <chr>   
+#>  1 Agency         factors correlation_matrix correlation_method         info    
+#>  2 Agency         factors cases              pairwise_n                 info    
+#>  3 Agency         factors correlation_matrix kmo                        info    
+#>  4 Agency         factors correlation_matrix bartlett                   info    
+#>  5 Agency         factors retention          parallel_analysis          info    
+#>  6 Agency         factors retention          parallel_rule_sensitivity  info    
+#>  7 Agency         factors retention          map_original               info    
+#>  8 Agency         factors retention          map_revised                info    
+#>  9 Agency         factors retention          ekc                        info    
+#> 10 Agency         factors retention          retention_family_concorda… info
 ```
 
 The guided object retains:
@@ -745,8 +854,8 @@ The guided object retains:
 - the sequence of resume calls.
 
 This structure feeds the reproducible report described in [Archiving a
-nomologR
-workflow](https://juhalt.github.io/nomologR/articles/reproducible-report.md).
+nomologR workflow with
+nomo_report()](https://juhalt.github.io/nomologR/articles/reproducible-report.md).
 
 ## Research basis
 

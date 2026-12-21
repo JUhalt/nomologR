@@ -58,7 +58,7 @@ instruction to delete the item. Ask what each item’s content covers, and
 whether the scale needs it.
 
 An item flagged only for a communality within rounding of the .40
-reference shows sampling variability around a teaching reference, not a
+reference shows sampling variability around a review reference, not a
 problem built into the data. With this sample, `b4` is one: its
 communality falls just below .40, although its population loading is
 0.70.
@@ -246,6 +246,9 @@ every item is flagged:
 - The Agency and Persistence items have negative inter-item
   correlations, all of them with social-desirability items. Correlations
   around zero are negative about half the time.
+
+Because most items have a negative or near-zero inter-item correlation
+and no scales were declared, the summary ends by suggesting `scales`.
 
 With the scales declared, each item is correlated with the rest of its
 own scale, the total it is scored on (Nunnally & Bernstein, 1994; Clark

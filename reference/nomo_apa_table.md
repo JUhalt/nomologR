@@ -63,9 +63,12 @@ read are:
   `"nomo_cfa"`.
 
 Headings, cells, and notes are written in Markdown, as pandoc reads it:
-italics as `*p*` and a superscript as `^a^`.
-[`print()`](https://rdrr.io/r/base/print.html) shows the table as
-aligned text under its number and title, with its notes, the italics
+italics as `*p*` and a superscript as `^a^`. A name you gave, such as a
+group's, is the exception: it is shown as written, whatever characters
+it holds. Knitted to HTML, only italics and superscripts are read as
+Markdown; other Markdown added to a table, such as `**bold**`, shows as
+written. [`print()`](https://rdrr.io/r/base/print.html) shows the table
+as aligned text under its number and title, with its notes, the italics
 dropped, and a note marker written `(a)`; a table wider than the console
 wraps its long headings and text cells, and names any column it still
 cannot fit.
@@ -73,14 +76,32 @@ cannot fit.
 ## Details
 
 **Leading zeros follow the statistic, not the value.** APA 7 drops the
-leading zero only for statistics that *cannot* exceed 1. So *p* values,
+leading zero for statistics that cannot exceed 1. So *p* values,
 correlations, reliability coefficients, and CFI are written `.95`, while
-TLI, RMSEA, SRMR, and standardized loadings keep it, `0.95`, because
-each can exceed 1 in principle: TLI is not bounded above, and a
-standardized loading does in an improper (Heywood) solution. Many
-published tables print standardized loadings without the zero; this
-follows the rule as written, as the output style shared with
-`contentvalidR` does.
+TLI, RMSEA, SRMR, and heterotrait-monotrait ratios keep it, `0.95`,
+because each can exceed 1. Standardized loadings and standardized path
+coefficients are written without the zero, `.82`, as APA's own sample
+tables write them. A standardized value of 1 or more, as in an improper
+(Heywood) solution, keeps its integer digit, `1.04`. Unstandardized
+estimates keep the zero.
+
+***p* values.** A *p* cell gives the exact value to three decimals,
+`.015`. Below .001 it reads `<.001`, and a value that would round to 1
+reads `>.999`, written without a space as APA writes them in tables.
+Running text and notes keep the spaces, "*p* \< .001".
+
+**Minus signs.** A negative number in a cell or a note is written with a
+true minus sign (U+2212), as APA sets it, not a hyphen: `-.12` becomes
+the minus sign followed by `.12`. Only a hyphen that starts a number
+changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and
+the stub and the names of groups, in a column or a note, are left as
+written. The returned table holds the minus sign whatever the locale.
+[`print()`](https://rdrr.io/r/base/print.html) shows a hyphen instead in
+a session whose locale is not UTF-8, and in a document being knitted to
+PDF. A knitted table keeps the minus sign in HTML and Word, and writes
+it as TeX math for a PDF. The console printouts of the results
+themselves, their decision logs, and their numeric columns keep the
+hyphen.
 
 **No verdicts.** Table notes keep the package's reference-value
 language. No cell reads PASS or FAIL, and fit indices are not labeled
@@ -121,10 +142,37 @@ discriminant-validity problems (Henseler et al., 2015). AVE is
 convergent evidence and has its own `"convergent"` table.
 
 **Knitting.** In an R Markdown or Quarto document the table renders as a
-table with its number, title, and notes. Each column's share of the page
+table with its number, title, and notes, ruled as APA sets a table: a
+rule above it, one beneath the column headings, and one below it, and
+none between rows. Knitted to HTML, the table is written as HTML with
+its own style sheet, so the rules hold in any HTML document, whatever
+its theme. Knitted to Word or PDF, each column's share of the page
 follows its widest entry. Knitted to PDF, the Greek letters and math
 symbols are written as TeX math, so the default `pdflatex` engine
 compiles them.
+
+**Word.** A Word document draws a table's rules from its reference
+document's table style, and pandoc's default draws only the rule beneath
+the headings. The package ships a reference document whose table style
+draws all three APA rules and nothing between rows; it is otherwise
+pandoc's default, and
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md)
+uses it for a Word report. To use it in your own document, name it as
+the reference document in the YAML header:
+
+    output:
+      word_document:
+        reference_docx: !expr system.file("rmarkdown", "nomo-apa-reference.docx", package = "nomologR")
+
+or in R:
+
+    rmarkdown::word_document(reference_docx = system.file(
+      "rmarkdown", "nomo-apa-reference.docx", package = "nomologR"
+    ))
+
+Every table in the document then takes these rules. A reference document
+of your own, such as a journal's, can be given the same rules by editing
+its "Table" style in Word.
 
 The rules come from the *Publication Manual of the American
 Psychological Association* (7th ed.), checked against Purdue OWL's APA 7
@@ -166,6 +214,16 @@ Rönkkö, M., & Cho, E. (2022). An updated guideline for assessing
 discriminant validity. *Organizational Research Methods, 25*(1), 6-47.
 [doi:10.1177/1094428120968614](https://doi.org/10.1177/1094428120968614)
 
+## See also
+
+Other guided workflow and reporting:
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md),
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md),
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+
 ## Examples
 
 ``` r
@@ -184,38 +242,38 @@ nomo_apa_table(cfa, "loadings", number = 1)
 #> ----------------------------
 #> Item  visual  textual  speed
 #> ----------------------------
-#> x1      0.77
-#> x2      0.42
-#> x3      0.58
-#> x4               0.85
-#> x5               0.86
-#> x6               0.84
-#> x7                      0.57
-#> x8                      0.72
-#> x9                      0.67
+#> x1       .77
+#> x2       .42
+#> x3       .58
+#> x4                .85
+#> x5                .86
+#> x6                .84
+#> x7                       .57
+#> x8                       .72
+#> x9                       .67
 #> ----------------------------
 #> Note. Standardized loadings from a confirmatory factor analysis. Estimated
 #> with maximum likelihood (ML); N = 301. Blank cells are loadings fixed to zero
 #> by the model.
 #> 
-#> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted
+#> See x$body for the cells and knitr::knit_print(x) for the table a knitted
 #> document renders.
 nomo_apa_table(cfa, "fit", number = 2)
 #> <nomo_apa_table> Manuscript table in APA style
 #> 
 #> Table 2
 #> Model Fit
-#> ------------------------------------------------------------------------------
-#> Model                 χ²  df       p   CFI    TLI        RMSEA [90% CI]   SRMR
-#> ------------------------------------------------------------------------------
-#> Measurement model  85.31  24  < .001  .931  0.896  0.092 [0.071, 0.114]  0.065
-#> ------------------------------------------------------------------------------
+#> -----------------------------------------------------------------------------
+#> Model                 χ²  df      p   CFI    TLI        RMSEA [90% CI]   SRMR
+#> -----------------------------------------------------------------------------
+#> Measurement model  85.31  24  <.001  .931  0.896  0.092 [0.071, 0.114]  0.065
+#> -----------------------------------------------------------------------------
 #> Note. CFI = comparative fit index; TLI = Tucker-Lewis index; RMSEA = root mean
 #> square error of approximation; CI = confidence interval; SRMR = standardized
 #> root mean square residual. Estimated with maximum likelihood (ML); N = 301.
 #> Fit indices are reported as evidence, not against fixed cutoffs.
 #> 
-#> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted
+#> See x$body for the cells and knitr::knit_print(x) for the table a knitted
 #> document renders.
 nomo_apa_table(nomo_reliability(cfa), number = 3)
 #> <nomo_apa_table> Manuscript table in APA style
@@ -233,6 +291,6 @@ nomo_apa_table(nomo_reliability(cfa), number = 3)
 #> likelihood (ML); N = 301. Coefficient alpha assumes equal loadings and is
 #> reported alongside omega for comparison with published work.
 #> 
-#> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted
+#> See x$body for the cells and knitr::knit_print(x) for the table a knitted
 #> document renders.
 ```

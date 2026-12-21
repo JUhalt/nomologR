@@ -82,11 +82,18 @@ the answer key for what follows.
 
 [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md)
 takes the handoff whole: its carried items and facets become the run’s
-scales, and each facet is screened on its own.
+scales, and each facet is screened on its own. The factor-retention
+setting keeps this article quick: 20 null data sets for parallel
+analysis instead of the default 100. A reported analysis should keep the
+default or use more.
 
 ``` r
 
-run <- nomo_run(nomo_demo_walkthrough, scales = handoff)
+run <- nomo_run(
+  nomo_demo_walkthrough,
+  scales = handoff,
+  settings = list(factors = list(n_iter = 20, seed = 2026))
+)
 run
 #> <nomo_run> Guided workflow
 #> Status: Paused | Mode: teaching | Sample design: same sample
@@ -184,7 +191,7 @@ is a coding matter, not evidence against the item.
 
 Left as answered, the item also makes the rest of the facet look bad.
 Every other EF item’s correlation with the rest of the scale includes
-`EF2` running the wrong way, so all of them fall below the teaching
+`EF2` running the wrong way, so all of them fall below the review
 reference. A screen of data that are not yet recoded cannot say much
 about any item in the facet.
 
@@ -211,10 +218,13 @@ and the run’s decision log records the change.
 run <- nomo_run(
   walk,
   scales = handoff,
-  settings = list(screen = list(reverse = character(0)))
+  settings = list(
+    screen = list(reverse = character(0)),
+    factors = list(n_iter = 20, seed = 2026)
+  )
 )
 run$decision_log$observation[run$decision_log$id == "keying"]
-#> [1] "`settings$screen$reverse` (none) was used in place of the reverse-keyed item(s) the content-review handoff declared (EF2, TF2)."
+#> [1] "`settings$screen$reverse` (none) was used in place of the reverse-keyed items the content-review handoff declared (EF2, TF2)."
 ef <- run$results$screen$EF
 summary(ef)
 #> <nomo_screen summary> Item and data audit
@@ -421,8 +431,16 @@ summary(inv)
 #>   scalar  Loading: TF -> TF1 (A vs. B)              1.69   1    .194
 #>   scalar  Intercept: EF2 (A vs. B)                  1.49   1    .222
 #> 
+#> Flagged
+#>   - configural (Review): The configural model's fit is beyond the review
+#>     references: CFI .941 is below .950 and TLI 0.922 is below 0.950. The
+#>     changes in fit compare models that may all be misspecified; inspect the
+#>     configural model first. Fit the model in each group with nomo_cfa() to see
+#>     where it misfits, before reading the changes in fit at later levels.
+#> 
 #> What these columns mean
 #>   CFI -- Comparative fit index.
+#>   TLI -- Tucker-Lewis index.
 #>   RMSEA -- Root mean square error of approximation.
 #>   SRMR -- Standardized root mean square residual.
 #>   df -- Degrees of freedom.

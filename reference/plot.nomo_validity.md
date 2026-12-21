@@ -34,3 +34,15 @@ point's shape and color show its flag, the same flag as in
 [`summary()`](https://rdrr.io/r/base/summary.html) and
 [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md),
 with a legend whenever a point is flagged.
+
+## Examples
+
+``` r
+fit <- nomo_cfa(
+  "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+  data = nomo_demo_network, modification_indices = FALSE
+)
+val <- nomo_validity(fit)
+p <- plot(val, type = "ave")
+p <- plot(val, type = "discriminant")
+```

@@ -76,6 +76,8 @@ nomo_compare(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -229,6 +231,16 @@ Statistics, 6*(2), 461-464.
 
 [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
 to fit the models.
+
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
 
 ## Examples
 

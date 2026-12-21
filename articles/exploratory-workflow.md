@@ -62,7 +62,7 @@ when you *do* know what is true.
 scr <- nomo_screen(nomo_demo_continuous)
 summary(scr)
 #> <nomo_screen summary> Item and data audit
-#> Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review
+#> Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review
 #> Items with missing responses: 2 | Constant: 0 | All missing: 0
 #> Items in correlation diagnostics: 10
 #> 
@@ -154,7 +154,8 @@ careful <- nomo_screen(
 )
 careful
 #> <nomo_screen> Item and data audit
-#> Cases: 400 | Candidate items: 24
+#> Cases: 400 | Candidate items: 24 (all columns)
+#> Item flags: 0 concern, 24 review
 #> Items with missing responses: 0 | Constant: 0 | All missing: 0
 #> Items in correlation diagnostics: 24 | Item-rest correlations: 24
 #> Response concentration flags: 0 | Near-zero variance: 0
@@ -162,7 +163,7 @@ careful
 #> Synonym: 36
 #>   Cases are flagged, never removed. Indices disagree by design; see the
 #>   decision log.
-#> Decision log: 43 entries | Flagged: 0 concern, 16 review
+#> Decision log: 43 entries | Flagged entries: 0 concern, 16 review
 #> No rows or items were removed or modified.
 #> 
 #> See summary(x) for each item's review, nomo_table(x, "decision_log") for every
@@ -193,13 +194,37 @@ random. Sorting on it alone would keep exactly the respondents
 long-string exists to find, which is why Curran (2016) recommends using
 these methods in series.
 
-Two further cautions come from the sources. Huang et al. (2012) found
-the indices they recommended identified attentive respondents well and
-random responders poorly, so a case with no flag has not been shown to
-be attentive. And each antonym, synonym, and even-odd value is a
-correlation computed across a handful of pairs or scales; with few of
-them, attentive respondents cross zero by chance, and the decision log
-says so.
+Because the data are simulated, the flags can be checked against the
+respondents who were planted: rows 1 to 15 gave the same answer
+throughout, rows 16 to 30 answered at random, and the rest answered
+attentively.
+
+``` r
+
+effort <- nomo_table(careful, "effort")
+planted <- cut(effort$row, c(0, 15, 30, Inf),
+               labels = c("same answer", "random", "attentive"))
+table(planted, flagged = effort$flagged_by != "")
+#>              flagged
+#> planted       FALSE TRUE
+#>   same answer     0   15
+#>   random          7    8
+#>   attentive     318   52
+```
+
+Every respondent who gave the same answer is flagged (15 of 15), but
+only 8 of the 15 random responders are. And 52 of the 370 attentive
+respondents (14.1%) are flagged as well, all of them by the antonym
+index, the synonym index, or both. A flag is a reason to look at a
+respondent, not a finding that the respondent was careless.
+
+Both results are what the sources lead one to expect. Huang et
+al. (2012) found the indices they recommended identified attentive
+respondents well and random responders poorly, so a case with no flag
+has not been shown to be attentive. And each antonym, synonym, and
+even-odd value is a correlation computed across a handful of pairs or
+scales; with few of them, attentive respondents cross zero by chance,
+and the decision log says so.
 
 Nothing is removed. Deciding what to do with a flagged respondent is a
 research decision, made with the design and the data collection in view.
@@ -211,12 +236,13 @@ research decision, made with the design and the data collection in view.
 fac <- nomo_factors(
   nomo_demo_continuous,
   criterion_set = "core",
+  n_iter = 20,
   seed = 2026
 )
 summary(fac)
 #> <nomo_factors summary> Factor-retention evidence
-#> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
-#> Criterion set: core
+#> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+#> Correlation: Pearson | Criterion set: core
 #> 
 #> Retention evidence
 #>   Method              Factors  Role
@@ -233,7 +259,8 @@ summary(fac)
 #> Criteria requested but not run
 #>   - Empirical Kaiser criterion: EKC needs one common sample size for the
 #>     analyzed matrix; pairwise missing-data handling produced varying pairwise
-#>     Ns.
+#>     Ns. Rerun with `missing = "complete"` to evaluate it on the 473 complete
+#>     cases.
 #> 
 #> Concordance across criterion families
 #>   Factors  Families  Which
@@ -242,7 +269,8 @@ summary(fac)
 #> Supporting adequacy evidence
 #>   - KMO: .87
 #>   - Bartlett's test was not computed because pairwise missing-data handling
-#>     does not provide one common sample size for the full matrix.
+#>     does not provide one common sample size for the full matrix. Rerun with
+#>     `missing = "complete"` to evaluate it on the 473 complete cases.
 #> 
 #> Synthesis
 #>   Both available criterion families (3 methods) point to 2 factors. Agreement
@@ -264,6 +292,10 @@ summary(fac)
 #> 
 #> See nomo_table(x, "criteria") for the status of every requested criterion.
 ```
+
+`n_iter = 20` draws 20 null data sets for parallel analysis instead of
+the default 100, so that this article builds quickly. A reported
+analysis should keep the default or use more.
 
 Parallel analysis is the primary retention evidence, with MAP and the
 empirical Kaiser criterion (EKC) providing complementary evidence. Here
@@ -399,10 +431,10 @@ Compare the table with the known population model:
   0.33 and communality of .12 reflect the weak population loading.
 - `b4` is flagged for review (`REVIEW`) even though its population
   loading is 0.70. Its sample communality of .3997 sits essentially at
-  the .40 reference. This is sampling variability around a teaching
+  the .40 reference. This is sampling variability around a review
   reference — a reminder that references are prompts, not cliffs.
 
-`KEEP` means that no configured numerical teaching reference fired. It
+`KEEP` means that no configured numerical review reference fired. It
 does **not** mean that theory, wording, content coverage, redundancy, or
 external validity evidence has approved the item. Likewise, `REVIEW`
 does not mean “delete.” Defensible options for `a5` include retaining it
@@ -544,7 +576,7 @@ correlations automatically:
 
 ``` r
 
-fac_ord <- nomo_factors(nomo_demo_ordinal, seed = 2026)
+fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 20, seed = 2026)
 fac_ord$correlation_method
 #> [1] "polychoric"
 

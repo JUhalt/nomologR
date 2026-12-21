@@ -17,7 +17,7 @@ as a sensitivity/teaching comparison."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,9 +34,9 @@ as a sensitivity/teaching comparison."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -58,7 +58,7 @@ as a sensitivity/teaching comparison."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Convergent and discriminant construct-validity evidence</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_validity.R" class="external-link"><code>R/nomo_validity.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_validity.R" class="external-link"><code>R/nomo_validity.R</code></a></small>
       <div class="d-none name"><code>nomo_validity.Rd</code></div>
     </div>
 
@@ -126,8 +126,10 @@ used as the primary discriminant-validity criterion.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>. The AVE and HTMT
-references are review prompts rather than universal pass/fail cutoffs.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. The AVE and HTMT references are
+review prompts rather than universal pass/fail cutoffs.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -161,9 +163,13 @@ as information rather than as missing evidence.</p></li>
 <li><p><code>fornell_larcker_pairs</code>: the historical comparison, when requested.</p></li>
 <li><p><code>standardized_loadings</code>, <code>references</code>, and <code>decision_log</code>.</p></li>
 </ul><p><code>attention</code> in <code>standardized_loadings</code> is <code>"KEEP"</code>, <code>"REVIEW"</code>, or
-<code>"STRONG REVIEW"</code>, as in <code><a href="nomo_cfa.html">nomo_cfa()</a></code>. <code>attention</code> in <code>ave</code> and
-<code>discriminant</code>, and <code>severity</code> in <code>decision_log</code>, are <code>"info"</code>,
-<code>"review"</code>, or <code>"concern"</code>. <code>attention</code> in <code>fornell_larcker_pairs</code> is
+<code>"STRONG REVIEW"</code>, as in <code><a href="nomo_cfa.html">nomo_cfa()</a></code>. <code>attention</code> in <code>ave</code>,
+<code>latent_correlations</code>, and <code>discriminant</code>, and <code>severity</code> in
+<code>decision_log</code>, are <code>"info"</code>, <code>"review"</code>, or <code>"concern"</code>. In <code>ave</code> and
+<code>latent_correlations</code>, <code>attention</code> is also <code>"unavailable"</code> for a value
+that was not computed: the AVE of a factor with a cross-loaded indicator,
+or a latent correlation with no finite estimate. <code>attention</code> in
+<code>fornell_larcker_pairs</code> is
 <code>"info"</code> or <code>"review"</code>, or <code>"unavailable"</code> when the comparison could not
 be computed, as when an AVE is missing or negative and so has no square
 root. See <strong>Conventions in returned tables</strong> in <code><a href="nomologR-package.html">?nomologR</a></code>.</p>
@@ -178,10 +184,11 @@ pair.</p>
 <p>Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see <code><a href="nomologR-package.html">?nomologR</a></code>).</p>
-<p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> counts the convergent and construct-separation flags and names
-each flagged construct or pair; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> adds the AVE and loading
-summary for each construct, the latent correlation and HTMT-family values
-for each pair, and the full reason for each flag.</p>
+<p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> gives the cases the model analyzed, counts the convergent and
+construct-separation flags, and names each flagged construct or pair;
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> adds the AVE and loading summary for each construct, the
+latent correlation and HTMT-family values for each pair, and the full
+reason for each flag.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -192,6 +199,12 @@ indicator content, CFA fit, and latent-factor overlap. The Fornell-Larcker
 comparison is available only by explicit request and is labeled legacy/
 supporting evidence because simulation work has shown that it can miss
 discriminant-validity problems that HTMT detects.</p>
+<p>An indicator that loads on its factor with the opposite sign to the factor's
+other indicators, as a reverse-keyed item does until it is recoded, is flagged for
+review in <code>standardized_loadings</code> and recorded as a concern: AVE and HTMT do
+not depend on the signs, but a unit-weighted score does. When most of a
+factor's loadings are negative, the concern adds that the factor's
+correlations with other factors change sign.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -219,6 +232,14 @@ Discriminant validity testing in marketing: An analysis, causes for concern,
 and proposed remedies. <em>Journal of the Academy of Marketing Science, 44</em>(1),
 119-134. <a href="https://doi.org/10.1007/s11747-015-0455-4" class="external-link">doi:10.1007/s11747-015-0455-4</a></p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other reliability and construct-validity evidence:
+<code><a href="nomo_hierarchical.html">nomo_hierarchical()</a></code>,
+<code><a href="nomo_reliability.html">nomo_reliability()</a></code>,
+<code><a href="nomo_retest.html">nomo_retest()</a></code>,
+<code><a href="nomo_scores.html">nomo_scores()</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -231,7 +252,8 @@ and proposed remedies. <em>Journal of the Academy of Marketing Science, 44</em>(
 <span class="r-in"><span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu">nomo_validity</span><span class="op">(</span><span class="va">cfa</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">val</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_validity summary&gt; Convergent and discriminant evidence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Constructs: 3 | AVE reference: .50 | HTMT reference: 0.85</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 301 | Constructs: 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AVE reference: .50 | HTMT reference: 0.85</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Convergent flags: 0 concern, 2 review (3 constructs)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Separation flags: none (3 pairs)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

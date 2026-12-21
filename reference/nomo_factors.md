@@ -40,7 +40,11 @@ nomo_factors(
 - items:
 
   Optional character vector identifying item columns. If `NULL`, all
-  columns are treated as candidate items.
+  columns are treated as candidate items, the print says so, and a
+  review names each column that looks like an identifier, a demographic,
+  or a grouping variable, as
+  [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
+  does (see its **Item selection**).
 
 - correlation:
 
@@ -69,7 +73,11 @@ nomo_factors(
 
   Missing-data handling for correlation estimation. `"pairwise"` uses
   pairwise-complete observations; `"complete"` restricts the analysis to
-  cases complete on all selected items.
+  cases complete on all selected items. EKC, NEST, Hull, comparison
+  data, and Bartlett's test need one sample size for the whole matrix,
+  so when any value is missing, `"pairwise"` skips them; the skip reason
+  gives the number of complete cases that `missing = "complete"` would
+  evaluate them on.
 
 - criterion_set:
 
@@ -78,7 +86,9 @@ nomo_factors(
   `"extended"` adds NEST and Hull where supported; `"all"` additionally
   requests comparison data and the legacy Kaiser-Guttman rule. Criteria
   whose assumptions are not compatible with the current data are
-  explicitly marked as skipped rather than silently substituted.
+  explicitly marked as skipped rather than silently substituted. When
+  any value is missing, EKC, NEST, Hull, and comparison data run only
+  under `missing = "complete"`.
 
 - parallel_rule:
 
@@ -93,17 +103,24 @@ nomo_factors(
 
 - n_iter:
 
-  Number of null-data iterations used for parallel analysis. If `NULL`,
-  the value in `guidance$factor_parallel_iterations` is used. It also
-  sets the number of simulated data sets for NEST and Hull, which
-  default to 1000 in `EFAtools`, so a small `n_iter` makes those
-  criteria coarser too.
+  Number of null-data iterations used for parallel analysis, a whole
+  number of at least 10. If `NULL`, the value in
+  `guidance$factor_parallel_iterations` is used. It also sets the number
+  of simulated data sets for NEST and Hull, which default to 1000 in
+  `EFAtools`, so a small `n_iter` makes those criteria coarser too. Each
+  null data set needs its own correlation matrix. With ordinal items it
+  is polychoric (or mixed), which takes far longer than Pearson: the
+  default 100 can take many minutes for a large item set, such as 25
+  items and 2800 cases. A message says so before parallel analysis
+  starts. A smaller `n_iter` shortens it and makes the null reference
+  coarser.
 
 - quantile:
 
   Quantile of null eigenvalues used as the parallel-analysis reference.
   If `NULL`, the value in `guidance$factor_parallel_quantile` is used.
-  It also sets the percentile Hull compares its fit values with.
+  Hull uses the same quantile in the parallel analysis that sets the
+  most factors it considers.
 
 - max_factors:
 
@@ -137,7 +154,9 @@ nomo_factors(
 - smooth:
 
   Logical. If `FALSE` (default), a non-positive-definite observed
-  correlation matrix blocks factor-retention analysis. If `TRUE`,
+  correlation matrix blocks factor-retention analysis, and the error
+  names the item pairs that correlate above .99 in absolute value, or
+  else the items that carry the smallest eigenvalue. If `TRUE`,
   smoothing is explicit, recorded, and performed with
   [`psych::cor.smooth()`](https://rdrr.io/pkg/psych/man/cor.smooth.html).
 
@@ -145,6 +164,8 @@ nomo_factors(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -291,9 +312,32 @@ Bartlett, M. S. (1950). Tests of significance in factor analysis.
 *British Journal of Statistical Psychology, 3*(2), 77-85.
 [doi:10.1111/j.2044-8317.1950.tb00285.x](https://doi.org/10.1111/j.2044-8317.1950.tb00285.x)
 
+Kaiser, H. F. (1970). A second generation little jiffy. *Psychometrika,
+35*(4), 401-415.
+[doi:10.1007/BF02291817](https://doi.org/10.1007/BF02291817)
+
 Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika,
 39*(1), 31-36.
 [doi:10.1007/BF02291575](https://doi.org/10.1007/BF02291575)
+
+Correlations for ordered categories:
+
+Flora, D. B., & Curran, P. J. (2004). An empirical evaluation of
+alternative methods of estimation for confirmatory factor analysis with
+ordinal data. *Psychological Methods, 9*(4), 466-491.
+[doi:10.1037/1082-989X.9.4.466](https://doi.org/10.1037/1082-989X.9.4.466)
+
+Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can
+categorical variables be treated as continuous? A comparison of robust
+continuous and categorical SEM estimation methods under suboptimal
+conditions. *Psychological Methods, 17*(3), 354-373.
+[doi:10.1037/a0029315](https://doi.org/10.1037/a0029315)
+
+## See also
+
+Other item audit and exploratory structure:
+[`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
+[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
 
 ## Examples
 
@@ -301,7 +345,8 @@ Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika,
 fac <- nomo_factors(nomo_demo_continuous, n_iter = 20, seed = 2026)
 fac
 #> <nomo_factors> Factor-retention evidence
-#> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
+#> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+#> Correlation: Pearson
 #> Criterion set: core | Methods run: 3 | Families: 2 | Not run: 1 | Flags: none
 #> Parallel analysis (percentile rule): 2 | MAP: 2 (TR2), 2 (TR4) | KMO: .87
 #> MAP = Velicer's minimum average partial criterion, original (TR2) and revised
@@ -315,8 +360,8 @@ fac
 #> See summary(x) for the evidence by method and the criteria that did not run.
 summary(fac)
 #> <nomo_factors summary> Factor-retention evidence
-#> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
-#> Criterion set: core
+#> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+#> Correlation: Pearson | Criterion set: core
 #> 
 #> Retention evidence
 #>   Method              Factors  Role
@@ -333,7 +378,8 @@ summary(fac)
 #> Criteria requested but not run
 #>   - Empirical Kaiser criterion: EKC needs one common sample size for the
 #>     analyzed matrix; pairwise missing-data handling produced varying pairwise
-#>     Ns.
+#>     Ns. Rerun with `missing = "complete"` to evaluate it on the 473 complete
+#>     cases.
 #> 
 #> Concordance across criterion families
 #>   Factors  Families  Which
@@ -342,7 +388,8 @@ summary(fac)
 #> Supporting adequacy evidence
 #>   - KMO: .87
 #>   - Bartlett's test was not computed because pairwise missing-data handling
-#>     does not provide one common sample size for the full matrix.
+#>     does not provide one common sample size for the full matrix. Rerun with
+#>     `missing = "complete"` to evaluate it on the 473 complete cases.
 #> 
 #> Synthesis
 #>   Both available criterion families (3 methods) point to 2 factors. Agreement
@@ -366,7 +413,8 @@ summary(fac)
 
 # \donttest{
 # Ordered five-category items are analyzed with polychoric correlations
-fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 20, seed = 2026)
+fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 10, seed = 2026)
+#> Parallel analysis with polychoric correlations: 10 null data sets for 10 items and 500 cases; this can take several minutes.
 fac_ord$correlation_method
 #> [1] "polychoric"
 # }

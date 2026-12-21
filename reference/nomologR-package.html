@@ -11,7 +11,7 @@ decision logging, and teaching-oriented interpretation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,9 +28,9 @@ decision logging, and teaching-oriented interpretation."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -52,7 +52,7 @@ decision logging, and teaching-oriented interpretation."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>nomologR: Guided scale development and construct validation</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/utils-aaa.R" class="external-link"><code>R/utils-aaa.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/utils-aaa.R" class="external-link"><code>R/utils-aaa.R</code></a></small>
       <div class="d-none name"><code>nomologR-package.Rd</code></div>
     </div>
 
@@ -71,7 +71,51 @@ network. Numerical reference values are prompts for investigation rather than
 universal deletion or validity rules.</p>
 <p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows a result's main evidence and any flags and ends with a
 pointer to where to look next; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows the full evidence, with the
-reason for every flag.</p>
+reason for every flag. Either printout takes <code>digits</code> for the decimals of
+the statistics it shows; see <a href="printing.html">printing</a>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="workflow">Workflow<a class="anchor" aria-label="anchor" href="#workflow"></a></h2>
+
+
+<p>Start with <code><a href="../articles/nomologR.html">vignette("nomologR")</a></code>, which introduces the package and suggests
+an order for the articles. <code><a href="nomo_run.html">nomo_run()</a></code> is the guided entry point: it
+runs the stages in order, pauses at each consequential decision for the
+researcher to make, and logs every design choice. Each stage can also be run
+on its own:</p><ol><li><p>Item and data audit: <code><a href="nomo_screen.html">nomo_screen()</a></code>.</p></li>
+<li><p>Dimensionality and exploratory structure: <code><a href="nomo_factors.html">nomo_factors()</a></code>, then
+<code><a href="nomo_efa.html">nomo_efa()</a></code>. Article: <code><a href="../articles/exploratory-workflow.html">vignette("exploratory-workflow")</a></code>.</p></li>
+<li><p>Confirmatory measurement model: <code><a href="nomo_model.html">nomo_model()</a></code> writes the model and
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code> fits it. <code><a href="nomo_split.html">nomo_split()</a></code> holds out validation cases and
+<code><a href="nomo_compare.html">nomo_compare()</a></code> compares rival models. <code><a href="nomo_esem.html">nomo_esem()</a></code> checks the model
+against cross-loadings, <code><a href="nomo_missing.html">nomo_missing()</a></code> against the missing-data
+strategy, and <code><a href="nomo_method_variance.html">nomo_method_variance()</a></code> against a method marker.
+<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code> and <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> plan the sample size.
+Article: <code><a href="../articles/measurement-model-evidence.html">vignette("measurement-model-evidence")</a></code>.</p></li>
+<li><p>Reliability and construct-validity evidence: <code><a href="nomo_reliability.html">nomo_reliability()</a></code>,
+<code><a href="nomo_validity.html">nomo_validity()</a></code>, <code><a href="nomo_hierarchical.html">nomo_hierarchical()</a></code> for bifactor and higher-order
+models, and <code><a href="nomo_retest.html">nomo_retest()</a></code>. Articles:
+<code><a href="../articles/measurement-model-evidence.html">vignette("measurement-model-evidence")</a></code> and
+<code><a href="../articles/hierarchical-models.html">vignette("hierarchical-models")</a></code>.</p></li>
+<li><p>Measurement invariance: <code><a href="nomo_invariance.html">nomo_invariance()</a></code> across groups and
+<code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code> across occasions, with <code><a href="nomo_partial.html">nomo_partial()</a></code>
+for releases the researcher specifies. Article:
+<code><a href="../articles/measurement-invariance.html">vignette("measurement-invariance")</a></code>.</p></li>
+<li><p>Scoring: <code><a href="nomo_scores.html">nomo_scores()</a></code>. Article: <code><a href="../articles/scoring.html">vignette("scoring")</a></code>.</p></li>
+<li><p>Theory-specified nomological network: <code><a href="nomo_hypotheses.html">nomo_hypotheses()</a></code> records the
+predictions made with <code><a href="nomo_expectations.html">positive()</a></code>, <code><a href="nomo_expectations.html">negative()</a></code>, and <code><a href="nomo_expectations.html">negligible()</a></code>,
+and <code><a href="nomo_network.html">nomo_network()</a></code> evaluates them; <code><a href="nomo_single_indicator.html">nomo_single_indicator()</a></code> models a
+composite as one indicator. Article: <code><a href="../articles/nomological-network.html">vignette("nomological-network")</a></code>.</p></li>
+</ol><p><code><a href="nomo_table.html">nomo_table()</a></code> returns the tables of an analysis result, and
+<code><a href="nomo_apa_table.html">nomo_apa_table()</a></code> formats APA tables for the results that have them.
+<code><a href="nomo_revise.html">nomo_revise()</a></code> revises a guided run, <code><a href="nomo_report.html">nomo_report()</a></code> archives it, and
+<code><a href="nomo_methods.html">nomo_methods()</a></code> lists the methods a result used with their literature.
+<code><a href="nomo_defaults.html">nomo_defaults()</a></code> holds the review references the analyses read.</p>
+<p>More articles: <code><a href="../articles/guided-workflow.html">vignette("guided-workflow")</a></code> and
+<code><a href="../articles/reproducible-report.html">vignette("reproducible-report")</a></code> cover the guided run and its report,
+<code><a href="../articles/content-review.html">vignette("content-review")</a></code> starts from a <code>contentvalidR</code> review,
+<code><a href="../articles/research-basis.html">vignette("research-basis")</a></code> places each method in its literature, and
+<code><a href="../articles/teaching.html">vignette("teaching")</a></code> suggests uses in a course.</p>
     </div>
     <div class="section level2">
     <h2 id="stability-and-deprecation">Stability and deprecation<a class="anchor" aria-label="anchor" href="#stability-and-deprecation"></a></h2>
@@ -85,8 +129,9 @@ period. Code written against one release keeps working in the next.</p>
 <li><p>the <code>type</code> values <code><a href="nomo_table.html">nomo_table()</a></code> accepts;</p></li>
 <li><p>the columns of decision logs. Each analysis's decision log has the
 columns <code>stage</code>, <code>object</code>, <code>metric</code>, <code>value</code>, <code>reference</code>, <code>severity</code>,
-<code>observation</code>, <code>recommendation</code>, <code>decision</code>, and <code>rationale</code>; the guided
-workflow keeps its own log, described in <code><a href="nomo_run.html">nomo_run()</a></code>.</p></li>
+<code>observation</code>, <code>recommendation</code>, <code>decision</code>, and <code>rationale</code>, which
+<strong>Decision logs</strong> below defines; the guided workflow keeps its own log,
+described in <code><a href="nomo_run.html">nomo_run()</a></code>.</p></li>
 </ul><p>Functions reached only with <code>:::</code>, undocumented fields, the wording of
 decision-log rows, and the layout of rendered reports are not covered.
 Names and values that differ from one table to another are covered as they
@@ -168,6 +213,45 @@ and <code>lrt_p</code>.</p></li>
 </ul><p>The <strong>Fit tables</strong> section of <code><a href="nomo_table.html">nomo_table()</a></code> names the index columns of
 each fit table.</p>
     </div>
+    <div class="section level2">
+    <h2 id="decision-logs">Decision logs<a class="anchor" aria-label="anchor" href="#decision-logs"></a></h2>
+
+
+<p>Most analyses return a <code>decision_log</code>, one row per check, event, or
+recorded choice, which <code>nomo_table(x, "decision_log")</code> also returns. A
+guided run gathers its components' logs in <code>nomo_table(run, "component_log")</code>, with the columns <code>pipeline_component</code> and
+<code>pipeline_scope</code> in front. The columns are:</p><ul><li><p><code>stage</code>: the analysis that wrote the row, such as <code>"screen"</code>, <code>"cfa"</code>,
+or <code>"validity"</code>.</p></li>
+<li><p><code>object</code>: what the row is about: an item, a construct, a pair of
+constructs, or a part of the analysis, such as <code>"model"</code> or <code>"sample"</code>.</p></li>
+<li><p><code>metric</code>: a short name for what was checked, such as <code>"kmo"</code> or
+<code>"corrected_item_rest"</code>.</p></li>
+<li><p><code>value</code>: the number checked, or <code>NA</code> when the row records an event
+without one.</p></li>
+<li><p><code>reference</code>: what <code>value</code> is read against, as text. Its form differs
+from one analysis to another. For example, it is a configured review
+reference from <code><a href="nomo_defaults.html">nomo_defaults()</a></code> with its value, as in "configured review
+reference = .50" in the AVE rows of <code><a href="nomo_validity.html">nomo_validity()</a></code>; a standard stated
+in prose, as in <code><a href="nomo_cfa.html">nomo_cfa()</a></code>; the literature the row follows; the engine
+function that computed the value; or the groups, levels, or setting the
+row compares, as in <code><a href="nomo_invariance.html">nomo_invariance()</a></code>. It is context to read, not a
+number to compare with.</p></li>
+<li><p><code>severity</code>: <code>"info"</code>, <code>"review"</code>, or <code>"concern"</code>. A review or a concern
+asks for a second look; no row deletes an item or changes a model.</p></li>
+<li><p><code>observation</code>: what was found, in a sentence.</p></li>
+<li><p><code>recommendation</code>: what to examine next, written by the package.</p></li>
+<li><p><code>decision</code>: empty (<code>""</code>) unless the row records a decision. In these
+logs only <code><a href="nomo_compare.html">nomo_compare()</a></code> writes one, "no model selected
+automatically". A researcher's decisions in a guided run are recorded in
+the log of <code><a href="nomo_run.html">nomo_run()</a></code>.</p></li>
+<li><p><code>rationale</code>: in <code><a href="nomo_reliability.html">nomo_reliability()</a></code>, <code><a href="nomo_validity.html">nomo_validity()</a></code>, and
+<code><a href="nomo_compare.html">nomo_compare()</a></code>, why the row's guidance holds, written by the package;
+empty in the other analyses. The row of <code><a href="nomo_compare.html">nomo_compare()</a></code> that records
+the comparison is the exception: its <code>rationale</code> is the researcher's, as
+given to that function's <code>rationale</code> argument. The rationale of a release
+from <code><a href="nomo_partial.html">nomo_partial()</a></code> is quoted in the <code>recommendation</code> of the row
+<code><a href="nomo_invariance.html">nomo_invariance()</a></code> writes for that release.</p></li>
+</ul></div>
     <div class="section level2">
     <h2 id="status-words-shared-with-contentvalidr">Status words shared with contentvalidR<a class="anchor" aria-label="anchor" href="#status-words-shared-with-contentvalidr"></a></h2>
 

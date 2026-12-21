@@ -112,7 +112,9 @@ nomo_efa(
   Optional logical. If `NULL` (default), smoothing is inherited from a
   supplied `nomo_factors` object when that object explicitly used
   smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
-  correlation matrix stops the analysis. If `TRUE`,
+  correlation matrix stops the analysis, and the error names the item
+  pairs that correlate above .99 in absolute value, or else the items
+  that carry the smallest eigenvalue. If `TRUE`,
   [`psych::cor.smooth()`](https://rdrr.io/pkg/psych/man/cor.smooth.html)
   is used explicitly and the intervention is recorded.
 
@@ -120,8 +122,8 @@ nomo_efa(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  A list holding only the settings to change is completed from
-  [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -174,6 +176,17 @@ The flag in `item_summary`, `attention`, is `"KEEP"`, `"REVIEW"`, or
 or `"concern"`. See **Conventions in returned tables** in
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md).
 
+`attention` counts three marks, each a column of `item_summary`:
+`weak_primary`, an absolute primary loading below
+`guidance$efa_loading_reference` (.40 by default); `cross_loading`, an
+absolute secondary loading at or above
+`guidance$efa_crossloading_reference` (.30); and `low_communality`, a
+communality below `guidance$efa_communality_reference` (.40). An item
+with none of them is `"KEEP"`, with one `"REVIEW"`, and with two or
+three `"STRONG REVIEW"`, which the decision log records as a concern.
+`explanation` names the marks an item has. A flag asks for the item to
+be read again; it never removes it.
+
 Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see
@@ -195,7 +208,12 @@ psych's extractions often stop just short of 1), a model with more
 parameters than the correlations can identify (negative degrees of
 freedom) or exactly as many (zero), an extraction that did not converge,
 and any warning or message from
-[`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html).
+[`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html). Numeric items
+modeled as continuous, with Pearson correlations, are flagged for review
+when they use 4 or fewer observed categories between them. Marking them
+as ordinal in `types` uses polychoric correlations, the EFA counterpart
+of the categorical estimation that recovers CFA loadings better with so
+few categories (Rhemtulla et al., 2012).
 
 [`print()`](https://rdrr.io/r/base/print.html) shows the settings, the
 residual misfit, the item flags, and any problem with the solution;
@@ -228,9 +246,21 @@ Kaiser, H. F. (1958). The varimax criterion for analytic rotation in
 factor analysis. *Psychometrika, 23*(3), 187-200.
 [doi:10.1007/BF02289233](https://doi.org/10.1007/BF02289233)
 
+Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can
+categorical variables be treated as continuous? A comparison of robust
+continuous and categorical SEM estimation methods under suboptimal
+conditions. *Psychological Methods, 17*(3), 354-373.
+[doi:10.1037/a0029315](https://doi.org/10.1037/a0029315)
+
 Watkins, M. W. (2018). Exploratory factor analysis: A guide to best
 practice. *Journal of Black Psychology, 44*(3), 219-246.
 [doi:10.1177/0095798418771807](https://doi.org/10.1177/0095798418771807)
+
+## See also
+
+Other item audit and exploratory structure:
+[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
+[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
 
 ## Examples
 

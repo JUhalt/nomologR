@@ -72,7 +72,38 @@ negligible(
 
 ## Value
 
-An object of class `nomo_expectation`.
+An object of class `nomo_expectation`, a list with these fields:
+
+- `prediction`: `"positive"`, `"negative"`, or `"negligible"`.
+
+- `lower` and `upper`: the bounds of the predicted region. Without
+  `min`, `positive()` has `lower` 0, and without `max`, `upper` `Inf`;
+  without `max`, `negative()` has `upper` 0, and without `min`, `lower`
+  `-Inf`. A `negligible()` without `within` has `NA` for both.
+
+- `lower_inclusive` and `upper_inclusive`: whether the region includes
+  each bound: `TRUE` for a bound given in `min`, `max`, or `within`,
+  `FALSE` for a bound of 0 or infinity filled in, and `NA` for a
+  `negligible()` without `within`.
+
+- `scale` and `origin`, as given.
+
+- `magnitude_specified`: `TRUE` when `min`, `max`, or `within` was
+  given.
+
+- `confirmable`: `FALSE` only for a `negligible()` without `within`,
+  which data cannot confirm.
+
+[`print()`](https://rdrr.io/r/base/print.html) shows the prediction, its
+region in words, the scale, the origin, and whether the prediction can
+be confirmed. A bound prints with the decimals it was given, from two to
+four, and with its leading zero, because the relation is not known yet;
+the table of
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
+drops the zero for a standardized association, which cannot exceed 1.
+Expectations become a theory specification when
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
+names the relation each predicts.
 
 ## Details
 
@@ -86,157 +117,43 @@ from a non-significant p value. Supply `within = c(lower, upper)` when
 theory or the study design provides a defensible negligible-effect
 region.
 
+## See also
+
+Other theory-specified nomological network:
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md),
+[`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md),
+[`nomo_single_indicator()`](https://juhalt.github.io/nomologR/reference/nomo_single_indicator.md)
+
 ## Examples
 
 ``` r
 positive()
-#> $prediction
-#> [1] "positive"
+#> <nomo_expectation> Positive relation
+#> Region: > 0 | Scale: standardized | Origin: a priori | Confirmable: yes
 #> 
-#> $lower
-#> [1] 0
-#> 
-#> $upper
-#> [1] Inf
-#> 
-#> $lower_inclusive
-#> [1] FALSE
-#> 
-#> $upper_inclusive
-#> [1] FALSE
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] FALSE
-#> 
-#> $confirmable
-#> [1] TRUE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"            
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 positive(min = .20)
-#> $prediction
-#> [1] "positive"
+#> <nomo_expectation> Positive relation
+#> Region: >= 0.20 | Scale: standardized | Origin: a priori | Confirmable: yes
 #> 
-#> $lower
-#> [1] 0.2
-#> 
-#> $upper
-#> [1] Inf
-#> 
-#> $lower_inclusive
-#> [1] TRUE
-#> 
-#> $upper_inclusive
-#> [1] FALSE
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] TRUE
-#> 
-#> $confirmable
-#> [1] TRUE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"            
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 negative(max = -.20)
-#> $prediction
-#> [1] "negative"
+#> <nomo_expectation> Negative relation
+#> Region: <= -0.20 | Scale: standardized | Origin: a priori | Confirmable: yes
 #> 
-#> $lower
-#> [1] -Inf
-#> 
-#> $upper
-#> [1] -0.2
-#> 
-#> $lower_inclusive
-#> [1] FALSE
-#> 
-#> $upper_inclusive
-#> [1] TRUE
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] TRUE
-#> 
-#> $confirmable
-#> [1] TRUE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"            
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 negligible()
-#> $prediction
-#> [1] "negligible"
+#> <nomo_expectation> Negligible relation
+#> Region: not specified | Scale: standardized | Origin: a priori
+#> Confirmable: no
+#> A negligible() prediction without a region cannot be confirmed merely because
+#> p > .05; give `within` to make it confirmable.
 #> 
-#> $lower
-#> [1] NA
-#> 
-#> $upper
-#> [1] NA
-#> 
-#> $lower_inclusive
-#> [1] NA
-#> 
-#> $upper_inclusive
-#> [1] NA
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] FALSE
-#> 
-#> $confirmable
-#> [1] FALSE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"            
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 negligible(within = c(-.10, .10))
-#> $prediction
-#> [1] "negligible"
+#> <nomo_expectation> Negligible relation
+#> Region: [-0.10, 0.10] | Scale: standardized | Origin: a priori
+#> Confirmable: yes
 #> 
-#> $lower
-#> [1] -0.1
-#> 
-#> $upper
-#> [1] 0.1
-#> 
-#> $lower_inclusive
-#> [1] TRUE
-#> 
-#> $upper_inclusive
-#> [1] TRUE
-#> 
-#> $scale
-#> [1] "standardized"
-#> 
-#> $origin
-#> [1] "a_priori"
-#> 
-#> $magnitude_specified
-#> [1] TRUE
-#> 
-#> $confirmable
-#> [1] TRUE
-#> 
-#> attr(,"class")
-#> [1] "nomo_expectation" "list"            
+#> See nomo_hypotheses("A -> B" = x) for a relation with this prediction.
 ```

@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Measurement Invariance with nomologR • nomologR</title>
+<title>Measurement invariance • nomologR</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Measurement Invariance with nomologR">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Measurement invariance">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -70,10 +70,10 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Measurement Invariance with nomologR</h1>
+      <h1>Measurement invariance</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/measurement-invariance.Rmd" class="external-link"><code>vignettes/measurement-invariance.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/measurement-invariance.Rmd" class="external-link"><code>vignettes/measurement-invariance.Rmd</code></a></small>
       <div class="d-none name"><code>measurement-invariance.Rmd</code></div>
     </div>
 
@@ -434,11 +434,23 @@ the construct is usually stable too.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See nomo_table(x, "local_strain") for all 24 score diagnostics and</span></span>
 <span><span class="co">#&gt; nomo_table(x, "decision_log") for every recorded decision.</span></span></code></pre></div>
-<p>Fit holds up with the loadings equal and drops once the intercepts
-are too (CFI change -.036), and the largest score diagnostics point to
-the <code>w3</code> intercept. Held equal, that intercept inflates the
-latent change at <code>t3</code> to 0.66 standard deviations. Releasing
-it is a documented decision, as across groups:</p>
+<p>With the loadings held equal, CFI barely changes (-.001), yet the
+chi-square difference test rejects equal loadings (Delta chi-square(6) =
+15.35, <em>p</em> = .018). The loadings are equal across occasions in
+the population (see <code><a href="../reference/nomo_demo_longitudinal.html">?nomo_demo_longitudinal</a></code>), so with these
+500 people the rejection is a chance result: a test at alpha = .05
+rejects a true constraint one time in twenty. The metric score
+diagnostics in the summary only localize that same rejection. The two
+largest of the 8, for the <code>w4</code> and <code>w3</code> loadings
+at <code>t3</code>, have <em>p</em> = .040 and <em>p</em> = .042; no
+single loading stands out. The metric model’s own fit is close
+(chi-square(45) = 48.13, <em>p</em> = .347), and RMSEA and SRMR change
+little. This is why no single test decides.</p>
+<p>Fit drops once the intercepts are held equal too (CFI change -.036),
+and the largest score diagnostics point to the <code>w3</code>
+intercept. Held equal, that intercept inflates the latent change at
+<code>t3</code> to 0.66 standard deviations. Releasing it is a
+documented decision, as across groups:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">long_partial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Wellbeing =~ w1 + w2 + w3 + w4"</span>,</span>
@@ -472,10 +484,11 @@ meaning between occasions.</p>
 <p><img src="measurement-invariance_files/figure-html/tables-1.png" class="r-plt" alt="" width="672"></p>
 <p><code><a href="../reference/nomo_table.html">nomo_table()</a></code> returns ordinary tibbles
 (<code>"fit"</code>, <code>"categories"</code>, <code>"partial"</code>,
-<code>"local_strain"</code>, <code>"decision_log"</code>), and plots are
-ordinary ggplot objects, so researchers keep direct control over
-reporting. The same evidence flows into <code><a href="../reference/nomo_report.html">nomo_report()</a></code> when
-invariance is part of a guided workflow.</p>
+<code>"local_strain"</code>, <code>"latent_means"</code>,
+<code>"decision_log"</code>), and plots are ordinary ggplot objects, so
+researchers keep direct control over reporting. The same evidence flows
+into <code><a href="../reference/nomo_report.html">nomo_report()</a></code> when invariance is part of a guided
+workflow.</p>
 </div>
 <div class="section level2">
 <h2 id="research-basis">Research basis<a class="anchor" aria-label="anchor" href="#research-basis"></a>

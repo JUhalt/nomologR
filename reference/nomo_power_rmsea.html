@@ -11,7 +11,7 @@ size that reaches a target power."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,9 +28,9 @@ size that reaches a target power."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -52,7 +52,7 @@ size that reaches a target power."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Power of the RMSEA tests of model fit</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_power.R" class="external-link"><code>R/nomo_power.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_power.R" class="external-link"><code>R/nomo_power.R</code></a></small>
       <div class="d-none name"><code>nomo_power_rmsea.Rd</code></div>
     </div>
 
@@ -88,11 +88,13 @@ refused (see Details).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Optional sample sizes at which to compute power.</p></dd>
+<dd><p>Optional sample sizes at which to compute power, whole numbers of
+at least 2.</p></dd>
 
 
 <dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
-<dd><p>The model's degrees of freedom, instead of <code>model</code>.</p></dd>
+<dd><p>The model's degrees of freedom, instead of <code>model</code>: a positive
+whole number.</p></dd>
 
 
 <dt id="arg-power">power<a class="anchor" aria-label="anchor" href="#arg-power"></a></dt>
@@ -106,7 +108,8 @@ refused (see Details).</p></dd>
 <dt id="arg-rmsea-null-rmsea-alt">rmsea_null, rmsea_alt<a class="anchor" aria-label="anchor" href="#arg-rmsea-null-rmsea-alt"></a></dt>
 <dd><p>Optional null and alternative RMSEA values,
 replacing the test's defaults. The null is 0 for <code>"exact"</code> and above 0
-for the other tests.</p></dd>
+for the other tests. The alternative is above the null for <code>"close"</code> and
+<code>"exact"</code>, and below it for <code>"not_close"</code>.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -117,12 +120,15 @@ for the other tests.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>nomo_power</code> object. The fields to read are <code>test</code>, <code>df</code>,
 <code>rmsea_null</code>, <code>rmsea_alt</code>, <code>alpha</code>, <code>target_power</code>, <code>power</code> (a table of
-sample sizes and their power), and <code>n_required</code> (the smallest sample size
-reaching <code>target_power</code>, or <code>NA</code> if none up to one million does).
+sample sizes and their power), <code>n_required</code> (the smallest sample size
+reaching <code>target_power</code>, or <code>NA</code> if none up to one million does), and
+<code>n_parameters</code> (the number of free parameters in <code>model</code>, or <code>NA</code> when
+<code>df</code> is given).
 <code><a href="nomo_table.html">nomo_table()</a></code> returns the <code>"power"</code> table, its one <code>type</code>. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
-shows the test, its RMSEA values, and the power at each sample size;
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows the same. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the power curve with the
-target power and the smallest sample size that reaches it.</p>
+shows the test, its RMSEA values, the power at each sample size, and the
+flag for a small N described in Details; <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows the same.
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the power curve with the target power and the smallest
+sample size that reaches it.</p>
 <p>Other fields record the kind of power analysis. They may change between
 releases and are not part of the stable interface (see <code><a href="nomologR-package.html">?nomologR</a></code>).</p>
     </div>
@@ -142,8 +148,16 @@ close, which is what supports a claim of good fit.</p></li>
 contradicts it is refused: the test of exact fit has a null of 0, and the
 tests of close and not-close fit a null above 0.</p>
 <p>Power depends on the degrees of freedom: a model with few of them needs a
-large sample to test its fit. This is power for the model's overall fit test,
-not for any one parameter; <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> gives that.</p>
+large sample to test its fit. The converse holds too: a model with many of
+them reaches the target power at a sample size that can be too small to
+estimate its parameters stably. A 25-item, five-factor model has 265 df and
+60 free parameters, and the test of close fit reaches power .80 at N = 71.
+When <code>model</code> is given and the smallest N gives fewer than 5 cases for each
+free parameter, <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> flags it for review. That ratio is nomologR's own
+review reference, a prompt to simulate and not a sample-size rule: the
+sample size a model needs varies with its structure (Wolf et al., 2013).
+This is power for the model's overall fit test, not for any one parameter;
+<code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> gives that, and the sample size the parameters need.</p>
 <p>The calculation is for a single-group model. A multi-group <code>lavaan</code> fit is
 refused, because lavaan's RMSEA for several groups carries a factor of the
 square root of their number, and the noncentrality above would overstate
@@ -154,17 +168,36 @@ the power for the RMSEA lavaan reports.</p>
     <p>MacCallum, R. C., Browne, M. W., &amp; Sugawara, H. M. (1996). Power analysis
 and determination of sample size for covariance structure modeling.
 <em>Psychological Methods, 1</em>(2), 130-149. <a href="https://doi.org/10.1037/1082-989X.1.2.130" class="external-link">doi:10.1037/1082-989X.1.2.130</a></p>
+<p>Wolf, E. J., Harrington, K. M., Clark, S. L., &amp; Miller, M. W. (2013). Sample
+size requirements for structural equation models: An evaluation of power,
+bias, and solution propriety. <em>Educational and Psychological Measurement,
+73</em>(6), 913-934. <a href="https://doi.org/10.1177/0013164413495237" class="external-link">doi:10.1177/0013164413495237</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> for the power to detect particular
-parameters.</p></div>
+parameters.</p>
+<p>Other confirmatory measurement model:
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code>,
+<code><a href="nomo_compare.html">nomo_compare()</a></code>,
+<code><a href="nomo_esem.html">nomo_esem()</a></code>,
+<code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>,
+<code><a href="nomo_missing.html">nomo_missing()</a></code>,
+<code><a href="nomo_model.html">nomo_model()</a></code>,
+<code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>,
+<code><a href="nomo_split.html">nomo_split()</a></code></p></div>
     </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">nomo_power_rmsea</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> lavaan NOTE:  </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    The sample_cov argument appears to be a correlation matrix (all variances </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    are 1), but the correlation= argument was not specified. If the intention </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    is to analyze a correlation matrix, use correlation = TRUE. To analyze it </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    as a covariance matrix (and to remove this note), set correlation = FALSE </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    explicitly.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_power&gt; Power of the test of close fit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MacCallum, Browne, and Sugawara (1996).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05</span>
@@ -182,6 +215,12 @@ parameters.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> See nomo_table(x, "power") for the power at each sample size.</span>
 <span class="r-in"><span><span class="fu">nomo_power_rmsea</span><span class="op">(</span><span class="va">model</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span>, test <span class="op">=</span> <span class="st">"not_close"</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> lavaan NOTE:  </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    The sample_cov argument appears to be a correlation matrix (all variances </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    are 1), but the correlation= argument was not specified. If the intention </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    is to analyze a correlation matrix, use correlation = TRUE. To analyze it </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    as a covariance matrix (and to remove this note), set correlation = FALSE </span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>    explicitly.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_power&gt; Power of the test of not-close fit</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MacCallum, Browne, and Sugawara (1996).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> df: 19 | RMSEA: null 0.050, alternative 0.010 | alpha = .05</span>

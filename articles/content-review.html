@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>From content review to empirical screening</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/content-review.Rmd" class="external-link"><code>vignettes/content-review.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/content-review.Rmd" class="external-link"><code>vignettes/content-review.Rmd</code></a></small>
       <div class="d-none name"><code>content-review.Rmd</code></div>
     </div>
 
@@ -157,9 +157,15 @@ and it is the answer key for what follows.</p>
 </h2>
 <p><code><a href="../reference/nomo_run.html">nomo_run()</a></code> takes the handoff whole: its carried items
 and facets become the run’s scales, and each facet is screened on its
-own.</p>
+own. The factor-retention setting keeps this article quick: 20 null data
+sets for parallel analysis instead of the default 100. A reported
+analysis should keep the default or use more.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span><span class="va">nomo_demo_walkthrough</span>, scales <span class="op">=</span> <span class="va">handoff</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
+<span>  <span class="va">nomo_demo_walkthrough</span>,</span>
+<span>  scales <span class="op">=</span> <span class="va">handoff</span>,</span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">run</span></span>
 <span><span class="co">#&gt; &lt;nomo_run&gt; Guided workflow</span></span>
 <span><span class="co">#&gt; Status: Paused | Mode: teaching | Sample design: same sample</span></span>
@@ -252,7 +258,7 @@ item.</p>
 <p>Left as answered, the item also makes the rest of the facet look bad.
 Every other EF item’s correlation with the rest of the scale includes
 <code>EF2</code> running the wrong way, so all of them fall below the
-teaching reference. A screen of data that are not yet recoded cannot say
+review reference. A screen of data that are not yet recoded cannot say
 much about any item in the facet.</p>
 <p><code>nomologR</code> never recodes data. Recoding is the
 researcher’s step, and it belongs in the analysis code where it can be
@@ -274,10 +280,13 @@ the handoff, and the run’s decision log records the change.</p>
 <code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
 <span>  <span class="va">walk</span>,</span>
 <span>  scales <span class="op">=</span> <span class="va">handoff</span>,</span>
-<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>screen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reverse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    screen <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>reverse <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">run</span><span class="op">$</span><span class="va">decision_log</span><span class="op">$</span><span class="va">observation</span><span class="op">[</span><span class="va">run</span><span class="op">$</span><span class="va">decision_log</span><span class="op">$</span><span class="va">id</span> <span class="op">==</span> <span class="st">"keying"</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "`settings$screen$reverse` (none) was used in place of the reverse-keyed item(s) the content-review handoff declared (EF2, TF2)."</span></span>
+<span><span class="co">#&gt; [1] "`settings$screen$reverse` (none) was used in place of the reverse-keyed items the content-review handoff declared (EF2, TF2)."</span></span>
 <span><span class="va">ef</span> <span class="op">&lt;-</span> <span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">screen</span><span class="op">$</span><span class="va">EF</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ef</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;nomo_screen summary&gt; Item and data audit</span></span>
@@ -478,8 +487,16 @@ check that the items measure the same thing in both:</p>
 <span><span class="co">#&gt;   scalar  Loading: TF -&gt; TF1 (A vs. B)              1.69   1    .194</span></span>
 <span><span class="co">#&gt;   scalar  Intercept: EF2 (A vs. B)                  1.49   1    .222</span></span>
 <span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Flagged</span></span>
+<span><span class="co">#&gt;   - configural (Review): The configural model's fit is beyond the review</span></span>
+<span><span class="co">#&gt;     references: CFI .941 is below .950 and TLI 0.922 is below 0.950. The</span></span>
+<span><span class="co">#&gt;     changes in fit compare models that may all be misspecified; inspect the</span></span>
+<span><span class="co">#&gt;     configural model first. Fit the model in each group with nomo_cfa() to see</span></span>
+<span><span class="co">#&gt;     where it misfits, before reading the changes in fit at later levels.</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; What these columns mean</span></span>
 <span><span class="co">#&gt;   CFI -- Comparative fit index.</span></span>
+<span><span class="co">#&gt;   TLI -- Tucker-Lewis index.</span></span>
 <span><span class="co">#&gt;   RMSEA -- Root mean square error of approximation.</span></span>
 <span><span class="co">#&gt;   SRMR -- Standardized root mean square residual.</span></span>
 <span><span class="co">#&gt;   df -- Degrees of freedom.</span></span>

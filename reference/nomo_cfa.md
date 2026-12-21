@@ -43,14 +43,24 @@ nomo_cfa(
   the decision log flags them for review. Names that are not variables
   in the model are not used, and the decision log lists them. When any
   indicator is ordered and `estimator = NULL`, `nomo_cfa()` explicitly
-  requests `WLSMV`.
+  requests `WLSMV`. When none is ordered and the estimator is ML or a
+  robust ML, numeric indicators with 4 or fewer observed categories are
+  flagged for review, and [`print()`](https://rdrr.io/r/base/print.html)
+  names this argument as the remedy (Rhemtulla et al., 2012). An
+  indicator's categories are those its factor's indicators use between
+  them, so a five-point item whose answers fall in three categories is
+  not flagged;
+  [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
+  reports its distribution.
 
 - estimator:
 
   Optional `lavaan` estimator. For continuous indicators, leaving this
   as `NULL` preserves
   [`lavaan::cfa()`](https://rdrr.io/pkg/lavaan/man/cfa.html)'s default.
-  Robust ML variants such as `"MLR"` remain explicit researcher choices.
+  Robust ML variants such as `"MLR"` remain explicit researcher choices;
+  with 5 to 7 observed categories under ML, the decision log notes that
+  `"MLR"` suits non-normal responses.
 
 - missing:
 
@@ -84,6 +94,8 @@ nomo_cfa(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -97,14 +109,16 @@ A `nomo_cfa` object. The fields to read are:
   `estimator` is stored in upper case, so `"mlr"` is stored as `"MLR"`
   and a requested `"default"` as `"DEFAULT"`.
 
-- `fit_evidence`: global fit indices with their teaching references;
+- `fit_evidence`: global fit indices with their review references;
   `variant` names the `lavaan` measure each value comes from. Robust
   values are preferred, then scaled ones, then standard ones. When
   `lavaan` was asked for a scaled test statistic but could not compute
   it, every value is the standard one, and the decision log says so.
 
 - `standardized_loadings`: one row per loading, with its interval, flag,
-  and explanation.
+  and explanation. A loading whose sign is opposite to most loadings on
+  its factor, as a reverse-keyed item's is until it is recoded, is
+  flagged for review; cross-loadings are not compared.
 
 - `factor_correlations`: latent correlations with intervals. A
   correlation the model fixes, such as the zero correlations of a
@@ -112,7 +126,12 @@ A `nomo_cfa` object. The fields to read are:
   [`summary()`](https://rdrr.io/r/base/summary.html) shows it as fixed
   rather than estimated.
 
-- `heywood`: improper-solution signals, if any.
+- `heywood`: improper-solution signals, if any: a negative variance, a
+  standardized loading or latent correlation beyond 1, or a latent or
+  residual covariance matrix that is not positive definite, whose
+  `value` is the smallest eigenvalue of the matrix as correlations. The
+  decision log also flags for review a model fitted to fewer cases than
+  it has free parameters.
 
 - `parameter_estimates` and `standardized_solution`: `lavaan`'s
   parameter tables, as tibbles.
@@ -134,6 +153,20 @@ tables flag in different vocabularies: `attention` is `"info"`,
 in `heywood` and `decision_log` is `"info"`, `"review"`, or `"concern"`.
 See **Conventions in returned tables** in
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md).
+
+In `standardized_loadings`, a loading is `"REVIEW"` when its absolute
+value is below `guidance$cfa_loading_reference` (.50 by default) or when
+no finite standardized loading is available, and `"STRONG REVIEW"` when
+its absolute value exceeds 1, a sign of an improper solution; otherwise
+it is `"KEEP"`. The same words mean something different in
+[`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
+where `"STRONG REVIEW"` means two or more of a weak primary loading, a
+cross-loading, and a low communality. `explanation` gives the reason.
+
+In `fit_evidence`, an index beyond its reference in
+`guidance$fit_reference` is `"review"`: by default, CFI or TLI below
+.95, RMSEA above .06, or SRMR above .08. An index that could not be
+computed is `"unavailable"`.
 
 Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
@@ -191,6 +224,16 @@ findings. *Structural Equation Modeling, 11*(3), 320-341.
 
 Estimation, respecification, and improper solutions:
 
+Bollen, K. A. (1989). *Structural equations with latent variables*.
+Wiley.
+[doi:10.1002/9781118619179](https://doi.org/10.1002/9781118619179)
+
+Enders, C. K., & Bandalos, D. L. (2001). The relative performance of
+full information maximum likelihood estimation for missing data in
+structural equation models. *Structural Equation Modeling, 8*(3),
+430-457.
+[doi:10.1207/S15328007SEM0803_5](https://doi.org/10.1207/S15328007SEM0803_5)
+
 Flora, D. B., & Curran, P. J. (2004). An empirical evaluation of
 alternative methods of estimation for confirmatory factor analysis with
 ordinal data. *Psychological Methods, 9*(4), 466-491.
@@ -216,6 +259,22 @@ Rosseel, Y. (2012). lavaan: An R package for structural equation
 modeling. *Journal of Statistical Software, 48*(2), 1-36.
 [doi:10.18637/jss.v048.i02](https://doi.org/10.18637/jss.v048.i02)
 
+Schafer, J. L., & Graham, J. W. (2002). Missing data: Our view of the
+state of the art. *Psychological Methods, 7*(2), 147-177.
+[doi:10.1037/1082-989X.7.2.147](https://doi.org/10.1037/1082-989X.7.2.147)
+
+## See also
+
+Other confirmatory measurement model:
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+
 ## Examples
 
 ``` r
@@ -236,7 +295,7 @@ summary(out)
 #>   TLI    0.896      0.950                  Review
 #>   RMSEA  0.092      0.060  [0.071, 0.114]  Review
 #>   SRMR   0.065      0.080
-#>   References are teaching values for review, not cutoffs.
+#>   References are review values, not cutoffs.
 #> 
 #> Standardized loadings
 #>   Factor   Indicator  Loading    SE  95% CI        Flag
@@ -279,12 +338,12 @@ summary(out)
 #>   parameter, and nomologR never does so automatically.
 #> 
 #> Flagged
-#>   - CFI (Review): The value, .931, is below the teaching reference of .950;
+#>   - CFI (Review): The value, .931, is below the review reference .950; inspect
+#>     global and localized model strain.
+#>   - TLI (Review): The value, 0.896, is below the review reference 0.950;
 #>     inspect global and localized model strain.
-#>   - TLI (Review): The value, 0.896, is below the teaching reference of 0.950;
+#>   - RMSEA (Review): The value, 0.092, is above the review reference 0.060;
 #>     inspect global and localized model strain.
-#>   - RMSEA (Review): The value, 0.092, is above the teaching reference of
-#>     0.060; inspect global and localized model strain.
 #>   - x2 on visual (Review): Standardized loading 0.42 is below the review
 #>     reference 0.50 in absolute value; inspect item content, precision, and
 #>     model specification.
@@ -326,11 +385,11 @@ out_ord$fit_evidence
 #> 1 chi_square     93.5         chisq.s…     NA    informat… info      Descriptiv…
 #> 2 df             34           df.scal…     NA    informat… info      Descriptiv…
 #> 3 p_value         0.000000188 pvalue.…     NA    informat… info      Descriptiv…
-#> 4 CFI             0.971       cfi.rob…      0.95 higher    info      At or abov…
-#> 5 TLI             0.961       tli.rob…      0.95 higher    info      At or abov…
-#> 6 RMSEA           0.0535      rmsea.r…      0.06 lower     info      At or belo…
+#> 4 CFI             0.971       cfi.rob…      0.95 higher    info      CFI .971 i…
+#> 5 TLI             0.961       tli.rob…      0.95 higher    info      TLI 0.961 …
+#> 6 RMSEA           0.0535      rmsea.r…      0.06 lower     info      RMSEA 0.05…
 #> 7 RMSEA_CI_lower  0.0348      rmsea.c…     NA    informat… info      Descriptiv…
 #> 8 RMSEA_CI_upper  0.0719      rmsea.c…     NA    informat… info      Descriptiv…
-#> 9 SRMR            0.0475      srmr          0.08 lower     info      At or belo…
+#> 9 SRMR            0.0475      srmr          0.08 lower     info      SRMR 0.047…
 # }
 ```

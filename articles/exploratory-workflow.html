@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>From item audit to exploratory structure</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/exploratory-workflow.Rmd" class="external-link"><code>vignettes/exploratory-workflow.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/exploratory-workflow.Rmd" class="external-link"><code>vignettes/exploratory-workflow.Rmd</code></a></small>
       <div class="d-none name"><code>exploratory-workflow.Rmd</code></div>
     </div>
 
@@ -154,7 +154,7 @@ when you <em>do</em> know what is true.</p>
 <code class="sourceCode R"><span><span class="va">scr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_screen.html">nomo_screen</a></span><span class="op">(</span><span class="va">nomo_demo_continuous</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">scr</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;nomo_screen summary&gt; Item and data audit</span></span>
-<span><span class="co">#&gt; Cases: 500 | Items: 10 | Item flags: 0 concern, 1 review</span></span>
+<span><span class="co">#&gt; Cases: 500 | Items: 10 (all columns) | Item flags: 0 concern, 1 review</span></span>
 <span><span class="co">#&gt; Items with missing responses: 2 | Constant: 0 | All missing: 0</span></span>
 <span><span class="co">#&gt; Items in correlation diagnostics: 10</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -234,7 +234,8 @@ is wrong whenever a category went unused:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">careful</span></span>
 <span><span class="co">#&gt; &lt;nomo_screen&gt; Item and data audit</span></span>
-<span><span class="co">#&gt; Cases: 400 | Candidate items: 24</span></span>
+<span><span class="co">#&gt; Cases: 400 | Candidate items: 24 (all columns)</span></span>
+<span><span class="co">#&gt; Item flags: 0 concern, 24 review</span></span>
 <span><span class="co">#&gt; Items with missing responses: 0 | Constant: 0 | All missing: 0</span></span>
 <span><span class="co">#&gt; Items in correlation diagnostics: 24 | Item-rest correlations: 24</span></span>
 <span><span class="co">#&gt; Response concentration flags: 0 | Near-zero variance: 0</span></span>
@@ -242,7 +243,7 @@ is wrong whenever a category went unused:</p>
 <span><span class="co">#&gt; Synonym: 36</span></span>
 <span><span class="co">#&gt;   Cases are flagged, never removed. Indices disagree by design; see the</span></span>
 <span><span class="co">#&gt;   decision log.</span></span>
-<span><span class="co">#&gt; Decision log: 43 entries | Flagged: 0 concern, 16 review</span></span>
+<span><span class="co">#&gt; Decision log: 43 entries | Flagged entries: 0 concern, 16 review</span></span>
 <span><span class="co">#&gt; No rows or items were removed or modified.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See summary(x) for each item's review, nomo_table(x, "decision_log") for every</span></span>
@@ -267,13 +268,32 @@ responding (Marjanovic et al., 2015), and a respondent who never varies
 is not random. Sorting on it alone would keep exactly the respondents
 long-string exists to find, which is why Curran (2016) recommends using
 these methods in series.</p>
-<p>Two further cautions come from the sources. Huang et al. (2012) found
-the indices they recommended identified attentive respondents well and
-random responders poorly, so a case with no flag has not been shown to
-be attentive. And each antonym, synonym, and even-odd value is a
-correlation computed across a handful of pairs or scales; with few of
-them, attentive respondents cross zero by chance, and the decision log
-says so.</p>
+<p>Because the data are simulated, the flags can be checked against the
+respondents who were planted: rows 1 to 15 gave the same answer
+throughout, rows 16 to 30 answered at random, and the rest answered
+attentively.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">effort</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">careful</span>, <span class="st">"effort"</span><span class="op">)</span></span>
+<span><span class="va">planted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut</a></span><span class="op">(</span><span class="va">effort</span><span class="op">$</span><span class="va">row</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">15</span>, <span class="fl">30</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>               labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"same answer"</span>, <span class="st">"random"</span>, <span class="st">"attentive"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">planted</span>, flagged <span class="op">=</span> <span class="va">effort</span><span class="op">$</span><span class="va">flagged_by</span> <span class="op">!=</span> <span class="st">""</span><span class="op">)</span></span>
+<span><span class="co">#&gt;              flagged</span></span>
+<span><span class="co">#&gt; planted       FALSE TRUE</span></span>
+<span><span class="co">#&gt;   same answer     0   15</span></span>
+<span><span class="co">#&gt;   random          7    8</span></span>
+<span><span class="co">#&gt;   attentive     318   52</span></span></code></pre></div>
+<p>Every respondent who gave the same answer is flagged (15 of 15), but
+only 8 of the 15 random responders are. And 52 of the 370 attentive
+respondents (14.1%) are flagged as well, all of them by the antonym
+index, the synonym index, or both. A flag is a reason to look at a
+respondent, not a finding that the respondent was careless.</p>
+<p>Both results are what the sources lead one to expect. Huang et
+al. (2012) found the indices they recommended identified attentive
+respondents well and random responders poorly, so a case with no flag
+has not been shown to be attentive. And each antonym, synonym, and
+even-odd value is a correlation computed across a handful of pairs or
+scales; with few of them, attentive respondents cross zero by chance,
+and the decision log says so.</p>
 <p>Nothing is removed. Deciding what to do with a flagged respondent is
 a research decision, made with the design and the data collection in
 view.</p>
@@ -282,16 +302,17 @@ view.</p>
 <div class="section level2">
 <h2 id="step-2-investigate-factor-retention">Step 2: investigate factor retention<a class="anchor" aria-label="anchor" href="#step-2-investigate-factor-retention"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fac</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span></span>
 <span>  <span class="va">nomo_demo_continuous</span>,</span>
 <span>  criterion_set <span class="op">=</span> <span class="st">"core"</span>,</span>
+<span>  n_iter <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">2026</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fac</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;nomo_factors summary&gt; Factor-retention evidence</span></span>
-<span><span class="co">#&gt; Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson</span></span>
-<span><span class="co">#&gt; Criterion set: core</span></span>
+<span><span class="co">#&gt; Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)</span></span>
+<span><span class="co">#&gt; Correlation: Pearson | Criterion set: core</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Retention evidence</span></span>
 <span><span class="co">#&gt;   Method              Factors  Role</span></span>
@@ -308,7 +329,8 @@ view.</p>
 <span><span class="co">#&gt; Criteria requested but not run</span></span>
 <span><span class="co">#&gt;   - Empirical Kaiser criterion: EKC needs one common sample size for the</span></span>
 <span><span class="co">#&gt;     analyzed matrix; pairwise missing-data handling produced varying pairwise</span></span>
-<span><span class="co">#&gt;     Ns.</span></span>
+<span><span class="co">#&gt;     Ns. Rerun with `missing = "complete"` to evaluate it on the 473 complete</span></span>
+<span><span class="co">#&gt;     cases.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Concordance across criterion families</span></span>
 <span><span class="co">#&gt;   Factors  Families  Which</span></span>
@@ -317,7 +339,8 @@ view.</p>
 <span><span class="co">#&gt; Supporting adequacy evidence</span></span>
 <span><span class="co">#&gt;   - KMO: .87</span></span>
 <span><span class="co">#&gt;   - Bartlett's test was not computed because pairwise missing-data handling</span></span>
-<span><span class="co">#&gt;     does not provide one common sample size for the full matrix.</span></span>
+<span><span class="co">#&gt;     does not provide one common sample size for the full matrix. Rerun with</span></span>
+<span><span class="co">#&gt;     `missing = "complete"` to evaluate it on the 473 complete cases.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Synthesis</span></span>
 <span><span class="co">#&gt;   Both available criterion families (3 methods) point to 2 factors. Agreement</span></span>
@@ -338,6 +361,9 @@ view.</p>
 <span><span class="co">#&gt; matrix; later values can be negative.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See nomo_table(x, "criteria") for the status of every requested criterion.</span></span></code></pre></div>
+<p><code>n_iter = 20</code> draws 20 null data sets for parallel
+analysis instead of the default 100, so that this article builds
+quickly. A reported analysis should keep the default or use more.</p>
 <p>Parallel analysis is the primary retention evidence, with MAP and the
 empirical Kaiser criterion (EKC) providing complementary evidence. Here
 parallel analysis and both MAP variants agree on two dimensions, which
@@ -353,7 +379,7 @@ substituting another criterion. Choosing
 <code>missing = "complete"</code> would make EKC available, at the cost
 of analyzing only the cases with no missing items — a trade-off for the
 researcher to make and record.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fac</span>, type <span class="op">=</span> <span class="st">"scree"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="exploratory-workflow_files/figure-html/scree-plot-1.png" class="r-plt" alt="" width="672"></p>
 <div class="section level3">
@@ -373,7 +399,7 @@ can recognize it in published work without relying on it.</p>
 <div class="section level2">
 <h2 id="step-3-hand-the-retention-evidence-into-efa">Step 3: hand the retention evidence into EFA<a class="anchor" aria-label="anchor" href="#step-3-hand-the-retention-evidence-into-efa"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
 <span>  <span class="va">nomo_demo_continuous</span>,</span>
 <span>  factors <span class="op">=</span> <span class="va">fac</span></span>
@@ -439,7 +465,7 @@ proof.</p>
 <div class="section level2">
 <h2 id="read-the-item-table-as-evidence-not-a-deletion-list">Read the item table as evidence, not a deletion list<a class="anchor" aria-label="anchor" href="#read-the-item-table-as-evidence-not-a-deletion-list"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">item_view</span> <span class="op">&lt;-</span> <span class="va">efa</span><span class="op">$</span><span class="va">item_summary</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"item"</span>, <span class="st">"primary_loading"</span>, <span class="st">"secondary_loading"</span>, <span class="st">"communality"</span>, <span class="st">"attention"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
@@ -471,16 +497,16 @@ population loading.</li>
 <code>b4</code> is flagged for review (<code>REVIEW</code>) even
 though its population loading is 0.70. Its sample communality of .3997
 sits essentially at the .40 reference. This is sampling variability
-around a teaching reference — a reminder that references are prompts,
-not cliffs.</li>
+around a review reference — a reminder that references are prompts, not
+cliffs.</li>
 </ul>
-<p><code>KEEP</code> means that no configured numerical teaching
-reference fired. It does <strong>not</strong> mean that theory, wording,
-content coverage, redundancy, or external validity evidence has approved
-the item. Likewise, <code>REVIEW</code> does not mean “delete.”
-Defensible options for <code>a5</code> include retaining it because its
-content is essential, revising its wording, or evaluating a model
-without it — and recording the rationale either way.</p>
+<p><code>KEEP</code> means that no configured numerical review reference
+fired. It does <strong>not</strong> mean that theory, wording, content
+coverage, redundancy, or external validity evidence has approved the
+item. Likewise, <code>REVIEW</code> does not mean “delete.” Defensible
+options for <code>a5</code> include retaining it because its content is
+essential, revising its wording, or evaluating a model without it — and
+recording the rationale either way.</p>
 <p>These are the values in the returned table. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> show the same flags in the package’s display
 wording: no flag for <code>KEEP</code>, “review” for
@@ -494,7 +520,7 @@ factor coefficients and is the primary matrix for interpreting which
 indicators define which factors. The structure matrix contains
 item–factor correlations and also reflects the correlation between
 factors.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">efa</span><span class="op">$</span><span class="va">pattern_matrix</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       F1    F2</span></span>
 <span><span class="co">#&gt; a1  0.81 -0.04</span></span>
@@ -523,7 +549,7 @@ factors.</p>
 <span><span class="co">#&gt;      F1   F2</span></span>
 <span><span class="co">#&gt; F1 1.00 0.44</span></span>
 <span><span class="co">#&gt; F2 0.44 1.00</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">efa</span>, type <span class="op">=</span> <span class="st">"pattern"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="exploratory-workflow_files/figure-html/pattern-plot-1.png" class="r-plt" alt="" width="672"></p>
 </div>
@@ -534,7 +560,7 @@ factors.</p>
 unexplained. <code><a href="../reference/nomo_efa.html">nomo_efa()</a></code> therefore returns the reproduced
 correlation matrix, the residual matrix, the off-diagonal RMSR, and
 ranked residual pairs.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa</span><span class="op">$</span><span class="va">rmsr</span></span>
 <span><span class="co">#&gt; [1] 0.01768766</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">efa</span><span class="op">$</span><span class="va">residual_pairs</span>, <span class="fl">10</span><span class="op">)</span></span>
@@ -551,7 +577,7 @@ ranked residual pairs.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> a4    b1      0.026<span style="text-decoration: underline;">4</span>       0.026<span style="text-decoration: underline;">4</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> a3    b4      0.024<span style="text-decoration: underline;">1</span>       0.024<span style="text-decoration: underline;">1</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> a4    b3     -<span style="color: #BB0000;">0.020</span><span style="color: #BB0000; text-decoration: underline;">6</span>       0.020<span style="text-decoration: underline;">6</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">efa</span>, type <span class="op">=</span> <span class="st">"residuals"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="exploratory-workflow_files/figure-html/residual-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>Residuals are diagnostic evidence. <code>nomologR</code> does not
@@ -564,7 +590,7 @@ count, or remove indicators behind the user’s back.</p>
 <p>The default is common-factor MINRES extraction with oblimin rotation.
 Researchers may choose another common-factor extraction or rotation, but
 those choices remain visible in the result and decision log.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa_varimax</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
 <span>  <span class="va">nomo_demo_continuous</span>,</span>
 <span>  factors <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -596,8 +622,8 @@ assumption.</p>
 scores. <code>nomo_demo_ordinal</code> stores the same latent responses
 as five-category ordered factors, so <code>nomologR</code> uses
 polychoric correlations automatically:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">fac_ord</span><span class="op">$</span><span class="va">correlation_method</span></span>
 <span><span class="co">#&gt; [1] "polychoric"</span></span>
 <span></span>
@@ -621,7 +647,7 @@ factors, integer storage alone does not tell <code>nomologR</code>
 whether the researcher intends a continuous or ordinal model. Declare
 the modeling level explicitly. This chunk only illustrates the syntax,
 because the teaching data already store ordered factors:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa_declared</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
 <span>  <span class="va">my_likert_items</span>,</span>
 <span>  factors <span class="op">=</span> <span class="fl">2</span>,</span>

@@ -12,7 +12,7 @@ Contributions should preserve the package’s central principles:
 
 - flag, explain, and document rather than silently modify data or
   models;
-- treat statistical cutoffs as teaching references rather than universal
+- treat statistical cutoffs as review references rather than universal
   laws;
 - keep consequential researcher decisions explicit and reproducible;
 - distinguish measurement problems from structural/theoretical problems;
@@ -63,13 +63,14 @@ A proposed statistical feature should identify:
 Methodological references are expected for statistical methods. Add them
 to the function’s `@references` with DOIs where available, verify that
 each DOI resolves to the cited work, and update the [research
-basis](https://juhalt.github.io/nomologR/vignettes/research-basis.Rmd)
-article.
+basis](https://juhalt.github.io/nomologR/articles/research-basis.html)
+article (`vignettes/research-basis.Rmd`).
 
 Examples and vignettes should run on the teaching datasets
-(`nomo_demo_continuous`, `nomo_demo_ordinal`, `nomo_demo_network`) or
-other data with a known answer. Avoid `\dontrun{}` for code that can
-run; use `\donttest{}` for slow examples.
+(`nomo_demo_continuous`, `nomo_demo_ordinal`, `nomo_demo_network`,
+`nomo_demo_walkthrough`, and `nomo_demo_longitudinal`) or other data
+with a known answer. Avoid `\dontrun{}` for code that can run; use
+`\donttest{}` for slow examples.
 
 ## Testing expectations
 
@@ -91,12 +92,12 @@ Pull requests should describe what changed, why it changed, how it was
 tested, and any statistical or API decisions that deserve review.
 
 The current development specification is maintained in
-[ROADMAP.md](https://juhalt.github.io/nomologR/ROADMAP.md). Every
-accepted finding, code-review outcome, or research idea should have a
-linked issue before implementation. Keep uncommitted proposals separate
-from release scope; add a milestone only when the intended outcome and
-exit criteria are accepted. Closeout should link actual validation and
-release evidence.
+[ROADMAP.md](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md).
+Every accepted finding, code-review outcome, or research idea should
+have a linked issue before implementation. Keep uncommitted proposals
+separate from release scope; add a milestone only when the intended
+outcome and exit criteria are accepted. Closeout should link actual
+validation and release evidence.
 
 Each PR should identify its issue and documentation impact: README,
 roadmap, reference/vignettes, NEWS, citation/license metadata, and
@@ -126,12 +127,17 @@ part of release certification since `v0.2.0`
 
 Contributions should keep `R CMD check --as-cran` clean, keep examples
 and vignettes fast, and use `skip_on_cran()` for long-running
-simulations and for any test that replaces a function of another
-package. A pull request merges only when continuous integration is
-green: the R-CMD-check workflow fails on any NOTE, and the test-coverage
-workflow fails when a line in `R/` is not covered, as covr 4.0.0 or
-later counts it. The cran-conditions workflow runs
-`R CMD check --as-cran` as CRAN does, with `NOT_CRAN` unset, on Linux
-and Windows. It fails on an error or a warning, never on time, and
+simulations, for tests that run a full guided workflow or render a
+report, and for any test that replaces a function of another package. A
+test that asserts that code raises no warning, or runs silently, makes
+that assertion after the test’s `skip_on_cran()`, or uses
+`expect_no_warning_off_cran()` or `expect_silent_off_cran()` from
+`tests/testthat/helper-cran.R`, so that a new warning in a dependency
+cannot fail the check on CRAN. A pull request merges only when
+continuous integration is green: the R-CMD-check workflow fails on any
+NOTE, and the test-coverage workflow fails when a line in `R/` is not
+covered, as covr 4.0.0 or later counts it. The cran-conditions workflow
+runs `R CMD check --as-cran` as CRAN does, with `NOT_CRAN` unset, on
+Linux and Windows. It fails on an error or a warning, never on time, and
 reports how long the tests, the examples, the vignettes, and the whole
 check take.

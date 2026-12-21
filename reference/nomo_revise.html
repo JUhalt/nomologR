@@ -15,7 +15,7 @@ parent workflow is not modified."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,9 +32,9 @@ parent workflow is not modified."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -56,7 +56,7 @@ parent workflow is not modified."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Revise a guided workflow and keep its lineage</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_run_revise.R" class="external-link"><code>R/nomo_run_revise.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_run_revise.R" class="external-link"><code>R/nomo_run_revise.R</code></a></small>
       <div class="d-none name"><code>nomo_revise.Rd</code></div>
     </div>
 
@@ -188,7 +188,14 @@ checklist to avoid p-hacking. <em>Frontiers in Psychology, 7</em>, 1832.
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="nomo_run.html">nomo_run()</a></code>, <code><a href="nomo_compare.html">nomo_compare()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="nomo_run.html">nomo_run()</a></code>, <code><a href="nomo_compare.html">nomo_compare()</a></code></p>
+<p>Other guided workflow and reporting:
+<code><a href="nomo_apa_table.html">nomo_apa_table()</a></code>,
+<code><a href="nomo_defaults.html">nomo_defaults()</a></code>,
+<code><a href="nomo_methods.html">nomo_methods()</a></code>,
+<code><a href="nomo_report.html">nomo_report()</a></code>,
+<code><a href="nomo_run.html">nomo_run()</a></code>,
+<code><a href="nomo_table.html">nomo_table()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -205,6 +212,8 @@ checklist to avoid p-hacking. <em>Frontiers in Psychology, 7</em>, 1832.
 <span class="r-in"><span>    cfa_model <span class="op">=</span> <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Estimating factor-retention evidence for `Agency`...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting the CFA model...</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="fu">nomo_revise</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">run</span>,</span></span>
@@ -215,6 +224,8 @@ checklist to avoid p-hacking. <em>Frontiers in Psychology, 7</em>, 1832.
 <span class="r-in"><span>  <span class="op">)</span>,</span></span>
 <span class="r-in"><span>  origin <span class="op">=</span> <span class="st">"post_hoc"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Estimating factor-retention evidence for `Agency`...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting the CFA model...</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">revised</span>, <span class="st">"lineage"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 10</span></span>

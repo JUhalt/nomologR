@@ -7,8 +7,8 @@ that graduate students meet in published articles were reasonable
 responses to the computing and theory of their time, and several have
 since been refined or replaced. This article maps each `nomologR`
 workflow stage from **historical practice** to **contemporary
-practice**, states **what `nomologR` does**, and notes what is
-**planned**.
+practice**, states **what `nomologR` does**, and notes what is a
+**candidate** for a later release.
 
 How to read the labels:
 
@@ -19,7 +19,8 @@ How to read the labels:
   same as “always wrong.”
 - **Contemporary practice** — what the current methodological literature
   recommends. These methods provide `nomologR`’s primary evidence.
-- **Planned** — work accepted for a future release, linked to its issue.
+- **Candidate (1.x)** — work proposed for a 1.x release but not yet
+  committed to, linked to its issue.
 
 Full references appear at the end of this article and in each function’s
 help page.
@@ -94,7 +95,7 @@ nomo_methods(lineage = "historical")[, c("stage", "method", "role")]
 ```
 
 The registry lists only what the package actually computes. Methods that
-are planned but not yet implemented appear in this article and in the
+are candidates but not yet implemented appear in this article and in the
 issue tracker, not in the registry, so that
 [`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md)
 never describes a capability the package lacks.
@@ -106,7 +107,7 @@ result into a reference list:
 ``` r
 
 nomo_methods(stage = "reliability", references = TRUE)[, c("method", "citation")]
-#> # A tibble: 30 × 2
+#> # A tibble: 31 × 2
 #>    method                                         citation                      
 #>    <chr>                                          <chr>                         
 #>  1 Model-based coefficient omega                  Dunn, T. J., Baguley, T., & B…
@@ -119,7 +120,7 @@ nomo_methods(stage = "reliability", references = TRUE)[, c("method", "citation")
 #>  8 Bootstrap confidence intervals for reliability Kelley, K., & Pornprasertmani…
 #>  9 Omega hierarchical                             Reise, S. P. (2012). The redi…
 #> 10 Omega hierarchical                             Reise, S. P., Bonifay, W. E.,…
-#> # ℹ 20 more rows
+#> # ℹ 21 more rows
 ```
 
 This is what the **Methods and citations** section of
@@ -296,12 +297,15 @@ Craig, 2012; Huang et al., 2012; Curran, 2016).
 distributions, unused categories, response concentration, near-zero
 variance (using heuristics described by Kuhn & Johnson, 2013), corrected
 item–rest and inter-item correlations, and descriptive shape statistics.
-Flags are review prompts; no item or case is removed or recoded. With
-`effort = TRUE` it adds the careless-responding indices those sources
-describe (long-string, inter-item standard deviation, Mahalanobis
-distance, even-odd consistency, and psychometric antonyms and synonyms).
-They are reported side by side because they detect different failures,
-and a case is flagged only where a source states a rule.
+It also names item pairs that correlate at .90 or more in absolute value
+and, when no response scale is given, values that look like
+missing-value codes. Flags are review prompts; no item or case is
+removed or recoded. With `effort = TRUE` it adds the careless-responding
+indices those sources describe (long-string, inter-item standard
+deviation \[Marjanovic et al., 2015\], Mahalanobis distance, even-odd
+consistency, and psychometric antonyms and synonyms). They are reported
+side by side because they detect different failures, and a case is
+flagged only where a source states a rule.
 
 Items can arrive from content review: a handoff from `contentvalidR`
 supplies the carried items and their construct mapping. Held-back items
@@ -377,7 +381,7 @@ alternative to fixed thresholds (McNeish & Wolf, 2023).
 
 **What nomologR does.** Retains the unchanged `lavaan` fit (Rosseel,
 2012) and reports chi-square, CFI (Bentler, 1990), TLI, RMSEA with its
-interval, and SRMR against teaching references; localized residual
+interval, and SRMR against review references; localized residual
 correlations; Heywood and convergence diagnostics; and modification
 indices quarantined as post hoc diagnostics that never change the model.
 Declared ordered indicators request WLSMV.
@@ -453,8 +457,8 @@ and
 [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
 implement both.
 
-**Planned.** Model-specific fit cutoffs remain a research proposal
-([\#23](https://github.com/JUhalt/nomologR/issues/23)).
+**Candidate (1.x).** Model-specific fit cutoffs remain a research
+proposal ([\#23](https://github.com/JUhalt/nomologR/issues/23)).
 
 ## 5. Reliability — `nomo_reliability()`
 
@@ -486,15 +490,27 @@ of uncontaminated correlations (Reise, 2012; Reise et al., 2013;
 Rodriguez et al., 2016). A bifactor model will usually fit at least as
 well as the alternatives even when it did not generate the data (Reise,
 2012), and a higher-order model is a constrained bifactor model (Yung et
-al., 1999), so fit alone cannot choose between them.
+al., 1999), so fit alone cannot choose between them. Bonifay et al.
+(2017) treat the bifactor model’s tendency to fit better as a possible
+symptom of overfitting. In Murray and Johnson’s (2013) simulation,
+unless essentially no complexity was left unmodeled, the comparison
+favored the bifactor model even when a higher-order model generated the
+data. Whether each factor can be recovered as a score is a separate
+question, answered by factor determinacy (Beauducel, 2011) and by
+construct replicability H (Hancock & Mueller, 2001). Gorsuch (1983,
+p. 260) judged factor score estimates that correlate about .80 with
+their factors adequate for most scientific purposes, and Grice (2001)
+gives above .90 where the estimates are to serve as substitutes for the
+factors.
 [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md)
 writes all three structures,
 [`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md)
 computes the indices with their estimands stated and no pass/fail
 thresholds, and
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
-compares the structures; see [Total and subscale
-scores](https://juhalt.github.io/nomologR/articles/hierarchical-models.md).
+compares the structures; see [Total and subscale scores: bifactor and
+higher-order
+models](https://juhalt.github.io/nomologR/articles/hierarchical-models.md).
 
 **Stability over time.** Historically, test-retest reliability was a
 Pearson correlation between occasions, which ignores systematic change
@@ -671,8 +687,8 @@ agreement between strategies is reported as insensitivity, not as
 evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Planned.** Multiple-imputation integration is a candidate for a 1.x
-release after 1.0.0. The reasons for deferring it are recorded in
+**Candidate (1.x).** Multiple-imputation integration is proposed for a
+1.x release. The reasons for deferring it are recorded in
 [\#38](https://github.com/JUhalt/nomologR/issues/38) and
 [\#113](https://github.com/JUhalt/nomologR/issues/113).
 

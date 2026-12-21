@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>Guided workflow with nomo_run()</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/guided-workflow.Rmd" class="external-link"><code>vignettes/guided-workflow.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/guided-workflow.Rmd" class="external-link"><code>vignettes/guided-workflow.Rmd</code></a></small>
       <div class="d-none name"><code>guided-workflow.Rmd</code></div>
     </div>
 
@@ -103,7 +103,7 @@ groups. See <code><a href="../reference/nomo_demo_network.html">?nomo_demo_netwo
 <span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
 <span>  scales <span class="op">=</span> <span class="va">scales</span>,</span>
-<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">run</span></span>
@@ -141,6 +141,10 @@ groups. See <code><a href="../reference/nomo_demo_network.html">?nomo_demo_netwo
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; See summary(x) for the stages and recorded decisions and</span></span>
 <span><span class="co">#&gt; nomo_table(x, "requests") for the decision requests.</span></span></code></pre></div>
+<p>The runs in this article set <code>n_iter = 20</code>, 20 null data
+sets for parallel analysis instead of the default 100, so that the
+article builds quickly. A reported analysis should keep the default or
+use more.</p>
 <p>The initial run audits each scale’s items and computes
 factor-retention evidence. It then pauses before EFA. The factor count
 is not silently copied from parallel analysis.</p>
@@ -427,7 +431,7 @@ same statistical behavior:</p>
 <span>    measurement_model <span class="op">=</span> <span class="st">"proceed"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
+<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
 <span>    network <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hypotheses <span class="op">=</span> <span class="va">h</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -460,13 +464,108 @@ same statistical behavior:</p>
 explicit before the run began.</p>
 </div>
 <div class="section level2">
+<h2 id="a-calibration-and-validation-design">A calibration and validation design<a class="anchor" aria-label="anchor" href="#a-calibration-and-validation-design"></a>
+</h2>
+<p>Every run above used one sample for everything, and its print says
+so: “Sample design: same sample”. A CFA fitted to the data that
+suggested the structure is not an independent test of it. Passing a
+<code><a href="../reference/nomo_split.html">nomo_split()</a></code> object as <code>data</code> divides the cases.
+The exploratory stages (the item audit, factor retention, and EFA) use
+the calibration cases, and the confirmatory stages (CFA, reliability,
+validity, and invariance) use the validation cases.</p>
+<p>A prespecified plan also names its estimator, its missing-data
+strategy, and its scoring method. Settings for the <code>cfa</code>
+stage pass arguments to <code><a href="../reference/nomo_cfa.html">nomo_cfa()</a></code>, <code>scores</code>
+asks for scores from the measurement model with a method the researcher
+names, and <code>missing</code> asks for a comparison of missing-data
+strategies:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">run_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
+<span>  data <span class="op">=</span> <span class="fu"><a href="../reference/nomo_split.html">nomo_split</a></span><span class="op">(</span><span class="va">nomo_demo_network</span>, validation_prop <span class="op">=</span> <span class="fl">.5</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
+<span>  scales <span class="op">=</span> <span class="va">scales</span>,</span>
+<span>  mode <span class="op">=</span> <span class="st">"research"</span>,</span>
+<span>  decisions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    factor_count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Agency <span class="op">=</span> <span class="fl">1</span>, Persistence <span class="op">=</span> <span class="fl">1</span>, SocialDesirability <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>    cfa_model <span class="op">=</span> <span class="fu"><a href="../reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="va">scales</span><span class="op">)</span>,</span>
+<span>    measurement_model <span class="op">=</span> <span class="st">"proceed"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
+<span>    cfa <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>estimator <span class="op">=</span> <span class="st">"MLR"</span>, missing <span class="op">=</span> <span class="st">"fiml"</span><span class="op">)</span>,</span>
+<span>    scores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span>,</span>
+<span>    missing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">run_split</span></span>
+<span><span class="co">#&gt; &lt;nomo_run&gt; Guided workflow</span></span>
+<span><span class="co">#&gt; Status: Complete | Mode: research</span></span>
+<span><span class="co">#&gt; Sample design: calibration and validation samples</span></span>
+<span><span class="co">#&gt; Calibration cases: 400 | Validation cases: 400 | Scales: 3</span></span>
+<span><span class="co">#&gt; Completed: screen -&gt; factors -&gt; EFA -&gt; CFA -&gt; reliability -&gt; validity</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Key evidence</span></span>
+<span><span class="co">#&gt;   - Item audit: 11 items; flags: none</span></span>
+<span><span class="co">#&gt;   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1</span></span>
+<span><span class="co">#&gt;   - EFA item flags: 0 concern, 1 review</span></span>
+<span><span class="co">#&gt;   - CFA: CFI .994 (robust), RMSEA 0.023 (robust), SRMR 0.025; loading flags:</span></span>
+<span><span class="co">#&gt;     none</span></span>
+<span><span class="co">#&gt;   - Reliability: omega .72 to .84</span></span>
+<span><span class="co">#&gt;   - Validity: convergent flags 0 concern, 1 review; separation flags none</span></span>
+<span><span class="co">#&gt;   - Scores: sum method</span></span>
+<span><span class="co">#&gt;   - Missing-data sensitivity: no modeled variable of the measurement model has</span></span>
+<span><span class="co">#&gt;     missing values, so no strategies were compared</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Requested workflow complete; no item was deleted and no model respecified.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; EFA = exploratory factor analysis; CFA = confirmatory factor analysis;</span></span>
+<span><span class="co">#&gt; CFI = comparative fit index; RMSEA = root mean square error of approximation;</span></span>
+<span><span class="co">#&gt; SRMR = standardized root mean square residual.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; See summary(x) for the stages and recorded decisions and</span></span>
+<span><span class="co">#&gt; nomo_report(x, file = "report.html") for an archived report.</span></span>
+<span><span class="va">run_split</span><span class="op">$</span><span class="va">sample_n</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
+<span><span class="co">#&gt;   role             n</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> exploratory    400</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> confirmatory   400</span></span></code></pre></div>
+<p>The print now reports the two samples separately: 400 calibration
+cases for the exploratory stages and 400 validation cases for the
+confirmatory ones. The CFA’s fit is reported with the robust corrections
+of the MLR estimator. <code>nomo_demo_network</code> has no missing
+values, so the missing-data comparison records that there was nothing to
+compare; with missing values, it compares listwise deletion with FIML,
+as in <a href="measurement-model-evidence.html">From CFA to a defensible
+measurement model</a>. The settings table shows what the plan asked
+for:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">run_split</span>, <span class="st">"settings"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 4</span></span></span>
+<span><span class="co">#&gt;    stage       configured setting_names        values                           </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                            </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> screen      FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> factors     TRUE       <span style="color: #949494;">"</span>n_iter, seed<span style="color: #949494;">"</span>       <span style="color: #949494;">"</span>n_iter = 20, seed = 2026<span style="color: #949494;">"</span>       </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> efa         FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> cfa         TRUE       <span style="color: #949494;">"</span>estimator, missing<span style="color: #949494;">"</span> <span style="color: #949494;">"</span>estimator = \"MLR\", missing = …</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> reliability FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> validity    FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> invariance  FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> network     FALSE      <span style="color: #949494;">""</span>                   <span style="color: #949494;">""</span>                               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> scores      TRUE       <span style="color: #949494;">"</span>method<span style="color: #949494;">"</span>             <span style="color: #949494;">"</span>method = \"sum\"<span style="color: #949494;">"</span>               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> missing     TRUE       <span style="color: #949494;">""</span>                   <span style="color: #949494;">"</span>list()<span style="color: #949494;">"</span></span></span></code></pre></div>
+<p>Splitting buys independence at the cost of precision: each stage sees
+half the cases. <code><a href="../reference/nomo_split.html">?nomo_split</a></code> describes the options, and a
+sample collected separately is stronger evidence still.</p>
+</div>
+<div class="section level2">
 <h2 id="revising-with-a-recorded-lineage">Revising with a recorded lineage<a class="anchor" aria-label="anchor" href="#revising-with-a-recorded-lineage"></a>
 </h2>
 <p>Suppose the measurement evidence prompts a change.
 <code><a href="../reference/nomo_revise.html">nomo_revise()</a></code> creates a child workflow that keeps the
 parent as its documented ancestor, instead of starting an unrelated
 run:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_revise.html">nomo_revise</a></span><span class="op">(</span></span>
 <span>  <span class="va">run</span>,</span>
 <span>  cfa_model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span></span>
@@ -529,7 +628,7 @@ run:</p>
 pauses at the measurement review, so the revised evidence is inspected
 before any downstream branch runs. The parent object is unchanged and
 remains a complete record.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">revised</span>, <span class="st">"lineage"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"revision"</span>, <span class="st">"change_type"</span>, <span class="st">"origin"</span>, <span class="st">"rationale"</span>, <span class="st">"comparison"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
@@ -540,7 +639,7 @@ remains a complete record.</p>
 <p>Because a revision is a claim that one model is preferable to
 another, <code><a href="../reference/nomo_revise.html">nomo_revise()</a></code> compares them with
 <code><a href="../reference/nomo_compare.html">nomo_compare()</a></code>:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">revised</span><span class="op">$</span><span class="va">revision_comparison</span>, <span class="st">"comparisons"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"model"</span>, <span class="st">"relation"</span>, <span class="st">"chisq_diff"</span>, <span class="st">"df_diff"</span>, <span class="st">"p_value"</span>, <span class="st">"delta_cfi"</span></span>
 <span><span class="op">)</span><span class="op">]</span></span>
@@ -559,7 +658,7 @@ as adopting the revision.</p>
 <p>The origin still matters. The change was prompted by inspecting these
 data, so the decision log records it as post hoc and says what follows
 from that:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="va">rev_log</span><span class="op">$</span><span class="va">consequence</span><span class="op">)</span></span>
 <span><span class="co">#&gt; This revision was prompted by results, so it is recorded as post hoc. Data-driven respecification capitalizes on chance. The revision is evaluated on the same sample that motivated it. Confirm the revised model in independent data, for example with `nomo_split()` or a new sample.</span></span></code></pre></div>
 <p>Revisions chain. A revision of <code>revised</code> would carry two
@@ -582,7 +681,7 @@ item set, both stages</a>, follows one item set from content review in
 <code>contentvalidR</code> through this workflow.</p>
 <p>In <code>contentvalidR</code>, a handoff is made from a fitted
 review. The chunk below is shown, not run:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">contentvalidR</span><span class="fu">::</span><span class="fu">sort_validity</span><span class="op">(</span><span class="va">sorts</span><span class="op">)</span></span>
 <span><span class="va">handoff</span> <span class="op">&lt;-</span> <span class="fu">contentvalidR</span><span class="fu">::</span><span class="fu">content_handoff</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
@@ -593,7 +692,7 @@ review. The chunk below is shown, not run:</p>
 This package ships the handoff that <code>contentvalidR</code> produced
 for its walkthrough item sort, so the rest of this section runs without
 it:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">handoff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"content-handoff-walkthrough.rds"</span>, package <span class="op">=</span> <span class="st">"nomologR"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -603,7 +702,7 @@ it:</p>
 <code>contentvalidR</code> 1.0.0.</p>
 <p>Responses to those items, simulated here, with EF2 and TF2 worded in
 reverse:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">46</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">400</span></span>
 <span><span class="va">ef</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -617,7 +716,7 @@ reverse:</p>
 <span><span class="va">responses</span><span class="op">$</span><span class="va">TF2</span> <span class="op">&lt;-</span> <span class="fl">6</span> <span class="op">-</span> <span class="va">responses</span><span class="op">$</span><span class="va">TF2</span></span></code></pre></div>
 <p>Passing the handoff as <code>items</code> screens only the carried
 items:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">screened</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_screen.html">nomo_screen</a></span><span class="op">(</span><span class="va">responses</span>, items <span class="op">=</span> <span class="va">handoff</span>, effort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">screened</span><span class="op">$</span><span class="va">items</span></span>
 <span><span class="co">#&gt;  [1] "EF1" "EF2" "EF3" "EF4" "EF6" "TF1" "TF2" "TF3" "TF4" "TF6"</span></span>
@@ -640,11 +739,11 @@ data.</p>
 <p>Passed as <code>scales</code>, the handoff defines a guided run. Its
 design log records that the item membership came from content review,
 not from these data:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run_reviewed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
 <span>  <span class="va">responses</span>,</span>
 <span>  scales <span class="op">=</span> <span class="va">handoff</span>,</span>
-<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">46</span><span class="op">)</span><span class="op">)</span></span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">46</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">run_reviewed</span><span class="op">$</span><span class="va">scales</span></span>
 <span><span class="co">#&gt; $EF</span></span>
@@ -676,7 +775,7 @@ named.</p>
 <div class="section level2">
 <h2 id="reproducibility-and-provenance">Reproducibility and provenance<a class="anchor" aria-label="anchor" href="#reproducibility-and-provenance"></a>
 </h2>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">run</span>, <span class="st">"decisions"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 10</span></span></span>
 <span><span class="co">#&gt;    id      stage scope observation reason options consequence decision rationale</span></span>
@@ -699,7 +798,7 @@ named.</p>
 <span><span class="co">#&gt;    stage       configured setting_names             values                      </span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                       </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> screen      FALSE      <span style="color: #949494;">""</span>                        <span style="color: #949494;">""</span>                          </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> factors     TRUE       <span style="color: #949494;">"</span>seed<span style="color: #949494;">"</span>                    <span style="color: #949494;">"</span>seed = 2026<span style="color: #949494;">"</span>               </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> factors     TRUE       <span style="color: #949494;">"</span>n_iter, seed<span style="color: #949494;">"</span>            <span style="color: #949494;">"</span>n_iter = 20, seed = 2026<span style="color: #949494;">"</span>  </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> efa         FALSE      <span style="color: #949494;">""</span>                        <span style="color: #949494;">""</span>                          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> cfa         FALSE      <span style="color: #949494;">""</span>                        <span style="color: #949494;">""</span>                          </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> reliability FALSE      <span style="color: #949494;">""</span>                        <span style="color: #949494;">""</span>                          </span></span>
@@ -726,22 +825,21 @@ named.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> validity    measurement_mo… nomo_validit… confirma… compl… evidence computed…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> invariance  configured_bra… nomo_invaria… confirma… compl… requested through…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> network     configured_bra… nomo_network… same sam… compl… requested through…</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">run</span>, <span class="st">"component_log"</span><span class="op">)</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 12</span></span></span>
-<span><span class="co">#&gt;    pipeline_component pipeline_scope stage   object  metric      value reference</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> factors            Agency         factors correl… corre… <span style="color: #BB0000;">NA</span>   <span style="color: #949494;"> </span>     Indicato…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> factors            Agency         factors cases   pairw…  8   <span style="color: #949494;">e</span>+  2 Minimum …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> factors            Agency         factors correl… kmo     8.21<span style="color: #949494;">e</span><span style="color: #BB0000;">-  1</span> .60 and …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> factors            Agency         factors correl… bartl…  1.89<span style="color: #949494;">e</span><span style="color: #BB0000;">-279</span> Supporti…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> factors            Agency         factors retent… paral…  1   <span style="color: #949494;">e</span>+  0 Common-f…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> factors            Agency         factors retent… paral…  1   <span style="color: #949494;">e</span>+  0 Agreemen…</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> factors            Agency         factors retent… map_o…  1   <span style="color: #949494;">e</span>+  0 Velicer …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> factors            Agency         factors retent… map_r…  1   <span style="color: #949494;">e</span>+  0 Velicer …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> factors            Agency         factors retent… ekc     1   <span style="color: #949494;">e</span>+  0 Braeken …</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> factors            Agency         factors retent… reten…  3   <span style="color: #949494;">e</span>+  0 Converge…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 5 more variables: severity &lt;chr&gt;, observation &lt;chr&gt;, recommendation &lt;chr&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   decision &lt;chr&gt;, rationale &lt;chr&gt;</span></span></span></code></pre></div>
+<span><span class="va">component_log</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">run</span>, <span class="st">"component_log"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">component_log</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pipeline_scope"</span>, <span class="st">"stage"</span>, <span class="st">"object"</span>, <span class="st">"metric"</span>, <span class="st">"severity"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 5</span></span></span>
+<span><span class="co">#&gt;    pipeline_scope stage   object             metric                     severity</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> Agency         factors correlation_matrix correlation_method         info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> Agency         factors cases              pairwise_n                 info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> Agency         factors correlation_matrix kmo                        info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> Agency         factors correlation_matrix bartlett                   info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> Agency         factors retention          parallel_analysis          info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Agency         factors retention          parallel_rule_sensitivity  info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> Agency         factors retention          map_original               info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> Agency         factors retention          map_revised                info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> Agency         factors retention          ekc                        info    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Agency         factors retention          retention_family_concorda… info</span></span></code></pre></div>
 <p>The guided object retains:</p>
 <ul>
 <li>source sample roles;</li>
@@ -753,7 +851,8 @@ named.</p>
 <li>component decision and evidence logs;</li>
 <li>the sequence of resume calls.</li>
 </ul>
-<p>This structure feeds the reproducible report described in <a href="reproducible-report.html">Archiving a nomologR workflow</a>.</p>
+<p>This structure feeds the reproducible report described in <a href="reproducible-report.html">Archiving a nomologR workflow with
+nomo_report()</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="research-basis">Research basis<a class="anchor" aria-label="anchor" href="#research-basis"></a>

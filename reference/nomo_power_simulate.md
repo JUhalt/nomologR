@@ -30,12 +30,12 @@ nomo_power_simulate(
 
 - n:
 
-  Sample sizes to simulate.
+  Sample sizes to simulate, whole numbers of at least 10.
 
 - reps:
 
-  Replications per sample size. Default 500; Muthén and Muthén used
-  10,000, and more replications give steadier estimates.
+  Replications per sample size, at least 2. Default 500; Muthén and
+  Muthén used 10,000, and more replications give steadier estimates.
 
 - analysis:
 
@@ -111,11 +111,9 @@ With `standardized = TRUE`, the default, the residual variances of the
 observed variables are set so that each has unit variance. Values that
 explain more than a variable's whole variance leave no residual variance
 to set, and lavaan then generates the data in another metric; a warning
-names the variances `population` implies when any is not
-
-1.  The `analysis` model, which by default is `population` without its
-    values, is fitted to each data set with
-    `lavaan::sem(std.lv = TRUE)`.
+names the variances `population` implies when any is not 1. The
+`analysis` model, which by default is `population` without its values,
+is fitted to each data set with `lavaan::sem(std.lv = TRUE)`.
 
 **The metric.** Each estimate is the analysis model's unstandardized
 estimate, and it is compared with the population value as written. Both
@@ -171,6 +169,16 @@ Measurement, 73*(6), 913-934.
 [`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md)
 for the power of the overall fit tests.
 
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
+
 ## Examples
 
 ``` r
@@ -191,17 +199,18 @@ nomo_table(quick, "summary")
 #> # ℹ 2 more variables: max_coverage <dbl>, meets_references <lgl>
 
 # \donttest{
-pw <- nomo_power_simulate(population, n = c(100, 200), reps = 100,
+# Use many more replications (500 or more) for a planned study.
+pw <- nomo_power_simulate(population, n = c(100, 200), reps = 20,
                           focus = "A~~B", seed = 2026)
 pw
 #> <nomo_power> Monte Carlo power and sample size
 #> Muthén and Muthén (2002).
-#> Replications: 100 per N | alpha = .05 | Focus: A~~B
+#> Replications: 20 per N | alpha = .05 | Focus: A~~B
 #> 
 #> By sample size
 #>     N  Meets  Converged  Improper  Min power  Max bias  Max SE bias  Coverage
-#>   100  No        100.0%      0.0%        .72      6.9%        10.7%  .92 to .97
-#>   200  No        100.0%      0.0%        .84      7.0%        12.2%  .90 to .97
+#>   100  No          100%        0%        .85     21.0%        39.3%  .85 to 1.00
+#>   200  No          100%        0%        .80      8.3%        23.7%  .90 to 1.00
 #>   No simulated N meets the references; try larger ones.
 #> 
 #> What these columns mean

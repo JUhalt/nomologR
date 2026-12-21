@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,9 +24,9 @@
     <li><a class="dropdown-item" href="articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -48,7 +48,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Contributing to nomologR</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/CONTRIBUTING.md" class="external-link"><code>CONTRIBUTING.md</code></a></small>
     </div>
 
 <div id="contributing-to-nomologr" class="section level1">
@@ -59,7 +59,7 @@
 <p><code>nomologR</code> is designed to make construct-validation reasoning visible without replacing researcher judgment.</p>
 <p>Contributions should preserve the package’s central principles:</p>
 <ul><li>flag, explain, and document rather than silently modify data or models;</li>
-<li>treat statistical cutoffs as teaching references rather than universal laws;</li>
+<li>treat statistical cutoffs as review references rather than universal laws;</li>
 <li>keep consequential researcher decisions explicit and reproducible;</li>
 <li>distinguish measurement problems from structural/theoretical problems;</li>
 <li>avoid automatic item deletion or automatic model respecification;</li>
@@ -91,8 +91,8 @@
 <li>how failure or unsupported cases are disclosed;</li>
 <li>where the method sits on the path from historical to contemporary practice, and which references support that placement;</li>
 <li>why the feature belongs in <code>nomologR</code> rather than solely in the underlying engine package.</li>
-</ul><p>Methodological references are expected for statistical methods. Add them to the function’s <code>@references</code> with DOIs where available, verify that each DOI resolves to the cited work, and update the <a href="vignettes/research-basis.Rmd">research basis</a> article.</p>
-<p>Examples and vignettes should run on the teaching datasets (<code>nomo_demo_continuous</code>, <code>nomo_demo_ordinal</code>, <code>nomo_demo_network</code>) or other data with a known answer. Avoid <code>\dontrun{}</code> for code that can run; use <code>\donttest{}</code> for slow examples.</p>
+</ul><p>Methodological references are expected for statistical methods. Add them to the function’s <code>@references</code> with DOIs where available, verify that each DOI resolves to the cited work, and update the <a href="https://juhalt.github.io/nomologR/articles/research-basis.html">research basis</a> article (<code>vignettes/research-basis.Rmd</code>).</p>
+<p>Examples and vignettes should run on the teaching datasets (<code>nomo_demo_continuous</code>, <code>nomo_demo_ordinal</code>, <code>nomo_demo_network</code>, <code>nomo_demo_walkthrough</code>, and <code>nomo_demo_longitudinal</code>) or other data with a known answer. Avoid <code>\dontrun{}</code> for code that can run; use <code>\donttest{}</code> for slow examples.</p>
 </div>
 <div class="section level2">
 <h2 id="testing-expectations">Testing expectations<a class="anchor" aria-label="anchor" href="#testing-expectations"></a></h2>
@@ -107,7 +107,7 @@
 <div class="section level2">
 <h2 id="pull-requests">Pull requests<a class="anchor" aria-label="anchor" href="#pull-requests"></a></h2>
 <p>Pull requests should describe what changed, why it changed, how it was tested, and any statistical or API decisions that deserve review.</p>
-<p>The current development specification is maintained in <a href="ROADMAP.html">ROADMAP.md</a>. Every accepted finding, code-review outcome, or research idea should have a linked issue before implementation. Keep uncommitted proposals separate from release scope; add a milestone only when the intended outcome and exit criteria are accepted. Closeout should link actual validation and release evidence.</p>
+<p>The current development specification is maintained in <a href="https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md" class="external-link">ROADMAP.md</a>. Every accepted finding, code-review outcome, or research idea should have a linked issue before implementation. Keep uncommitted proposals separate from release scope; add a milestone only when the intended outcome and exit criteria are accepted. Closeout should link actual validation and release evidence.</p>
 <p>Each PR should identify its issue and documentation impact: README, roadmap, reference/vignettes, NEWS, citation/license metadata, and published site as applicable. Explain when a surface does not need updating.</p>
 <p>Edit <code>README.Rmd</code> and regenerate <code>README.md</code>. <code>_pkgdown.yml</code> and source documentation drive the website; the existing pkgdown workflow builds PRs and publishes <code>master</code> to <code>gh-pages</code>. Generated <code>docs/</code> output is not tracked on <code>master</code>. Verify the deployed site after merge, including its license, version, and planning links. Do not label historical release checks as current tests.</p>
 <p>New contributions use the current GPL version 3 only project license; preserve required copyright and third-party notices.</p>
@@ -115,7 +115,7 @@
 <div class="section level2">
 <h2 id="distribution">Distribution<a class="anchor" aria-label="anchor" href="#distribution"></a></h2>
 <p><code>nomologR</code> is distributed through <a href="https://juhalt.r-universe.dev" class="external-link">R-universe</a>, which builds each GitHub release, usually within a few hours. It is not on CRAN yet: CRAN returned <code>v0.3.0</code> with two requests, both since met (<a href="https://github.com/JUhalt/nomologR/issues/39" class="external-link">#39</a>), and the CRAN submission follows the 1.0.0 release. CRAN-readiness checks have been part of release certification since <code>v0.2.0</code> (<a href="https://github.com/JUhalt/nomologR/issues/37" class="external-link">#37</a>).</p>
-<p>Contributions should keep <code>R CMD check --as-cran</code> clean, keep examples and vignettes fast, and use <code>skip_on_cran()</code> for long-running simulations and for any test that replaces a function of another package. A pull request merges only when continuous integration is green: the R-CMD-check workflow fails on any NOTE, and the test-coverage workflow fails when a line in <code>R/</code> is not covered, as covr 4.0.0 or later counts it. The cran-conditions workflow runs <code>R CMD check --as-cran</code> as CRAN does, with <code>NOT_CRAN</code> unset, on Linux and Windows. It fails on an error or a warning, never on time, and reports how long the tests, the examples, the vignettes, and the whole check take.</p>
+<p>Contributions should keep <code>R CMD check --as-cran</code> clean, keep examples and vignettes fast, and use <code>skip_on_cran()</code> for long-running simulations, for tests that run a full guided workflow or render a report, and for any test that replaces a function of another package. A test that asserts that code raises no warning, or runs silently, makes that assertion after the test’s <code>skip_on_cran()</code>, or uses <code>expect_no_warning_off_cran()</code> or <code>expect_silent_off_cran()</code> from <code>tests/testthat/helper-cran.R</code>, so that a new warning in a dependency cannot fail the check on CRAN. A pull request merges only when continuous integration is green: the R-CMD-check workflow fails on any NOTE, and the test-coverage workflow fails when a line in <code>R/</code> is not covered, as covr 4.0.0 or later counts it. The cran-conditions workflow runs <code>R CMD check --as-cran</code> as CRAN does, with <code>NOT_CRAN</code> unset, on Linux and Windows. It fails on an error or a warning, never on time, and reports how long the tests, the examples, the vignettes, and the whole check take.</p>
 </div>
 </div>
 

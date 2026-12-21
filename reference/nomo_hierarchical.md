@@ -44,8 +44,10 @@ nomo_hierarchical(
 
 - guidance:
 
-  Guidance settings returned by
+  Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error.
 
 ## Value
 
@@ -82,9 +84,9 @@ They may change between releases and are not part of the stable
 interface (see
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)).
 
-[`print()`](https://rdrr.io/r/base/print.html) shows the indices for the
-total score and the item set, the subscale and factor-score tables, and
-one sentence for each flagged note;
+[`print()`](https://rdrr.io/r/base/print.html) shows the cases the model
+analyzed, the indices for the total score and the item set, the subscale
+and factor-score tables, and one sentence for each flagged note;
 [`summary()`](https://rdrr.io/r/base/summary.html) adds each index's
 interpretation and every note in full.
 
@@ -171,12 +173,18 @@ to prefer either, so both are reported. Determinacy is always computed
 from the model-reproduced matrix, whatever `obs.var` is set to, because
 that is what the formula is defined on.
 
-Gorsuch (1983) recommended using factor score estimates only when
-determinacy exceeds .90, with competing score sets correlating above
-.70, and Hancock and Mueller (2001) proposed .70 as a standard for H.
-These are reported as their authors' recommendations where a value falls
-below them, as with fixed fit-index cutoffs elsewhere in the package,
-and are never applied as rules.
+Gorsuch (1983, p. 260) judged factor score estimates that correlate
+about .80 with their factors adequate for most scientific purposes.
+Grice (2001) gives above .90 where the scores are to serve as
+substitutes for the factors, Rodriguez et al. (2016) give above .70 as a
+reference for the minimum correlation between competing score sets, and
+Hancock and Mueller (2001) proposed .70 as a standard for H. Grice
+(2001) and Rodriguez et al. (2016) attribute the .90 and the .70 to
+Gorsuch (1983), but his text gives only the .80 (p. 260), so each value
+is credited to the work that states it. These are reported as their
+authors' references where a value falls below them, as with fixed
+fit-index cutoffs elsewhere in the package, and are never applied as
+rules.
 
 **Improper solutions.** A negative variance estimate, a residual
 variance or the variance of a general or group source (in a higher-order
@@ -197,6 +205,10 @@ Psychological Science, 5*(1), 184-186.
 [doi:10.1177/2167702616657069](https://doi.org/10.1177/2167702616657069)
 
 Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+
+Grice, J. W. (2001). Computing and evaluating factor scores.
+*Psychological Methods, 6*(4), 430-450.
+[doi:10.1037/1082-989X.6.4.430](https://doi.org/10.1037/1082-989X.6.4.430)
 
 Hancock, G. R., & Mueller, R. O. (2001). Rethinking construct
 reliability within latent variable systems. In R. Cudeck, S. du Toit, &
@@ -235,6 +247,14 @@ between the higher-order factor model and the hierarchical factor model.
 *Psychometrika, 64*(2), 113-128.
 [doi:10.1007/BF02294531](https://doi.org/10.1007/BF02294531)
 
+## See also
+
+Other reliability and construct-validity evidence:
+[`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+[`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md),
+[`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md),
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+
 ## Examples
 
 ``` r
@@ -259,7 +279,7 @@ h
 #> <nomo_hierarchical> Hierarchical model evaluation
 #> Rodriguez, Reise, and Haviland (2016).
 #> Bifactor model | General factor: G | Group factors: A, B, C
-#> Estimand: unit-weighted observed composite
+#> Cases: 500 | Estimand: unit-weighted observed composite
 #> 
 #> Total score
 #>   Index                         Estimate
@@ -286,11 +306,12 @@ h
 #>   C       group            .64             -.18              .41
 #> 
 #> Flagged
-#>   - Review: Factor determinacy is at or below .90 for G, A, B, C, the value
-#>     above which Gorsuch (1983) recommended using factor score estimates.
+#>   - Review: Factor determinacy is at or below .90 for G, A, B, C; Grice (2001)
+#>     gives above .90 for factor score estimates that serve as substitutes for
+#>     the factors.
 #>   - Review: Two equally valid sets of factor scores could correlate as low as
-#>     G (.50), A (-.01), B (.02), C (-.18), below the .70 Gorsuch (1983)
-#>     suggested.
+#>     G (.50), A (-.01), B (.02), C (-.18), below the .70 that Rodriguez et al.
+#>     (2016) give as a reference.
 #>   - Review: Construct replicability H is below .70, the standard Hancock and
 #>     Mueller (2001) proposed, for A, B, C.
 #> 

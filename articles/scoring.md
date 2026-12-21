@@ -106,8 +106,12 @@ nomo_table(summed, "diagnostics")
 ```
 
 `validity` is the correlation between a score and the factor it
-estimates. Gorsuch (1983) recommended at least .80, and above .90 where
-scores are used as substitutes for the factors themselves. For
+estimates. Gorsuch (1983, p. 260) judged factor score estimates that
+correlate about .80 with their factors adequate for most scientific
+purposes, and Grice (2001) gives above .90 where scores are used as
+substitutes for the factors themselves. Grice (2001) attributes the .90
+to Gorsuch (1983), but Gorsuch’s text gives only the .80 (p. 260), so
+each value is credited to the work that states it. For
 `method = "regression"` this quantity is the factor determinacy
 coefficient that
 [`nomo_hierarchical()`](https://juhalt.github.io/nomologR/articles/hierarchical-models.md)
@@ -265,15 +269,71 @@ equal (essential tau-equivalence). Coefficient H, reported by
 belongs to optimally weighted scores. Reporting one for the other
 describes a scale that was not used.
 
+## Putting scores back with the data
+
+The model above was fitted to complete data. `nomo_demo_continuous` has
+missing values in `a2` and `b3`, and
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
+fits it the way lavaan does by default, with listwise deletion:
+
+``` r
+
+demo <- nomo_demo_continuous
+demo_cfa <- nomo_cfa(
+  "A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5",
+  data = demo
+)
+sc <- nomo_scores(demo_cfa, method = "regression")
+
+nrow(demo)
+#> [1] 500
+nrow(sc$scores)
+#> [1] 473
+head(sc$rows, 10)
+#>  [1]  1  2  3  4  5  6  7  8 10 11
+```
+
+`sc$rows` gives, for each row of `sc$scores`, the row of the data it
+belongs to. Use it to put the scores back:
+
+``` r
+
+demo$A_score <- NA_real_
+demo$A_score[sc$rows] <- sc$scores$A
+head(demo[, c("a1", "a2", "b3", "A_score")], 10)
+#>      a1   a2   b3    A_score
+#> 1  2.23 1.46 2.33 -1.6391711
+#> 2  3.47 3.06 4.72 -0.3675931
+#> 3  4.80 4.16 4.85  0.4560601
+#> 4  2.87 2.46 4.63 -0.5785502
+#> 5  5.22 3.71 2.84  0.4180056
+#> 6  4.02 6.06 2.95  0.3607166
+#> 7  3.23 4.16 3.75 -0.1576694
+#> 8  3.12 3.45 4.02 -0.4632041
+#> 9  3.62   NA 3.69         NA
+#> 10 4.66 5.27 3.08  0.6121306
+```
+
+27 cases have no score. Each is missing `a2` or `b3`, so listwise
+deletion left it out of the model, and a case the model did not use is
+not scored; row 9 above is one. A case missing only `b3`, a B item, has
+no A score either, because listwise deletion drops the whole case.
+Fitting the model with `missing = "fiml"` uses every case, and then
+regression scores are returned for all of them; a sum score still has
+none for a case missing one of its items, and
+[`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md)
+notes that.
+
 ## What is never done
 
 The data you supply is never modified, and scores are returned only for
 the cases the model actually used, so a case dropped from the fit does
 not acquire a score.
 
-No threshold here is applied as a rule. Gorsuch’s recommendations appear
-where a value falls below them, labeled as his, in the same way fixed
-fit-index cutoffs are treated elsewhere in the package.
+No threshold here is applied as a rule. The .80 of Gorsuch (1983) and
+the .90 of Grice (2001) appear when a value falls below .90, each
+credited to its source, in the same way fixed fit-index cutoffs are
+treated elsewhere in the package.
 
 ## References
 

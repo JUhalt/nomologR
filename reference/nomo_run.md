@@ -44,15 +44,25 @@ nomo_run(
 
 - mode:
 
-  Presentation mode: `"teaching"` or `"research"`. Mode changes
-  presentation, not statistical behavior.
+  Presentation mode: `"teaching"` or `"research"`. Mode changes only
+  what [`print()`](https://rdrr.io/r/base/print.html) shows, never a
+  result. In `"research"` mode, a decision request shows what was
+  observed and an example call, without its reason, options, and
+  consequence; the note after a decision request is left out; and the
+  messages of a blocked or complete run are shorter.
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md),
+  [`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+  and every component result are the same in both modes.
 
 - guidance:
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  `auto_delete` and `auto_respecify` cannot be `TRUE`, since nomologR
-  never deletes an item or respecifies a model.
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. `auto_delete` and
+  `auto_respecify` cannot be `TRUE`, since nomologR never deletes an
+  item or respecifies a model.
 
 - decisions:
 
@@ -88,7 +98,11 @@ nomo_run(
   [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md);
   giving one replaces only that one. The decision log records a declared
   value replaced, or a response scale the handoff did not record
-  supplied here.
+  supplied here. The data are never recoded: when an item declared
+  reverse-keyed still loads in the CFA with the opposite sign to the
+  items of its factor that are not declared, the pause for
+  `measurement_model` says so, and the component log records it as a
+  concern.
 
   The invariance and network stages refit the measurement model with the
   CFA stage's `ordered`, `estimator`, and `missing` from `settings$cfa`,
@@ -111,8 +125,9 @@ nomo_run(
   Both run after convergent and discriminant evidence, so they are in
   view when the researcher decides whether to carry the model forward.
   Neither is a stage of its own. Requested evidence that cannot be
-  computed is recorded in the design log, and the workflow continues,
-  since no later stage depends on it.
+  computed is recorded in `decision_log`, in a row whose `stage` is
+  `"design"`, and the workflow continues, since no later stage depends
+  on it.
 
 - resume:
 
@@ -193,6 +208,16 @@ network branch must include a `nomo_hypotheses` object. Invariance
 diagnostics never free parameters automatically, and network results
 never collapse to a one-number validity score.
 
+A long step says that it has started, with a message such as "Fitting
+the CFA model...". The steps are factor-retention evidence for each
+scale, the CFA, bootstrap intervals for reliability, the invariance
+models, the network, and the missing-data refits.
+[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+adds a message before parallel analysis with polychoric or mixed
+correlations, which can take minutes. Wrap the call in
+[`suppressMessages()`](https://rdrr.io/r/base/message.html) to silence
+them.
+
 ## References
 
 Boateng, G. O., Neilands, T. B., Frongillo, E. A., Melgar-Quiñonez, H.
@@ -205,6 +230,11 @@ Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues
 in objective scale development. *Psychological Assessment, 7*(3),
 309-319.
 [doi:10.1037/1040-3590.7.3.309](https://doi.org/10.1037/1040-3590.7.3.309)
+
+Clark, L. A., & Watson, D. (2019). Constructing validity: New
+developments in creating objective measuring instruments. *Psychological
+Assessment, 31*(12), 1412-1427.
+[doi:10.1037/pas0000626](https://doi.org/10.1037/pas0000626)
 
 Flake, J. K., & Fried, E. I. (2020). Measurement schmeasurement:
 Questionable measurement practices and how to avoid them. *Advances in
@@ -227,6 +257,22 @@ allows presenting anything as significant. *Psychological Science,
 22*(11), 1359-1366.
 [doi:10.1177/0956797611417632](https://doi.org/10.1177/0956797611417632)
 
+Wicherts, J. M., Veldkamp, C. L. S., Augusteijn, H. E. M., Bakker, M.,
+van Aert, R. C. M., & van Assen, M. A. L. M. (2016). Degrees of freedom
+in planning, running, analyzing, and reporting psychological studies: A
+checklist to avoid p-hacking. *Frontiers in Psychology, 7*, 1832.
+[doi:10.3389/fpsyg.2016.01832](https://doi.org/10.3389/fpsyg.2016.01832)
+
+## See also
+
+Other guided workflow and reporting:
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md),
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md),
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md),
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+
 ## Examples
 
 ``` r
@@ -241,6 +287,8 @@ run <- nomo_run(
   scales = scales,
   settings = list(factors = list(n_iter = 20, seed = 2026))
 )
+#> Estimating factor-retention evidence for `Agency`...
+#> Estimating factor-retention evidence for `Persistence`...
 run
 #> <nomo_run> Guided workflow
 #> Status: Paused | Mode: teaching | Sample design: same sample
@@ -303,6 +351,7 @@ run <- nomo_run(
     )
   )
 )
+#> Fitting the CFA model...
 
 run <- nomo_run(
   resume = run,

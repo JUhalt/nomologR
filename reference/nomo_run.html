@@ -15,7 +15,7 @@ construct a CFA model, free parameters, or respecify a model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,9 +32,9 @@ construct a CFA model, free parameters, or respecify a model."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -56,7 +56,7 @@ construct a CFA model, free parameters, or respecify a model."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Run the guided nomologR workflow</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_run.R" class="external-link"><code>R/nomo_run.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_run.R" class="external-link"><code>R/nomo_run.R</code></a></small>
       <div class="d-none name"><code>nomo_run.Rd</code></div>
     </div>
 
@@ -106,11 +106,18 @@ them.</p></dd>
 
 <dt id="arg-mode">mode<a class="anchor" aria-label="anchor" href="#arg-mode"></a></dt>
 <dd><p>Presentation mode: <code>"teaching"</code> or <code>"research"</code>. Mode changes
-presentation, not statistical behavior.</p></dd>
+only what <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows, never a result. In <code>"research"</code> mode, a
+decision request shows what was observed and an example call, without
+its reason, options, and consequence; the note after a decision request
+is left out; and the messages of a blocked or complete run are shorter.
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="nomo_table.html">nomo_table()</a></code>, <code><a href="nomo_report.html">nomo_report()</a></code>, and every component
+result are the same in both modes.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>. <code>auto_delete</code> and
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. <code>auto_delete</code> and
 <code>auto_respecify</code> cannot be <code>TRUE</code>, since nomologR never deletes an item or
 respecifies a model.</p></dd>
 
@@ -143,7 +150,10 @@ scales came from a <code>contentvalidR</code> handoff, each of <code>reverse</co
 <code>scale_range</code> is taken from its declared keying unless given here, as in
 <code><a href="nomo_screen.html">nomo_screen()</a></code>; giving one replaces only that one. The decision log
 records a declared value replaced, or a response scale the handoff did not
-record supplied here.</p>
+record supplied here. The data are never recoded: when an item declared
+reverse-keyed still loads in the CFA with the opposite sign to the items
+of its factor that are not declared, the pause for <code>measurement_model</code>
+says so, and the component log records it as a concern.</p>
 <p>The invariance and network stages refit the measurement model with the
 CFA stage's <code>ordered</code>, <code>estimator</code>, and <code>missing</code> from <code>settings$cfa</code>,
 unless <code>settings$invariance</code> or <code>settings$network</code> names its own (<code>NULL</code>
@@ -158,8 +168,8 @@ covers the network too when one is requested.</p></li>
 </ul><p>Both run after convergent and discriminant evidence, so they are in view
 when the researcher decides whether to carry the model forward. Neither is
 a stage of its own. Requested evidence that cannot be computed is recorded
-in the design log, and the workflow continues, since no later stage depends
-on it.</p></dd>
+in <code>decision_log</code>, in a row whose <code>stage</code> is <code>"design"</code>, and the workflow
+continues, since no later stage depends on it.</p></dd>
 
 
 <dt id="arg-resume">resume<a class="anchor" aria-label="anchor" href="#arg-resume"></a></dt>
@@ -220,6 +230,12 @@ through <code>settings$invariance</code> and <code>settings$network</code>. A ne
 include a <code>nomo_hypotheses</code> object. Invariance diagnostics never free
 parameters automatically, and network results never collapse to a one-number
 validity score.</p>
+<p>A long step says that it has started, with a message such as "Fitting the
+CFA model...". The steps are factor-retention evidence for each scale, the
+CFA, bootstrap intervals for reliability, the invariance models, the
+network, and the missing-data refits. <code><a href="nomo_factors.html">nomo_factors()</a></code> adds a message before
+parallel analysis with polychoric or mixed correlations, which can take
+minutes. Wrap the call in <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code> to silence them.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -230,6 +246,9 @@ Health, 6</em>, 149. <a href="https://doi.org/10.3389/fpubh.2018.00149" class="e
 <p>Clark, L. A., &amp; Watson, D. (1995). Constructing validity: Basic issues in
 objective scale development. <em>Psychological Assessment, 7</em>(3), 309-319.
 <a href="https://doi.org/10.1037/1040-3590.7.3.309" class="external-link">doi:10.1037/1040-3590.7.3.309</a></p>
+<p>Clark, L. A., &amp; Watson, D. (2019). Constructing validity: New developments
+in creating objective measuring instruments. <em>Psychological Assessment,
+31</em>(12), 1412-1427. <a href="https://doi.org/10.1037/pas0000626" class="external-link">doi:10.1037/pas0000626</a></p>
 <p>Flake, J. K., &amp; Fried, E. I. (2020). Measurement schmeasurement:
 Questionable measurement practices and how to avoid them. <em>Advances in
 Methods and Practices in Psychological Science, 3</em>(4), 456-465.
@@ -245,6 +264,21 @@ use in survey questionnaires. <em>Organizational Research Methods, 1</em>(1),
 psychology: Undisclosed flexibility in data collection and analysis allows
 presenting anything as significant. <em>Psychological Science, 22</em>(11),
 1359-1366. <a href="https://doi.org/10.1177/0956797611417632" class="external-link">doi:10.1177/0956797611417632</a></p>
+<p>Wicherts, J. M., Veldkamp, C. L. S., Augusteijn, H. E. M., Bakker, M., van
+Aert, R. C. M., &amp; van Assen, M. A. L. M. (2016). Degrees of freedom in
+planning, running, analyzing, and reporting psychological studies: A
+checklist to avoid p-hacking. <em>Frontiers in Psychology, 7</em>, 1832.
+<a href="https://doi.org/10.3389/fpsyg.2016.01832" class="external-link">doi:10.3389/fpsyg.2016.01832</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other guided workflow and reporting:
+<code><a href="nomo_apa_table.html">nomo_apa_table()</a></code>,
+<code><a href="nomo_defaults.html">nomo_defaults()</a></code>,
+<code><a href="nomo_methods.html">nomo_methods()</a></code>,
+<code><a href="nomo_report.html">nomo_report()</a></code>,
+<code><a href="nomo_revise.html">nomo_revise()</a></code>,
+<code><a href="nomo_table.html">nomo_table()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -260,6 +294,8 @@ presenting anything as significant. <em>Psychological Science, 22</em>(11),
 <span class="r-in"><span>  scales <span class="op">=</span> <span class="va">scales</span>,</span></span>
 <span class="r-in"><span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Estimating factor-retention evidence for `Agency`...</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Estimating factor-retention evidence for `Persistence`...</span>
 <span class="r-in"><span><span class="va">run</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_run&gt; Guided workflow</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Status: Paused | Mode: teaching | Sample design: same sample</span>
@@ -322,6 +358,7 @@ presenting anything as significant. <em>Psychological Science, 22</em>(11),
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Fitting the CFA model...</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu">nomo_run</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  resume <span class="op">=</span> <span class="va">run</span>,</span></span>

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,9 +38,9 @@
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -73,7 +73,7 @@
       <h1>Archiving a nomologR workflow with nomo_report()</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/vignettes/reproducible-report.Rmd" class="external-link"><code>vignettes/reproducible-report.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/vignettes/reproducible-report.Rmd" class="external-link"><code>vignettes/reproducible-report.Rmd</code></a></small>
       <div class="d-none name"><code>reproducible-report.Rmd</code></div>
     </div>
 
@@ -120,7 +120,7 @@ preregistered plan might:</p>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
+<span>    factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>,</span>
 <span>    invariance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>group <span class="op">=</span> <span class="st">"group"</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span>, <span class="st">"scalar"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    network <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hypotheses <span class="op">=</span> <span class="va">h</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -151,6 +151,9 @@ preregistered plan might:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> measure… meas… meas… CFA conver… Invar… Choose… Proceeding… <span style="color: #949494;">"</span>procee… <span style="color: #949494;">"</span>Measure…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> workflo… work… pipe… All reques… The p… Inspec… No additio… <span style="color: #949494;">"</span>comple… <span style="color: #949494;">""</span>       </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: source &lt;chr&gt;</span></span></span></code></pre></div>
+<p><code>n_iter = 20</code> keeps this article quick: parallel analysis
+draws 20 null data sets instead of the default 100. A reported analysis
+should keep the default or use more.</p>
 </div>
 <div class="section level2">
 <h2 id="render-a-report">Render a report<a class="anchor" aria-label="anchor" href="#render-a-report"></a>
@@ -178,8 +181,9 @@ file a <code>.docx</code> extension instead:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_report.html">nomo_report</a></span><span class="op">(</span><span class="va">run</span>, file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">report_dir</span>, <span class="st">"construct-validation-report.docx"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The Word document carries the same tables, figures, and
 interpretation contract as the HTML report. Sections that collapse in
-HTML, such as the full evidence trace, are shown expanded, and it uses
-Word’s default styles.</p>
+HTML, such as the full evidence trace, are shown expanded. It uses
+pandoc’s default Word styles, except that its tables are ruled as APA
+sets a table (see “Tables for a manuscript” below).</p>
 <p><code><a href="../reference/nomo_report.html">nomo_report()</a></code> works the same from the console, a script,
 or a chunk inside your own R Markdown or Quarto document, such as a
 thesis chapter. This article renders reports from its own chunks and
@@ -201,307 +205,442 @@ rules, and notes below — which knits directly into an R Markdown or
 Quarto document:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">cfa</span>, <span class="st">"loadings"</span>, number <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 1</strong></p>
-<p><em>Standardized Factor Loadings</em></p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Item</th>
-<th align="center">Agency</th>
-<th align="center">Persistence</th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 1</strong></p>
+<p class="nomo-apa-title"><em>Standardized Factor Loadings</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Item</th>
+<th scope="col">Agency</th>
+<th scope="col">Persistence</th>
 </tr></thead>
 <tbody>
-<tr class="odd">
-<td align="left">ag1</td>
-<td align="center">0.82</td>
-<td align="center"></td>
+<tr>
+<td>ag1</td>
+<td>.82</td>
+<td></td>
 </tr>
-<tr class="even">
-<td align="left">ag2</td>
-<td align="center">0.75</td>
-<td align="center"></td>
+<tr>
+<td>ag2</td>
+<td>.75</td>
+<td></td>
 </tr>
-<tr class="odd">
-<td align="left">ag3</td>
-<td align="center">0.71</td>
-<td align="center"></td>
+<tr>
+<td>ag3</td>
+<td>.71</td>
+<td></td>
 </tr>
-<tr class="even">
-<td align="left">ag4</td>
-<td align="center">0.78</td>
-<td align="center"></td>
+<tr>
+<td>ag4</td>
+<td>.78</td>
+<td></td>
 </tr>
-<tr class="odd">
-<td align="left">pe1</td>
-<td align="center"></td>
-<td align="center">0.77</td>
+<tr>
+<td>pe1</td>
+<td></td>
+<td>.77</td>
 </tr>
-<tr class="even">
-<td align="left">pe2</td>
-<td align="center"></td>
-<td align="center">0.70</td>
+<tr>
+<td>pe2</td>
+<td></td>
+<td>.70</td>
 </tr>
-<tr class="odd">
-<td align="left">pe3</td>
-<td align="center"></td>
-<td align="center">0.74</td>
+<tr>
+<td>pe3</td>
+<td></td>
+<td>.74</td>
 </tr>
-<tr class="even">
-<td align="left">pe4</td>
-<td align="center"></td>
-<td align="center">0.69</td>
+<tr>
+<td>pe4</td>
+<td></td>
+<td>.69</td>
 </tr>
 </tbody>
 </table>
-<p><em>Note.</em> Standardized loadings from a confirmatory factor
-analysis. Estimated with maximum likelihood (ML); <em>N</em> = 800.
-Blank cells are loadings fixed to zero by the model.</p>
+<p class="nomo-apa-note"><em>Note.</em> Standardized loadings from a confirmatory factor analysis. Estimated with maximum likelihood (ML); <em>N</em> = 800. Blank cells are loadings fixed to zero by the model.</p>
+</div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">cfa</span>, <span class="st">"fit"</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 2</strong></p>
-<p><em>Model Fit</em></p>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="21%">
-<col width="9%">
-<col width="7%">
-<col width="8%">
-<col width="9%">
-<col width="9%">
-<col width="25%">
-<col width="9%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Model</th>
-<th align="center">χ²</th>
-<th align="center"><em>df</em></th>
-<th align="center"><em>p</em></th>
-<th align="center">CFI</th>
-<th align="center">TLI</th>
-<th align="center">RMSEA [90% CI]</th>
-<th align="center">SRMR</th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 2</strong></p>
+<p class="nomo-apa-title"><em>Model Fit</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Model</th>
+<th scope="col">χ²</th>
+<th scope="col"><em>df</em></th>
+<th scope="col"><em>p</em></th>
+<th scope="col">CFI</th>
+<th scope="col">TLI</th>
+<th scope="col">RMSEA [90% CI]</th>
+<th scope="col">SRMR</th>
 </tr></thead>
-<tbody><tr class="odd">
-<td align="left">Measurement model</td>
-<td align="center">18.52</td>
-<td align="center">19</td>
-<td align="center">.488</td>
-<td align="center">1.000</td>
-<td align="center">1.000</td>
-<td align="center">0.000 [0.000, 0.030]</td>
-<td align="center">0.015</td>
+<tbody><tr>
+<td>Measurement model</td>
+<td>18.52</td>
+<td>19</td>
+<td>.488</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.000 [0.000, 0.030]</td>
+<td>0.015</td>
 </tr></tbody>
 </table>
-<p><em>Note.</em> CFI = comparative fit index; TLI = Tucker-Lewis index;
-RMSEA = root mean square error of approximation; CI = confidence
-interval; SRMR = standardized root mean square residual. Estimated with
-maximum likelihood (ML); <em>N</em> = 800. Fit indices are reported as
-evidence, not against fixed cutoffs.</p>
+<p class="nomo-apa-note"><em>Note.</em> CFI = comparative fit index; TLI = Tucker-Lewis index; RMSEA = root mean square error of approximation; CI = confidence interval; SRMR = standardized root mean square residual. Estimated with maximum likelihood (ML); <em>N</em> = 800. Fit indices are reported as evidence, not against fixed cutoffs.</p>
+</div>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">reliability</span>, number <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 3</strong></p>
-<p><em>Reliability Estimates</em></p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Construct</th>
-<th align="center">ω</th>
-<th align="center">α</th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 3</strong></p>
+<p class="nomo-apa-title"><em>Reliability Estimates</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Construct</th>
+<th scope="col">ω</th>
+<th scope="col">α</th>
 </tr></thead>
 <tbody>
-<tr class="odd">
-<td align="left">Agency</td>
-<td align="center">.85</td>
-<td align="center">.85</td>
+<tr>
+<td>Agency</td>
+<td>.85</td>
+<td>.85</td>
 </tr>
-<tr class="even">
-<td align="left">Persistence</td>
-<td align="center">.82</td>
-<td align="center">.82</td>
+<tr>
+<td>Persistence</td>
+<td>.82</td>
+<td>.82</td>
 </tr>
 </tbody>
 </table>
-<p><em>Note.</em> ω = coefficient omega; α = coefficient alpha.
-Estimated with maximum likelihood (ML); <em>N</em> = 800. Coefficient
-alpha assumes equal loadings and is reported alongside omega for
-comparison with published work.</p>
+<p class="nomo-apa-note"><em>Note.</em> ω = coefficient omega; α = coefficient alpha. Estimated with maximum likelihood (ML); <em>N</em> = 800. Coefficient alpha assumes equal loadings and is reported alongside omega for comparison with published work.</p>
+</div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">validity</span>, <span class="st">"convergent"</span>, number <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 4</strong></p>
-<p><em>Average Variance Extracted</em></p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Construct</th>
-<th align="center"><em>k</em></th>
-<th align="center">AVE</th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 4</strong></p>
+<p class="nomo-apa-title"><em>Average Variance Extracted</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Construct</th>
+<th scope="col"><em>k</em></th>
+<th scope="col">AVE</th>
 </tr></thead>
 <tbody>
-<tr class="odd">
-<td align="left">Agency</td>
-<td align="center">4</td>
-<td align="center">.59</td>
+<tr>
+<td>Agency</td>
+<td>4</td>
+<td>.59</td>
 </tr>
-<tr class="even">
-<td align="left">Persistence</td>
-<td align="center">4</td>
-<td align="center">.53</td>
+<tr>
+<td>Persistence</td>
+<td>4</td>
+<td>.53</td>
 </tr>
 </tbody>
 </table>
-<p><em>Note.</em> <em>k</em> = number of indicators; AVE = average
-variance extracted (Fornell &amp; Larcker, 1981), the average proportion
-of indicator variance the construct explains. The review reference is
-.50; a value below it prompts a look at the loadings and content
-coverage. AVE is convergent evidence and is not a reliability
-coefficient. Estimated with maximum likelihood (ML); <em>N</em> =
-800.</p>
+<p class="nomo-apa-note"><em>Note.</em> <em>k</em> = number of indicators; AVE = average variance extracted (Fornell &amp; Larcker, 1981), the average proportion of indicator variance the construct explains. The review reference is .50; a value below it prompts a look at the loadings and content coverage. AVE is convergent evidence and is not a reliability coefficient. Estimated with maximum likelihood (ML); <em>N</em> = 800.</p>
+</div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">validity</span>, <span class="st">"discriminant"</span>, number <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 5</strong></p>
-<p><em>Construct Correlations and Heterotrait-Monotrait Ratios</em></p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Constructs</th>
-<th align="center">
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 5</strong></p>
+<p class="nomo-apa-title"><em>Construct Correlations and Heterotrait-Monotrait Ratios</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Construct</th>
+<th scope="col">
 <em>r</em> [95% CI]</th>
-<th align="center">HTMT2</th>
-<th align="center">HTMT</th>
+<th scope="col">HTMT2</th>
+<th scope="col">HTMT</th>
 </tr></thead>
-<tbody><tr class="odd">
-<td align="left">Agency with Persistence</td>
-<td align="center">.46 [.39, .53]</td>
-<td align="center">0.45</td>
-<td align="center">0.46</td>
+<tbody><tr>
+<td>Agency with Persistence</td>
+<td>.46 [.39, .53]</td>
+<td>0.45</td>
+<td>0.46</td>
 </tr></tbody>
 </table>
-<p><em>Note.</em> <em>r</em> = latent correlation from the confirmatory
-factor analysis; CI = confidence interval, whose upper limit shows how
-high the correlation plausibly is (Rönkkö &amp; Cho, 2022). HTMT2 =
-heterotrait-monotrait ratio based on geometric means, suited to
-indicators with unequal loadings (Roemer et al., 2021). HTMT =
-heterotrait-monotrait ratio (Henseler et al., 2015). Estimated with
-maximum likelihood (ML); <em>N</em> = 800. The review reference for the
-ratios is 0.85. A ratio below it adds evidence that the constructs are
-empirically distinct; it does not by itself establish discriminant
-validity.</p>
+<p class="nomo-apa-note"><em>Note.</em> <em>r</em> = latent correlation from the confirmatory factor analysis; CI = confidence interval, whose upper limit shows how high the correlation plausibly is (Rönkkö &amp; Cho, 2022). HTMT2 = heterotrait-monotrait ratio based on geometric means, suited to indicators with unequal loadings (Roemer et al., 2021). HTMT = heterotrait-monotrait ratio (Henseler et al., 2015). Estimated with maximum likelihood (ML); <em>N</em> = 800. The review reference for the ratios is 0.85. A ratio below it adds evidence that the constructs are empirically distinct; it does not by itself establish discriminant validity.</p>
+</div>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">invariance</span>, number <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 6</strong></p>
-<p><em>Measurement Invariance Across Groups</em></p>
-<table class="table">
-<colgroup>
-<col width="13%">
-<col width="10%">
-<col width="7%">
-<col width="9%">
-<col width="9%">
-<col width="9%">
-<col width="9%">
-<col width="10%">
-<col width="13%">
-<col width="10%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Model</th>
-<th align="center">χ²</th>
-<th align="center"><em>df</em></th>
-<th align="center">CFI</th>
-<th align="center">RMSEA</th>
-<th align="center">SRMR</th>
-<th align="center">ΔCFI</th>
-<th align="center">ΔRMSEA</th>
-<th align="center">Δχ² (Δ<em>df</em>)</th>
-<th align="center"><em>p</em></th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 6</strong></p>
+<p class="nomo-apa-title"><em>Measurement Invariance Across Groups</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Model</th>
+<th scope="col">χ²</th>
+<th scope="col"><em>df</em></th>
+<th scope="col">CFI</th>
+<th scope="col">RMSEA</th>
+<th scope="col">SRMR</th>
+<th scope="col">ΔCFI</th>
+<th scope="col">ΔRMSEA</th>
+<th scope="col">Δχ² (Δ<em>df</em>)</th>
+<th scope="col"><em>p</em></th>
 </tr></thead>
 <tbody>
-<tr class="odd">
-<td align="left">Configural</td>
-<td align="center">32.75</td>
-<td align="center">38</td>
-<td align="center">1.000</td>
-<td align="center">0.000</td>
-<td align="center">0.017</td>
-<td align="center"></td>
-<td align="center"></td>
-<td align="center"></td>
-<td align="center"></td>
+<tr>
+<td>Configural</td>
+<td>32.75</td>
+<td>38</td>
+<td>1.000</td>
+<td>0.000</td>
+<td>0.017</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
-<tr class="even">
-<td align="left">Metric</td>
-<td align="center">41.15</td>
-<td align="center">44</td>
-<td align="center">1.000</td>
-<td align="center">0.000</td>
-<td align="center">0.027</td>
-<td align="center">.000</td>
-<td align="center">0.000</td>
-<td align="center">8.40 (6)</td>
-<td align="center">.210</td>
+<tr>
+<td>Metric</td>
+<td>41.15</td>
+<td>44</td>
+<td>1.000</td>
+<td>0.000</td>
+<td>0.027</td>
+<td>.000</td>
+<td>0.000</td>
+<td>8.40 (6)</td>
+<td>.210</td>
 </tr>
-<tr class="odd">
-<td align="left">Scalar</td>
-<td align="center">106.08</td>
-<td align="center">50</td>
-<td align="center">.977</td>
-<td align="center">0.053</td>
-<td align="center">0.044</td>
-<td align="center">-.023</td>
-<td align="center">0.053</td>
-<td align="center">64.92 (6)</td>
-<td align="center">&lt; .001</td>
+<tr>
+<td>Scalar</td>
+<td>106.08</td>
+<td>50</td>
+<td>.977</td>
+<td>0.053</td>
+<td>0.044</td>
+<td>−.023</td>
+<td>0.053</td>
+<td>64.92 (6)</td>
+<td>&lt;.001</td>
 </tr>
 </tbody>
 </table>
-<p><em>Note.</em> CFI = comparative fit index; RMSEA = root mean square
-error of approximation; SRMR = standardized root mean square residual; Δ
-= change from the model above. Grouping variable: group, with <em>n</em>
-= 400 (online) and <em>n</em> = 400 (paper). Estimated with maximum
-likelihood (ML); <em>N</em> = 800. Each model adds constraints to the
-one above it. Changes in fit are reported as evidence and are not
-compared with fixed cutoffs.</p>
+<p class="nomo-apa-note"><em>Note.</em> CFI = comparative fit index; RMSEA = root mean square error of approximation; SRMR = standardized root mean square residual; Δ = change from the model above. Grouping variable: group, with <em>n</em> = 400 (online) and <em>n</em> = 400 (paper). Estimated with maximum likelihood (ML); <em>N</em> = 800. Each model adds constraints to the one above it. Changes in fit are reported as evidence and are not compared with fixed cutoffs.</p>
+</div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">run</span><span class="op">$</span><span class="va">results</span><span class="op">$</span><span class="va">network</span>, number <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
-<p><strong>Table 7</strong></p>
-<p><em>Theory-Specified Relations</em></p>
-<table style="width:100%;" class="table">
-<colgroup>
-<col width="33%">
-<col width="24%">
-<col width="25%">
-<col width="16%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Hypothesis</th>
-<th align="center">Prediction</th>
-<th align="center">Estimate [95% CI]</th>
-<th align="center">Evidence</th>
+<style>
+.nomo-apa { margin: 1em 0 1.5em 0; }
+.nomo-apa > p { margin: 0 0 0.5em 0; }
+.nomo-apa table {
+  width: auto; max-width: 100%; margin: 0 0 0.5em 0;
+  border-collapse: collapse; border-spacing: 0; border: none;
+  border-top: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+}
+.nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {
+  background: transparent !important; box-shadow: none !important;
+}
+.nomo-apa sup { line-height: 0; }
+.nomo-apa th, .nomo-apa td {
+  border: none !important; padding: 0.2em 0.8em;
+  font-weight: normal; text-align: center; vertical-align: top;
+}
+.nomo-apa thead th {
+  border-bottom: 1px solid currentColor !important; vertical-align: bottom;
+}
+.nomo-apa th:first-child, .nomo-apa td:first-child {
+  text-align: left; padding-left: 0;
+}
+</style>
+<div class="nomo-apa">
+<p class="nomo-apa-number"><strong>Table 7</strong></p>
+<p class="nomo-apa-title"><em>Theory-Specified Relations</em></p>
+<table data-quarto-disable-processing="true" class="table">
+<thead><tr>
+<th scope="col">Hypothesis</th>
+<th scope="col">Prediction</th>
+<th scope="col">Estimate [95% CI]</th>
+<th scope="col">Evidence</th>
 </tr></thead>
 <tbody>
-<tr class="odd">
-<td align="left">H1: Agency -&gt; Persistence</td>
-<td align="center">Positive, ≥ 0.20</td>
-<td align="center">0.46 [0.39, 0.53]</td>
-<td align="center">Concordant</td>
+<tr>
+<td>H1: Agency -&gt; Persistence</td>
+<td>Positive, ≥ .20</td>
+<td>.46 [.39, .53]</td>
+<td>Concordant</td>
 </tr>
-<tr class="even">
-<td align="left">H2: Agency -&gt; Performance</td>
-<td align="center">Positive</td>
-<td align="center">0.39 [0.32, 0.45]</td>
-<td align="center">Concordant</td>
+<tr>
+<td>H2: Agency -&gt; Performance</td>
+<td>Positive</td>
+<td>.39 [.32, .45]</td>
+<td>Concordant</td>
 </tr>
 </tbody>
 </table>
-<p><em>Note.</em> CI = confidence interval. Estimates are standardized.
-Estimated with maximum likelihood (ML); <em>N</em> = 800. Evidence
-describes how each estimate relates to the prediction registered for it;
-it is evidence about the prediction, not a verdict on the measure.
-Concordant = the interval lies inside the predicted region.</p>
+<p class="nomo-apa-note"><em>Note.</em> CI = confidence interval. Estimates are standardized. Estimated with maximum likelihood (ML); <em>N</em> = 800. Evidence describes how each estimate relates to the prediction registered for it; it is evidence about the prediction, not a verdict on the measure. Concordant = the interval lies inside the predicted region.</p>
+</div>
 <p>Notice the leading zeros. APA 7 drops the zero before a decimal point
-only for a statistic that <em>cannot</em> exceed 1, so the rule follows
-the statistic rather than the value it happens to take. Reliability
-coefficients, correlations, CFI, and <em>p</em> values lose it; TLI,
-RMSEA, SRMR, and standardized loadings keep it, because each can exceed
-1 — TLI is not bounded above, and a standardized loading does in an
-improper solution. Many published tables print standardized loadings
-without the zero; these tables follow the rule as written.</p>
+for a statistic that cannot exceed 1, so the rule follows the statistic
+rather than the value it happens to take. Reliability coefficients,
+correlations, CFI, and <em>p</em> values lose it; TLI, RMSEA, SRMR, and
+the heterotrait-monotrait ratios keep it, because each can exceed 1.
+Standardized loadings and standardized path coefficients are written
+without the zero, as APA’s own sample tables write them. A standardized
+value of 1 or more, which only an improper solution gives, keeps its
+integer digit. Unstandardized estimates keep the zero. A <em>p</em>
+value below .001 reads <code>&lt;.001</code> in a table cell, without a
+space, as APA writes it in tables; running text keeps the spaces,
+<em>p</em> &lt; .001. A negative value is written with a true minus sign
+rather than a hyphen, in the cells and in the notes.</p>
+<p>Knitted to HTML, as here, each table carries its own style sheet, so
+it has APA’s rules in any HTML document: one above the table, one
+beneath the column headings, one below it, and none between rows. A Word
+document takes a table’s rules from its reference document. The package
+ships one that draws the same three rules and is otherwise pandoc’s
+default:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">output</span><span class="kw">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="at">  </span><span class="fu">word_document</span><span class="kw">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="at">    </span><span class="fu">reference_docx</span><span class="kw">:</span><span class="at"> !expr system.file("rmarkdown", "nomo-apa-reference.docx", package = "nomologR")</span></span></code></pre></div>
+<p>A Word report from <code><a href="../reference/nomo_report.html">nomo_report()</a></code> uses it too.</p>
 <p>The notes keep the package’s reference-value language. Fit indices
 are reported as evidence rather than against fixed cutoffs, and the
 hypotheses table describes how each estimate relates to its prediction
@@ -535,10 +674,12 @@ one-construct model, is left out.</p>
 <li>CFA;</li>
 <li>reliability;</li>
 <li>convergent/discriminant evidence;</li>
-<li>scores and their properties, if requested;</li>
+<li>scores and their properties, if requested with
+<code>settings$scores</code>;</li>
 <li>invariance, if requested;</li>
 <li>nomological-network evidence, if requested;</li>
-<li>missing-data sensitivity, if requested;</li>
+<li>missing-data sensitivity, if requested with
+<code>settings$missing</code>;</li>
 <li>the decision log: workflow decisions, outstanding decisions, and the
 evidence flagged for review or concern;</li>
 <li>the revision lineage: each revision made with
@@ -555,6 +696,11 @@ the full evidence trace, and session details;</li>
 <li>abbreviations: a table that defines every abbreviation the report
 shows.</li>
 </ol>
+<p>The run above requests neither scores nor the missing-data
+comparison. The <a href="guided-workflow.html#a-calibration-and-validation-design">calibration
+and validation example</a> in <a href="guided-workflow.html">Guided
+workflow with nomo_run()</a> requests both, with an estimator and a
+missing-data strategy for the CFA.</p>
 <p>The methods table is built from <code>nomo_methods(run)</code>, which
 returns only the methods the run used; a method the package offers but
 the workflow did not use is not cited. The <a href="research-basis.html">research basis</a> article explains the
@@ -567,11 +713,11 @@ observation that produced it.</p>
 <h2 id="reports-from-incomplete-workflows">Reports from incomplete workflows<a class="anchor" aria-label="anchor" href="#reports-from-incomplete-workflows"></a>
 </h2>
 <p>A report can also be rendered from a paused or blocked workflow:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">paused_run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
 <span>  scales <span class="op">=</span> <span class="va">scales</span>,</span>
-<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
+<span>  settings <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>factors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">paused_run</span>, <span class="st">"stages"</span><span class="op">)</span></span>
@@ -586,15 +732,14 @@ observation that produced it.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> validity    not_started       <span style="color: #949494;">""</span>                                              </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> invariance  not_started       <span style="color: #949494;">""</span>                                              </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> network     not_started       <span style="color: #949494;">""</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">paused_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_report.html">nomo_report</a></span><span class="op">(</span></span>
+<p>It renders the same way as a complete run. This article renders only
+the report above, so the call is shown, not run:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_report.html">nomo_report</a></span><span class="op">(</span></span>
 <span>  <span class="va">paused_run</span>,</span>
 <span>  file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">report_dir</span>, <span class="st">"paused-workflow-audit.html"</span><span class="op">)</span>,</span>
 <span>  include_plots <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">paused_file</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
+<span><span class="op">)</span></span></code></pre></div>
 <p>Missing stages are labeled as incomplete or not requested rather than
 silently disappearing. This is useful when a researcher wants to archive
 why an analysis stopped or which consequential decision remained
@@ -604,9 +749,9 @@ unresolved.</p>
 <h2 id="plots-and-session-information">Plots and session information<a class="anchor" aria-label="anchor" href="#plots-and-session-information"></a>
 </h2>
 <p>The default includes a compact, nonredundant set of plots and full
-<code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> output. Both can be turned off, as in the
-paused report above:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> output. The paused report above turned the
+plots off; both can be turned off:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_report.html">nomo_report</a></span><span class="op">(</span></span>
 <span>  <span class="va">run</span>,</span>
 <span>  file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">report_dir</span>, <span class="st">"compact-report.html"</span><span class="op">)</span>,</span>
@@ -620,7 +765,7 @@ paused report above:</p>
 <p>Existing reports are protected. Rendering to a file that already
 exists stops with an error unless <code>overwrite = TRUE</code> is
 supplied. Here the error is caught so that its message can be shown:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">refusal</span> <span class="op">&lt;-</span> <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/nomo_report.html">nomo_report</a></span><span class="op">(</span><span class="va">run</span>, file <span class="op">=</span> <span class="va">report_file</span><span class="op">)</span>,</span>
 <span>  error <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">e</span><span class="op">)</span></span>
@@ -633,6 +778,89 @@ supplied. Here the error is caught so that its message can be shown:</p>
 <p>The existing report is left as it was. As elsewhere in
 <code>nomologR</code>, consequential or destructive behavior is not
 silently assumed.</p>
+</div>
+<div class="section level2">
+<h2 id="reporting-a-validation-study">Reporting a validation study<a class="anchor" aria-label="anchor" href="#reporting-a-validation-study"></a>
+</h2>
+<p>The report archives the workflow. A manuscript reports it, and the
+run holds what its method and results sections need.</p>
+<p><strong>The decisions.</strong>
+<code>nomo_table(run, "decisions")</code>, shown at the top of this
+article, lists each researcher decision with its rationale and source. A
+revision made with <code><a href="../reference/nomo_revise.html">nomo_revise()</a></code> also records whether it
+was prespecified or post hoc, and the report’s section on deviations and
+post hoc decisions collects them. A post hoc change should be reported
+as one.</p>
+<p><strong>The flagged evidence.</strong> Each component’s decision log
+gives every observation a severity: <code>info</code> records a result
+with no flag, <code>review</code> asks for a second look, and
+<code>concern</code> is the stronger flag. Neither means “delete”
+(<code><a href="../reference/nomologR-package.html">?nomologR</a></code> sets out the wording). The flagged rows belong
+in the results section:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">component_log</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">run</span>, <span class="st">"component_log"</span><span class="op">)</span></span>
+<span><span class="va">flagged</span> <span class="op">&lt;-</span> <span class="va">component_log</span><span class="op">$</span><span class="va">severity</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"review"</span>, <span class="st">"concern"</span><span class="op">)</span></span>
+<span><span class="va">component_log</span><span class="op">[</span><span class="va">flagged</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pipeline_scope"</span>, <span class="st">"stage"</span>, <span class="st">"object"</span>, <span class="st">"severity"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 4</span></span></span>
+<span><span class="co">#&gt;   pipeline_scope stage   object    severity</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Persistence    factors retention review</span></span></code></pre></div>
+<p>The <code>observation</code>, <code>reference</code>, and
+<code>recommendation</code> columns explain each row.
+<code><a href="../reference/nomo_run.html">?nomo_run</a></code> defines the workflow log’s columns, and
+<code><a href="../reference/nomologR-package.html">?nomologR</a></code> the columns of each component’s log. The
+component log adds two of its own: <code>pipeline_component</code> names
+the analysis that wrote the row, such as <code>screen</code> or
+<code>cfa</code>, and <code>pipeline_scope</code> names the scale or
+part of the workflow it covers. A row without a flag can belong there
+too: no flag means that no review reference fired, not that the result
+needs no report. The invariance sequence above, for one, is reported
+whether or not a row is flagged.</p>
+<p><strong>The methods and their references.</strong>
+<code>nomo_methods(run)</code> lists the methods this workflow used,
+with short citations, and
+<code>nomo_methods(run, references = TRUE)</code> expands them into a
+reference list. They are the basis of a methods paragraph:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">used</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="va">run</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">used</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 40</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">used</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stage"</span>, <span class="st">"method"</span>, <span class="st">"references"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">6</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
+<span><span class="co">#&gt;   stage   method                                             references         </span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> screen  Item and case missingness audit                    Clark &amp; Watson (20…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> screen  Response distribution and category-use audit       Clark &amp; Watson (20…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> screen  Corrected item-rest correlation                    Clark &amp; Watson (20…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> screen  Fixed item-total correlation reference (about .30) Nunnally &amp; Bernste…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> screen  Near-zero-variance screening                       Kuhn &amp; Johnson (20…</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> factors Common-factor parallel analysis                    Horn (1965); Crawf…</span></span></code></pre></div>
+<p><strong>The software.</strong> Cite <code>nomologR</code> and the
+engines that computed the results. <code>citation("nomologR")</code>
+gives the package’s citation, and the report’s Software section gives
+those of <code>psych</code>, <code>lavaan</code>, <code>semTools</code>,
+and <code>EFAtools</code> for the versions that rendered it.</p>
+<p><strong>The tables.</strong> <code><a href="../reference/nomo_apa_table.html">nomo_apa_table()</a></code>, shown
+above, formats each result as an APA table, and
+<code>apa_tables = TRUE</code> collects them in the report.</p>
+<p><strong>Your own data.</strong> The articles use simulated teaching
+data, but a study starts from a file. Arrange it with one row per
+respondent and one column per item. Code a missing response as
+<code>NA</code>: a code such as <code>-99</code> is otherwise analyzed
+as a response. Recode reverse-worded items yourself, as <a href="content-review.html">From content review to empirical
+screening</a> does, because <code>nomologR</code> never recodes data.
+Store items that are ordinal, rather than continuous, as ordered
+factors. This chunk is a template for your own file, so it is shown, not
+run:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">responses</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"my-study.csv"</span><span class="op">)</span>            <span class="co"># your data: one row per respondent</span></span>
+<span><span class="va">responses</span><span class="op">[</span><span class="va">responses</span> <span class="op">==</span> <span class="op">-</span><span class="fl">99</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span>                <span class="co"># your missing-response code</span></span>
+<span><span class="va">responses</span><span class="op">$</span><span class="va">item2</span> <span class="op">&lt;-</span> <span class="fl">6</span> <span class="op">-</span> <span class="va">responses</span><span class="op">$</span><span class="va">item2</span>           <span class="co"># a reverse-worded item on a 1-to-5 scale</span></span>
+<span></span>
+<span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
+<span>  <span class="va">responses</span>,</span>
+<span>  scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>MyScale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"item1"</span>, <span class="st">"item2"</span>, <span class="st">"item3"</span>, <span class="st">"item4"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

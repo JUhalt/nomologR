@@ -105,6 +105,9 @@ nomo_invariance(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. Its
+  `fit_reference` is applied to the configural model (see Details).
 
 ## Value
 
@@ -213,6 +216,18 @@ lavaan deletes incomplete cases listwise unless `missing` says
 otherwise. `n_used` gives the cases the models used, and the decision
 log flags any left out for review.
 
+Every later level adds constraints to the configural model, so its fit
+is checked against the review references in `guidance$fit_reference`, as
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
+checks a model: CFI or TLI below its reference, or RMSEA or SRMR above
+it, in the versions the fit table shows, is flagged for review. The
+changes in fit then compare models that may all be misspecified, so
+inspect the configural model first. At every level and in each group,
+the solution is checked for the signals of an improper solution: a
+negative variance, a standardized loading or latent correlation beyond
+1, and a latent or residual covariance matrix that is not positive
+definite. Each signal found is a concern.
+
 ## Latent means
 
 Once intercepts are invariant, fully or with researcher-specified
@@ -305,6 +320,10 @@ categorical outcomes. *Psychometrika, 81*(4), 1014-1045.
 
 [`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
 for researcher-specified releases.
+
+Other measurement invariance:
+[`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md),
+[`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
 
 ## Examples
 

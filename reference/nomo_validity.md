@@ -69,8 +69,9 @@ nomo_validity(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
-  The AVE and HTMT references are review prompts rather than universal
-  pass/fail cutoffs.
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. The AVE and HTMT
+  references are review prompts rather than universal pass/fail cutoffs.
 
 ## Value
 
@@ -119,12 +120,15 @@ A `nomo_validity` object. The fields to read are:
 `attention` in `standardized_loadings` is `"KEEP"`, `"REVIEW"`, or
 `"STRONG REVIEW"`, as in
 [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md).
-`attention` in `ave` and `discriminant`, and `severity` in
-`decision_log`, are `"info"`, `"review"`, or `"concern"`. `attention` in
-`fornell_larcker_pairs` is `"info"` or `"review"`, or `"unavailable"`
-when the comparison could not be computed, as when an AVE is missing or
-negative and so has no square root. See **Conventions in returned
-tables** in
+`attention` in `ave`, `latent_correlations`, and `discriminant`, and
+`severity` in `decision_log`, are `"info"`, `"review"`, or `"concern"`.
+In `ave` and `latent_correlations`, `attention` is also `"unavailable"`
+for a value that was not computed: the AVE of a factor with a
+cross-loaded indicator, or a latent correlation with no finite estimate.
+`attention` in `fornell_larcker_pairs` is `"info"` or `"review"`, or
+`"unavailable"` when the comparison could not be computed, as when an
+AVE is missing or negative and so has no square root. See **Conventions
+in returned tables** in
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md).
 
 In the `"discriminant"` table of
@@ -142,8 +146,9 @@ results. They may change between releases and are not part of the stable
 interface (see
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)).
 
-[`print()`](https://rdrr.io/r/base/print.html) counts the convergent and
-construct-separation flags and names each flagged construct or pair;
+[`print()`](https://rdrr.io/r/base/print.html) gives the cases the model
+analyzed, counts the convergent and construct-separation flags, and
+names each flagged construct or pair;
 [`summary()`](https://rdrr.io/r/base/summary.html) adds the AVE and
 loading summary for each construct, the latent correlation and
 HTMT-family values for each pair, and the full reason for each flag.
@@ -157,6 +162,14 @@ indicator content, CFA fit, and latent-factor overlap. The
 Fornell-Larcker comparison is available only by explicit request and is
 labeled legacy/ supporting evidence because simulation work has shown
 that it can miss discriminant-validity problems that HTMT detects.
+
+An indicator that loads on its factor with the opposite sign to the
+factor's other indicators, as a reverse-keyed item does until it is
+recoded, is flagged for review in `standardized_loadings` and recorded
+as a concern: AVE and HTMT do not depend on the signs, but a
+unit-weighted score does. When most of a factor's loadings are negative,
+the concern adds that the factor's correlations with other factors
+change sign.
 
 ## References
 
@@ -194,6 +207,14 @@ concern, and proposed remedies. *Journal of the Academy of Marketing
 Science, 44*(1), 119-134.
 [doi:10.1007/s11747-015-0455-4](https://doi.org/10.1007/s11747-015-0455-4)
 
+## See also
+
+Other reliability and construct-validity evidence:
+[`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md),
+[`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+[`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md),
+[`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md)
+
 ## Examples
 
 ``` r
@@ -206,7 +227,8 @@ cfa <- nomo_cfa(model, data = lavaan::HolzingerSwineford1939)
 val <- nomo_validity(cfa)
 summary(val)
 #> <nomo_validity summary> Convergent and discriminant evidence
-#> Constructs: 3 | AVE reference: .50 | HTMT reference: 0.85
+#> Cases: 301 | Constructs: 3
+#> AVE reference: .50 | HTMT reference: 0.85
 #> Convergent flags: 0 concern, 2 review (3 constructs)
 #> Separation flags: none (3 pairs)
 #> 

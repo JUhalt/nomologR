@@ -23,7 +23,7 @@ as supporting diagnostics."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,9 +40,9 @@ as supporting diagnostics."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -64,7 +64,7 @@ as supporting diagnostics."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Evaluate evidence about the number of latent factors</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_factors.R" class="external-link"><code>R/nomo_factors.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_factors.R" class="external-link"><code>R/nomo_factors.R</code></a></small>
       <div class="d-none name"><code>nomo_factors.Rd</code></div>
     </div>
 
@@ -110,7 +110,9 @@ as supporting diagnostics.</p>
 
 <dt id="arg-items">items<a class="anchor" aria-label="anchor" href="#arg-items"></a></dt>
 <dd><p>Optional character vector identifying item columns. If <code>NULL</code>,
-all columns are treated as candidate items.</p></dd>
+all columns are treated as candidate items, the print says so, and a
+review names each column that looks like an identifier, a demographic, or
+a grouping variable, as <code><a href="nomo_screen.html">nomo_screen()</a></code> does (see its <strong>Item selection</strong>).</p></dd>
 
 
 <dt id="arg-correlation">correlation<a class="anchor" aria-label="anchor" href="#arg-correlation"></a></dt>
@@ -138,7 +140,10 @@ item with more is refused with the alternatives. For example,
 <dt id="arg-missing">missing<a class="anchor" aria-label="anchor" href="#arg-missing"></a></dt>
 <dd><p>Missing-data handling for correlation estimation. <code>"pairwise"</code>
 uses pairwise-complete observations; <code>"complete"</code> restricts the analysis to
-cases complete on all selected items.</p></dd>
+cases complete on all selected items. EKC, NEST, Hull, comparison data, and
+Bartlett's test need one sample size for the whole matrix, so when any
+value is missing, <code>"pairwise"</code> skips them; the skip reason gives the number
+of complete cases that <code>missing = "complete"</code> would evaluate them on.</p></dd>
 
 
 <dt id="arg-criterion-set">criterion_set<a class="anchor" aria-label="anchor" href="#arg-criterion-set"></a></dt>
@@ -147,7 +152,8 @@ analysis plus original MAP; <code>"core"</code> (default) adds revised MAP and E
 <code>"extended"</code> adds NEST and Hull where supported; <code>"all"</code> additionally
 requests comparison data and the legacy Kaiser-Guttman rule. Criteria whose
 assumptions are not compatible with the current data are explicitly marked
-as skipped rather than silently substituted.</p></dd>
+as skipped rather than silently substituted. When any value is missing,
+EKC, NEST, Hull, and comparison data run only under <code>missing = "complete"</code>.</p></dd>
 
 
 <dt id="arg-parallel-rule">parallel_rule<a class="anchor" aria-label="anchor" href="#arg-parallel-rule"></a></dt>
@@ -162,18 +168,24 @@ the result as sensitivity evidence.</p></dd>
 
 
 <dt id="arg-n-iter">n_iter<a class="anchor" aria-label="anchor" href="#arg-n-iter"></a></dt>
-<dd><p>Number of null-data iterations used for parallel analysis. If
+<dd><p>Number of null-data iterations used for parallel analysis, a
+whole number of at least 10. If
 <code>NULL</code>, the value in <code>guidance$factor_parallel_iterations</code> is used. It
 also sets the number of simulated data sets for NEST and Hull, which
 default to 1000 in <code>EFAtools</code>, so a small <code>n_iter</code> makes those criteria
-coarser too.</p></dd>
+coarser too. Each null data set needs its own correlation matrix. With
+ordinal items it is polychoric (or mixed), which takes far longer than
+Pearson: the default 100 can take many minutes for a large item set, such
+as 25 items and 2800 cases. A message says so before parallel analysis
+starts. A smaller <code>n_iter</code> shortens it and makes the null reference
+coarser.</p></dd>
 
 
 <dt id="arg-quantile">quantile<a class="anchor" aria-label="anchor" href="#arg-quantile"></a></dt>
 <dd><p>Quantile of null eigenvalues used as the parallel-analysis
 reference. If <code>NULL</code>, the value in
-<code>guidance$factor_parallel_quantile</code> is used. It also sets the percentile
-Hull compares its fit values with.</p></dd>
+<code>guidance$factor_parallel_quantile</code> is used. Hull uses the same quantile
+in the parallel analysis that sets the most factors it considers.</p></dd>
 
 
 <dt id="arg-max-factors">max_factors<a class="anchor" aria-label="anchor" href="#arg-max-factors"></a></dt>
@@ -202,12 +214,16 @@ two or more factors). <code>"minrank"</code> is not supported, because
 
 <dt id="arg-smooth">smooth<a class="anchor" aria-label="anchor" href="#arg-smooth"></a></dt>
 <dd><p>Logical. If <code>FALSE</code> (default), a non-positive-definite observed
-correlation matrix blocks factor-retention analysis. If <code>TRUE</code>, smoothing
-is explicit, recorded, and performed with <code><a href="https://rdrr.io/pkg/psych/man/cor.smooth.html" class="external-link">psych::cor.smooth()</a></code>.</p></dd>
+correlation matrix blocks factor-retention analysis, and the error names
+the item pairs that correlate above .99 in absolute value, or else the
+items that carry the smallest eigenvalue. If <code>TRUE</code>, smoothing is
+explicit, recorded, and performed with <code><a href="https://rdrr.io/pkg/psych/man/cor.smooth.html" class="external-link">psych::cor.smooth()</a></code>.</p></dd>
 
 
 <dt id="arg-guidance">guidance<a class="anchor" aria-label="anchor" href="#arg-guidance"></a></dt>
-<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.</p></dd>
+<dd><p>Guidance settings from <code><a href="nomo_defaults.html">nomo_defaults()</a></code>.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -310,8 +326,25 @@ Goffin &amp; E. Helmes (Eds.), <em>Problems and solutions in human assessment</e
 <p>Bartlett, M. S. (1950). Tests of significance in factor analysis. <em>British
 Journal of Statistical Psychology, 3</em>(2), 77-85.
 <a href="https://doi.org/10.1111/j.2044-8317.1950.tb00285.x" class="external-link">doi:10.1111/j.2044-8317.1950.tb00285.x</a></p>
+<p>Kaiser, H. F. (1970). A second generation little jiffy. <em>Psychometrika,
+35</em>(4), 401-415. <a href="https://doi.org/10.1007/BF02291817" class="external-link">doi:10.1007/BF02291817</a></p>
 <p>Kaiser, H. F. (1974). An index of factorial simplicity. <em>Psychometrika,
 39</em>(1), 31-36. <a href="https://doi.org/10.1007/BF02291575" class="external-link">doi:10.1007/BF02291575</a></p>
+<p>Correlations for ordered categories:</p>
+<p>Flora, D. B., &amp; Curran, P. J. (2004). An empirical evaluation of alternative
+methods of estimation for confirmatory factor analysis with ordinal data.
+<em>Psychological Methods, 9</em>(4), 466-491. <a href="https://doi.org/10.1037/1082-989X.9.4.466" class="external-link">doi:10.1037/1082-989X.9.4.466</a></p>
+<p>Rhemtulla, M., Brosseau-Liard, P. É., &amp; Savalei, V. (2012). When can
+categorical variables be treated as continuous? A comparison of robust
+continuous and categorical SEM estimation methods under suboptimal
+conditions. <em>Psychological Methods, 17</em>(3), 354-373.
+<a href="https://doi.org/10.1037/a0029315" class="external-link">doi:10.1037/a0029315</a></p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other item audit and exploratory structure:
+<code><a href="nomo_efa.html">nomo_efa()</a></code>,
+<code><a href="nomo_screen.html">nomo_screen()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -319,7 +352,8 @@ Journal of Statistical Psychology, 3</em>(2), 77-85.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fac</span> <span class="op">&lt;-</span> <span class="fu">nomo_factors</span><span class="op">(</span><span class="va">nomo_demo_continuous</span>, n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">fac</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_factors&gt; Factor-retention evidence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Correlation: Pearson</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Criterion set: core | Methods run: 3 | Families: 2 | Not run: 1 | Flags: none</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parallel analysis (percentile rule): 2 | MAP: 2 (TR2), 2 (TR4) | KMO: .87</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> MAP = Velicer's minimum average partial criterion, original (TR2) and revised</span>
@@ -333,8 +367,8 @@ Journal of Statistical Psychology, 3</em>(2), 77-85.
 <span class="r-out co"><span class="r-pr">#&gt;</span> See summary(x) for the evidence by method and the criteria that did not run.</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fac</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_factors summary&gt; Factor-retention evidence</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Criterion set: core</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Correlation: Pearson | Criterion set: core</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Retention evidence</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Method              Factors  Role</span>
@@ -351,7 +385,8 @@ Journal of Statistical Psychology, 3</em>(2), 77-85.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Criteria requested but not run</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   - Empirical Kaiser criterion: EKC needs one common sample size for the</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     analyzed matrix; pairwise missing-data handling produced varying pairwise</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     Ns.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Ns. Rerun with `missing = "complete"` to evaluate it on the 473 complete</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     cases.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Concordance across criterion families</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Factors  Families  Which</span>
@@ -360,7 +395,8 @@ Journal of Statistical Psychology, 3</em>(2), 77-85.
 <span class="r-out co"><span class="r-pr">#&gt;</span> Supporting adequacy evidence</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   - KMO: .87</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   - Bartlett's test was not computed because pairwise missing-data handling</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     does not provide one common sample size for the full matrix.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     does not provide one common sample size for the full matrix. Rerun with</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     `missing = "complete"` to evaluate it on the 473 complete cases.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Synthesis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Both available criterion families (3 methods) point to 2 factors. Agreement</span>
@@ -384,7 +420,8 @@ Journal of Statistical Psychology, 3</em>(2), 77-85.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Ordered five-category items are analyzed with polychoric correlations</span></span></span>
-<span class="r-in"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu">nomo_factors</span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu">nomo_factors</span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, n_iter <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Parallel analysis with polychoric correlations: 10 null data sets for 10 items and 500 cases; this can take several minutes.</span>
 <span class="r-in"><span><span class="va">fac_ord</span><span class="op">$</span><span class="va">correlation_method</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "polychoric"</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

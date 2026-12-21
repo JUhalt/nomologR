@@ -122,6 +122,9 @@ nomo_invariance_longitudinal(
 
   Guidance settings from
   [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. Its
+  `fit_reference` is applied to the configural model (see Details).
 
 ## Value
 
@@ -134,8 +137,11 @@ they do for groups, and [`print()`](https://rdrr.io/r/base/print.html)
 and [`summary()`](https://rdrr.io/r/base/summary.html) show what they
 show for groups. The fields to read are those of
 [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md),
-with `occasions` in place of `groups` and without `group_n`, since every
-occasion has the same people, and:
+without `group_n`, since every occasion has the same people, and with
+`occasions`, the occasion labels. `groups` repeats the occasion labels,
+and `group`, which names a grouping column in
+[`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md),
+is `NA`. Also:
 
 - `latent_means`: at each level that holds intercepts equal, each later
   occasion's latent mean relative to the first, in the first occasion's
@@ -170,7 +176,8 @@ covariances out biases the estimates (Widaman et al., 2010). `auto` sets
 how many lags they span.
 
 **The sequence.** The levels, the ordered-item identification, partial
-releases, and score diagnostics are those of
+releases, score diagnostics, and the checks of the configural model's
+fit and of improper solutions are those of
 [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md),
 applied across occasions instead of groups. A partial release names the
 item as in `model`, and frees that parameter across all occasions:
@@ -198,6 +205,10 @@ K. J. (2017). Testing measurement invariance in longitudinal data with
 ordered-categorical measures. *Psychological Methods, 22*(3), 486-506.
 [doi:10.1037/met0000075](https://doi.org/10.1037/met0000075)
 
+Meredith, W. (1993). Measurement invariance, factor analysis and
+factorial invariance. *Psychometrika, 58*(4), 525-543.
+[doi:10.1007/BF02294825](https://doi.org/10.1007/BF02294825)
+
 Widaman, K. F., Ferrer, E., & Conger, R. D. (2010). Factorial invariance
 within longitudinal structural equation models: Measuring the same
 construct across time. *Child Development Perspectives, 4*(1), 10-18.
@@ -214,6 +225,10 @@ categorical outcomes. *Psychometrika, 81*(4), 1014-1045.
 across groups, and
 [`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
 for researcher-specified releases.
+
+Other measurement invariance:
+[`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md),
+[`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md)
 
 ## Examples
 

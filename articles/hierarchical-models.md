@@ -134,7 +134,7 @@ h
 #> <nomo_hierarchical> Hierarchical model evaluation
 #> Rodriguez, Reise, and Haviland (2016).
 #> Bifactor model | General factor: G | Group factors: Focus, Drive, Poise
-#> Estimand: unit-weighted observed composite
+#> Cases: 600 | Estimand: unit-weighted observed composite
 #> 
 #> Total score
 #>   Index                         Estimate
@@ -161,12 +161,12 @@ h
 #>   Poise   group            .70             -.02              .49
 #> 
 #> Flagged
-#>   - Review: Factor determinacy is at or below .90 for G, Focus, Drive, Poise,
-#>     the value above which Gorsuch (1983) recommended using factor score
-#>     estimates.
+#>   - Review: Factor determinacy is at or below .90 for G, Focus, Drive, Poise;
+#>     Grice (2001) gives above .90 for factor score estimates that serve as
+#>     substitutes for the factors.
 #>   - Review: Two equally valid sets of factor scores could correlate as low as
-#>     G (.61), Focus (.01), Drive (-.18), Poise (-.02), below the .70 Gorsuch
-#>     (1983) suggested.
+#>     G (.61), Focus (.01), Drive (-.18), Poise (-.02), below the .70 that
+#>     Rodriguez et al. (2016) give as a reference.
 #>   - Review: Construct replicability H is below .70, the standard Hancock and
 #>     Mueller (2001) proposed, for Focus, Drive, Poise.
 #> 
@@ -262,11 +262,17 @@ factors[, c("factor", "role", "factor_determinacy", "min_competing_r")]
 
 `factor_determinacy` is the correlation between a factor and its
 estimated factor score (Beauducel, 2011; Rodriguez et al., 2016).
-Gorsuch (1983) recommended using factor score estimates only above .90.
-`min_competing_r` is the lowest correlation two equally valid sets of
-scores could have. When it is negative, two researchers scoring the same
-data with equally defensible methods could rank people in opposite
-orders, and both would be consistent with the model.
+Gorsuch (1983, p. 260) judged factor score estimates that correlate
+about .80 with their factors adequate for most scientific purposes, and
+Grice (2001) gives above .90 where the scores are to serve as
+substitutes for the factors. `min_competing_r` is the lowest correlation
+two equally valid sets of scores could have, and Rodriguez et al. (2016)
+give above .70 as a reference for it. When it is negative, two
+researchers scoring the same data with equally defensible methods could
+rank people in opposite orders, and both would be consistent with the
+model. Grice (2001) and Rodriguez et al. (2016) attribute the .90 and
+the .70 to Gorsuch (1983), but his text gives only the .80 (p. 260), so
+each value is credited to the work that states it.
 
 ``` r
 
@@ -358,12 +364,16 @@ true_model <- nomo_cfa(nomo_model(subscales, "higher_order"), data = dat_higher)
 bifactor_model <- nomo_cfa(nomo_model(subscales, "bifactor"), data = dat_higher)
 ```
 
-The higher-order model generated these data, yet the bifactor model fits
-better: chi-square(42) = 38.14, against chi-square(51) = 42.48 for the
-true model. That is not a sign that the bifactor model is correct. Its
-extra parameters absorb sampling noise, and it will usually fit at least
-as well as correlated-factors or higher-order models of the same items
-(Reise, 2012).
+The higher-order model generated these data, and the bifactor model fits
+at least as well: chi-square(42) = 38.14, against chi-square(51) = 42.48
+for the true model (Delta chi-square(9) = 4.33, *p* = .888, with the
+difference taken before rounding). That is not evidence for the bifactor
+model. Because the higher-order model is a constrained bifactor model,
+the bifactor model’s fit can only be equal or better, and its extra
+parameters absorb sampling noise. It usually fits at least as well as a
+correlated-factors model of the same items, too (Reise, 2012). Equal or
+better fit from a bifactor model is expected, so it says nothing about
+which structure is correct.
 
 So the choice between structures has to rest on theory: is there a
 construct that every item measures directly, with subscale content as a
@@ -459,6 +469,10 @@ Applied Statistical Methods, 10*(2), 583–598.
 <https://doi.org/10.22237/jmasm/1320120900>
 
 Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+
+Grice, J. W. (2001). Computing and evaluating factor scores.
+*Psychological Methods, 6*(4), 430–450.
+<https://doi.org/10.1037/1082-989X.6.4.430>
 
 Hancock, G. R., & Mueller, R. O. (2001). Rethinking construct
 reliability within latent variable systems. In R. Cudeck, S. du Toit, &

@@ -1,5 +1,15 @@
 # Package index
 
+## Package overview and conventions
+
+The workflow by stage, the stability policy, the conventions of the
+returned tables and decision logs, and the status words shared with
+contentvalidR.
+
+- [`nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+  [`nomologR-package`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+  : nomologR: Guided scale development and construct validation
+
 ## Guided workflow and reporting
 
 Run the staged workflow with explicit researcher decisions, extract
@@ -15,6 +25,44 @@ report-ready tables, and archive evidence and decisions.
   : Extract report-ready evidence tables
 - [`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md)
   : Manuscript-ready tables in APA style
+- [`print(`*`<nomo_apa_table>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_compare>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_compare>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_esem>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_esem>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_hierarchical>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_hierarchical>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_hypotheses>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_hypotheses>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_invariance>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_invariance>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_method_variance>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_method_variance>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_missing>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_missing>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_model>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_network>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_network>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_partial>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_power>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_power>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_reliability>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_reliability>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_retest>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_retest>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_run>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_run>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_single_indicator>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_split>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  : Print a result or its summary
 - [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md)
   : Default guidance settings for nomologR
 
@@ -74,6 +122,8 @@ Confirmatory measurement model
   : Power of the RMSEA tests of model fit
 - [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
   : Monte Carlo power and sample size for a planned model
+- [`plot(`*`<nomo_power>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_power.md)
+  : Plot power by sample size
 - [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md)
   : Exploratory structural equation modeling beside its CFA
 - [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md)
@@ -95,6 +145,8 @@ Confirmatory measurement model
 - [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
   : Missing-data sensitivity: does a result depend on how missing data
   were handled?
+- [`plot(`*`<nomo_missing>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_missing.md)
+  : Plot missing-data sensitivity
 
 ## 
 
@@ -138,6 +190,8 @@ Scoring
 
 - [`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md)
   : Score a measurement model, with the evidence for the scoring choice
+- [`plot(`*`<nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_scores.md)
+  : Plot the validity of scores
 
 ## 
 

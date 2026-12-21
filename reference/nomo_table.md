@@ -165,6 +165,16 @@ The `nomo_cfa` and `nomo_missing` tables spell them `chi_square`,
 - `nomo_network`, `"fit"`: one row, with `chisq`, `df`, `pvalue`, `cfi`,
   `tli`, `rmsea`, and `srmr`.
 
+## See also
+
+Other guided workflow and reporting:
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md),
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md),
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md),
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md)
+
 ## Examples
 
 ``` r

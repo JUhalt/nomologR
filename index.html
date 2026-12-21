@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,9 +40,9 @@
     <li><a class="dropdown-item" href="articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -70,7 +70,7 @@
 <div class="page-header"><h1 id="nomologr">nomologR<a class="anchor" aria-label="anchor" href="#nomologr"></a>
 </h1></div>
 <p><a href="https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml" class="external-link"><img src="https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml/badge.svg" alt="test-coverage"></a></p>
-<p><strong>Current stable release: <code>1.0.0</code>.</strong></p>
+<p><strong>Current stable release: <code>1.0.1</code>.</strong></p>
 <p><code>nomologR</code> is a guided, evidence-based workflow for <strong>empirical scale development and construct validation</strong>. It coordinates established R engines while adding transparent diagnostics, literature-linked explanations, decision logging, and theory-aware guidance.</p>
 <blockquote>
 <p><strong>Core rule:</strong> Flag, explain, and document. Never silently delete.</p>
@@ -79,6 +79,7 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>From version 1.0.1, <code>nomologR</code> requires R 4.5.0 or later. On an older R, install 1.0.0 from GitHub with <code>pak::pak("JUhalt/nomologR@v1.0.0")</code>.</p>
 <p>Install the stable release from the JUhalt R-universe:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span></span>
@@ -92,8 +93,8 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"JUhalt/nomologR"</span><span class="op">)</span></span></code></pre></div>
-<p><code>nomologR</code> is distributed through R-universe, which builds each GitHub release, usually within a few hours. It is not on CRAN yet: CRAN returned <code>v0.3.0</code> with two requests, both since met (<a href="https://github.com/JUhalt/nomologR/issues/39" class="external-link">#39</a>), and the CRAN submission follows the 1.0.0 release. Until CRAN accepts it, install from R-universe or GitHub.</p>
-<p>The R-universe build is the current stable release, <code>1.0.0</code>. This README and the <a href="https://juhalt.github.io/nomologR/">website</a> describe the GitHub version. A change made after a release reaches GitHub first, and <code>NEWS.md</code> lists it under the version that will contain it.</p>
+<p><code>nomologR</code> is distributed through R-universe, which builds each GitHub release, usually within a few hours. It is not on CRAN yet: CRAN returned <code>v0.3.0</code> with two requests, both since met (<a href="https://github.com/JUhalt/nomologR/issues/39" class="external-link">#39</a>), and <code>1.0.1</code> is the version prepared for CRAN. Until CRAN accepts it, install from R-universe or GitHub.</p>
+<p>The R-universe build is the current stable release, <code>1.0.1</code>. This README and the <a href="https://juhalt.github.io/nomologR/">website</a> describe the GitHub version. A change made after a release reaches GitHub first, and <code>NEWS.md</code> lists it under the version that will contain it.</p>
 </div>
 <div class="section level2">
 <h2 id="who-it-is-for">Who it is for<a class="anchor" aria-label="anchor" href="#who-it-is-for"></a>
@@ -108,7 +109,21 @@
 <a href="https://juhalt.github.io/nomologR/articles/nomologR.html">Get started</a> — the workflow at a glance and a suggested learning path.</li>
 <li>
 <a href="https://juhalt.github.io/nomologR/articles/research-basis.html">Research basis</a> — where each method came from, what current literature recommends, and what <code>nomologR</code> implements.</li>
-<li>Walkthroughs that run on simulated teaching data with known answers: <a href="https://juhalt.github.io/nomologR/articles/exploratory-workflow.html">exploratory structure</a>, <a href="https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html">measurement-model evidence</a>, <a href="https://juhalt.github.io/nomologR/articles/hierarchical-models.html">total and subscale scores</a>, <a href="https://juhalt.github.io/nomologR/articles/measurement-invariance.html">measurement invariance</a>, <a href="https://juhalt.github.io/nomologR/articles/nomological-network.html">nomological networks</a>, <a href="https://juhalt.github.io/nomologR/articles/guided-workflow.html">guided workflow</a>, <a href="https://juhalt.github.io/nomologR/articles/content-review.html">from content review to empirical screening</a>, and <a href="https://juhalt.github.io/nomologR/articles/reproducible-report.html">reproducible reports</a>.</li>
+<li>The learning path, articles that run on simulated teaching data with known answers:
+<ol style="list-style-type: decimal">
+<li><a href="https://juhalt.github.io/nomologR/articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/measurement-invariance.html">Measurement invariance</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/nomological-network.html">Theory-specified nomological networks</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/content-review.html">From content review to empirical screening</a></li>
+<li><a href="https://juhalt.github.io/nomologR/articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
+<li>
+<a href="https://juhalt.github.io/nomologR/articles/teaching.html">Teaching with nomologR</a>, exercises for a course whose answers come from the teaching data.</li>
+</ol>
+</li>
 </ul>
 <p>The teaching datasets are:</p>
 <ul>
@@ -137,17 +152,22 @@
 <p>For new measures, <a href="https://github.com/JUhalt/contentvalidR" class="external-link"><code>contentvalidR</code></a> is the natural upstream companion: it addresses conceptual/content representation and substantive validity. <code>nomologR</code> begins when item-level empirical data are available and follows the measure through dimensionality, measurement modeling, reliability, construct-validity evidence, invariance, and theory-specified nomological networks.</p>
 <p>The two meet at a handoff. <code>contentvalidR</code>’s <code>content_handoff()</code> records which items content review carried forward, why each held-back item was held back, and under which rule. <code>nomo_screen(data, items = handoff)</code> and <code>nomo_run(data, scales = handoff)</code> take it directly, so the reasons travel with the items:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span><span class="va">responses</span>, scales <span class="op">=</span> <span class="va">handoff</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># The handoff from contentvalidR's walkthrough, which nomologR ships, and the</span></span>
+<span><span class="co"># walkthrough's responses</span></span>
+<span><span class="va">handoff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"content-handoff-walkthrough.rds"</span>, package <span class="op">=</span> <span class="st">"nomologR"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span><span class="va">nomo_demo_walkthrough</span>, scales <span class="op">=</span> <span class="va">handoff</span><span class="op">)</span></span></code></pre></div>
 <p>Only carried items are analyzed. Held-back items are reported in <code>contentvalidR</code>’s own words, and a report from the run opens with the content review. Neither package depends on the other.</p>
 <p>The two packages share a walkthrough on the same simulated item set. The content-review half is <code>contentvalidR</code>’s <a href="https://juhalt.github.io/contentvalidR/articles/one-item-set-both-stages.html" class="external-link">One item set, both stages</a>. The empirical half is this package’s <a href="https://juhalt.github.io/nomologR/articles/content-review.html">From content review to empirical screening</a>, which shows items that pass one stage and fail the other.</p>
 </div>
 <div class="section level2">
-<h2 id="what-works-now">What works now<a class="anchor" aria-label="anchor" href="#what-works-now"></a>
+<h2 id="what-the-package-does">What the package does<a class="anchor" aria-label="anchor" href="#what-the-package-does"></a>
 </h2>
 <div class="section level3">
 <h3 id="id_1-nomo_screen--data-and-item-audit">1. <code>nomo_screen()</code> — data and item audit<a class="anchor" aria-label="anchor" href="#id_1-nomo_screen--data-and-item-audit"></a>
 </h3>
-<p>The Milestone 1 module audits candidate items <strong>without modifying the supplied data</strong>. Screening includes item/case missingness, response distributions, category use, zero/near-zero variance, concentration, corrected item-rest and inter-item relationships, reverse-key/coding review signals, optional continuous-like shape summaries, integrated review tables, and five diagnostic plot views.</p>
+<p><code><a href="reference/nomo_screen.html">nomo_screen()</a></code> audits candidate items <strong>without modifying the supplied data</strong>. Screening includes item/case missingness, response distributions, category use, zero/near-zero variance, concentration, corrected item-rest and inter-item relationships, reverse-key/coding review signals, optional continuous-like shape summaries, integrated review tables, and five diagnostic plot views.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  item1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">5</span><span class="op">)</span>,</span>
@@ -164,7 +184,7 @@
 <div class="section level3">
 <h3 id="id_2-nomo_factors--factor-retention-evidence">2. <code>nomo_factors()</code> — factor-retention evidence<a class="anchor" aria-label="anchor" href="#id_2-nomo_factors--factor-retention-evidence"></a>
 </h3>
-<p>Milestone 2 asks a different question:</p>
+<p>Factor retention asks a different question:</p>
 <blockquote>
 <p><strong>How many latent dimensions deserve investigation?</strong></p>
 </blockquote>
@@ -251,16 +271,14 @@
 <p>When EKC is used with a non-Pearson correlation matrix, <code>nomologR</code> keeps the criterion available but surfaces an explicit qualification that its reference series is approximate under that correlation model.</p>
 <p>Numeric-discrete storage is deliberately <strong>not</strong> treated as proof of ordinal measurement. For numeric Likert items, make the modeling choice explicitly:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span></span>
-<span>  <span class="va">dat_likert</span>,</span>
-<span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    i1 <span class="op">=</span> <span class="st">"ordinal"</span>,</span>
-<span>    i2 <span class="op">=</span> <span class="st">"ordinal"</span>,</span>
-<span>    i3 <span class="op">=</span> <span class="st">"ordinal"</span>,</span>
-<span>    i4 <span class="op">=</span> <span class="st">"ordinal"</span>,</span>
-<span>    i5 <span class="op">=</span> <span class="st">"ordinal"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="co"># nomo_demo_ordinal stores ordered factors; stored as integers, its items look</span></span>
+<span><span class="co"># like numeric Likert data.</span></span>
+<span><span class="va">likert</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, <span class="va">as.integer</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ordinal_types</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"ordinal"</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">likert</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">likert</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">likert</span>, types <span class="op">=</span> <span class="va">ordinal_types</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">fac_ord</span><span class="op">$</span><span class="va">item_types</span></span></code></pre></div>
+<p>Parallel analysis then estimates one polychoric matrix for each of its <code>n_iter</code> null data sets (100 by default), which can take many minutes for a large item set; <code><a href="reference/nomo_factors.html">nomo_factors()</a></code> says so in a message, and a smaller <code>n_iter</code> shortens it.</p>
 </div>
 <div class="section level4">
 <h4 id="researcher-control-with-documented-guardrails">Researcher control with documented guardrails<a class="anchor" aria-label="anchor" href="#researcher-control-with-documented-guardrails"></a>
@@ -268,7 +286,8 @@
 <p><code>types</code> is an explicit researcher decision, not a request for <code>nomologR</code> to guess. A valid override is applied <strong>before</strong> default-type rejection, which means an otherwise ambiguous storage format can be used when the researcher has encoded it intentionally. The override is recorded in the decision log.</p>
 <p>For example, an ordinary R factor is nominal by default. If its factor levels already encode the intended response order, the researcher can declare those items ordinal:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">response_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="co"># dat_factor stands for your own data: items q1 to q4 stored as R factors.</span></span>
+<span><span class="va">response_levels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Strongly disagree"</span>,</span>
 <span>  <span class="st">"Disagree"</span>,</span>
 <span>  <span class="st">"Agree"</span>,</span>
@@ -306,7 +325,7 @@
 <div class="section level3">
 <h3 id="id_3-nomo_efa--exploratory-structure-without-automatic-purification">3. <code>nomo_efa()</code> — exploratory structure without automatic purification<a class="anchor" aria-label="anchor" href="#id_3-nomo_efa--exploratory-structure-without-automatic-purification"></a>
 </h3>
-<p>Milestone 3 turns a researcher-controlled factor count into a transparent common-factor exploratory model. The default uses MINRES with oblimin rotation, keeps factor correlations visible, and reports evidence that may deserve review without silently deleting indicators or refitting a different model.</p>
+<p><code><a href="reference/nomo_efa.html">nomo_efa()</a></code> turns a researcher-controlled factor count into a transparent common-factor exploratory model. The default uses MINRES with oblimin rotation, keeps factor correlations visible, and reports evidence that may deserve review without silently deleting indicators or refitting a different model.</p>
 <p>The cleanest handoff is directly from <code><a href="reference/nomo_factors.html">nomo_factors()</a></code>:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
@@ -353,7 +372,7 @@
 <li>secondary/cross-loading around <code>.30</code>;</li>
 <li>communality around <code>.40</code>.</li>
 </ul>
-<p>Each item receives <code>KEEP</code>, <code>REVIEW</code>, or <code>STRONG REVIEW</code>. <code>KEEP</code> means no configured numeric EFA flag fired; it is <strong>not</strong> a declaration that theory, content coverage, wording, redundancy, or later validity evidence has approved the item.</p>
+<p>Each item receives <code>KEEP</code>, <code>REVIEW</code>, or <code>STRONG REVIEW</code>, which <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> show as no flag, review, and concern. <code>KEEP</code> means no configured numeric EFA flag fired; it is <strong>not</strong> a declaration that theory, content coverage, wording, redundancy, or later validity evidence has approved the item.</p>
 </div>
 <div class="section level4">
 <h4 id="efa-plots">EFA plots<a class="anchor" aria-label="anchor" href="#efa-plots"></a>
@@ -363,7 +382,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">efa</span>, type <span class="op">=</span> <span class="st">"items"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">efa</span>, type <span class="op">=</span> <span class="st">"residuals"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">efa</span>, type <span class="op">=</span> <span class="st">"factor_correlations"</span><span class="op">)</span></span></code></pre></div>
-<p>The pattern heatmap preserves loading sign; the loading plot distinguishes primary from secondary loadings and displays both teaching references; residual and factor-correlation plots show unique matrix information rather than duplicating symmetric cells.</p>
+<p>The pattern heatmap preserves loading sign; the loading plot distinguishes primary from secondary loadings and displays both review references; residual and factor-correlation plots show unique matrix information rather than duplicating symmetric cells.</p>
 </div>
 <div class="section level4">
 <h4 id="researcher-control-remains-visible">Researcher control remains visible<a class="anchor" aria-label="anchor" href="#researcher-control-remains-visible"></a>
@@ -374,21 +393,14 @@
 <p>Alternative common-factor extraction and rotation choices remain explicit. An orthogonal rotation is allowed but logged as a choice requiring substantive justification. A non-positive-definite correlation matrix stops by default; <code>smooth = TRUE</code> makes any smoothing intervention explicit and records it.</p>
 <p>For numeric Likert indicators, modeling level should be declared rather than inferred from integer storage alone:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">efa_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
-<span>  <span class="va">dat_likert</span>,</span>
-<span>  factors <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    q1 <span class="op">=</span> <span class="st">"ordinal"</span>, q2 <span class="op">=</span> <span class="st">"ordinal"</span>,</span>
-<span>    q3 <span class="op">=</span> <span class="st">"ordinal"</span>, q4 <span class="op">=</span> <span class="st">"ordinal"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>The full Checkpoint A walkthrough is in the <strong>“From item audit to exploratory structure”</strong> vignette.</p>
+<code class="sourceCode R"><span><span class="va">efa_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span><span class="va">likert</span>, factors <span class="op">=</span> <span class="fl">2</span>, types <span class="op">=</span> <span class="va">ordinal_types</span><span class="op">)</span></span></code></pre></div>
+<p>The full walkthrough is <a href="https://juhalt.github.io/nomologR/articles/exploratory-workflow.html">From item audit to exploratory structure</a>.</p>
 </div>
 </div>
 <div class="section level3">
 <h3 id="id_4-nomo_cfa--confirmatory-measurement-model-evidence">4. <code>nomo_cfa()</code> — confirmatory measurement-model evidence<a class="anchor" aria-label="anchor" href="#id_4-nomo_cfa--confirmatory-measurement-model-evidence"></a>
 </h3>
-<p>Milestone 4 adds a guided CFA layer around <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code>. The underlying <code>lavaan</code> fit is retained in <code>cfa$fit</code>; <code>nomologR</code> adds diagnostics, literature-linked teaching references, plots, and decision logging without silently changing the researcher-specified model.</p>
+<p><code><a href="reference/nomo_cfa.html">nomo_cfa()</a></code> adds a guided CFA layer around <code><a href="https://rdrr.io/pkg/lavaan/man/cfa.html" class="external-link">lavaan::cfa()</a></code>. The underlying <code>lavaan</code> fit is retained in <code>cfa$fit</code>; <code>nomologR</code> adds diagnostics, literature-linked review references, plots, and decision logging without silently changing the researcher-specified model.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  F1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A1"</span>, <span class="st">"A2"</span>, <span class="st">"A3"</span>, <span class="st">"A4"</span><span class="op">)</span>,</span>
@@ -403,7 +415,7 @@
 <span><span class="va">cfa</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">)</span></span></code></pre></div>
 <p>The CFA layer reports convergence and captured engine warnings, cases used, standardized loadings with uncertainty, factor correlations, chi-square, CFI, TLI, RMSEA with confidence interval, SRMR, localized residual correlations, and Heywood/improper-solution diagnostics.</p>
-<p>Modification indices are available as <strong>post-hoc diagnostics only</strong>:</p>
+<p>Modification indices are available as <strong>post hoc diagnostics only</strong>:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">$</span><span class="va">top_modification_indices</span><span class="op">)</span></span></code></pre></div>
 <p>They never free parameters or trigger automatic respecification.</p>
@@ -415,7 +427,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cfa</span>, type <span class="op">=</span> <span class="st">"fit"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cfa</span>, type <span class="op">=</span> <span class="st">"residuals"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cfa</span>, type <span class="op">=</span> <span class="st">"modification_indices"</span><span class="op">)</span></span></code></pre></div>
-<p>Fit-index values are teaching references rather than pass/fail laws. The package deliberately asks users to interpret global fit, localized strain, parameter estimates, estimator, sample characteristics, and theory together.</p>
+<p>Fit-index references are prompts for review rather than pass/fail laws. The package deliberately asks users to interpret global fit, localized strain, parameter estimates, estimator, sample characteristics, and theory together.</p>
 </div>
 <div class="section level4">
 <h4 id="continuous-robust-and-ordinal-estimation">Continuous, robust, and ordinal estimation<a class="anchor" aria-label="anchor" href="#continuous-robust-and-ordinal-estimation"></a>
@@ -423,10 +435,15 @@
 <p>For continuous indicators, leaving <code>estimator = NULL</code> preserves lavaan’s ordinary continuous-data default. Robust ML estimators such as <code>"MLR"</code> remain explicit researcher choices.</p>
 <p>Declared ordered indicators request WLSMV by default:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cfa_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
-<span>  <span class="va">model</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">dat_ord</span>,</span>
-<span>  ordered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">dat_ord</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">ordinal_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a1"</span>, <span class="st">"a2"</span>, <span class="st">"a3"</span>, <span class="st">"a4"</span>, <span class="st">"a5"</span><span class="op">)</span>,</span>
+<span>  B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b1"</span>, <span class="st">"b2"</span>, <span class="st">"b3"</span>, <span class="st">"b4"</span>, <span class="st">"b5"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">cfa_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
+<span>  <span class="va">ordinal_model</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_ordinal</span>,</span>
+<span>  ordered <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">nomo_demo_ordinal</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Incompatible ordered-indicator ML/FIML combinations stop with an explanation rather than being silently substituted.</p>
 </div>
@@ -435,8 +452,13 @@
 </h4>
 <p><code><a href="reference/nomo_missing.html">nomo_missing()</a></code> refits the same model under listwise deletion and FIML, or under listwise and pairwise deletion for ordered indicators. It reports where the estimates, reliability, or theory evidence differ:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_missing.html">nomo_missing</a></span><span class="op">(</span><span class="va">cfa</span>, data <span class="op">=</span> <span class="va">dat2</span><span class="op">)</span></span></code></pre></div>
-<p>Listwise and pairwise deletion require data missing completely at random, and FIML requires data missing at random (Enders &amp; Bandalos, 2001). A difference larger than half the reference standard error is flagged for review, a reference adapted from the size of bias Schafer and Graham (2002) treat as practically important; within one sample, sampling variability alone can exceed it. The flag comes with the caveat that the difference estimates bias only if the data are missing at random. That assumption cannot in general be tested from the data at hand, so agreement is reported as insensitivity to the choice, never as proof that either strategy is unbiased. See <strong>“From CFA to a defensible measurement model”</strong>.</p>
+<code class="sourceCode R"><span><span class="co"># nomo_demo_continuous has missing values in a2 and b3.</span></span>
+<span><span class="va">demo_cfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
+<span>  <span class="st">"A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5"</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_continuous</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/nomo_missing.html">nomo_missing</a></span><span class="op">(</span><span class="va">demo_cfa</span>, data <span class="op">=</span> <span class="va">nomo_demo_continuous</span><span class="op">)</span></span></code></pre></div>
+<p>Listwise and pairwise deletion require data missing completely at random, and FIML requires data missing at random (Enders &amp; Bandalos, 2001). A difference larger than half the reference standard error is flagged for review, a reference adapted from the size of bias Schafer and Graham (2002) treat as practically important; within one sample, sampling variability alone can exceed it. The flag comes with the caveat that the difference estimates bias only if the data are missing at random. That assumption cannot in general be tested from the data at hand, so agreement is reported as insensitivity to the choice, never as proof that either strategy is unbiased. See <a href="https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a>.</p>
 </div>
 <div class="section level4">
 <h4 id="calibration-and-validation-samples">Calibration and validation samples<a class="anchor" aria-label="anchor" href="#calibration-and-validation-samples"></a>
@@ -452,7 +474,7 @@
 <span><span class="va">fac_cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">calibration</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">efa_cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">calibration</span>, factors <span class="op">=</span> <span class="va">fac_cal</span><span class="op">)</span></span>
 <span><span class="va">cfa_val</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">s</span><span class="op">$</span><span class="va">validation</span><span class="op">)</span></span></code></pre></div>
-<p>The split is explicit, reproducible, and logged as a design choice; no split ratio is presented as universally optimal.</p>
+<p>The split is explicit, reproducible, and logged as a design choice; no split ratio is presented as universally optimal. <code><a href="reference/nomo_run.html">nomo_run()</a></code> also takes a split as its <code>data</code>, as the <a href="https://juhalt.github.io/nomologR/articles/guided-workflow.html#a-calibration-and-validation-design">calibration and validation example</a> shows.</p>
 </div>
 <div class="section level4">
 <h4 id="comparing-measurement-models">Comparing measurement models<a class="anchor" aria-label="anchor" href="#comparing-measurement-models"></a>
@@ -490,12 +512,16 @@
 <div class="section level4">
 <h4 id="method-variance-from-a-marker-variable">Method variance from a marker variable<a class="anchor" aria-label="anchor" href="#method-variance-from-a-marker-variable"></a>
 </h4>
-<p><code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> follows Williams, Hartman, and Cavazotte’s (2010) comprehensive CFA marker technique. The marker should be theoretically unrelated to the constructs and tap the biases of the measurement context. Given its indicators, the function tests whether marker-based method variance is present, whether its effects are equal, and whether it biases the substantive correlations. It then splits each factor’s reliability into substantive and method parts, and refits with the method loadings at the upper ends of their intervals:</p>
+<p><code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> follows Williams, Hartman, and Cavazotte’s (2010) comprehensive CFA marker technique. The marker should be theoretically unrelated to the constructs and tap the biases of the measurement context. Given its indicators, the function tests whether marker-based method variance is present, whether its effects are equal, and whether it biases the substantive correlations. It then splits each factor’s reliability into substantive and method parts, and refits with the method loadings at the upper ends of their intervals. Here the social-desirability items of <code>nomo_demo_network</code> serve as the marker for Agency and Persistence:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_method_variance.html">nomo_method_variance</a></span><span class="op">(</span><span class="va">model</span>, data <span class="op">=</span> <span class="va">dat_marker</span>, marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"m1"</span>, <span class="st">"m2"</span>, <span class="st">"m3"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">mv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_method_variance.html">nomo_method_variance</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4"</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
+<span>  marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd1"</span>, <span class="st">"sd2"</span>, <span class="st">"sd3"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
 <span><span class="va">mv</span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">mv</span>, <span class="st">"reliability"</span><span class="op">)</span></span></code></pre></div>
-<p>The results describe the method variance this marker captures; they are not corrected estimates. With a nonideal marker the technique can find method variance that is absent (Richardson, Simmering, &amp; Sturman, 2009). <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> is experimental and stays so after 1.0.0.</p>
+<p>No method variance was built into <code>nomo_demo_network</code>, and the comparisons find none. The results describe the method variance this marker captures; they are not corrected estimates. With a nonideal marker the technique can find method variance that is absent (Richardson, Simmering, &amp; Sturman, 2009). <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> is experimental and stays so after 1.0.0.</p>
 </div>
 <div class="section level4">
 <h4 id="planning-the-sample-size">Planning the sample size<a class="anchor" aria-label="anchor" href="#planning-the-sample-size"></a>
@@ -518,7 +544,7 @@
 <div class="section level3">
 <h3 id="id_5-nomo_reliability--nomo_validity--measurement-evidence-beyond-model-fit">5. <code>nomo_reliability()</code> + <code>nomo_validity()</code> — measurement evidence beyond model fit<a class="anchor" aria-label="anchor" href="#id_5-nomo_reliability--nomo_validity--measurement-evidence-beyond-model-fit"></a>
 </h3>
-<p>Milestone 5 completes the confirmatory measurement-model layer by separating <strong>score reliability</strong>, <strong>convergent evidence</strong>, and <strong>construct-separation evidence</strong> rather than collapsing them into one validity verdict.</p>
+<p>Reliability and validity evidence complete the confirmatory measurement model. They keep <strong>score reliability</strong>, <strong>convergent evidence</strong>, and <strong>construct-separation evidence</strong> separate rather than collapsing them into one validity verdict.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">)</span></span>
 <span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_validity.html">nomo_validity</a></span><span class="op">(</span><span class="va">cfa</span>, htmt <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
@@ -552,15 +578,20 @@
 </h4>
 <p>When the same people answer the measure again, <code><a href="reference/nomo_retest.html">nomo_retest()</a></code> estimates each composite’s test-retest reliability as ICC(A,1), the two-way mixed-effects, absolute-agreement form Koo and Li (2016) recommend, and describes its interval in their terms. The consistency form, ICC(C,1), and the mean change are reported beside it, because a systematic shift counts as disagreement:</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_retest.html">nomo_retest</a></span><span class="op">(</span></span>
-<span>  <span class="va">dat_retest</span>,</span>
-<span>  scores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Agency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"agency_t1"</span>, <span class="st">"agency_t2"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  interval <span class="op">=</span> <span class="st">"two weeks"</span></span>
+<code class="sourceCode R"><span><span class="co"># Wellbeing scores on the first two occasions of nomo_demo_longitudinal</span></span>
+<span><span class="va">wellbeing</span> <span class="op">&lt;-</span> <span class="va">nomo_demo_longitudinal</span></span>
+<span><span class="va">wellbeing</span><span class="op">$</span><span class="va">wellbeing_t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">wellbeing</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"w"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="st">"_t1"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">wellbeing</span><span class="op">$</span><span class="va">wellbeing_t2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">wellbeing</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"w"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="st">"_t2"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">rt</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_retest.html">nomo_retest</a></span><span class="op">(</span></span>
+<span>  <span class="va">wellbeing</span>,</span>
+<span>  scores <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Wellbeing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wellbeing_t1"</span>, <span class="st">"wellbeing_t2"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">rt</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">rt</span>, <span class="st">"reliable_change"</span><span class="op">)</span></span></code></pre></div>
-<p>It also reports the standard error of measurement, the smallest detectable change (Weir, 2005), and each person’s reliable change index (Jacobson &amp; Truax, 1991). A reliable change is not necessarily a meaningful one.</p>
+<p><code>interval</code> records the time between occasions with the results, because a test-retest reliability depends on it. The teaching data state no interval, so the summary prints “Interval: not recorded”; with your own data, set it, as in <code>interval = "two weeks"</code>.</p>
+<p><code><a href="reference/nomo_retest.html">nomo_retest()</a></code> also reports the standard error of measurement, the smallest detectable change (Weir, 2005), and each person’s reliable change index (Jacobson &amp; Truax, 1991). A reliable change is not necessarily a meaningful one.</p>
 </div>
 <div class="section level4">
 <h4 id="convergent-evidence-is-not-reliability">Convergent evidence is not reliability<a class="anchor" aria-label="anchor" href="#convergent-evidence-is-not-reliability"></a>
@@ -593,29 +624,40 @@
 <h4 id="why-the-evidence-is-kept-separate">Why the evidence is kept separate<a class="anchor" aria-label="anchor" href="#why-the-evidence-is-kept-separate"></a>
 </h4>
 <p>A model can reproduce the covariance structure well while its indicators still provide weak reliability and convergent evidence. Conversely, two constructs can each show strong loadings, omega, and AVE while remaining empirically difficult to distinguish from one another.</p>
-<p>That is the central Checkpoint B lesson:</p>
+<p>That is the central lesson of the confirmatory stage:</p>
 <blockquote>
 <p>Good global fit, high reliability, convergent evidence, and construct separation answer different measurement questions.</p>
 </blockquote>
-<p>The full walkthrough is in the <strong>“From CFA to a defensible measurement model”</strong> vignette.</p>
+<p>The full walkthrough is <a href="https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a>.</p>
 </div>
 <div class="section level4">
 <h4 id="total-and-subscale-scores">Total and subscale scores<a class="anchor" aria-label="anchor" href="#total-and-subscale-scores"></a>
 </h4>
 <p>When a scale reports a total score and subscale scores, <code><a href="reference/nomo_model.html">nomo_model()</a></code> writes higher-order and bifactor structures, and <code><a href="reference/nomo_hierarchical.html">nomo_hierarchical()</a></code> reports how much of each score reflects the general factor:</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">subscales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="co"># Simulated data: twelve items in three subscales, each item reflecting a</span></span>
+<span><span class="co"># general factor and its subscale's group factor</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">general</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span><span class="op">)</span></span>
+<span><span class="va">group_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span> <span class="op">*</span> <span class="fl">3</span><span class="op">)</span>, <span class="fl">600</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">scale_items</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fl">0.60</span> <span class="op">*</span> <span class="va">general</span> <span class="op">+</span> <span class="fl">0.40</span> <span class="op">*</span> <span class="va">group_factors</span><span class="op">[</span>, <span class="op">(</span><span class="va">i</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">4</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">600</span>, sd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.60</span><span class="op">^</span><span class="fl">2</span> <span class="op">-</span> <span class="fl">0.40</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">scale_items</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">subscales</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Focus <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>,</span>
 <span>  Drive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">5</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span>,</span>
 <span>  Poise <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">9</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">bifactor</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="va">subscales</span>, structure <span class="op">=</span> <span class="st">"bifactor"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">dat</span><span class="op">)</span></span>
+<span><span class="va">bifactor</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="va">subscales</span>, structure <span class="op">=</span> <span class="st">"bifactor"</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">scale_items</span><span class="op">)</span></span>
 <span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_hierarchical.html">nomo_hierarchical</a></span><span class="op">(</span><span class="va">bifactor</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">h</span>, <span class="st">"indices"</span><span class="op">)</span>    <span class="co"># omega total, omega hierarchical, ECV, PUC</span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">h</span>, <span class="st">"subscales"</span><span class="op">)</span>  <span class="co"># what each subscale adds beyond the general factor</span></span></code></pre></div>
-<p>The indices carry their estimands and no pass/fail thresholds. A bifactor model usually fits at least as well as the alternatives even when it did not generate the data, so <code>nomologR</code> compares structures with <code><a href="reference/nomo_compare.html">nomo_compare()</a></code> but does not choose between them. See <strong>“Total and subscale scores”</strong>.</p>
+<p>The indices carry their estimands and no pass/fail thresholds. A bifactor model usually fits at least as well as the alternatives even when it did not generate the data, so <code>nomologR</code> compares structures with <code><a href="reference/nomo_compare.html">nomo_compare()</a></code> but does not choose between them. See <a href="https://juhalt.github.io/nomologR/articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a>.</p>
 </div>
 </div>
 <div class="section level3">
@@ -624,28 +666,36 @@
 </h3>
 <p>Once a measurement model is established, <code><a href="reference/nomo_scores.html">nomo_scores()</a></code> produces sum, mean, regression, or Bartlett scores and reports what they are and are not.</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">scored</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_scores.html">nomo_scores</a></span><span class="op">(</span><span class="va">fit</span>, method <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">scored</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_scores.html">nomo_scores</a></span><span class="op">(</span><span class="va">cfa</span>, method <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">scored</span>, <span class="st">"diagnostics"</span><span class="op">)</span></span></code></pre></div>
 <p>Adding items is not arithmetic: it assumes a parallel model, with equal unstandardized loadings and equal residual variances, so for unit-weighted scores that constrained model is fitted and compared with the model you supplied. Every method reports Grice’s three criteria — validity, univocality, and correlational accuracy.</p>
 <p>The third matters before scores are used in later analyses. Correlations among scores do not reproduce correlations among the factors, and the direction of the discrepancy depends on the scoring method and the model rather than being a constant that could be corrected for, so <code>nomologR</code> reports it rather than adjusting for it. Where a question can be asked of the latent variables instead, asking it of scores replaces an unbiased answer with a biased one.</p>
-<p>One design is an established exception. For a linear regression among factors, Skrondal and Laake (2001) proved that regression-method scores for the predictors and Bartlett scores for the outcome, each block scored from a measurement model of its own, give consistent coefficients. The article applies it next to the two ways of getting it wrong. See <strong>“Scoring a measurement model”</strong>.</p>
+<p>One design is an established exception. For a linear regression among factors, Skrondal and Laake (2001) proved that regression-method scores for the predictors and Bartlett scores for the outcome, each block scored from a measurement model of its own, give consistent coefficients. The article applies it next to the two ways of getting it wrong. See <a href="https://juhalt.github.io/nomologR/articles/scoring.html">Scoring a measurement model with nomo_scores()</a>, which also shows how to put scores back with the data when the model dropped incomplete cases.</p>
 </div>
 <div class="section level3">
 <h3 id="id_6-nomo_hypotheses--nomo_network--theory-specified-before-evidence">6. <code>nomo_hypotheses()</code> + <code>nomo_network()</code> — theory specified before evidence<a class="anchor" aria-label="anchor" href="#id_6-nomo_hypotheses--nomo_network--theory-specified-before-evidence"></a>
 </h3>
-<p>Milestone 6 makes the nomological network an explicit theory test rather than a post-hoc collection of correlations. Predictions are machine-readable before the model is interpreted:</p>
+<p><code><a href="reference/nomo_network.html">nomo_network()</a></code> makes the nomological network an explicit theory test rather than a post hoc collection of correlations. Predictions are machine-readable before the model is interpreted:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_hypotheses.html">nomo_hypotheses</a></span><span class="op">(</span></span>
-<span>  <span class="st">"A -&gt; B"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">positive</a></span><span class="op">(</span>min <span class="op">=</span> <span class="fl">.20</span><span class="op">)</span>,</span>
-<span>  <span class="st">"A &lt;-&gt; C"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">negligible</a></span><span class="op">(</span>within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.15</span>, <span class="fl">.15</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="st">"A -&gt; criterion"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">positive</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">net_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  Agency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ag1"</span>, <span class="st">"ag2"</span>, <span class="st">"ag3"</span>, <span class="st">"ag4"</span><span class="op">)</span>,</span>
+<span>  Persistence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pe1"</span>, <span class="st">"pe2"</span>, <span class="st">"pe3"</span>, <span class="st">"pe4"</span><span class="op">)</span>,</span>
+<span>  SocialDesirability <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd1"</span>, <span class="st">"sd2"</span>, <span class="st">"sd3"</span><span class="op">)</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_hypotheses.html">nomo_hypotheses</a></span><span class="op">(</span></span>
+<span>  <span class="st">"Agency -&gt; Persistence"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">positive</a></span><span class="op">(</span>min <span class="op">=</span> <span class="fl">.20</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Agency &lt;-&gt; SocialDesirability"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">negligible</a></span><span class="op">(</span>within <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">.15</span>, <span class="fl">.15</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="st">"Agency -&gt; Performance"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">positive</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="va">net_split</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_split.html">nomo_split</a></span><span class="op">(</span><span class="va">nomo_demo_network</span>, validation_prop <span class="op">=</span> <span class="fl">.40</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span></span>
 <span><span class="va">net</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_network.html">nomo_network</a></span><span class="op">(</span></span>
-<span>  <span class="va">model</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">calibration</span>,</span>
+<span>  <span class="va">net_model</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">net_split</span><span class="op">$</span><span class="va">calibration</span>,</span>
 <span>  hypotheses <span class="op">=</span> <span class="va">h</span>,</span>
-<span>  validation_data <span class="op">=</span> <span class="va">validation</span></span>
+<span>  validation_data <span class="op">=</span> <span class="va">net_split</span><span class="op">$</span><span class="va">validation</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">net</span></span>
@@ -654,7 +704,7 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span>, type <span class="op">=</span> <span class="st">"effects"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span>, type <span class="op">=</span> <span class="st">"replication"</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="reference/nomo_network.html">nomo_network()</a></code> keeps theory concordance, uncertainty, measurement context, a-priori/post-hoc provenance, and replication separate. A non-significant p-value never establishes negligibility; quantified negligible predictions require a researcher-specified equivalence region.</p>
+<p><code><a href="reference/nomo_network.html">nomo_network()</a></code> keeps theory concordance, uncertainty, measurement context, a priori or post hoc provenance, and replication separate. A non-significant p value never establishes negligibility; quantified negligible predictions require a researcher-specified equivalence region.</p>
 <p>When a validation sample is supplied, the exact same prespecified fitted model is used again. The package does not respecify the validation model from the primary-sample results.</p>
 <div class="section level4">
 <h4 id="observed-composites-as-single-indicators">Observed composites as single indicators<a class="anchor" aria-label="anchor" href="#observed-composites-as-single-indicators"></a>
@@ -663,13 +713,13 @@
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net_data</span> <span class="op">&lt;-</span> <span class="va">nomo_demo_network</span></span>
 <span><span class="va">net_data</span><span class="op">$</span><span class="va">persistence</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">net_data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pe1"</span>, <span class="st">"pe2"</span>, <span class="st">"pe3"</span>, <span class="st">"pe4"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="st">"Persistence =~ pe1 + pe2 + pe3 + pe4"</span>, <span class="va">net_data</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">pe_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="st">"Persistence =~ pe1 + pe2 + pe3 + pe4"</span>, <span class="va">net_data</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">net_si</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_network.html">nomo_network</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">net_data</span>,</span>
 <span>  hypotheses <span class="op">=</span> <span class="fu"><a href="reference/nomo_hypotheses.html">nomo_hypotheses</a></span><span class="op">(</span><span class="st">"Agency -&gt; persistence"</span> <span class="op">=</span> <span class="fu"><a href="reference/nomo_expectations.html">positive</a></span><span class="op">(</span>min <span class="op">=</span> <span class="fl">.20</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  single_indicators <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>persistence <span class="op">=</span> <span class="fu"><a href="reference/nomo_single_indicator.html">nomo_single_indicator</a></span><span class="op">(</span><span class="va">rel</span><span class="op">)</span><span class="op">)</span></span>
+<span>  single_indicators <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>persistence <span class="op">=</span> <span class="fu"><a href="reference/nomo_single_indicator.html">nomo_single_indicator</a></span><span class="op">(</span><span class="va">pe_rel</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">net_si</span>, <span class="st">"single_indicators"</span><span class="op">)</span></span>
@@ -680,11 +730,11 @@
 <div class="section level3">
 <h3 id="id_7-nomo_invariance--identification-aware-generalizability-evidence">7. <code>nomo_invariance()</code> — identification-aware generalizability evidence<a class="anchor" aria-label="anchor" href="#id_7-nomo_invariance--identification-aware-generalizability-evidence"></a>
 </h3>
-<p>Milestone 7 evaluates equality constraints without treating one fit-change cutoff as a universal law:</p>
+<p><code><a href="reference/nomo_invariance.html">nomo_invariance()</a></code> evaluates equality constraints without treating one fit-change cutoff as a universal law. In <code>nomo_demo_network</code>, the <code>ag3</code> intercept is higher in the <code>paper</code> group, a known source of non-invariance:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_invariance.html">nomo_invariance</a></span><span class="op">(</span></span>
-<span>  <span class="va">model</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">dat</span>,</span>
+<span>  <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
 <span>  group <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span>, <span class="st">"scalar"</span><span class="op">)</span>,</span>
 <span>  localize <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -698,14 +748,14 @@
 <p>Partial invariance remains an explicit researcher decision:</p>
 <div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">release</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_partial.html">nomo_partial</a></span><span class="op">(</span></span>
-<span>  level <span class="op">=</span> <span class="st">"metric"</span>,</span>
-<span>  syntax <span class="op">=</span> <span class="st">"F =~ x2"</span>,</span>
-<span>  rationale <span class="op">=</span> <span class="st">"Substantive and diagnostic review supports inspecting this loading."</span></span>
+<span>  level <span class="op">=</span> <span class="st">"scalar"</span>,</span>
+<span>  syntax <span class="op">=</span> <span class="st">"ag3 ~ 1"</span>,</span>
+<span>  rationale <span class="op">=</span> <span class="st">"The ag3 wording was expected to read differently on paper forms."</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">inv_partial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_invariance.html">nomo_invariance</a></span><span class="op">(</span></span>
-<span>  <span class="va">model</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">dat</span>,</span>
+<span>  <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
 <span>  group <span class="op">=</span> <span class="st">"group"</span>,</span>
 <span>  levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"configural"</span>, <span class="st">"metric"</span>, <span class="st">"scalar"</span><span class="op">)</span>,</span>
 <span>  partial <span class="op">=</span> <span class="va">release</span></span>
@@ -748,17 +798,17 @@
 <span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">long_partial</span>, <span class="st">"latent_means"</span><span class="op">)</span>  <span class="co"># change in first-occasion SDs</span></span></code></pre></div>
 <p>The release frees the <code>w3</code> intercept on every occasion, so the change is carried by the other three items. With real data it still needs a reason beyond the diagnostics.</p>
-<p>The full walkthroughs are in the <strong>“Nomological network”</strong> and <strong>“Measurement invariance”</strong> vignettes.</p>
+<p>The full walkthroughs are <a href="https://juhalt.github.io/nomologR/articles/nomological-network.html">Theory-specified nomological networks</a> and <a href="https://juhalt.github.io/nomologR/articles/measurement-invariance.html">Measurement invariance</a>.</p>
 </div>
 </div>
 <div class="section level3">
 <h3 id="id_8-nomo_run--guided-orchestration-without-hidden-decisions">8. <code>nomo_run()</code> — guided orchestration without hidden decisions<a class="anchor" aria-label="anchor" href="#id_8-nomo_run--guided-orchestration-without-hidden-decisions"></a>
 </h3>
-<p>Milestone 8 connects the package components into a resumable workflow while keeping consequential choices explicit.</p>
+<p><code><a href="reference/nomo_run.html">nomo_run()</a></code> connects the package components into a resumable workflow while keeping consequential choices explicit.</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
-<span>  data <span class="op">=</span> <span class="va">dat</span>,</span>
-<span>  scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>WellBeing <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"w1"</span>, <span class="st">"w2"</span>, <span class="st">"w3"</span>, <span class="st">"w4"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
+<span>  scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Agency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ag1"</span>, <span class="st">"ag2"</span>, <span class="st">"ag3"</span>, <span class="st">"ag4"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
@@ -770,7 +820,7 @@
 <span>  resume <span class="op">=</span> <span class="va">run</span>,</span>
 <span>  decisions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    cfa_model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>      value <span class="op">=</span> <span class="st">"WellBeing =~ w1 + w2 + w3 + w4"</span>,</span>
+<span>      value <span class="op">=</span> <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span>,</span>
 <span>      rationale <span class="op">=</span> <span class="st">"Prespecified one-factor measurement model."</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -782,14 +832,14 @@
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_revise.html">nomo_revise</a></span><span class="op">(</span></span>
 <span>  <span class="va">run</span>,</span>
-<span>  cfa_model <span class="op">=</span> <span class="st">"WellBeing =~ w1 + w2 + w3 + w4\nw1 ~~ w2"</span>,</span>
-<span>  rationale <span class="op">=</span> <span class="st">"Item wording suggests w1 and w2 share method variance."</span>,</span>
+<span>  cfa_model <span class="op">=</span> <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4\nag1 ~~ ag2"</span>,</span>
+<span>  rationale <span class="op">=</span> <span class="st">"Items ag1 and ag2 use nearly identical wording."</span>,</span>
 <span>  origin <span class="op">=</span> <span class="st">"post_hoc"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">revised</span>, <span class="st">"lineage"</span><span class="op">)</span></span></code></pre></div>
-<p>The revision records what changed, why, and whether the change was prespecified or post hoc; compares the parent and revised models with <code><a href="reference/nomo_compare.html">nomo_compare()</a></code>; and recommends confirming a post-hoc revision in independent data. Revisions chain, so <code>$lineage</code> and the report keep the whole history.</p>
-<p>The full walkthrough is in the <strong>“Guided workflow with nomo_run()”</strong> vignette.</p>
+<p>The revision records what changed, why, and whether the change was prespecified or post hoc; compares the parent and revised models with <code><a href="reference/nomo_compare.html">nomo_compare()</a></code>; and recommends confirming a post hoc revision in independent data. Revisions chain, so <code>$lineage</code> and the report keep the whole history.</p>
+<p>The full walkthrough is <a href="https://juhalt.github.io/nomologR/articles/guided-workflow.html">Guided workflow with nomo_run()</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="id_9-nomo_report--reproducible-reporting">9. <code>nomo_report()</code> — reproducible reporting<a class="anchor" aria-label="anchor" href="#id_9-nomo_report--reproducible-reporting"></a>
@@ -807,11 +857,11 @@
 <p>For a thesis or manuscript, <code><a href="reference/nomo_apa_table.html">nomo_apa_table()</a></code> formats a result as an APA 7 table — a bold number, an italic title, no vertical rules, and notes below — that knits directly into R Markdown or Quarto:</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">cfa</span>, <span class="st">"loadings"</span>, number <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">reliability</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">validity</span>, <span class="st">"discriminant"</span>, number <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">network</span>, number <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
-<p>Leading zeros follow the statistic rather than its value: reliability, correlations, CFI, and <em>p</em> lose theirs because they cannot exceed 1, while TLI, RMSEA, SRMR, and standardized loadings keep theirs because they can. No table labels a result as passing or failing. The discriminant table gives each pair of constructs its latent correlation with a confidence interval beside HTMT2 and HTMT, rather than the Fornell-Larcker matrix.</p>
-<p><code>nomo_report(run, file = "report.html", apa_tables = TRUE)</code> appends the same tables for every result a guided run holds, numbered in order, as a <em>Manuscript tables</em> appendix.</p>
+<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">rel</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">val</span>, <span class="st">"discriminant"</span>, number <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">net</span>, number <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
+<p>Leading zeros follow APA: reliability, correlations, CFI, and <em>p</em> lose theirs because they cannot exceed 1, and standardized loadings and paths lose theirs as in APA’s own sample tables, while TLI, RMSEA, SRMR, and HTMT keep theirs. No table labels a result as passing or failing. The discriminant table gives each pair of constructs its latent correlation with a confidence interval beside HTMT2 and HTMT, rather than the Fornell-Larcker matrix.</p>
+<p><code>nomo_report(run, file = "report.html", apa_tables = TRUE)</code> appends the same tables for every result a guided run holds, numbered in order, as a <em>Manuscript tables</em> appendix. Knitted to HTML, a table carries APA’s rules in any theme. For Word, the package ships a reference document that draws them; <code><a href="reference/nomo_apa_table.html">?nomo_apa_table</a></code> shows how to use it.</p>
 </div>
 </div>
 <div class="section level2">
@@ -819,36 +869,18 @@
 </h2>
 <p>The detailed release plan lives in <a href="https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md" class="external-link"><code>ROADMAP.md</code></a>.</p>
 <div class="section level3">
-<h3 id="current-release-v100">Current release: <code>v1.0.0</code>
-<a class="anchor" aria-label="anchor" href="#current-release-v100"></a>
+<h3 id="current-release-v101">Current release: <code>v1.0.1</code>
+<a class="anchor" aria-label="anchor" href="#current-release-v101"></a>
+</h3>
+<p><code>v1.0.1</code> is a patch release and the first version prepared for CRAN. It fixes the findings of two audits (<a href="https://github.com/JUhalt/nomologR/issues/145" class="external-link">#145</a>, <a href="https://github.com/JUhalt/nomologR/issues/183" class="external-link">#183</a>): the analyses say more about problems in the data and the model, APA tables follow APA 7 more closely, and the help pages and articles are clearer. No estimate changes. It requires R 4.5.0 or later. The <a href="https://juhalt.github.io/nomologR/news/index.html">release notes</a> list every change.</p>
+</div>
+<div class="section level3">
+<h3 id="the-stable-release-v100">The stable release: <code>v1.0.0</code>
+<a class="anchor" aria-label="anchor" href="#the-stable-release-v100"></a>
 </h3>
 <p><code>v1.0.0</code> is the joint stable release with <a href="https://github.com/JUhalt/contentvalidR" class="external-link"><code>contentvalidR</code></a>, the package’s content-validity counterpart (<a href="https://github.com/JUhalt/nomologR/issues/53" class="external-link">#53</a>), released on the same day as <code>contentvalidR</code> 1.0.0. It is the stability promise: from it, existing behavior changes only after a deprecation period, as <a href="#stability">Stability</a> describes. Its scope was set in <a href="https://github.com/JUhalt/nomologR/issues/113" class="external-link">#113</a>.</p>
 <p><code>v1.0.0</code> contains everything in <code>v0.9.0</code> and closes the gaps social-science scale developers meet most often, each method taken from its literature (<a href="https://github.com/JUhalt/nomologR/issues/129" class="external-link">#129</a>): ESEM beside its CFA (<code><a href="reference/nomo_esem.html">nomo_esem()</a></code>); measurement invariance across occasions, with latent change (<code><a href="reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code> and the <code>nomo_demo_longitudinal</code> teaching data); latent means as known-groups evidence in <code><a href="reference/nomo_invariance.html">nomo_invariance()</a></code>; test-retest reliability, measurement error, and reliable change (<code><a href="reference/nomo_retest.html">nomo_retest()</a></code>); reliability-corrected single indicators for observed composites (<code><a href="reference/nomo_single_indicator.html">nomo_single_indicator()</a></code> and <code>nomo_network(single_indicators = )</code>); common method variance by the comprehensive CFA marker technique (<code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code>); and sample-size planning by RMSEA power and Monte Carlo simulation (<code><a href="reference/nomo_power_rmsea.html">nomo_power_rmsea()</a></code>, <code><a href="reference/nomo_power_simulate.html">nomo_power_simulate()</a></code>). All are additive. <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> and <code><a href="reference/nomo_power_simulate.html">nomo_power_simulate()</a></code> stay experimental after 1.0.0; the rest fall under the stability promise.</p>
 <p>The release candidate, <code>v1.0.0-rc.1</code>, was planned for 2026-11-24 together with <code>contentvalidR</code>’s, or earlier if both packages were ready. Both packages tagged it on 2026-11-21, and its tag was the interface freeze. <code>v1.0.0</code> is released on GitHub and R-universe first; the CRAN submission follows it.</p>
-</div>
-<div class="section level3">
-<h3 id="previous-releases">Previous releases<a class="anchor" aria-label="anchor" href="#previous-releases"></a>
-</h3>
-<p><code>v0.9.0</code> was the last minor release before <code>v1.0.0</code>. It was about how the package presents itself and what it teaches:</p>
-<ul>
-<li>redesigned console output, plots, and report tables, with one flag wording throughout (<a href="https://github.com/JUhalt/nomologR/issues/89" class="external-link">#89</a>);</li>
-<li>the historical record in <code><a href="reference/nomo_methods.html">nomo_methods()</a></code>: when each method was introduced, and what took over from each historical one, drawn into a timeline in the research-basis article;</li>
-<li>two articles, “Teaching with nomologR” and “From content review to empirical screening”, with the walkthrough data shared with <code>contentvalidR</code> (<a href="https://github.com/JUhalt/nomologR/issues/60" class="external-link">#60</a>);</li>
-<li>APA tables for convergent and discriminant evidence, and an item audit that reviews each item within its declared scale;</li>
-<li>every help page naming the fields of the object it returns (<a href="https://github.com/JUhalt/nomologR/issues/114" class="external-link">#114</a>).</li>
-</ul>
-<p>No computed estimate changed from <code>v0.3.0</code>; NEWS lists the changes to returned columns, wording, and arguments.</p>
-<p><code>v0.3.0</code> was the first release submitted to CRAN, which returned it with two requests, both since met (<a href="https://github.com/JUhalt/nomologR/issues/39" class="external-link">#39</a>). Its scope was kept deliberately lean for that submission (<a href="https://github.com/JUhalt/nomologR/issues/38" class="external-link">#38</a>; <a href="https://github.com/JUhalt/nomologR/milestone/3" class="external-link">milestone</a>):</p>
-<ul>
-<li>
-<code><a href="reference/nomo_screen.html">nomo_screen()</a></code> and <code><a href="reference/nomo_run.html">nomo_run()</a></code> accept a handoff from <code>contentvalidR</code>, so items that passed content review are screened and modeled here, with the reasons for each held-back item quoted in the log (<a href="https://github.com/JUhalt/nomologR/issues/46" class="external-link">#46</a>);</li>
-<li>the guided workflow and its report carry careless-responding screens, scores, missing-data sensitivity, and APA tables (<a href="https://github.com/JUhalt/nomologR/issues/73" class="external-link">#73</a>);</li>
-<li>a written API-stability and deprecation policy, described under <a href="#stability">Stability</a> below (<a href="https://github.com/JUhalt/nomologR/issues/74" class="external-link">#74</a>);</li>
-<li>full test coverage again, which found four defects, now fixed (<a href="https://github.com/JUhalt/nomologR/issues/72" class="external-link">#72</a>).</li>
-</ul>
-<p>Certification is recorded in <a href="https://github.com/JUhalt/nomologR/issues/75" class="external-link">#75</a>.</p>
-<p><code>v0.2.1</code> completed the v0.2 workflow for what happens after a measurement model is established (<a href="https://github.com/JUhalt/nomologR/issues/70" class="external-link">#70</a>). It added <code><a href="reference/nomo_scores.html">nomo_scores()</a></code> (#33), careless-responding indices (#34), factor determinacy and construct replicability (#56), disclosure of relationships estimated between observed variables (#62), a parallel reliability bootstrap (#42), <code><a href="reference/nomo_apa_table.html">nomo_apa_table()</a></code> and Word reports (#35), <code><a href="reference/nomo_missing.html">nomo_missing()</a></code> (#32), and reports rendered from inside R Markdown and Quarto documents (#40).</p>
-<p><code>v0.2.0</code> made the workflow research-backed from historical to contemporary practice and more useful to graduate students and researchers. Scope was selected in <a href="https://github.com/JUhalt/nomologR/issues/22" class="external-link">#22</a>. It added learning foundations (#25) with teaching datasets, runnable vignettes, and the research-basis article; readable invariance labels (#31); maintenance (#36); model comparison with <code><a href="reference/nomo_compare.html">nomo_compare()</a></code> (#27); auditable revision lineage with <code><a href="reference/nomo_revise.html">nomo_revise()</a></code> (#28); the methods registry with <code><a href="reference/nomo_methods.html">nomo_methods()</a></code> (#26); interval-based replication-status language for sign changes (#30); bifactor and higher-order models with <code><a href="reference/nomo_hierarchical.html">nomo_hierarchical()</a></code> (#29); and release certification (#37).</p>
 </div>
 <div class="section level3">
 <h3 id="next-1x">Next: <code>1.x</code>
@@ -857,33 +889,9 @@
 <p>Larger extensions, such as IRT/DIF, Bayesian SEM, multiple imputation, and formative models, are candidates for <code>1.x</code>. They are additive, so they can arrive within the stability promise. None was rejected, and none is a commitment until selected.</p>
 </div>
 <div class="section level3">
-<h3 id="completed-v010">Completed: <code>v0.1.0</code>
-<a class="anchor" aria-label="anchor" href="#completed-v010"></a>
+<h3 id="earlier-releases">Earlier releases<a class="anchor" aria-label="anchor" href="#earlier-releases"></a>
 </h3>
-<p>The complete <code>v0.1.0</code> release track is:</p>
-<ol style="list-style-type: decimal">
-<li>Data &amp; Item Audit — <code><a href="reference/nomo_screen.html">nomo_screen()</a></code> <strong>complete</strong>
-</li>
-<li>Factor-Retention Evidence — <code><a href="reference/nomo_factors.html">nomo_factors()</a></code> <strong>complete</strong>
-</li>
-<li>Exploratory Factor Analysis — <code><a href="reference/nomo_efa.html">nomo_efa()</a></code> <strong>complete</strong>
-</li>
-<li>Confirmatory Factor Analysis — <code><a href="reference/nomo_cfa.html">nomo_cfa()</a></code> <strong>complete</strong>
-</li>
-<li>Reliability + convergent/discriminant evidence — <strong>complete</strong>
-</li>
-<li>Theory-Specified Nomological Network — <strong>complete</strong>
-</li>
-<li>Measurement Invariance — <strong>complete</strong>
-</li>
-<li>Guided pipeline — <code><a href="reference/nomo_run.html">nomo_run()</a></code> <strong>complete</strong>
-</li>
-<li>Reproducible report — <code><a href="reference/nomo_report.html">nomo_report()</a></code> <strong>complete</strong>
-</li>
-<li>v0.1 release hardening and infrastructure — <strong>complete</strong>
-</li>
-</ol>
-<p><code>v0.1.0</code> was the first stable public release.</p>
+<p><code>v0.1.0</code>, the first stable public release, completed the staged workflow from the item audit through factor retention, EFA, CFA, reliability and validity, invariance, and the nomological network to the guided run and its report. <code>v0.2.0</code> and <code>v0.2.1</code> added the research basis and the methods registry, model comparison and revision, bifactor and higher-order models, scores, careless-responding indices, APA tables, and missing-data sensitivity. <code>v0.3.0</code> added the <code>contentvalidR</code> handoff and the stability policy, and <code>v0.9.0</code> redesigned the console output, plots, and report tables and added the teaching articles. The <a href="https://juhalt.github.io/nomologR/news/index.html">release notes</a> describe each release in full.</p>
 </div>
 </div>
 <div class="section level2">
@@ -925,7 +933,7 @@
 <li>A decision is never re-derived by comparing a statistic with its criterion, or by branching on the version that produced the handoff.</li>
 <li>A <code>keying</code> of <code>NA</code> means nobody said, never that an item is forward-worded.</li>
 </ul>
-<p><strong>Versions.</strong> The handoff is schema version 1. Within it, fields are only added, and nomologR ignores fields it does not know. A column added after a handoff was written is treated as absent in it, never as an error: the 0.6.0 handoffs have no <code>note</code>, <code>keying</code>, <code>response_min</code>, or <code>response_max</code>. A schema version nomologR does not read is refused, with both packages’ versions named. The reader is tested against handoffs from <code>contentvalidR</code> 0.6.0 through 1.0.0, <code>contentvalidR</code>’s own output stored with the commit each was made from and its checksum. Neither package depends on the other.</p>
+<p><strong>Versions.</strong> The handoff is schema version 1. Within it, fields are only added, and nomologR ignores fields it does not know. A column added after a handoff was written is treated as absent in it, never as an error: the 0.6.0 handoffs have no <code>note</code>, <code>keying</code>, <code>response_min</code>, or <code>response_max</code>. A schema version nomologR does not read is refused, with both packages’ versions named. The reader is tested against handoffs from <code>contentvalidR</code> 0.6.0 through 1.0.0, <code>contentvalidR</code>’s own output stored with the commit each was made from and its checksum. <code>contentvalidR</code> 1.0.1 writes the same handoffs as 1.0.0, apart from the version they record. Neither package depends on the other.</p>
 <table class="table">
 <colgroup>
 <col width="26%">

@@ -13,7 +13,7 @@ order general, specific, probability."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,9 +30,9 @@ order general, specific, probability."></head><body>
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -54,7 +54,7 @@ order general, specific, probability."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Manuscript-ready tables in APA style</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_apa.R" class="external-link"><code>R/nomo_apa.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_apa.R" class="external-link"><code>R/nomo_apa.R</code></a></small>
       <div class="d-none name"><code>nomo_apa_table.Rd</code></div>
     </div>
 
@@ -116,7 +116,11 @@ printed. Any of them may be empty.</p></li>
 <li><p><code>source</code>: the class of the result the table was built from, such as
 <code>"nomo_cfa"</code>.</p></li>
 </ul><p>Headings, cells, and notes are written in Markdown, as pandoc reads it:
-italics as <code>*p*</code> and a superscript as <code>^a^</code>. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the table as
+italics as <code>*p*</code> and a superscript as <code>^a^</code>. A name you gave, such as a
+group's, is the exception: it is shown as written, whatever characters it
+holds. Knitted to HTML, only italics and superscripts are read as
+Markdown; other Markdown added to a table, such as
+<code>**bold**</code>, shows as written. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows the table as
 aligned text under its number and title, with its notes, the italics
 dropped, and a note marker written <code>(a)</code>; a table wider than the console
 wraps its long headings and text cells, and names any column it still
@@ -125,13 +129,27 @@ cannot fit.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Leading zeros follow the statistic, not the value.</strong> APA 7 drops the
-leading zero only for statistics that <em>cannot</em> exceed 1. So <em>p</em> values,
+leading zero for statistics that cannot exceed 1. So <em>p</em> values,
 correlations, reliability coefficients, and CFI are written <code>.95</code>, while TLI,
-RMSEA, SRMR, and standardized loadings keep it, <code>0.95</code>, because each can
-exceed 1 in principle: TLI is not bounded above, and a standardized loading
-does in an improper (Heywood) solution. Many published tables print
-standardized loadings without the zero; this follows the rule as written,
-as the output style shared with <code>contentvalidR</code> does.</p>
+RMSEA, SRMR, and heterotrait-monotrait ratios keep it, <code>0.95</code>, because each
+can exceed 1. Standardized loadings and standardized path coefficients are
+written without the zero, <code>.82</code>, as APA's own sample tables write them. A
+standardized value of 1 or more, as in an improper (Heywood) solution, keeps
+its integer digit, <code>1.04</code>. Unstandardized estimates keep the zero.</p>
+<p><strong><em>p</em> values.</strong> A <em>p</em> cell gives the exact value to three decimals, <code>.015</code>.
+Below .001 it reads <code>&lt;.001</code>, and a value that would round to 1 reads
+<code>&gt;.999</code>, written without a space as APA writes them in tables. Running text
+and notes keep the spaces, "<em>p</em> &lt; .001".</p>
+<p><strong>Minus signs.</strong> A negative number in a cell or a note is written with a
+true minus sign (U+2212), as APA sets it, not a hyphen: <code>-.12</code> becomes
+the minus sign followed by <code>.12</code>. Only a hyphen that starts a number
+changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
+stub and the names of groups, in a column or a note, are left as written.
+The returned table holds the minus sign whatever the locale. <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows
+a hyphen instead in a session whose locale is not UTF-8, and in a document being knitted to
+PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
+as TeX math for a PDF. The console printouts of the results themselves,
+their decision logs, and their numeric columns keep the hyphen.</p>
 <p><strong>No verdicts.</strong> Table notes keep the package's reference-value language.
 No cell reads PASS or FAIL, and fit indices are not labeled good or poor.</p>
 <p><strong>Notes say what the table shows.</strong> The general note defines each
@@ -164,10 +182,29 @@ diagonal, because that comparison often misses discriminant-validity
 problems (Henseler et al., 2015). AVE is convergent evidence and has its own
 <code>"convergent"</code> table.</p>
 <p><strong>Knitting.</strong> In an R Markdown or Quarto document the table renders as a
-table with its number, title, and notes. Each column's share of the page
-follows its widest entry. Knitted to PDF, the Greek letters and math
-symbols are written as TeX math, so the default <code>pdflatex</code> engine compiles
-them.</p>
+table with its number, title, and notes, ruled as APA sets a table: a rule
+above it, one beneath the column headings, and one below it, and none
+between rows. Knitted to HTML, the table is written as HTML with its own
+style sheet, so the rules hold in any HTML document, whatever its theme.
+Knitted to Word or PDF, each column's share of the page follows its widest
+entry. Knitted to PDF, the Greek letters and math symbols are written as TeX
+math, so the default <code>pdflatex</code> engine compiles them.</p>
+<p><strong>Word.</strong> A Word document draws a table's rules from its reference
+document's table style, and pandoc's default draws only the rule beneath the
+headings. The package ships a reference document whose table style draws
+all three APA rules and nothing between rows; it is otherwise pandoc's
+default, and <code><a href="nomo_report.html">nomo_report()</a></code> uses it for a Word report. To use it in your
+own document, name it as the reference document in the YAML header:</p>
+<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>output<span class="sc">:</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  word_document<span class="sc">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>    reference_docx<span class="sc">:</span> <span class="sc">!</span>expr <span class="fu">system.file</span>(<span class="st">"rmarkdown"</span>, <span class="st">"nomo-apa-reference.docx"</span>, <span class="at">package =</span> <span class="st">"nomologR"</span>)</span></code></pre><p></p></div>
+<p>or in R:</p>
+<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>rmarkdown<span class="sc">::</span><span class="fu">word_document</span>(<span class="at">reference_docx =</span> <span class="fu">system.file</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="st">"rmarkdown"</span>, <span class="st">"nomo-apa-reference.docx"</span>, <span class="at">package =</span> <span class="st">"nomologR"</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>))</span></code></pre><p></p></div>
+<p>Every table in the document then takes these rules. A reference document of
+your own, such as a journal's, can be given the same rules by editing its
+"Table" style in Word.</p>
 <p>The rules come from the <em>Publication Manual of the American Psychological
 Association</em> (7th ed.), checked against Purdue OWL's APA 7 guides.
 Journal-specific templates are out of scope.</p>
@@ -199,6 +236,16 @@ modeling. <em>Industrial Management &amp; Data Systems, 121</em>(12), 2637-2650.
 discriminant validity. <em>Organizational Research Methods, 25</em>(1), 6-47.
 <a href="https://doi.org/10.1177/1094428120968614" class="external-link">doi:10.1177/1094428120968614</a></p>
     </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Other guided workflow and reporting:
+<code><a href="nomo_defaults.html">nomo_defaults()</a></code>,
+<code><a href="nomo_methods.html">nomo_methods()</a></code>,
+<code><a href="nomo_report.html">nomo_report()</a></code>,
+<code><a href="nomo_revise.html">nomo_revise()</a></code>,
+<code><a href="nomo_run.html">nomo_run()</a></code>,
+<code><a href="nomo_table.html">nomo_table()</a></code></p></div>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
@@ -217,38 +264,38 @@ discriminant validity. <em>Organizational Research Methods, 25</em>(1), 6-47.
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Item  visual  textual  speed</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x1      0.77</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x2      0.42</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x3      0.58</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x4               0.85</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x5               0.86</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x6               0.84</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x7                      0.57</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x8                      0.72</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x9                      0.67</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x1       .77</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x2       .42</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x3       .58</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x4                .85</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x5                .86</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x6                .84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x7                       .57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x8                       .72</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> x9                       .67</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Note. Standardized loadings from a confirmatory factor analysis. Estimated</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> with maximum likelihood (ML); N = 301. Blank cells are loadings fixed to zero</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> by the model.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the table a knitted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> document renders.</span>
 <span class="r-in"><span><span class="fu">nomo_apa_table</span><span class="op">(</span><span class="va">cfa</span>, <span class="st">"fit"</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_apa_table&gt; Manuscript table in APA style</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Table 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Model Fit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Model                 χ²  df       p   CFI    TLI        RMSEA [90% CI]   SRMR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Measurement model  85.31  24  &lt; .001  .931  0.896  0.092 [0.071, 0.114]  0.065</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Model                 χ²  df      p   CFI    TLI        RMSEA [90% CI]   SRMR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Measurement model  85.31  24  &lt;.001  .931  0.896  0.092 [0.071, 0.114]  0.065</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Note. CFI = comparative fit index; TLI = Tucker-Lewis index; RMSEA = root mean</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> square error of approximation; CI = confidence interval; SRMR = standardized</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> root mean square residual. Estimated with maximum likelihood (ML); N = 301.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Fit indices are reported as evidence, not against fixed cutoffs.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the table a knitted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> document renders.</span>
 <span class="r-in"><span><span class="fu">nomo_apa_table</span><span class="op">(</span><span class="fu"><a href="nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">)</span>, number <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_apa_table&gt; Manuscript table in APA style</span>
@@ -266,7 +313,7 @@ discriminant validity. <em>Organizational Research Methods, 25</em>(1), 6-47.
 <span class="r-out co"><span class="r-pr">#&gt;</span> likelihood (ML); N = 301. Coefficient alpha assumes equal loadings and is</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> reported alongside omega for comparison with published work.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the Markdown a knitted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> See x$body for the cells and knitr::knit_print(x) for the table a knitted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> document renders.</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

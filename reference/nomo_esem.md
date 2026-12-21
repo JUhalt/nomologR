@@ -39,18 +39,32 @@ nomo_esem(
 
 - ordered:
 
-  Optional character vector of ordered indicators.
+  Optional character vector naming binary/ordinal indicators. Model
+  indicators stored as ordered factors are treated as declared whether
+  or not they are named here, because `lavaan` fits them as categorical;
+  the decision log flags them for review. When any indicator is ordered
+  and `estimator = NULL`, `lavaan` uses `WLSMV`.
 
-- estimator, missing:
+- estimator:
 
-  Optional lavaan `estimator` and `missing` options.
+  Optional `lavaan` estimator. Leaving this as `NULL` keeps `lavaan`'s
+  default: ML for continuous indicators and `WLSMV` when any indicator
+  is ordered. The result records the estimator used. Robust ML variants
+  such as `"MLR"` remain explicit researcher choices.
+
+- missing:
+
+  Optional `lavaan` missing-data option such as `"fiml"` for continuous
+  ML models.
 
 - guidance:
 
   Guidance settings from
-  [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md);
-  its `efa_loading_reference` and `efa_crossloading_reference` are used,
-  and they are checked before any model is fitted.
+  [`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md).
+  A list holding only the settings to change is completed from the
+  defaults; a name that is not a setting is an error. Its
+  `efa_loading_reference` and `efa_crossloading_reference` are used, and
+  they are checked before any model is fitted.
 
 ## Value
 
@@ -77,6 +91,10 @@ A `nomo_esem` object. The fields to read are:
   chooses.
 
 - `n` and `data_n`: the cases the models used and the rows of `data`.
+
+- `ordered` and `estimator`: the indicators fitted as ordered, including
+  columns stored as ordered factors, and the estimator, as requested or,
+  with `estimator = NULL`, as `lavaan` chose it.
 
 - `fits`: the fitted `lavaan` models, named `ESEM` and `CFA`.
 
@@ -124,8 +142,9 @@ cross-loading reference and main loadings below its loading reference.
 
 **Admissibility.** Both models must converge; otherwise the function
 stops and names the model that did not. The warnings `lavaan` raises are
-kept, and a negative variance, a standardized loading above 1, or a
-latent correlation above 1 in either model is recorded as a concern, as
+kept, and a negative variance, a standardized loading above 1, a latent
+correlation above 1, or a latent or residual covariance matrix that is
+not positive definite in either model is recorded as a concern, as
 [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
 records it. Cases `lavaan` did not use, such as incomplete cases without
 `missing = "fiml"`, are reported.
@@ -155,6 +174,18 @@ A. Satorra (Eds.), *Innovations in multivariate statistical analysis*
 Satorra, A., & Bentler, P. M. (2001). A scaled difference chi-square
 test statistic for moment structure analysis. *Psychometrika, 66*(4),
 507-514. [doi:10.1007/BF02296192](https://doi.org/10.1007/BF02296192)
+
+## See also
+
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
 
 ## Examples
 

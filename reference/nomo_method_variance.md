@@ -40,7 +40,8 @@ nomo_method_variance(
 
 - alpha:
 
-  Significance level for the model comparisons. Default `.05`.
+  Significance level for the model comparisons, one number strictly
+  between 0 and .5. Default `.05`.
 
 - estimator, missing:
 
@@ -217,6 +218,18 @@ Williams, L. J., Hartman, N., & Cavazotte, F. (2010). Method variance
 and marker variables: A review and comprehensive CFA marker technique.
 *Organizational Research Methods, 13*(3), 477-514.
 [doi:10.1177/1094428110366036](https://doi.org/10.1177/1094428110366036)
+
+## See also
+
+Other confirmatory measurement model:
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
+[`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
+[`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+[`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),
+[`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md),
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+[`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
 
 ## Examples
 

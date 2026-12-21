@@ -13,7 +13,8 @@ library(nomologR)
   development and construct validation and need to understand *why* each
   analysis is performed, not only how to run it;
 - **faculty and advisors** who teach measurement and want output that
-  explains its own reasoning; and
+  explains its own reasoning, with exercises in [Teaching with
+  nomologR](https://juhalt.github.io/nomologR/articles/teaching.md); and
 - **researchers** who need a defensible, reproducible record of how a
   measure was evaluated.
 
@@ -66,12 +67,16 @@ and its content can still be reviewed with `contentvalidR`.
 | 2\. Dimensionality | How many latent dimensions deserve investigation? | [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md) | [From item audit to exploratory structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md) |
 | 3\. Exploratory structure | What does a requested factor solution look like? | [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md) | [From item audit to exploratory structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md) |
 | 4\. Confirmatory measurement model | Does a prespecified model reproduce the data, and where is there strain, such as cross-loadings or shared method? | [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md), [`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md), [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md), [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md), [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
+| Comparing models | Does a competing model fit the same data better, and was it planned or suggested by the results? | [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
+| Missing data | Does a result depend on how missing data were handled? | [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
 | 5\. Reliability and construct-validity evidence | How precise and how stable are scores, and are constructs distinguishable? | [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md), [`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md), [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
+| Total and subscale scores | Is a total score defensible, and what does each subscale add beyond it? | [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md), [`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md) | [Total and subscale scores: bifactor and higher-order models](https://juhalt.github.io/nomologR/articles/hierarchical-models.md) |
+| Scoring | What do the scores carried into later analyses estimate, and what do they distort? | [`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md) | [Scoring a measurement model with nomo_scores()](https://juhalt.github.io/nomologR/articles/scoring.md) |
 | 6\. Generalizability | Is the construct measured comparably across groups and occasions, and do their latent means differ? | [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md), [`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md), [`nomo_partial()`](https://juhalt.github.io/nomologR/reference/nomo_partial.md) | [Measurement invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.md) |
 | 7\. Nomological network | Does the construct relate to others as theory predicted? | [`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md), [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md), [`nomo_single_indicator()`](https://juhalt.github.io/nomologR/reference/nomo_single_indicator.md) | [Theory-specified nomological networks](https://juhalt.github.io/nomologR/articles/nomological-network.md) |
-| Guided workflow | How do the stages fit together with explicit decisions? | [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md) | [Guided workflow](https://juhalt.github.io/nomologR/articles/guided-workflow.md) |
+| Guided workflow | How do the stages fit together with explicit decisions, and how is a revision recorded? | [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md), [`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md) | [Guided workflow with nomo_run()](https://juhalt.github.io/nomologR/articles/guided-workflow.md) |
 | Starting from content review | What does empirical evidence add to an expert review of the items? | [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md) and [`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md) with a `contentvalidR` handoff | [From content review to empirical screening](https://juhalt.github.io/nomologR/articles/content-review.md) |
-| Reporting | How do I archive the evidence and decisions? | [`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md), [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md) | [Archiving a workflow](https://juhalt.github.io/nomologR/articles/reproducible-report.md) |
+| Reporting | How do I archive the evidence and decisions, and report them in a manuscript? | [`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md), [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md), [`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md), [`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md) | [Archiving a nomologR workflow with nomo_report()](https://juhalt.github.io/nomologR/articles/reproducible-report.md) |
 
 ## Teaching datasets
 
@@ -97,6 +102,20 @@ and
 [`?nomo_demo_longitudinal`](https://juhalt.github.io/nomologR/reference/nomo_demo_longitudinal.md)
 for the full population models.
 
+`EF2` and `TF2` in `nomo_demo_walkthrough` are reverse-worded.
+`nomologR` never recodes data. Screen the items as answered, then recode
+reverse-keyed items before fitting factor models or estimating
+reliability: an item left as answered loads against its factor, so omega
+and alpha count it against the construct. On a 1 to 5 scale the recoded
+response is 6 minus the response, and `walk` is the data those analyses
+would use:
+
+``` r
+
+walk <- nomo_demo_walkthrough
+walk[c("EF2", "TF2")] <- 6L - walk[c("EF2", "TF2")]
+```
+
 ## A first look
 
 An item audit describes the data without changing it:
@@ -106,11 +125,12 @@ An item audit describes the data without changing it:
 scr <- nomo_screen(nomo_demo_continuous)
 scr
 #> <nomo_screen> Item and data audit
-#> Cases: 500 | Candidate items: 10
+#> Cases: 500 | Candidate items: 10 (all columns)
+#> Item flags: 0 concern, 1 review
 #> Items with missing responses: 2 | Constant: 0 | All missing: 0
 #> Items in correlation diagnostics: 10 | Item-rest correlations: 10
 #> Response concentration flags: 0 | Near-zero variance: 0
-#> Decision log: 4 entries | Flagged: 0 concern, 1 review
+#> Decision log: 4 entries | Flagged entries: 0 concern, 1 review
 #> No rows or items were removed or modified.
 #> 
 #> See summary(x) for each item's review and nomo_table(x, "decision_log") for
@@ -122,10 +142,11 @@ trusting a single rule:
 
 ``` r
 
-fac <- nomo_factors(nomo_demo_continuous, seed = 2026)
+fac <- nomo_factors(nomo_demo_continuous, n_iter = 20, seed = 2026)
 fac
 #> <nomo_factors> Factor-retention evidence
-#> Cases: 500 (minimum pairwise N: 473) | Items: 10 | Correlation: Pearson
+#> Cases: 500 (minimum pairwise N: 473) | Items: 10 (all columns)
+#> Correlation: Pearson
 #> Criterion set: core | Methods run: 3 | Families: 2 | Not run: 1 | Flags: none
 #> Parallel analysis (percentile rule): 2 | MAP: 2 (TR2), 2 (TR4) | KMO: .87
 #> MAP = Velicer's minimum average partial criterion, original (TR2) and revised
@@ -138,6 +159,10 @@ fac
 #> 
 #> See summary(x) for the evidence by method and the criteria that did not run.
 ```
+
+`n_iter = 20` draws 20 null data sets for parallel analysis instead of
+the default 100, so that this article builds quickly. A reported
+analysis should keep the default or use more.
 
 The population model for these data has two factors, and the retention
 evidence points to investigating two. Notice the wording: the evidence
@@ -191,28 +216,43 @@ the scale “has” two factors.
     — screening, factor retention, and EFA.
 2.  [From CFA to a defensible measurement
     model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md)
-    — confirmatory fit, reliability, and convergent and discriminant
-    evidence; then ESEM beside the CFA, test-retest reliability, method
-    variance from a marker variable, and sample-size planning.
-3.  [Measurement
+    — confirmatory fit, model comparison, missing data, reliability, and
+    convergent and discriminant evidence; then ESEM beside the CFA,
+    test-retest reliability, method variance from a marker variable, and
+    sample-size planning.
+3.  [Total and subscale scores: bifactor and higher-order
+    models](https://juhalt.github.io/nomologR/articles/hierarchical-models.md)
+    — whether a total score is defensible and what each subscale adds,
+    and why fit cannot choose the structure.
+4.  [Scoring a measurement model with
+    nomo_scores()](https://juhalt.github.io/nomologR/articles/scoring.md)
+    — what sum and factor scores assume, what they distort, and how to
+    put them back with the data.
+5.  [Measurement
     invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.md)
     — comparability across groups, localized strain,
     researcher-controlled partial invariance, latent means as
     known-groups evidence, and invariance across occasions.
-4.  [Theory-specified nomological
+6.  [Theory-specified nomological
     networks](https://juhalt.github.io/nomologR/articles/nomological-network.md)
     — predictions, equivalence regions, replication, and observed
     composites corrected for their unreliability.
-5.  [Guided
-    workflow](https://juhalt.github.io/nomologR/articles/guided-workflow.md)
-    — the stages combined with explicit decisions.
-6.  [From content review to empirical
+7.  [Guided workflow with
+    nomo_run()](https://juhalt.github.io/nomologR/articles/guided-workflow.md)
+    — the stages combined with explicit decisions, a calibration and
+    validation design, and revisions with a recorded lineage.
+8.  [From content review to empirical
     screening](https://juhalt.github.io/nomologR/articles/content-review.md)
     — the items a `contentvalidR` review carried forward, screened,
     including where the two stages disagree.
-7.  [Archiving a
-    workflow](https://juhalt.github.io/nomologR/articles/reproducible-report.md)
-    — a reproducible report.
+9.  [Archiving a nomologR workflow with
+    nomo_report()](https://juhalt.github.io/nomologR/articles/reproducible-report.md)
+    — a reproducible report, manuscript tables, and reporting a
+    validation study.
+10. [Teaching with
+    nomologR](https://juhalt.github.io/nomologR/articles/teaching.md) —
+    exercises whose answers come from the teaching datasets’ population
+    models.
 
 Throughout, the [research
 basis](https://juhalt.github.io/nomologR/articles/research-basis.md)
@@ -239,7 +279,7 @@ citation("nomologR")
 #> To cite nomologR in publications, please use:
 #> 
 #>   Uhalt, J. (2026). nomologR: Guided scale development and construct
-#>   validation (Version 1.0.0) [Computer software].
+#>   validation (Version 1.0.1) [Computer software].
 #>   https://github.com/JUhalt/nomologR
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -248,7 +288,7 @@ citation("nomologR")
 #>     title = {{nomologR}: Guided Scale Development and Construct Validation},
 #>     author = {Joshua Uhalt},
 #>     year = {2026},
-#>     note = {(Version 1.0.0) [Computer software]},
+#>     note = {(Version 1.0.1) [Computer software]},
 #>     url = {https://github.com/JUhalt/nomologR},
 #>   }
 ```

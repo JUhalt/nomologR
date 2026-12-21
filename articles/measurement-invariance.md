@@ -1,4 +1,4 @@
-# Measurement Invariance with nomologR
+# Measurement invariance
 
 ## What invariance is for
 
@@ -396,11 +396,23 @@ summary(long)
 #> nomo_table(x, "decision_log") for every recorded decision.
 ```
 
-Fit holds up with the loadings equal and drops once the intercepts are
-too (CFI change -.036), and the largest score diagnostics point to the
-`w3` intercept. Held equal, that intercept inflates the latent change at
-`t3` to 0.66 standard deviations. Releasing it is a documented decision,
-as across groups:
+With the loadings held equal, CFI barely changes (-.001), yet the
+chi-square difference test rejects equal loadings (Delta chi-square(6) =
+15.35, *p* = .018). The loadings are equal across occasions in the
+population (see
+[`?nomo_demo_longitudinal`](https://juhalt.github.io/nomologR/reference/nomo_demo_longitudinal.md)),
+so with these 500 people the rejection is a chance result: a test at
+alpha = .05 rejects a true constraint one time in twenty. The metric
+score diagnostics in the summary only localize that same rejection. The
+two largest of the 8, for the `w4` and `w3` loadings at `t3`, have *p* =
+.040 and *p* = .042; no single loading stands out. The metric model’s
+own fit is close (chi-square(45) = 48.13, *p* = .347), and RMSEA and
+SRMR change little. This is why no single test decides.
+
+Fit drops once the intercepts are held equal too (CFI change -.036), and
+the largest score diagnostics point to the `w3` intercept. Held equal,
+that intercept inflates the latent change at `t3` to 0.66 standard
+deviations. Releasing it is a documented decision, as across groups:
 
 ``` r
 
@@ -441,9 +453,9 @@ plot(inv, type = "fit")
 
 [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
 returns ordinary tibbles (`"fit"`, `"categories"`, `"partial"`,
-`"local_strain"`, `"decision_log"`), and plots are ordinary ggplot
-objects, so researchers keep direct control over reporting. The same
-evidence flows into
+`"local_strain"`, `"latent_means"`, `"decision_log"`), and plots are
+ordinary ggplot objects, so researchers keep direct control over
+reporting. The same evidence flows into
 [`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md)
 when invariance is part of a guided workflow.
 

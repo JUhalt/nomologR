@@ -55,16 +55,18 @@ model <- '
 
 cfa <- nomo_cfa(model, data = healthy)
 
-# Modest resampling here keeps vignette build time reasonable.
-# Use more resamples for final reporting.
+# 50 resamples keep this article quick.
 rel <- nomo_reliability(
   cfa,
   ci = "bootstrap",
-  ci_boot = 100,
+  ci_boot = 50,
   ci_seed = 2026
 )
 val <- nomo_validity(cfa, htmt = "both")
 ```
+
+The bootstrap above uses 50 resamples so that the article builds
+quickly. That is too few for a reported interval; use 1000 or more.
 
 The compact summaries are intentionally different from the raw engine
 output. They surface the evidence most relevant to the user’s next
@@ -74,59 +76,54 @@ places.
 ``` r
 
 summary(rel)
-```
-
-    ## <nomo_reliability summary> Reliability
-    ## Constructs: 2 | Review reference: .70
-    ## 
-    ## Coefficients
-    ##   Construct  Indicators  Omega  95% CI      Alpha  95% CI
-    ##   F1         continuous    .89  [.87, .91]    .89  [.87, .91]
-    ##   F2         continuous    .86  [.84, .88]    .86  [.84, .88]
-    ## 
-    ## What these columns mean
-    ##   CI -- Percentile bootstrap confidence interval.
-    ## 
-    ## Omega is primary for the congeneric CFA workflow; alpha is secondary and
-    ## assumption-dependent. Reliability contributes score-precision evidence, not
-    ## construct validity.
-    ## 
-    ## See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
-
-``` r
-
+#> <nomo_reliability summary> Reliability
+#> Cases: 500 | Constructs: 2 | Review reference: .70
+#> 
+#> Coefficients
+#>   Construct  Indicators  Omega  95% CI      Alpha  95% CI
+#>   F1         continuous    .89  [.87, .90]    .89  [.87, .90]
+#>   F2         continuous    .86  [.84, .88]    .86  [.84, .88]
+#> 
+#> What these columns mean
+#>   CI -- Percentile bootstrap confidence interval.
+#> 
+#> Omega is primary for the congeneric CFA workflow; alpha is secondary and
+#> assumption-dependent. Reliability contributes score-precision evidence, not
+#> construct validity.
+#> 
+#> See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
 summary(val)
+#> <nomo_validity summary> Convergent and discriminant evidence
+#> Cases: 500 | Constructs: 2
+#> AVE reference: .50 | HTMT reference: 0.85
+#> Convergent flags: none (2 constructs) | Separation flags: none (1 pair)
+#> 
+#> Convergent evidence by construct
+#>   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged
+#>   F1         .67           0.79              0.82                 0
+#>   F2         .61           0.71              0.80                 0
+#> 
+#> Construct separation
+#>   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT
+#>   F1           F2                .22  [.13, .32]   0.22  0.23
+#> 
+#> What these columns mean
+#>   AVE -- Average variance extracted, the mean share of its indicators'
+#>       variance a construct explains.
+#>   |loading| -- Absolute standardized loading.
+#>   Latent r -- Correlation between two constructs in the CFA.
+#>   CI -- Confidence interval, as lavaan computes it.
+#>   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
+#>       2021).
+#>   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
+#> 
+#> Standardized loadings and AVE address convergent evidence; latent correlations
+#> and HTMT-family statistics address construct separation. These are
+#> complementary questions, not interchangeable pass/fail tests.
+#> 
+#> See nomo_table(x, "discriminant") for every value and
+#> nomo_table(x, "decision_log") for the reasoning behind each flag.
 ```
-
-    ## <nomo_validity summary> Convergent and discriminant evidence
-    ## Constructs: 2 | AVE reference: .50 | HTMT reference: 0.85
-    ## Convergent flags: none (2 constructs) | Separation flags: none (1 pair)
-    ## 
-    ## Convergent evidence by construct
-    ##   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged
-    ##   F1         .67           0.79              0.82                 0
-    ##   F2         .61           0.71              0.80                 0
-    ## 
-    ## Construct separation
-    ##   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT
-    ##   F1           F2                .22  [.13, .32]   0.22  0.23
-    ## 
-    ## What these columns mean
-    ##   AVE -- Average variance extracted, the mean share of its indicators'
-    ##       variance a construct explains.
-    ##   |loading| -- Absolute standardized loading.
-    ##   Latent r -- Correlation between two constructs in the CFA.
-    ##   CI -- Confidence interval, as lavaan computes it.
-    ##   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
-    ##       2021).
-    ##   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
-    ## 
-    ## Standardized loadings and AVE address convergent evidence; latent correlations
-    ## and HTMT-family statistics address construct separation. These are
-    ## complementary questions, not interchangeable pass/fail tests.
-    ## 
-    ## See nomo_table(x, "discriminant") for every value and
-    ## nomo_table(x, "decision_log") for the reasoning behind each flag.
 
 The figures also avoid duplication. Item-level loading evidence belongs
 to the CFA; reliability gets a coefficient plot; convergent validity
@@ -196,20 +193,19 @@ weak_val <- nomo_validity(weak_cfa, htmt = "none")
 ``` r
 
 weak_cfa$fit_evidence
+#> # A tibble: 9 × 7
+#>   metric          value variant        reference direction attention explanation
+#>   <chr>           <dbl> <chr>              <dbl> <chr>     <chr>     <chr>      
+#> 1 chi_square     2.79   chisq              NA    informat… info      Descriptiv…
+#> 2 df             5      df                 NA    informat… info      Descriptiv…
+#> 3 p_value        0.733  pvalue             NA    informat… info      Descriptiv…
+#> 4 CFI            1      cfi                 0.95 higher    info      CFI 1.000 …
+#> 5 TLI            1.08   tli                 0.95 higher    info      TLI 1.075 …
+#> 6 RMSEA          0      rmsea               0.06 lower     info      RMSEA 0.00…
+#> 7 RMSEA_CI_lower 0      rmsea.ci.lower     NA    informat… info      Descriptiv…
+#> 8 RMSEA_CI_upper 0.0393 rmsea.ci.upper     NA    informat… info      Descriptiv…
+#> 9 SRMR           0.0152 srmr                0.08 lower     info      SRMR 0.015…
 ```
-
-    ## # A tibble: 9 × 7
-    ##   metric          value variant        reference direction attention explanation
-    ##   <chr>           <dbl> <chr>              <dbl> <chr>     <chr>     <chr>      
-    ## 1 chi_square     2.79   chisq              NA    informat… info      Descriptiv…
-    ## 2 df             5      df                 NA    informat… info      Descriptiv…
-    ## 3 p_value        0.733  pvalue             NA    informat… info      Descriptiv…
-    ## 4 CFI            1      cfi                 0.95 higher    info      At or abov…
-    ## 5 TLI            1.08   tli                 0.95 higher    info      At or abov…
-    ## 6 RMSEA          0      rmsea               0.06 lower     info      At or belo…
-    ## 7 RMSEA_CI_lower 0      rmsea.ci.lower     NA    informat… info      Descriptiv…
-    ## 8 RMSEA_CI_upper 0.0393 rmsea.ci.upper     NA    informat… info      Descriptiv…
-    ## 9 SRMR           0.0152 srmr                0.08 lower     info      At or belo…
 
 Because the one-factor structure is the correct covariance model, global
 fit can look quite good. That does **not** imply that the items strongly
@@ -218,82 +214,77 @@ represent the construct or that the resulting score is precise.
 ``` r
 
 summary(weak_rel)
-```
-
-    ## <nomo_reliability summary> Reliability
-    ## Constructs: 1 | Review reference: .70
-    ## 
-    ## Coefficients
-    ##   Construct  Indicators  Omega  Alpha  Flag
-    ##   Weak       continuous    .37    .36  Review
-    ## 
-    ## Flagged
-    ##   - Weak (Review): Omega .37 is below the review reference .70. Inspect score
-    ##     purpose, indicator quality, dimensionality, and CFA evidence before
-    ##     changing the scale.
-    ##   - Weak (Review): Alpha .36 is below the review reference .70. Inspect score
-    ##     purpose, indicator quality, dimensionality, and CFA evidence before
-    ##     changing the scale.
-    ## 
-    ## Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
-    ## with `ci = "bootstrap"`.
-    ## Omega is primary for the congeneric CFA workflow; alpha is secondary and
-    ## assumption-dependent. Reliability contributes score-precision evidence, not
-    ## construct validity.
-    ## 
-    ## See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
-
-``` r
-
+#> <nomo_reliability summary> Reliability
+#> Cases: 650 | Constructs: 1 | Review reference: .70
+#> 
+#> Coefficients
+#>   Construct  Indicators  Omega  Alpha  Flag
+#>   Weak       continuous    .37    .36  Review
+#> 
+#> Flagged
+#>   - Weak (Review): Omega .37 is below the review reference .70. Inspect score
+#>     purpose, indicator quality, dimensionality, and CFA evidence before
+#>     changing the scale.
+#>   - Weak (Review): Alpha .36 is below the review reference .70. Inspect score
+#>     purpose, indicator quality, dimensionality, and CFA evidence before
+#>     changing the scale.
+#> 
+#> Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
+#> with `ci = "bootstrap"`.
+#> Omega is primary for the congeneric CFA workflow; alpha is secondary and
+#> assumption-dependent. Reliability contributes score-precision evidence, not
+#> construct validity.
+#> 
+#> See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
 summary(weak_val)
+#> <nomo_validity summary> Convergent and discriminant evidence
+#> Cases: 650 | Constructs: 1
+#> AVE reference: .50 | HTMT reference: 0.85
+#> Convergent flags: 0 concern, 1 review (1 construct)
+#> Separation flags: not applicable (one construct)
+#> 
+#> Convergent evidence by construct
+#>   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged  Flag
+#>   Weak       .11           0.20              0.31                 5  Review
+#> 
+#> Construct separation
+#>   No pairwise construct-separation summary is available.
+#> 
+#> Flagged
+#>   - W1 (Review): Standardized loading 0.20 is below the review reference 0.50
+#>     in absolute value; inspect item content, precision, and model
+#>     specification.
+#>   - W2 (Review): Standardized loading 0.31 is below the review reference 0.50
+#>     in absolute value; inspect item content, precision, and model
+#>     specification.
+#>   - W3 (Review): Standardized loading 0.27 is below the review reference 0.50
+#>     in absolute value; inspect item content, precision, and model
+#>     specification.
+#>   - W4 (Review): Standardized loading 0.499 is below the review reference 0.50
+#>     in absolute value; inspect item content, precision, and model
+#>     specification.
+#>   - W5 (Review): Standardized loading 0.34 is below the review reference 0.50
+#>     in absolute value; inspect item content, precision, and model
+#>     specification.
+#>   - Weak (Review): AVE .11 is below the review reference .50. Inspect
+#>     standardized loadings, indicator-specific error, and content coverage; do
+#>     not automatically delete items.
+#> 
+#> What these columns mean
+#>   AVE -- Average variance extracted, the mean share of its indicators'
+#>       variance a construct explains.
+#>   |loading| -- Absolute standardized loading.
+#>   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
+#>       2021).
+#>   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
+#> 
+#> Standardized loadings and AVE address convergent evidence; latent correlations
+#> and HTMT-family statistics address construct separation. These are
+#> complementary questions, not interchangeable pass/fail tests.
+#> 
+#> See nomo_table(x, "discriminant") for every value and
+#> nomo_table(x, "decision_log") for the reasoning behind each flag.
 ```
-
-    ## <nomo_validity summary> Convergent and discriminant evidence
-    ## Constructs: 1 | AVE reference: .50 | HTMT reference: 0.85
-    ## Convergent flags: 0 concern, 1 review (1 construct)
-    ## Separation flags: not applicable (one construct)
-    ## 
-    ## Convergent evidence by construct
-    ##   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged  Flag
-    ##   Weak       .11           0.20              0.31                 5  Review
-    ## 
-    ## Construct separation
-    ##   No pairwise construct-separation summary is available.
-    ## 
-    ## Flagged
-    ##   - W1 (Review): Standardized loading 0.20 is below the review reference 0.50
-    ##     in absolute value; inspect item content, precision, and model
-    ##     specification.
-    ##   - W2 (Review): Standardized loading 0.31 is below the review reference 0.50
-    ##     in absolute value; inspect item content, precision, and model
-    ##     specification.
-    ##   - W3 (Review): Standardized loading 0.27 is below the review reference 0.50
-    ##     in absolute value; inspect item content, precision, and model
-    ##     specification.
-    ##   - W4 (Review): Standardized loading 0.499 is below the review reference 0.50
-    ##     in absolute value; inspect item content, precision, and model
-    ##     specification.
-    ##   - W5 (Review): Standardized loading 0.34 is below the review reference 0.50
-    ##     in absolute value; inspect item content, precision, and model
-    ##     specification.
-    ##   - Weak (Review): AVE .11 is below the review reference .50. Inspect
-    ##     standardized loadings, indicator-specific error, and content coverage; do
-    ##     not automatically delete items.
-    ## 
-    ## What these columns mean
-    ##   AVE -- Average variance extracted, the mean share of its indicators'
-    ##       variance a construct explains.
-    ##   |loading| -- Absolute standardized loading.
-    ##   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
-    ##       2021).
-    ##   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
-    ## 
-    ## Standardized loadings and AVE address convergent evidence; latent correlations
-    ## and HTMT-family statistics address construct separation. These are
-    ## complementary questions, not interchangeable pass/fail tests.
-    ## 
-    ## See nomo_table(x, "discriminant") for every value and
-    ## nomo_table(x, "decision_log") for the reasoning behind each flag.
 
 This is why `nomologR` does not collapse measurement quality into a
 single global-fit verdict. Weak standardized loadings, low AVE, and weak
@@ -335,69 +326,64 @@ overlap_val <- nomo_validity(overlap_cfa, htmt = "both")
 ``` r
 
 summary(overlap_rel)
-```
-
-    ## <nomo_reliability summary> Reliability
-    ## Constructs: 2 | Review reference: .70
-    ## 
-    ## Coefficients
-    ##   Construct  Indicators  Omega  Alpha
-    ##   F1         continuous    .89    .89
-    ##   F2         continuous    .90    .89
-    ## 
-    ## Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
-    ## with `ci = "bootstrap"`.
-    ## Omega is primary for the congeneric CFA workflow; alpha is secondary and
-    ## assumption-dependent. Reliability contributes score-precision evidence, not
-    ## construct validity.
-    ## 
-    ## See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
-
-``` r
-
+#> <nomo_reliability summary> Reliability
+#> Cases: 700 | Constructs: 2 | Review reference: .70
+#> 
+#> Coefficients
+#>   Construct  Indicators  Omega  Alpha
+#>   F1         continuous    .89    .89
+#>   F2         continuous    .90    .89
+#> 
+#> Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
+#> with `ci = "bootstrap"`.
+#> Omega is primary for the congeneric CFA workflow; alpha is secondary and
+#> assumption-dependent. Reliability contributes score-precision evidence, not
+#> construct validity.
+#> 
+#> See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
 summary(overlap_val)
+#> <nomo_validity summary> Convergent and discriminant evidence
+#> Cases: 700 | Constructs: 2
+#> AVE reference: .50 | HTMT reference: 0.85
+#> Convergent flags: none (2 constructs)
+#> Separation flags: 0 concern, 1 review (1 pair)
+#> 
+#> Convergent evidence by construct
+#>   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged
+#>   F1         .74           0.84              0.87                 0
+#>   F2         .74           0.85              0.85                 0
+#> 
+#> Construct separation
+#>   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT  Flag
+#>   F1           F2                .93  [.91, .95]   0.93  0.93  Review
+#> 
+#> Flagged
+#>   - F1 vs. F2 (Review): HTMT2 (0.93) exceeds the configured review reference
+#>     (0.85). This raises a construct-separation concern; inspect theoretical
+#>     distinctiveness, item content, cross-construct overlap, and latent
+#>     correlations rather than automatically merging or deleting constructs.
+#>   - F1 vs. F2 (Review): HTMT (0.93) exceeds the configured review reference
+#>     (0.85). This raises a construct-separation concern; inspect theoretical
+#>     distinctiveness, item content, cross-construct overlap, and latent
+#>     correlations rather than automatically merging or deleting constructs.
+#> 
+#> What these columns mean
+#>   AVE -- Average variance extracted, the mean share of its indicators'
+#>       variance a construct explains.
+#>   |loading| -- Absolute standardized loading.
+#>   Latent r -- Correlation between two constructs in the CFA.
+#>   CI -- Confidence interval, as lavaan computes it.
+#>   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
+#>       2021).
+#>   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
+#> 
+#> Standardized loadings and AVE address convergent evidence; latent correlations
+#> and HTMT-family statistics address construct separation. These are
+#> complementary questions, not interchangeable pass/fail tests.
+#> 
+#> See nomo_table(x, "discriminant") for every value and
+#> nomo_table(x, "decision_log") for the reasoning behind each flag.
 ```
-
-    ## <nomo_validity summary> Convergent and discriminant evidence
-    ## Constructs: 2 | AVE reference: .50 | HTMT reference: 0.85
-    ## Convergent flags: none (2 constructs)
-    ## Separation flags: 0 concern, 1 review (1 pair)
-    ## 
-    ## Convergent evidence by construct
-    ##   Construct  AVE  Min |loading|  Median |loading|  Loadings flagged
-    ##   F1         .74           0.84              0.87                 0
-    ##   F2         .74           0.85              0.85                 0
-    ## 
-    ## Construct separation
-    ##   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT  Flag
-    ##   F1           F2                .93  [.91, .95]   0.93  0.93  Review
-    ## 
-    ## Flagged
-    ##   - F1 vs. F2 (Review): HTMT2 (0.93) exceeds the configured review reference
-    ##     (0.85). This raises a construct-separation concern; inspect theoretical
-    ##     distinctiveness, item content, cross-construct overlap, and latent
-    ##     correlations rather than automatically merging or deleting constructs.
-    ##   - F1 vs. F2 (Review): HTMT (0.93) exceeds the configured review reference
-    ##     (0.85). This raises a construct-separation concern; inspect theoretical
-    ##     distinctiveness, item content, cross-construct overlap, and latent
-    ##     correlations rather than automatically merging or deleting constructs.
-    ## 
-    ## What these columns mean
-    ##   AVE -- Average variance extracted, the mean share of its indicators'
-    ##       variance a construct explains.
-    ##   |loading| -- Absolute standardized loading.
-    ##   Latent r -- Correlation between two constructs in the CFA.
-    ##   CI -- Confidence interval, as lavaan computes it.
-    ##   HTMT2 -- Heterotrait-monotrait ratio with geometric means (Roemer et al.,
-    ##       2021).
-    ##   HTMT -- Heterotrait-monotrait ratio (Henseler et al., 2015).
-    ## 
-    ## Standardized loadings and AVE address convergent evidence; latent correlations
-    ## and HTMT-family statistics address construct separation. These are
-    ## complementary questions, not interchangeable pass/fail tests.
-    ## 
-    ## See nomo_table(x, "discriminant") for every value and
-    ## nomo_table(x, "decision_log") for the reasoning behind each flag.
 
 Here, strong omega and AVE do not erase a high latent correlation or
 HTMT2 value. The package therefore recommends investigating theoretical
@@ -449,31 +435,30 @@ ordinal_rel <- nomo_reliability(
   include_alpha = TRUE
 )
 summary(ordinal_rel)
+#> <nomo_reliability summary> Reliability
+#> Cases: 500 | Constructs: 1 | Review reference: .70
+#> 
+#> Coefficients
+#>   Construct  Indicators  Omega  Omega scale
+#>   F          ordered       .83  observed ordinal
+#> 
+#> Alpha not computed
+#>   - F (ordered indicators, observed ordinal scale): Observed-scale alpha is
+#>     not computed from an ordered-indicator CFA. Current semTools intentionally
+#>     disallows ord.scale = TRUE with tau-equivalent alpha for ordered
+#>     composites because that is a different scoring analysis from model-based
+#>     ordinal reliability. Use the observed-scale omega estimate as the primary
+#>     reliability evidence; calculate observed-score alpha separately only when
+#>     that estimand is substantively required.
+#> 
+#> Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
+#> with `ci = "bootstrap"`.
+#> Omega is primary for the congeneric CFA workflow; alpha is secondary and
+#> assumption-dependent. Reliability contributes score-precision evidence, not
+#> construct validity.
+#> 
+#> See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
 ```
-
-    ## <nomo_reliability summary> Reliability
-    ## Constructs: 1 | Review reference: .70
-    ## 
-    ## Coefficients
-    ##   Construct  Indicators  Omega  Omega scale
-    ##   F          ordered       .83  observed ordinal
-    ## 
-    ## Alpha not computed
-    ##   - F (ordered indicators, observed ordinal scale): Observed-scale alpha is
-    ##     not computed from an ordered-indicator CFA. Current semTools intentionally
-    ##     disallows ord.scale = TRUE with tau-equivalent alpha for ordered
-    ##     composites because that is a different scoring analysis from model-based
-    ##     ordinal reliability. Use the observed-scale omega estimate as the primary
-    ##     reliability evidence; calculate observed-score alpha separately only when
-    ##     that estimand is substantively required.
-    ## 
-    ## Sampling uncertainty was not bootstrapped. For report-ready intervals, rerun
-    ## with `ci = "bootstrap"`.
-    ## Omega is primary for the congeneric CFA workflow; alpha is secondary and
-    ## assumption-dependent. Reliability contributes score-precision evidence, not
-    ## construct validity.
-    ## 
-    ## See nomo_table(x, "decision_log") for the reasoning behind each coefficient.
 
 Observed-scale omega is available for the practical ordinal composite.
 Observed-scale alpha is deliberately reported as unavailable in this
@@ -498,34 +483,28 @@ demo_model <- nomo_model(list(
 
 demo_cfa <- nomo_cfa(demo_model, data = nomo_demo_continuous)
 demo_cfa$fit_evidence
-```
-
-    ## # A tibble: 9 × 7
-    ##   metric              value variant    reference direction attention explanation
-    ##   <chr>               <dbl> <chr>          <dbl> <chr>     <chr>     <chr>      
-    ## 1 chi_square     75.8       chisq          NA    informat… info      Descriptiv…
-    ## 2 df             34         df             NA    informat… info      Descriptiv…
-    ## 3 p_value         0.0000500 pvalue         NA    informat… info      Descriptiv…
-    ## 4 CFI             0.973     cfi             0.95 higher    info      At or abov…
-    ## 5 TLI             0.965     tli             0.95 higher    info      At or abov…
-    ## 6 RMSEA           0.0510    rmsea           0.06 lower     info      At or belo…
-    ## 7 RMSEA_CI_lower  0.0356    rmsea.ci.…     NA    informat… info      Descriptiv…
-    ## 8 RMSEA_CI_upper  0.0665    rmsea.ci.…     NA    informat… info      Descriptiv…
-    ## 9 SRMR            0.0519    srmr            0.08 lower     info      At or belo…
-
-``` r
-
+#> # A tibble: 9 × 7
+#>   metric              value variant    reference direction attention explanation
+#>   <chr>               <dbl> <chr>          <dbl> <chr>     <chr>     <chr>      
+#> 1 chi_square     75.8       chisq          NA    informat… info      Descriptiv…
+#> 2 df             34         df             NA    informat… info      Descriptiv…
+#> 3 p_value         0.0000500 pvalue         NA    informat… info      Descriptiv…
+#> 4 CFI             0.973     cfi             0.95 higher    info      CFI .973 i…
+#> 5 TLI             0.965     tli             0.95 higher    info      TLI 0.965 …
+#> 6 RMSEA           0.0510    rmsea           0.06 lower     info      RMSEA 0.05…
+#> 7 RMSEA_CI_lower  0.0356    rmsea.ci.…     NA    informat… info      Descriptiv…
+#> 8 RMSEA_CI_upper  0.0665    rmsea.ci.…     NA    informat… info      Descriptiv…
+#> 9 SRMR            0.0519    srmr            0.08 lower     info      SRMR 0.052…
 head(demo_cfa$top_modification_indices, 5)
+#> # A tibble: 5 × 8
+#>   lhs   op    rhs      mi     epc sepc.lv sepc.all sepc.nox
+#>   <chr> <chr> <chr> <dbl>   <dbl>   <dbl>    <dbl>    <dbl>
+#> 1 B     =~    a5    48.3   0.488   0.377     0.365    0.365
+#> 2 B     =~    a1     9.41 -0.183  -0.141    -0.145   -0.145
+#> 3 a5    ~~    b3     7.57  0.0812  0.0812    0.150    0.150
+#> 4 a5    ~~    b1     4.78  0.0610  0.0610    0.125    0.125
+#> 5 a3    ~~    a4     4.64  0.0732  0.0732    0.133    0.133
 ```
-
-    ## # A tibble: 5 × 8
-    ##   lhs   op    rhs      mi     epc sepc.lv sepc.all sepc.nox
-    ##   <chr> <chr> <chr> <dbl>   <dbl>   <dbl>    <dbl>    <dbl>
-    ## 1 B     =~    a5    48.3   0.488   0.377     0.365    0.365
-    ## 2 B     =~    a1     9.41 -0.183  -0.141    -0.145   -0.145
-    ## 3 a5    ~~    b3     7.57  0.0812  0.0812    0.150    0.150
-    ## 4 a5    ~~    b1     4.78  0.0610  0.0610    0.125    0.125
-    ## 5 a3    ~~    a4     4.64  0.0732  0.0732    0.133    0.133
 
 Three lessons carry over from the exploratory stage:
 
@@ -574,30 +553,29 @@ cross_comparison <- nomo_compare(
   origin = "post_hoc"
 )
 cross_comparison
+#> <nomo_compare> Measurement-model comparison
+#> Models: 2 | Reference: simple_structure | Estimator: ML
+#> Cases: 473 of 500 used | Origin: post hoc
+#> Rationale: The largest modification index suggested that a5 also reflects
+#> factor B.
+#> 
+#> Compared with simple_structure
+#>   - cross_loading (nested, less constrained): Delta chi-square(1) = 48.72,
+#>     p < .001; CFI change +.027, RMSEA change -0.051; AIC change -46.72
+#> 
+#> Flagged
+#>   - Origin (Review): The comparison was specified after seeing results (for
+#>     example, prompted by modification indices or residuals).
+#> 
+#> ML = maximum likelihood; CFI = comparative fit index; RMSEA = root mean square
+#> error of approximation; AIC = Akaike information criterion.
+#> 
+#> No model was selected automatically; read the comparison with theory and the
+#> recorded rationale.
+#> 
+#> See summary(x) for the interpretations and measurement evidence and
+#> nomo_table(x, "comparisons") for every test.
 ```
-
-    ## <nomo_compare> Measurement-model comparison
-    ## Models: 2 | Reference: simple_structure | Estimator: ML
-    ## Cases: 473 of 500 used | Origin: post hoc
-    ## Rationale: The largest modification index suggested that a5 also reflects
-    ## factor B.
-    ## 
-    ## Compared with simple_structure
-    ##   - cross_loading (nested, less constrained): Delta chi-square(1) = 48.72,
-    ##     p < .001; CFI change +.027, RMSEA change -0.051; AIC change -46.72
-    ## 
-    ## Flagged
-    ##   - Origin (Review): The comparison was specified after seeing results (for
-    ##     example, prompted by modification indices or residuals).
-    ## 
-    ## ML = maximum likelihood; CFI = comparative fit index; RMSEA = root mean square
-    ## error of approximation; AIC = Akaike information criterion.
-    ## 
-    ## No model was selected automatically; read the comparison with theory and the
-    ## recorded rationale.
-    ## 
-    ## See summary(x) for the interpretations and measurement evidence and
-    ## nomo_table(x, "comparisons") for every test.
 
 Estimating the cross-loading reduces misfit (Delta chi-square(1) =
 48.72, *p* \< .001; CFI change +.027). That is exactly the feature built
@@ -629,86 +607,85 @@ b5_comparison <- nomo_compare(
   )
 )
 summary(b5_comparison)
+#> <nomo_compare summary> Measurement-model comparison
+#> Rationale: Evaluate whether the weakly loading item b5 contributes to factor B
+#> before deciding whether to keep it.
+#> Reference: full | Estimator: ML | Cases: 473 of 500 used | Origin: a priori
+#> 
+#> Model fit
+#>   Model            Chi-square  df       p   CFI    TLI  RMSEA   SRMR  Parameters
+#>   full                  75.83  34  < .001  .973  0.965  0.051  0.052          21
+#>   b5_loading_zero      122.75  35  < .001  .944  0.928  0.073  0.093          20
+#> 
+#> Information criteria
+#>   Model                 AIC       BIC  Loadings fixed to zero
+#>   full             11981.02  12068.36                       0
+#>   b5_loading_zero  12025.93  12109.11                       1
+#> 
+#> Difference tests against the reference model
+#>   Model            Delta chi-square  df       p  Relation
+#>   b5_loading_zero             46.91   1  < .001  nested, more constrained
+#> 
+#> Changes in fit (model minus reference)
+#>   Model              CFI     TLI   RMSEA    SRMR     AIC     BIC
+#>   b5_loading_zero  -.029  -0.036  +0.022  +0.042  +44.91  +40.75
+#> 
+#> Interpretation
+#>   - `b5_loading_zero` is nested within `full` and has 1 more degree of freedom
+#>     (additional constraints). Delta chi-square(1) = 46.91, p < .001. A small p
+#>     value indicates that the extra constraints are not fully consistent with
+#>     the data; with large samples, even small misspecifications produce small p
+#>     values. Change in fit (`b5_loading_zero` minus `full`): CFI -.029, TLI
+#>     -0.036, RMSEA +0.022, SRMR +0.042. AIC +44.91 and BIC +40.75
+#>     (`b5_loading_zero` minus `full`); lower values favor a model for these
+#>     data, and only differences are interpretable. No model is selected
+#>     automatically; read this evidence with theory and the recorded rationale.
+#> 
+#> Standardized loadings by model
+#>   Factor  Indicator  full  b5_loading_zero
+#>   A       a1         0.77             0.77
+#>   A       a2         0.74             0.74
+#>   A       a3         0.67             0.67
+#>   A       a4         0.74             0.74
+#>   A       a5         0.60             0.60
+#>   B       b1         0.79             0.79
+#>   B       b2         0.69             0.70
+#>   B       b3         0.76             0.76
+#>   B       b4         0.63             0.62
+#>   B       b5         0.34             0.00
+#> 
+#> Measurement evidence by model
+#>   Construct  Metric  full  b5_loading_zero
+#>   A          omega    .83              .83
+#>   B          omega    .78              .62
+#>   A          alpha    .83              .83
+#>   B          alpha    .77              .77
+#>   A          AVE     .497             .497
+#>   B          AVE      .43              .52
+#>   A vs. B    HTMT2   0.53             0.53
+#>   - b5_loading_zero: The loading fixed to zero for b5 keeps that item in this
+#>     composite; the coefficient does not describe a shortened scale.
+#> 
+#> What these columns mean
+#>   ML -- Maximum likelihood.
+#>   CFI -- Comparative fit index.
+#>   TLI -- Tucker-Lewis index.
+#>   RMSEA -- Root mean square error of approximation.
+#>   SRMR -- Standardized root mean square residual.
+#>   df -- Degrees of freedom.
+#>   AIC -- Akaike information criterion.
+#>   BIC -- Bayesian information criterion.
+#>   AVE -- Average variance extracted.
+#>   HTMT2 -- Heterotrait-monotrait ratio of correlations, geometric-mean
+#>       version.
+#> 
+#> No model was selected automatically. Difference tests, changes in fit,
+#> information criteria, and measurement evidence answer different questions;
+#> read them together with theory and the recorded rationale.
+#> 
+#> See nomo_table(x, "decision_log") for the decision log and x$fits for each
+#> model's own analysis.
 ```
-
-    ## <nomo_compare summary> Measurement-model comparison
-    ## Rationale: Evaluate whether the weakly loading item b5 contributes to factor B
-    ## before deciding whether to keep it.
-    ## Reference: full | Estimator: ML | Cases: 473 of 500 used | Origin: a priori
-    ## 
-    ## Model fit
-    ##   Model            Chi-square  df       p   CFI    TLI  RMSEA   SRMR  Parameters
-    ##   full                  75.83  34  < .001  .973  0.965  0.051  0.052          21
-    ##   b5_loading_zero      122.75  35  < .001  .944  0.928  0.073  0.093          20
-    ## 
-    ## Information criteria
-    ##   Model                 AIC       BIC  Loadings fixed to zero
-    ##   full             11981.02  12068.36                       0
-    ##   b5_loading_zero  12025.93  12109.11                       1
-    ## 
-    ## Difference tests against the reference model
-    ##   Model            Delta chi-square  df       p  Relation
-    ##   b5_loading_zero             46.91   1  < .001  nested, more constrained
-    ## 
-    ## Changes in fit (model minus reference)
-    ##   Model              CFI     TLI   RMSEA    SRMR     AIC     BIC
-    ##   b5_loading_zero  -.029  -0.036  +0.022  +0.042  +44.91  +40.75
-    ## 
-    ## Interpretation
-    ##   - `b5_loading_zero` is nested within `full` and has 1 more degree of freedom
-    ##     (additional constraints). Delta chi-square(1) = 46.91, p < .001. A small p
-    ##     value indicates that the extra constraints are not fully consistent with
-    ##     the data; with large samples, even small misspecifications produce small p
-    ##     values. Change in fit (`b5_loading_zero` minus `full`): CFI -.029, TLI
-    ##     -0.036, RMSEA +0.022, SRMR +0.042. AIC +44.91 and BIC +40.75
-    ##     (`b5_loading_zero` minus `full`); lower values favor a model for these
-    ##     data, and only differences are interpretable. No model is selected
-    ##     automatically; read this evidence with theory and the recorded rationale.
-    ## 
-    ## Standardized loadings by model
-    ##   Factor  Indicator  full  b5_loading_zero
-    ##   A       a1         0.77             0.77
-    ##   A       a2         0.74             0.74
-    ##   A       a3         0.67             0.67
-    ##   A       a4         0.74             0.74
-    ##   A       a5         0.60             0.60
-    ##   B       b1         0.79             0.79
-    ##   B       b2         0.69             0.70
-    ##   B       b3         0.76             0.76
-    ##   B       b4         0.63             0.62
-    ##   B       b5         0.34             0.00
-    ## 
-    ## Measurement evidence by model
-    ##   Construct  Metric  full  b5_loading_zero
-    ##   A          omega    .83              .83
-    ##   B          omega    .78              .62
-    ##   A          alpha    .83              .83
-    ##   B          alpha    .77              .77
-    ##   A          AVE     .497             .497
-    ##   B          AVE      .43              .52
-    ##   A vs. B    HTMT2   0.53             0.53
-    ##   - b5_loading_zero: The loading fixed to zero for b5 keeps that item in this
-    ##     composite; the coefficient does not describe a shortened scale.
-    ## 
-    ## What these columns mean
-    ##   ML -- Maximum likelihood.
-    ##   CFI -- Comparative fit index.
-    ##   TLI -- Tucker-Lewis index.
-    ##   RMSEA -- Root mean square error of approximation.
-    ##   SRMR -- Standardized root mean square residual.
-    ##   df -- Degrees of freedom.
-    ##   AIC -- Akaike information criterion.
-    ##   BIC -- Bayesian information criterion.
-    ##   AVE -- Average variance extracted.
-    ##   HTMT2 -- Heterotrait-monotrait ratio of correlations, geometric-mean
-    ##       version.
-    ## 
-    ## No model was selected automatically. Difference tests, changes in fit,
-    ## information criteria, and measurement evidence answer different questions;
-    ## read them together with theory and the recorded rationale.
-    ## 
-    ## See nomo_table(x, "decision_log") for the decision log and x$fits for each
-    ## model's own analysis.
 
 Fixing the loading to zero worsens fit (Delta chi-square(1) = 46.91, *p*
 \< .001), so `b5` is statistically related to B. Its standardized
@@ -747,26 +724,21 @@ shortened <- nomo_compare(
 )
 
 nomo_table(shortened, "comparisons")[, c("model", "relation", "test_available", "ic_available")]
-```
-
-    ## # A tibble: 1 × 4
-    ##   model       relation            test_available ic_available
-    ##   <chr>       <chr>               <lgl>          <lgl>       
-    ## 1 four_item_b different_variables FALSE          FALSE
-
-``` r
+#> # A tibble: 1 × 4
+#>   model       relation            test_available ic_available
+#>   <chr>       <chr>               <lgl>          <lgl>       
+#> 1 four_item_b different_variables FALSE          FALSE
 
 omega_rows <- nomo_table(shortened, "evidence")
 omega_rows[omega_rows$metric == "omega", c("model", "construct", "estimate")]
+#> # A tibble: 4 × 3
+#>   model       construct estimate
+#>   <chr>       <chr>        <dbl>
+#> 1 full        A            0.835
+#> 2 full        B            0.784
+#> 3 four_item_b A            0.835
+#> 4 four_item_b B            0.812
 ```
-
-    ## # A tibble: 4 × 3
-    ##   model       construct estimate
-    ##   <chr>       <chr>        <dbl>
-    ## 1 full        A            0.835
-    ## 2 full        B            0.784
-    ## 3 four_item_b A            0.835
-    ## 4 four_item_b B            0.812
 
 Together these results separate three questions that are easy to blur:
 whether an item is statistically related to its factor, whether it is a
@@ -788,67 +760,66 @@ fits the ESEM beside the CFA of the same model:
 
 esem <- nomo_esem(demo_model, data = nomo_demo_continuous)
 summary(esem)
+#> <nomo_esem summary> ESEM beside its CFA
+#> Asparouhov and Muthén (2009); Marsh et al. (2014).
+#> Rotation: target | Cases: 473 of 500 used | Factors: 2
+#> 
+#> Fit
+#>   Model  Chi-square  df       p    CFI    TLI  RMSEA   SRMR
+#>   ESEM        20.60  26    .762  1.000  1.006  0.000  0.015
+#>   CFA         75.83  34  < .001   .973  0.965  0.051  0.052
+#>   CFA vs. ESEM: Delta chi-square(8) = 55.24, p < .001.
+#> 
+#> ESEM loadings (standardized), with the CFA's main loading
+#>   Item     A      B   CFA
+#>   a1    0.84  -0.10  0.77
+#>   a2    0.73   0.02  0.74
+#>   a3    0.68  -0.02  0.67
+#>   a4    0.78  -0.07  0.74
+#>   a5    0.43   0.32  0.60
+#>   b1    0.04   0.77  0.79
+#>   b2    0.01   0.69  0.69
+#>   b3    0.00   0.76  0.76
+#>   b4    0.00   0.63  0.63
+#>   b5    0.06   0.30  0.34
+#> 
+#> Factor correlations
+#>   Factors   ESEM  CFA  Difference
+#>   A with B   .48  .50        -.02
+#> 
+#> Flagged
+#>   - Cases (Review): 473 of 500 input cases were used; 27 cases were not used
+#>     by the fitted models. Confirm that case loss follows the intended
+#>     missing-data strategy; `missing = "fiml"` uses incomplete cases with
+#>     continuous indicators.
+#>   - ESEM vs. CFA (Review): ESEM: TLI 1.006, RMSEA 0.000. CFA: TLI 0.965, RMSEA
+#>     0.051. Fixing the cross-loadings at zero: Delta chi-square(8) = 55.24,
+#>     p < .001. The largest change in a factor correlation, ESEM minus CFA, is
+#>     -.02. ESEM fits better even on indices that penalize its extra parameters.
+#>     Where its factor correlations are lower, the CFA's zero cross-loadings are
+#>     inflating them; Marsh et al. (2014) then prefer the ESEM, or a CFA with
+#>     the cross-loadings the items' content supports.
+#>   - a5 (Review): Cross-loadings at or above 0.30: a5 on B, 0.32. Read the
+#>     item's content for both factors. A cross-loading is evidence about the
+#>     item, not an instruction to remove it.
+#>   - b5 (Review): Main loadings below 0.40: b5 on B, 0.30. Inspect the item's
+#>     content and its cross-loadings together.
+#> 
+#> What these columns mean
+#>   ESEM -- Exploratory structural equation modeling.
+#>   CFA -- Confirmatory factor analysis.
+#>   CFI -- Comparative fit index.
+#>   TLI -- Tucker-Lewis index.
+#>   RMSEA -- Root mean square error of approximation.
+#>   SRMR -- Standardized root mean square residual.
+#>   df -- Degrees of freedom.
+#> 
+#> Cross-loadings are estimated, not fixed at zero. The comparison is evidence
+#> for choosing a model, not a verdict.
+#> 
+#> See nomo_table(x, "loadings") for each loading's standard error and p value
+#> and nomo_table(x, "decision_log") for the decision log.
 ```
-
-    ## <nomo_esem summary> ESEM beside its CFA
-    ## Asparouhov and Muthén (2009); Marsh et al. (2014).
-    ## Rotation: target | Cases: 473 of 500 used | Factors: 2
-    ## 
-    ## Fit
-    ##   Model  Chi-square  df       p    CFI    TLI  RMSEA   SRMR
-    ##   ESEM        20.60  26    .762  1.000  1.006  0.000  0.015
-    ##   CFA         75.83  34  < .001   .973  0.965  0.051  0.052
-    ##   CFA vs. ESEM: Delta chi-square(8) = 55.24, p < .001.
-    ## 
-    ## ESEM loadings (standardized), with the CFA's main loading
-    ##   Item     A      B   CFA
-    ##   a1    0.84  -0.10  0.77
-    ##   a2    0.73   0.02  0.74
-    ##   a3    0.68  -0.02  0.67
-    ##   a4    0.78  -0.07  0.74
-    ##   a5    0.43   0.32  0.60
-    ##   b1    0.04   0.77  0.79
-    ##   b2    0.01   0.69  0.69
-    ##   b3    0.00   0.76  0.76
-    ##   b4    0.00   0.63  0.63
-    ##   b5    0.06   0.30  0.34
-    ## 
-    ## Factor correlations
-    ##   Factors   ESEM  CFA  Difference
-    ##   A with B   .48  .50        -.02
-    ## 
-    ## Flagged
-    ##   - Cases (Review): 473 of 500 input cases were used; 27 cases were not used
-    ##     by the fitted models. Confirm that case loss follows the intended
-    ##     missing-data strategy; `missing = "fiml"` uses incomplete cases with
-    ##     continuous indicators.
-    ##   - ESEM vs. CFA (Review): ESEM: TLI 1.006, RMSEA 0.000. CFA: TLI 0.965, RMSEA
-    ##     0.051. Fixing the cross-loadings at zero: Delta chi-square(8) = 55.24,
-    ##     p < .001. The largest change in a factor correlation, ESEM minus CFA, is
-    ##     -.02. ESEM fits better even on indices that penalize its extra parameters.
-    ##     Where its factor correlations are lower, the CFA's zero cross-loadings are
-    ##     inflating them; Marsh et al. (2014) then prefer the ESEM, or a CFA with
-    ##     the cross-loadings the items' content supports.
-    ##   - a5 (Review): Cross-loadings at or above 0.30: a5 on B, 0.32. Read the
-    ##     item's content for both factors. A cross-loading is evidence about the
-    ##     item, not an instruction to remove it.
-    ##   - b5 (Review): Main loadings below 0.40: b5 on B, 0.30. Inspect the item's
-    ##     content and its cross-loadings together.
-    ## 
-    ## What these columns mean
-    ##   ESEM -- Exploratory structural equation modeling.
-    ##   CFA -- Confirmatory factor analysis.
-    ##   CFI -- Comparative fit index.
-    ##   TLI -- Tucker-Lewis index.
-    ##   RMSEA -- Root mean square error of approximation.
-    ##   SRMR -- Standardized root mean square residual.
-    ##   df -- Degrees of freedom.
-    ## 
-    ## Cross-loadings are estimated, not fixed at zero. The comparison is evidence
-    ## for choosing a model, not a verdict.
-    ## 
-    ## See nomo_table(x, "loadings") for each loading's standard error and p value
-    ## and nomo_table(x, "decision_log") for the decision log.
 
 The ESEM fits better even on TLI and RMSEA, which penalize its extra
 parameters (TLI 1.006 vs. 0.965, RMSEA 0.000 vs. 0.051). Without being
@@ -876,44 +847,43 @@ response:
 
 demo_missing <- nomo_missing(demo_cfa, data = nomo_demo_continuous)
 demo_missing
+#> <nomo_missing> Missing-data sensitivity
+#> Model: CFA | Reference: FIML | Fitted with: Listwise deletion
+#> Cases: 27 of 500 incomplete (5.4%) | Patterns: 3
+#> Lowest covariance coverage: .95 (a2, b3)
+#> 
+#> Strategies
+#>   Strategy           lavaan    Needs  Role          N  Converged  Admissible
+#>   Listwise deletion  listwise  MCAR   comparison  473  yes        yes
+#>   FIML               ml        MAR    reference   500  yes        yes
+#> 
+#> Largest differences from the reference (standardized estimates)
+#>   Parameter  Strategy           Estimate  Reference  Difference (SE)
+#>   A ~~ B     Listwise deletion      .499       .480            +0.45
+#>   B =~ b5    Listwise deletion     0.337      0.353            -0.37
+#>   A =~ a5    Listwise deletion     0.598      0.590            +0.23
+#>   A =~ a3    Listwise deletion     0.669      0.675            -0.21
+#>   B =~ b3    Listwise deletion     0.757      0.762            -0.17
+#> 
+#> What these terms mean
+#>   CFA -- Confirmatory factor analysis.
+#>   FIML -- Full-information maximum likelihood.
+#>   Needs -- What the strategy requires of the missing data: MCAR, missing
+#>       completely at random, or MAR, missing at random; -- where no requirement
+#>       is stated for the method lavaan used.
+#>   N -- Cases the strategy analyzed.
+#>   Covariance coverage -- Proportion of cases with both variables of a pair
+#>       observed; the lowest pair is shown.
+#>   Difference (SE) -- The estimate minus the reference strategy's estimate, in
+#>       the reference standard error (SE); beyond half of one is flagged for
+#>       review.
+#> 
+#> Whether data are missing at random cannot be tested from these data, and
+#> agreement between strategies does not show that either is unbiased.
+#> 
+#> See summary(x) for every difference and each recommendation and
+#> nomo_table(x, "decision_log") for every recorded decision.
 ```
-
-    ## <nomo_missing> Missing-data sensitivity
-    ## Model: CFA | Reference: FIML | Fitted with: Listwise deletion
-    ## Cases: 27 of 500 incomplete (5.4%) | Patterns: 3
-    ## Lowest covariance coverage: .95 (a2, b3)
-    ## 
-    ## Strategies
-    ##   Strategy           lavaan    Needs  Role          N  Converged  Admissible
-    ##   Listwise deletion  listwise  MCAR   comparison  473  yes        yes
-    ##   FIML               ml        MAR    reference   500  yes        yes
-    ## 
-    ## Largest differences from the reference (standardized estimates)
-    ##   Parameter  Strategy           Estimate  Reference  Difference (SE)
-    ##   A ~~ B     Listwise deletion      .499       .480            +0.45
-    ##   B =~ b5    Listwise deletion     0.337      0.353            -0.37
-    ##   A =~ a5    Listwise deletion     0.598      0.590            +0.23
-    ##   A =~ a3    Listwise deletion     0.669      0.675            -0.21
-    ##   B =~ b3    Listwise deletion     0.757      0.762            -0.17
-    ## 
-    ## What these terms mean
-    ##   CFA -- Confirmatory factor analysis.
-    ##   FIML -- Full-information maximum likelihood.
-    ##   Needs -- What the strategy requires of the missing data: MCAR, missing
-    ##       completely at random, or MAR, missing at random; -- where no requirement
-    ##       is stated for the method lavaan used.
-    ##   N -- Cases the strategy analyzed.
-    ##   Covariance coverage -- Proportion of cases with both variables of a pair
-    ##       observed; the lowest pair is shown.
-    ##   Difference (SE) -- The estimate minus the reference strategy's estimate, in
-    ##       the reference standard error (SE); beyond half of one is flagged for
-    ##       review.
-    ## 
-    ## Whether data are missing at random cannot be tested from these data, and
-    ## agreement between strategies does not show that either is unbiased.
-    ## 
-    ## See summary(x) for every difference and each recommendation and
-    ## nomo_table(x, "decision_log") for every recorded decision.
 
 The two strategies make different assumptions. Listwise deletion
 requires data missing completely at random (MCAR). FIML requires the
@@ -934,19 +904,18 @@ intervals noticeably lose coverage. Reliability barely moves either:
 ``` r
 
 nomo_table(demo_missing, "reliability")
+#> # A tibble: 8 × 8
+#>   construct block   metric strategy role  estimate reference_estimate difference
+#>   <chr>     <chr>   <chr>  <chr>    <chr>    <dbl>              <dbl>      <dbl>
+#> 1 A         overall omega  listwise comp…    0.835              0.835  -0.000589
+#> 2 A         overall omega  ml       refe…    0.835              0.835  NA       
+#> 3 B         overall omega  listwise comp…    0.784              0.785  -0.00151 
+#> 4 B         overall omega  ml       refe…    0.785              0.785  NA       
+#> 5 A         overall alpha  listwise comp…    0.827              0.828  -0.000358
+#> 6 A         overall alpha  ml       refe…    0.828              0.828  NA       
+#> 7 B         overall alpha  listwise comp…    0.771              0.775  -0.00328 
+#> 8 B         overall alpha  ml       refe…    0.775              0.775  NA
 ```
-
-    ## # A tibble: 8 × 8
-    ##   construct block   metric strategy role  estimate reference_estimate difference
-    ##   <chr>     <chr>   <chr>  <chr>    <chr>    <dbl>              <dbl>      <dbl>
-    ## 1 A         overall omega  listwise comp…    0.835              0.835  -0.000589
-    ## 2 A         overall omega  ml       refe…    0.835              0.835  NA       
-    ## 3 B         overall omega  listwise comp…    0.784              0.785  -0.00151 
-    ## 4 B         overall omega  ml       refe…    0.785              0.785  NA       
-    ## 5 A         overall alpha  listwise comp…    0.827              0.828  -0.000358
-    ## 6 A         overall alpha  ml       refe…    0.828              0.828  NA       
-    ## 7 B         overall alpha  listwise comp…    0.771              0.775  -0.00328 
-    ## 8 B         overall alpha  ml       refe…    0.775              0.775  NA
 
 ### When the strategies disagree
 
@@ -981,13 +950,12 @@ mar_missing <- nomo_missing(
 mar_estimates <- nomo_table(mar_missing, "estimates")
 mar_estimates[mar_estimates$type == "factor_correlation",
               c("strategy", "estimate", "se", "difference_in_se")]
+#> # A tibble: 2 × 4
+#>   strategy estimate     se difference_in_se
+#>   <chr>       <dbl>  <dbl>            <dbl>
+#> 1 listwise    0.411 0.0264            -2.01
+#> 2 ml          0.467 0.0280            NA
 ```
-
-    ## # A tibble: 2 × 4
-    ##   strategy estimate     se difference_in_se
-    ##   <chr>       <dbl>  <dbl>            <dbl>
-    ## 1 listwise    0.411 0.0264            -2.01
-    ## 2 ml          0.467 0.0280            NA
 
 FIML’s estimate, .47, is 1.18 of its standard errors from the population
 value, within sampling error. Listwise deletion’s, .41, is 3.38 standard
@@ -999,9 +967,8 @@ flags the difference and says what it can and cannot mean:
 
 mar_log <- nomo_table(mar_missing, "decision_log")
 mar_log$recommendation[mar_log$metric == "estimate_difference"]
+#> [1] "If the data are MAR and the model is correct, FIML is consistent and this difference estimates the bias listwise deletion introduces, together with sampling variability. Half a standard error is the size of bias Schafer and Graham (2002) treat as practically important; applied to a difference within one sample it is a reference for review, which sampling variability alone can exceed when data are MCAR. Listwise deletion analyzes 1789 fewer cases than the fullest strategy (44.7%), and the more cases a strategy discards, the larger the differences that sampling variability alone produces. Report which strategy the results rest on and why."
 ```
-
-    ## [1] "If the data are MAR and the model is correct, FIML is consistent and this difference estimates the bias listwise deletion introduces, together with sampling variability. Half a standard error is the size of bias Schafer and Graham (2002) treat as practically important; applied to a difference within one sample it is a reference for review, which sampling variability alone can exceed when data are MCAR. Listwise deletion analyzes 1789 fewer cases than the fullest strategy (44.7%), and the more cases a strategy discards, the larger the differences that sampling variability alone produces. Report which strategy the results rest on and why."
 
 The flag carries two qualifications:
 
@@ -1060,51 +1027,50 @@ panel <- data.frame(
 rt <- nomo_retest(panel, scores = list(Agency = c("agency_t1", "agency_t2")),
                   interval = "two weeks")
 summary(rt)
+#> <nomo_retest summary> Test-retest reliability
+#> McGraw and Wong (1996); Koo and Li (2016).
+#> Composites: 1 | Cases: 150 | Interval: two weeks
+#> 
+#> Reliability across occasions
+#>   Composite    n  ICC(A,1)  95% CI      Koo and Li  Pooled SD   SEM   SDC
+#>   Agency     150       .84  [.75, .89]  good             1.17  0.45  1.25
+#> 
+#> Consistency and change
+#>   Composite  ICC(C,1)  95% CI      Mean change  95% CI
+#>   Agency          .85  [.80, .89]        +0.24  [0.13, 0.34]
+#> 
+#> Reliable change, first to last occasion
+#>   - Agency: 10 up, 1 down, and 139 within measurement error, of 150 people.
+#> 
+#> Flagged
+#>   - Agency (Review): `Agency` changed by +0.24 on average from `agency_t1` to
+#>     `agency_t2`, 95% CI [0.13, 0.34]. Scores shifted systematically, as
+#>     practice or real change would make them. ICC(A,1) counts the shift as
+#>     disagreement and ICC(C,1) does not; ICC(C,1) is .85 here. The SEM leaves
+#>     the shift out, so the shift counts toward each person's change when
+#>     reliable change is classified.
+#> 
+#> What these columns mean
+#>   n -- Cases with a score on every occasion.
+#>   ICC(A,1) -- Intraclass correlation from a two-way mixed-effects model,
+#>       absolute agreement, single measurement.
+#>   ICC(C,1) -- The same with consistency, which ignores a shift in the mean
+#>       between occasions.
+#>   CI -- Confidence interval.
+#>   Koo and Li -- Their description of the ICC(A,1) interval: poor below .50,
+#>       moderate to .75, good to .90, excellent above.
+#>   Pooled SD -- Standard deviation of the scores pooled over occasions, not of
+#>       the change.
+#>   SEM -- Standard error of measurement, the square root of the residual mean
+#>       square (Weir, 2005).
+#>   SDC -- Smallest detectable change, 1.96 x sqrt(2) x SEM (Weir, 2005).
+#> 
+#> Reference ranges describe the interval; they are not a pass or a fail. A
+#> reliable change is larger than measurement error, which does not make it a
+#> meaningful one.
+#> 
+#> See nomo_table(x, "reliable_change") for each person's change.
 ```
-
-    ## <nomo_retest summary> Test-retest reliability
-    ## McGraw and Wong (1996); Koo and Li (2016).
-    ## Composites: 1 | Cases: 150 | Interval: two weeks
-    ## 
-    ## Reliability across occasions
-    ##   Composite    n  ICC(A,1)  95% CI      Koo and Li  Pooled SD   SEM   SDC
-    ##   Agency     150       .84  [.75, .89]  good             1.17  0.45  1.25
-    ## 
-    ## Consistency and change
-    ##   Composite  ICC(C,1)  95% CI      Mean change  95% CI
-    ##   Agency          .85  [.80, .89]        +0.24  [0.13, 0.34]
-    ## 
-    ## Reliable change, first to last occasion
-    ##   - Agency: 10 up, 1 down, and 139 within measurement error, of 150 people.
-    ## 
-    ## Flagged
-    ##   - Agency (Review): `Agency` changed by +0.24 on average from `agency_t1` to
-    ##     `agency_t2`, 95% CI [0.13, 0.34]. Scores shifted systematically, as
-    ##     practice or real change would make them. ICC(A,1) counts the shift as
-    ##     disagreement and ICC(C,1) does not; ICC(C,1) is .85 here. The SEM leaves
-    ##     the shift out, so the shift counts toward each person's change when
-    ##     reliable change is classified.
-    ## 
-    ## What these columns mean
-    ##   n -- Cases with a score on every occasion.
-    ##   ICC(A,1) -- Intraclass correlation from a two-way mixed-effects model,
-    ##       absolute agreement, single measurement.
-    ##   ICC(C,1) -- The same with consistency, which ignores a shift in the mean
-    ##       between occasions.
-    ##   CI -- Confidence interval.
-    ##   Koo and Li -- Their description of the ICC(A,1) interval: poor below .50,
-    ##       moderate to .75, good to .90, excellent above.
-    ##   Pooled SD -- Standard deviation of the scores pooled over occasions, not of
-    ##       the change.
-    ##   SEM -- Standard error of measurement, the square root of the residual mean
-    ##       square (Weir, 2005).
-    ##   SDC -- Smallest detectable change, 1.96 x sqrt(2) x SEM (Weir, 2005).
-    ## 
-    ## Reference ranges describe the interval; they are not a pass or a fail. A
-    ## reliable change is larger than measurement error, which does not make it a
-    ## meaningful one.
-    ## 
-    ## See nomo_table(x, "reliable_change") for each person's change.
 
 These scores were simulated to rise by 0.30 between occasions, and in
 this sample they rose by 0.24. That rise is why ICC(A,1) is below
@@ -1169,63 +1135,75 @@ mv <- nomo_method_variance(
   data = survey, marker = c("m1", "m2", "m3")
 )
 mv
+#> <nomo_method_variance> Marker-based method variance
+#> Williams, Hartman, and Cavazotte (2010).
+#> Marker: m1, m2, m3 | Cases: 600 | Estimator: ML
+#> Retained: Method-C | Comparisons at alpha = .05
+#> 
+#> Model comparisons
+#>   Comparison             Question                  Delta chi-square  df     p
+#>   Baseline vs. Method-C  Method variance present?              9.87   1  .002
+#>   Method-C vs. Method-U  Method effects equal?                 4.16   7  .762
+#>   Method-C vs. Method-R  Correlations biased?                  0.03   1  .863
+#> 
+#> Reliability decomposition
+#>   Factor  Total  Substantive  Method  Method share
+#>   A         .80          .79     .01          1.6%
+#>   B         .77          .76     .01          1.8%
+#> 
+#> Substantive correlations
+#>   Factors    CFA  Baseline  Method-C  Method-S(.05)  Method-S(.01)
+#>   A with B  .465      .465      .458           .459           .460
+#> 
+#> Flagged
+#>   - Baseline vs. Method-C (Review): Marker-based method variance is present
+#>     (Delta chi-square(1) = 9.87, p = .002).
+#> 
+#> Models
+#>   CFA -- Confirmatory factor analysis of the substantive factors and the
+#>       marker, all correlated, with no method loadings; it gives the marker's
+#>       loadings and error variances.
+#>   Baseline -- The marker uncorrelated with the substantive factors, its
+#>       loadings and error variances fixed at their CFA values.
+#>   Method-C -- Baseline plus equal marker loadings on every substantive item.
+#>   Method-U -- Baseline plus marker loadings free to differ.
+#>   Method-R -- The retained model with the substantive correlations fixed at
+#>       their Baseline values.
+#>   Method-S(.05), Method-S(.01) -- The retained method loadings fixed at the
+#>       ends of their 95% and 99% intervals farther from zero.
+#> 
+#> df = degrees of freedom; ML = maximum likelihood.
+#> 
+#> The results describe the method variance this marker captures; they are not
+#> corrected estimates, and other sources of method variance may remain.
+#> 
+#> See summary(x) for each model's fit and the method loadings and
+#> nomo_table(x, "decision_log") for every recorded decision.
 ```
 
-    ## <nomo_method_variance> Marker-based method variance
-    ## Williams, Hartman, and Cavazotte (2010).
-    ## Marker: m1, m2, m3 | Cases: 600 | Estimator: ML
-    ## Retained: Method-C | Comparisons at alpha = .05
-    ## 
-    ## Model comparisons
-    ##   Comparison             Question                  Delta chi-square  df     p
-    ##   Baseline vs. Method-C  Method variance present?              9.87   1  .002
-    ##   Method-C vs. Method-U  Method effects equal?                 4.16   7  .762
-    ##   Method-C vs. Method-R  Correlations biased?                  0.03   1  .863
-    ## 
-    ## Reliability decomposition
-    ##   Factor  Total  Substantive  Method  Method share
-    ##   A         .80          .79     .01          1.6%
-    ##   B         .77          .76     .01          1.8%
-    ## 
-    ## Substantive correlations
-    ##   Factors    CFA  Baseline  Method-C  Method-S(.05)  Method-S(.01)
-    ##   A with B  .465      .465      .458           .459           .460
-    ## 
-    ## Flagged
-    ##   - Baseline vs. Method-C (Review): Marker-based method variance is present
-    ##     (Delta chi-square(1) = 9.87, p = .002).
-    ## 
-    ## Models
-    ##   CFA -- Confirmatory factor analysis of the substantive factors and the
-    ##       marker, all correlated, with no method loadings; it gives the marker's
-    ##       loadings and error variances.
-    ##   Baseline -- The marker uncorrelated with the substantive factors, its
-    ##       loadings and error variances fixed at their CFA values.
-    ##   Method-C -- Baseline plus equal marker loadings on every substantive item.
-    ##   Method-U -- Baseline plus marker loadings free to differ.
-    ##   Method-R -- The retained model with the substantive correlations fixed at
-    ##       their Baseline values.
-    ##   Method-S(.05), Method-S(.01) -- The retained method loadings fixed at the
-    ##       ends of their 95% and 99% intervals farther from zero.
-    ## 
-    ## df = degrees of freedom; ML = maximum likelihood.
-    ## 
-    ## The results describe the method variance this marker captures; they are not
-    ## corrected estimates, and other sources of method variance may remain.
-    ## 
-    ## See summary(x) for each model's fit and the method loadings and
-    ## nomo_table(x, "decision_log") for every recorded decision.
+Read against the known answer, the result is less reassuring than it
+looks. The marker test is significant (Delta chi-square(1) = 9.87, *p* =
+.002), and the effects are consistent with being equal, so Method-C is
+retained. But the decomposition assigns 1.6% of A’s reliability and 1.8%
+of B’s to the method, where the population model puts the method’s share
+at 17.6% and 20.0%. Method-C’s correlation between A and B, .458, stays
+close to the CFA’s .465 and well above the .40 the data were simulated
+with (the simulated A and B correlate .385 in this sample). The
+sensitivity models do not move it either.
 
-The marker detects the method variance, and the effects are consistent
-with being equal, so Method-C is retained. The correlation between A and
-B barely moves, and the sensitivity models do not change it.
+The marker explains the shortfall. Its items load 0.60 to 0.70 on their
+own construct and only 0.30 on the method factor, so the factor they
+define is mostly that construct: the marker’s sum score correlates .82
+with `M` and only .38 with the method factor. The technique counts as
+method variance only what the substantive items share with the marker’s
+factor, so most of the method variance stays in A and B.
 
-The technique has a limit worth teaching. In simulations it did not find
-method variance that was absent when the marker was ideal. With a
-nonideal marker it sometimes did, and with either kind it did not
-recover the substantive correlations accurately (Richardson et al.,
-2009). The results describe the method variance this marker captures.
-They are not corrected estimates, and a marker chosen only because it is
+This is the limit Richardson et al. (2009) found. In their simulations
+the technique did not find method variance that was absent when the
+marker was ideal. With a nonideal marker it sometimes did, and with
+either kind it did not recover the substantive correlations accurately.
+The results describe the method variance this marker captures. They are
+not corrected estimates, and a marker chosen only because it is
 unrelated, such as a demographic, may capture no method variance at all.
 
 ## Planning the sample size
@@ -1238,24 +1216,23 @@ mostly on the model’s degrees of freedom:
 ``` r
 
 nomo_power_rmsea(nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4))))
+#> <nomo_power> Power of the test of close fit
+#> MacCallum, Browne, and Sugawara (1996).
+#> df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05
+#> Smallest N for power .80: 453
+#> 
+#> Power by sample size
+#>     N  Power
+#>   453   .801
+#> 
+#> RMSEA = root mean square error of approximation; df = degrees of freedom;
+#> N = sample size.
+#> 
+#> This is power for the overall fit test, not for any one parameter;
+#> nomo_power_simulate() gives that.
+#> 
+#> See nomo_table(x, "power") for the power at each sample size.
 ```
-
-    ## <nomo_power> Power of the test of close fit
-    ## MacCallum, Browne, and Sugawara (1996).
-    ## df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05
-    ## Smallest N for power .80: 453
-    ## 
-    ## Power by sample size
-    ##     N  Power
-    ##   453   .801
-    ## 
-    ## RMSEA = root mean square error of approximation; df = degrees of freedom;
-    ## N = sample size.
-    ## 
-    ## This is power for the overall fit test, not for any one parameter;
-    ## nomo_power_simulate() gives that.
-    ## 
-    ## See nomo_table(x, "power") for the power at each sample size.
 
 The second is whether the parameters you care about will be estimated
 well enough, and detected. Muthén and Muthén (2002) answered it by
@@ -1299,6 +1276,16 @@ questions:
 The resulting decision logs preserve observations, references,
 recommendations, and researcher decisions without automatically changing
 the scale or model.
+
+The learning path continues with [Total and subscale scores: bifactor
+and higher-order
+models](https://juhalt.github.io/nomologR/articles/hierarchical-models.md),
+for a scale scored as a total and subscales, and [Scoring a measurement
+model with
+nomo_scores()](https://juhalt.github.io/nomologR/articles/scoring.md),
+for the scores themselves. [Measurement
+invariance](https://juhalt.github.io/nomologR/articles/measurement-invariance.md)
+then asks whether the model holds across groups and occasions.
 
 ## Research basis
 

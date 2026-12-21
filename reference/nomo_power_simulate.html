@@ -15,7 +15,7 @@ detected. This is Muthén and Muthén's (2002) Monte Carlo approach."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,9 +32,9 @@ detected. This is Muthén and Muthén's (2002) Monte Carlo approach."></head><bo
     <li><a class="dropdown-item" href="../articles/exploratory-workflow.html">From item audit to exploratory structure</a></li>
     <li><a class="dropdown-item" href="../articles/measurement-model-evidence.html">From CFA to a defensible measurement model</a></li>
     <li><a class="dropdown-item" href="../articles/hierarchical-models.html">Total and subscale scores: bifactor and higher-order models</a></li>
-    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement Invariance with nomologR</a></li>
     <li><a class="dropdown-item" href="../articles/scoring.html">Scoring a measurement model with nomo_scores()</a></li>
-    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-Specified Nomological Networks with nomologR</a></li>
+    <li><a class="dropdown-item" href="../articles/measurement-invariance.html">Measurement invariance</a></li>
+    <li><a class="dropdown-item" href="../articles/nomological-network.html">Theory-specified nomological networks</a></li>
     <li><a class="dropdown-item" href="../articles/guided-workflow.html">Guided workflow with nomo_run()</a></li>
     <li><a class="dropdown-item" href="../articles/content-review.html">From content review to empirical screening</a></li>
     <li><a class="dropdown-item" href="../articles/reproducible-report.html">Archiving a nomologR workflow with nomo_report()</a></li>
@@ -56,7 +56,7 @@ detected. This is Muthén and Muthén's (2002) Monte Carlo approach."></head><bo
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Monte Carlo power and sample size for a planned model</h1>
-      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/v1.0.0/R/nomo_power.R" class="external-link"><code>R/nomo_power.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/JUhalt/nomologR/blob/master/R/nomo_power.R" class="external-link"><code>R/nomo_power.R</code></a></small>
       <div class="d-none name"><code>nomo_power_simulate.Rd</code></div>
     </div>
 
@@ -91,12 +91,12 @@ detected. This is Muthén and Muthén's (2002) Monte Carlo approach.</p>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
-<dd><p>Sample sizes to simulate.</p></dd>
+<dd><p>Sample sizes to simulate, whole numbers of at least 10.</p></dd>
 
 
 <dt id="arg-reps">reps<a class="anchor" aria-label="anchor" href="#arg-reps"></a></dt>
-<dd><p>Replications per sample size. Default 500; Muthén and Muthén used
-10,000, and more replications give steadier estimates.</p></dd>
+<dd><p>Replications per sample size, at least 2. Default 500; Muthén
+and Muthén used 10,000, and more replications give steadier estimates.</p></dd>
 
 
 <dt id="arg-analysis">analysis<a class="anchor" aria-label="anchor" href="#arg-analysis"></a></dt>
@@ -161,9 +161,10 @@ their population values (for example <code>A =~ 0.7*a1</code>), with
 residual variances of the observed variables are set so that each has unit
 variance. Values that explain more than a variable's whole variance leave no
 residual variance to set, and lavaan then generates the data in another
-metric; a warning names the variances <code>population</code> implies when any is not</p><ol><li><p>The <code>analysis</code> model, which by default is <code>population</code> without its
-values, is fitted to each data set with <code>lavaan::sem(std.lv = TRUE)</code>.</p></li>
-</ol><p><strong>The metric.</strong> Each estimate is the analysis model's unstandardized
+metric; a warning names the variances <code>population</code> implies when any is
+not 1. The <code>analysis</code> model, which by default is <code>population</code> without its
+values, is fitted to each data set with <code>lavaan::sem(std.lv = TRUE)</code>.</p>
+<p><strong>The metric.</strong> Each estimate is the analysis model's unstandardized
 estimate, and it is compared with the population value as written. Both are
 in the metric that <code>std.lv = TRUE</code> sets: an exogenous factor has variance 1,
 and an endogenous factor has residual variance 1. With the default
@@ -202,7 +203,16 @@ bias, and solution propriety. <em>Educational and Psychological Measurement,
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code> for the power of the overall fit tests.</p></div>
+    <div class="dont-index"><p><code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code> for the power of the overall fit tests.</p>
+<p>Other confirmatory measurement model:
+<code><a href="nomo_cfa.html">nomo_cfa()</a></code>,
+<code><a href="nomo_compare.html">nomo_compare()</a></code>,
+<code><a href="nomo_esem.html">nomo_esem()</a></code>,
+<code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>,
+<code><a href="nomo_missing.html">nomo_missing()</a></code>,
+<code><a href="nomo_model.html">nomo_model()</a></code>,
+<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code>,
+<code><a href="nomo_split.html">nomo_split()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -224,17 +234,18 @@ bias, and solution propriety. <em>Educational and Psychological Measurement,
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2 more variables: max_coverage &lt;dbl&gt;, meets_references &lt;lgl&gt;</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu">nomo_power_simulate</span><span class="op">(</span><span class="va">population</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>, reps <span class="op">=</span> <span class="fl">100</span>,</span></span>
+<span class="r-in"><span><span class="co"># Use many more replications (500 or more) for a planned study.</span></span></span>
+<span class="r-in"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu">nomo_power_simulate</span><span class="op">(</span><span class="va">population</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>, reps <span class="op">=</span> <span class="fl">20</span>,</span></span>
 <span class="r-in"><span>                          focus <span class="op">=</span> <span class="st">"A~~B"</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">pw</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_power&gt; Monte Carlo power and sample size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Muthén and Muthén (2002).</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Replications: 100 per N | alpha = .05 | Focus: A~~B</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Replications: 20 per N | alpha = .05 | Focus: A~~B</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> By sample size</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     N  Meets  Converged  Improper  Min power  Max bias  Max SE bias  Coverage</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   100  No        100.0%      0.0%        .72      6.9%        10.7%  .92 to .97</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   200  No        100.0%      0.0%        .84      7.0%        12.2%  .90 to .97</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   100  No          100%        0%        .85     21.0%        39.3%  .85 to 1.00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   200  No          100%        0%        .80      8.3%        23.7%  .90 to 1.00</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   No simulated N meets the references; try larger ones.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> What these columns mean</span>

@@ -24,5 +24,7 @@ summary(object, ...)
 An object of class `summary_nomo_validity`. `$convergent` combines AVE
 with a compact loading summary, while `$discriminant` aligns latent
 correlations, HTMT2, and original HTMT without repeating the full CFA
-loading table. Printed, it shows both tables, the legacy Fornell-Larcker
-comparison when it was requested, and the full reason for each flag.
+loading table. `$n_used` and `$data_n` are the cases the model analyzed
+and the rows of the data it was given. Printed, it shows those cases,
+both tables, the legacy Fornell-Larcker comparison when it was
+requested, and the full reason for each flag.

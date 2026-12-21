@@ -16,9 +16,9 @@ nomo_hypotheses(...)
 
 - ...:
 
-  Named
-  [nomo_expectations](https://juhalt.github.io/nomologR/reference/nomo_expectations.md)
-  created by
+  Named expectations (see
+  [nomo_expectations](https://juhalt.github.io/nomologR/reference/nomo_expectations.md)),
+  each created by
   [`positive()`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
   [`negative()`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
   or
@@ -68,10 +68,21 @@ The preregistration revolution. *Proceedings of the National Academy of
 Sciences, 115*(11), 2600-2606.
 [doi:10.1073/pnas.1708274114](https://doi.org/10.1073/pnas.1708274114)
 
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests
+procedure and the power approach for assessing the equivalence of
+average bioavailability. *Journal of Pharmacokinetics and
+Biopharmaceutics, 15*(6), 657-680.
+[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419)
+
 ## See also
 
 [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md)
 to evaluate the hypotheses.
+
+Other theory-specified nomological network:
+[`nomo_expectations`](https://juhalt.github.io/nomologR/reference/nomo_expectations.md),
+[`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md),
+[`nomo_single_indicator()`](https://juhalt.github.io/nomologR/reference/nomo_single_indicator.md)
 
 ## Examples
 

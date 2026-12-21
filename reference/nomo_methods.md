@@ -97,9 +97,8 @@ cutoffs are shown so a reader can interpret older reports, never so
 
 **The registry describes only what the package actually computes.**
 Methods that are planned but not implemented are discussed in the
-research-basis article and tracked in issues; they are deliberately
-absent here, so that `nomo_methods(run)` can never credit a run with a
-method it did not use.
+research-basis article; they are deliberately absent here, so that
+`nomo_methods(run)` can never credit a run with a method it did not use.
 
 Passing a `nomologR` result object returns only the methods that object
 actually used, which is what
@@ -107,6 +106,16 @@ actually used, which is what
 cites. They are read from what the object records: the estimator that
 ran, the extraction and rotation of an exploratory solution, and an
 equivalence test only where one could be computed.
+
+## See also
+
+Other guided workflow and reporting:
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md),
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md),
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
 
 ## Examples
 
@@ -211,7 +220,7 @@ old[!is.na(old$contemporary_practice),
 
 # A reference list for one stage
 nomo_methods(stage = "reliability", references = TRUE)[, c("method", "citation")]
-#> # A tibble: 30 × 2
+#> # A tibble: 31 × 2
 #>    method                                         citation                      
 #>    <chr>                                          <chr>                         
 #>  1 Model-based coefficient omega                  Dunn, T. J., Baguley, T., & B…
@@ -224,5 +233,5 @@ nomo_methods(stage = "reliability", references = TRUE)[, c("method", "citation")
 #>  8 Bootstrap confidence intervals for reliability Kelley, K., & Pornprasertmani…
 #>  9 Omega hierarchical                             Reise, S. P. (2012). The redi…
 #> 10 Omega hierarchical                             Reise, S. P., Bonifay, W. E.,…
-#> # ℹ 20 more rows
+#> # ℹ 21 more rows
 ```

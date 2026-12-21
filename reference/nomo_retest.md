@@ -134,6 +134,14 @@ intraclass correlation coefficient and the SEM. *Journal of Strength and
 Conditioning Research, 19*(1), 231-240.
 [doi:10.1519/15184.1](https://doi.org/10.1519/15184.1)
 
+## See also
+
+Other reliability and construct-validity evidence:
+[`nomo_hierarchical()`](https://juhalt.github.io/nomologR/reference/nomo_hierarchical.md),
+[`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+[`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md),
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+
 ## Examples
 
 ``` r

@@ -38,8 +38,10 @@ nomo_report(
   `file` is not given. The extension chooses the format: `.html` or
   `.htm` for a self-contained HTML report, `.docx` for a Word document.
   The Word report carries the same tables, figures, and interpretation
-  contract as the HTML one; collapsible sections are shown expanded, and
-  it uses Word's default styles.
+  contract as the HTML one; collapsible sections are shown expanded. It
+  uses pandoc's default Word styles, except that its tables are ruled as
+  APA sets a table (see
+  [`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md)).
 
 - title:
 
@@ -125,6 +127,29 @@ options are restored afterwards. The calling document's chunk options
 therefore cannot change the report, and rendering the report does not
 change the calling document.
 
+## References
+
+Flake, J. K., & Fried, E. I. (2020). Measurement schmeasurement:
+Questionable measurement practices and how to avoid them. *Advances in
+Methods and Practices in Psychological Science, 3*(4), 456-465.
+[doi:10.1177/2515245920952393](https://doi.org/10.1177/2515245920952393)
+
+Wicherts, J. M., Veldkamp, C. L. S., Augusteijn, H. E. M., Bakker, M.,
+van Aert, R. C. M., & van Assen, M. A. L. M. (2016). Degrees of freedom
+in planning, running, analyzing, and reporting psychological studies: A
+checklist to avoid p-hacking. *Frontiers in Psychology, 7*, 1832.
+[doi:10.3389/fpsyg.2016.01832](https://doi.org/10.3389/fpsyg.2016.01832)
+
+## See also
+
+Other guided workflow and reporting:
+[`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md),
+[`nomo_defaults()`](https://juhalt.github.io/nomologR/reference/nomo_defaults.md),
+[`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md),
+[`nomo_revise()`](https://juhalt.github.io/nomologR/reference/nomo_revise.md),
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+
 ## Examples
 
 ``` r
@@ -151,5 +176,7 @@ if (requireNamespace("rmarkdown", quietly = TRUE) &&
   file.exists(report_file)
   DONTSHOW({unlink(report_file)})
 }
+#> Estimating factor-retention evidence for `Agency`...
+#> Fitting the CFA model...
 # }
 ```

@@ -29,3 +29,21 @@ plot(x, type = c("effects", "concordance", "fit", "replication"), ...)
 ## Value
 
 A `ggplot2` object.
+
+## Examples
+
+``` r
+model <- "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4"
+h <- nomo_hypotheses("Agency -> Persistence" = positive(min = .20))
+net <- nomo_network(model, data = nomo_demo_network, hypotheses = h)
+p <- plot(net, type = "effects")
+p <- plot(net, type = "concordance")
+p <- plot(net, type = "fit")
+
+# \donttest{
+# The replication plot needs a validation sample.
+s <- nomo_split(nomo_demo_network, validation_prop = 0.5, seed = 2026)
+net_split <- nomo_network(model, data = s, hypotheses = h)
+p <- plot(net_split, type = "replication")
+# }
+```

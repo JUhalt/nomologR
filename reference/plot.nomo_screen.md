@@ -59,3 +59,14 @@ plot(
 ## Value
 
 A `ggplot2` plot object.
+
+## Examples
+
+``` r
+scr <- nomo_screen(nomo_demo_continuous)
+p <- plot(scr, type = "evidence")
+p <- plot(scr, type = "item_rest")
+p <- plot(scr, type = "interitem")
+p <- plot(scr, type = "responses", items = c("a1", "a2", "b1", "b2"))
+p <- plot(scr, type = "missingness")
+```
