@@ -267,7 +267,7 @@ cases the model actually used, so a case dropped from the fit does not acquire
 a score.
 
 No threshold here is applied as a rule. The .80 of Gorsuch (1983) and the .90
-of Grice (2001) appear where a value falls below them, each credited to its
+of Grice (2001) appear when a value falls below .90, each credited to its
 source, in the same way fixed fit-index cutoffs are treated elsewhere in the
 package.
 

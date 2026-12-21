@@ -1357,7 +1357,7 @@ test_that("a table holds the minus sign in its numbers and notes, not in its nam
   # A mean change and its interval, and the notes nomologR writes, whose
   # hyphenated words keep their hyphens.
   rt <- nomo_retest(data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(1.2, 2.1, 2.8, 4.3, 5.1, 5.7)),
-                    scores = c("a", "b"), interval = "14-21 days")
+                    scores = c("a", "b"), interval = "14 -21 days")
   rt$icc$mean_change <- -0.05
   rt$icc$change_ci_lower <- -0.21
   retest <- nomo_apa_table(rt)
@@ -1365,7 +1365,7 @@ test_that("a table holds the minus sign in its numbers and notes, not in its nam
                    sprintf("\u22120.05 [\u22120.21, %s]",
                            nomologR:::nomo_apa_number(rt$icc$change_ci_upper, 2L)))
   expect_match(retest$notes$general, "two-way mixed-effects model", fixed = TRUE)
-  expect_match(retest$notes$general, "Interval between occasions: 14-21 days.", fixed = TRUE)
+  expect_match(retest$notes$general, "Interval between occasions: 14 -21 days.", fixed = TRUE)
   expect_match(nomo_apa_table(apa_cfa(), "fit")$notes$general, "TLI = Tucker-Lewis index",
                fixed = TRUE)
 })

@@ -58,10 +58,11 @@ described here.
   APA sets it: only a hyphen that starts a number changes, so "Tucker-Lewis"
   and a range such as "1-2" keep theirs, and the stub and the names of
   groups, in a column or a note, are left as written. HTML and Word keep the
-  character, and a PDF gets it as TeX math. `print()` shows a hyphen where the character cannot be
-  shown: in a locale that is not UTF-8, and in a document knitted to PDF.
-  Console printouts of the results, decision logs, and `nomo_table()` keep
-  the hyphen. `contentvalidR` 1.0.1 follows the same rule.
+  character, and a PDF gets it as TeX math. `print()` shows a hyphen where the
+  character cannot be shown: in a locale that is not UTF-8, and in a document
+  knitted to PDF. Console printouts of the results, decision logs, and `nomo_table()` keep
+  the hyphen. `contentvalidR` 1.0.1 also writes negative numbers with the
+  minus sign.
 
 ## Printed output (#145)
 

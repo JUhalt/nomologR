@@ -19,7 +19,7 @@ nomo_apa_dash <- "\u2014"
 # analyses, decision logs, numeric columns, the contentvalidR handoff, and
 # plots keep the hyphen. The table holds the minus whatever the locale; only
 # print() shows a hyphen where the character cannot be shown
-# (nomo_apa_console_text()). The rule is contentvalidR's (.apa_minus()).
+# (nomo_apa_console_text()). contentvalidR writes the same sign (.apa_minus()).
 nomo_apa_minus_sign <- "\u2212"
 
 # A hyphen becomes the minus only where it starts a number: not after a
@@ -348,9 +348,9 @@ nomo_apa_mark <- function(body, marks) {
 #' true minus sign (U+2212), as APA sets it, not a hyphen: `-.12` becomes
 #' the minus sign followed by `.12`. Only a hyphen that starts a number
 #' changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
-#' stub and the names of groups, in a column or a note, are left as written. The returned table
-#' holds the minus sign whatever the locale. `print()` shows a hyphen instead
-#' in a session whose locale is not UTF-8, and in a document being knitted to
+#' stub and the names of groups, in a column or a note, are left as written.
+#' The returned table holds the minus sign whatever the locale. `print()` shows
+#' a hyphen instead in a session whose locale is not UTF-8, and in a document being knitted to
 #' PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
 #' as TeX math for a PDF. The console printouts of the results themselves,
 #' their decision logs, and their numeric columns keep the hyphen.
@@ -1173,7 +1173,9 @@ nomo_apa_table.nomo_retest <- function(x, type = NULL, number = NULL,
       "interval; *SEM* = standard error of measurement; SDC = smallest",
       "detectable change, 1.96 \u00d7 \u221a2 \u00d7 *SEM* (Weir, 2005).",
       "Mean change is from the first to the last occasion.",
-      if (is.na(x$interval)) "" else sprintf("Interval between occasions: %s.", x$interval),
+      if (is.na(x$interval)) "" else {
+        sprintf("Interval between occasions: %s.", nomo_apa_keep(x$interval))
+      },
       nomo_apa_dash_note(body, "not computed")
     ),
     number = number, source = "nomo_retest"

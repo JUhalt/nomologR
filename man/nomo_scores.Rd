@@ -119,8 +119,8 @@ estimates whose validity is about .80 adequate for most scientific purposes,
 and Grice (2001) gives above .90 where the scores are to serve as
 substitutes for the factors themselves. Grice (2001) attributes the .90 to
 Gorsuch (1983), but Gorsuch's text gives only the .80 (p. 260), so each value
-is credited to the work that states it. Both are reported where a value falls
-below them and are never applied as rules. These references, and the .05
+is credited to the work that states it. Both are given when a value falls
+below .90 and are never applied as rules. These references, and the .05
 for a discrepancy between correlations, are fixed values from the
 literature; they are not read from \code{guidance}.
 

@@ -75,9 +75,9 @@ and notes keep the spaces, "\emph{p} < .001".
 true minus sign (U+2212), as APA sets it, not a hyphen: \code{-.12} becomes
 the minus sign followed by \code{.12}. Only a hyphen that starts a number
 changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
-stub and the names of groups, in a column or a note, are left as written. The returned table
-holds the minus sign whatever the locale. \code{print()} shows a hyphen instead
-in a session whose locale is not UTF-8, and in a document being knitted to
+stub and the names of groups, in a column or a note, are left as written.
+The returned table holds the minus sign whatever the locale. \code{print()} shows
+a hyphen instead in a session whose locale is not UTF-8, and in a document being knitted to
 PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
 as TeX math for a PDF. The console printouts of the results themselves,
 their decision logs, and their numeric columns keep the hyphen.
