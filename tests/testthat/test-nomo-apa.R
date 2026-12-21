@@ -1642,3 +1642,58 @@ test_that("each table marks the names it takes from the analysis (#187)", {
   expect_match(paste(nomologR:::nomo_apa_markdown(nomo_apa_table(inv), latex = FALSE),
                      collapse = "\n"), "(\\*star\\*)", fixed = TRUE)
 })
+
+
+test_that("numeric group and occasion names stay beside their own values (#187)", {
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"), localize = FALSE)
+  for (codes in list(c("3", "4", "5"), c("3", "1", "2"), c("2", "1", "0"), c("10", "2", "1"))) {
+    inv$group_n <- data.frame(group = codes, n = c(120L, 100L, 81L))
+    expect_match(
+      nomo_apa_table(inv)$notes$general,
+      sprintf("*n* = 120 (%s), *n* = 100 (%s), and *n* = 81 (%s)", codes[[1L]], codes[[2L]],
+              codes[[3L]]), fixed = TRUE
+    )
+  }
+  inv$design <- "occasions"
+  inv$occasions <- c("2", "3", "1")
+  expect_match(nomo_apa_table(inv)$notes$general, "Occasions: 2, 3, 1.", fixed = TRUE)
+
+  # Any order of many numeric names comes back as it went in.
+  names <- as.character(c(12:1, 3, 3, 0, 20))
+  text <- paste("-1 of", paste(nomologR:::nomo_apa_keep(names), collapse = " "))
+  expect_identical(nomologR:::nomo_apa_render(nomologR:::nomo_apa_marked_minus(text)),
+                   paste("\u22121 of", paste(names, collapse = " ")))
+})
+
+
+test_that("a table keeps its names marked when rows are moved or a column renamed (#187)", {
+  tab <- apa_odd_table()
+  tab$body <- tab$body[c(2L, 1L), ]
+  names(tab$body)[[1L]] <- "Indicator"
+  md <- nomologR:::nomo_apa_markdown(tab, latex = FALSE)
+  expect_match(md[[3L]], "| Indicator | *r* | \\*F\\* |", fixed = TRUE)
+  expect_match(md[[5L]], "| \\<b\\>tag\\</b\\> | \u2212.12 |", fixed = TRUE)
+  expect_match(md[[6L]], "| \\*star\\* | \u2212.12 | \u2212.50^a^ |", fixed = TRUE)
+})
+
+
+test_that("a symbol in a name is LaTeX math whatever follows it (#187)", {
+  expect_identical(nomologR:::nomo_apa_tex_name(c("\u03b11", "x")), c("\\ensuremath{\\alpha}1", "x"))
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  tab <- nomologR:::nomo_apa_new(
+    data.frame(Item = nomologR:::nomo_apa_keep(c("\u03b11", "$x$", "\u03b1_2")), b = "1"),
+    title = "T", stub = "Item"
+  )
+  dir <- withr::local_tempdir()
+  writeLines(enc2utf8(nomologR:::nomo_apa_markdown(tab, latex = TRUE)), file.path(dir, "t.md"),
+             useBytes = TRUE)
+  rmarkdown::pandoc_convert(file.path(dir, "t.md"), to = "latex", from = "markdown",
+                            output = file.path(dir, "t.tex"))
+  tex <- paste(readLines(file.path(dir, "t.tex"), encoding = "UTF-8"), collapse = "\n")
+  expect_match(tex, "\\ensuremath{\\alpha}1 &", fixed = TRUE)
+  expect_match(tex, "\\$x\\$ &", fixed = TRUE)
+  expect_match(tex, "\\ensuremath{\\alpha}\\_2 &", fixed = TRUE)
+})

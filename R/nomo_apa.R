@@ -54,7 +54,11 @@ nomo_apa_render <- function(s, markup = identity, name = identity) {
   regmatches(s, found) <- split(tokens, factor(rep(seq_along(s), sizes), seq_along(s)))
   s <- markup(s)
   shown <- name(substr(held, 2L, nchar(held) - 1L))
-  for (k in seq_along(tokens)) s <- sub(tokens[[k]], shown[[k]], s, fixed = TRUE)
+  # In one pass: a name such as "3", put back marked, looks like a token.
+  found <- gregexpr("\001[0-9]+\002", s)
+  regmatches(s, found) <- lapply(regmatches(s, found), function(token) {
+    shown[as.integer(gsub("[\001\002]", "", token))]
+  })
   s
 }
 
@@ -174,8 +178,8 @@ nomo_apa_new <- function(body, title, stub, general = character(),
 
 
 # The headings, cells, and notes of a table with its names marked, for
-# rendering. Text the user has changed since the table was built is taken as
-# it now stands.
+# rendering. A cell or note the user has changed since the table was built is
+# taken as it now stands; rows may be dropped or put in another order.
 nomo_apa_marked <- function(x) {
   marked <- attr(x, "marked", exact = TRUE)
   if (is.null(marked)) {
@@ -184,14 +188,17 @@ nomo_apa_marked <- function(x) {
   }
   current <- function(now, then) {
     now <- as.character(now)
-    if (length(now) != length(then)) return(now)
-    same <- nomo_apa_render(then) == now
-    now[same %in% TRUE] <- then[same %in% TRUE]
-    now
+    at <- match(now, nomo_apa_render(as.character(then)))
+    ifelse(is.na(at), now, then[at])
   }
   at <- match(names(x$body), nomo_apa_render(marked$headings))
+  # A renamed column of an otherwise unchanged set is known by its place.
+  if (length(at) == length(marked$headings)) {
+    renamed <- is.na(at) & !(seq_along(at) %in% at)
+    at[renamed] <- which(renamed)
+  }
   list(
-    headings = current(names(x$body), marked$headings[at]),
+    headings = current(names(x$body), marked$headings),
     body = lapply(seq_along(at), function(j) {
       if (is.na(at[[j]])) as.character(x$body[[j]]) else {
         current(x$body[[j]], marked$body[[at[[j]]]])
@@ -518,8 +525,10 @@ nomo_apa_mark <- function(body, marks) {
 #'     `"nomo_cfa"`.
 #'
 #'   Headings, cells, and notes are written in Markdown, as pandoc reads it:
-#'   italics as `*p*` and a superscript as `^a^`. Knitted to HTML, only these
-#'   two are read as Markdown; other Markdown added to a table, such as
+#'   italics as `*p*` and a superscript as `^a^`. A name you gave, such as a
+#'   group's, is the exception: it is shown as written, whatever characters it
+#'   holds. Knitted to HTML, only italics and superscripts are read as
+#'   Markdown; other Markdown added to a table, such as
 #'   `**bold**`, shows as written. `print()` shows the table as
 #'   aligned text under its number and title, with its notes, the italics
 #'   dropped, and a note marker written `(a)`; a table wider than the console
@@ -1683,6 +1692,18 @@ nomo_apa_tex <- function(s) {
 }
 
 
+# The same symbols in a user's name, as LaTeX's own command for math within
+# text: pandoc does not read "$\\alpha$1" as math, since a digit follows the
+# closing dollar sign (#187).
+nomo_apa_tex_name <- function(s) {
+  for (symbol in names(nomo_apa_tex_map)) {
+    math <- gsub("$", "", nomo_apa_tex_map[[symbol]], fixed = TRUE)
+    s <- gsub(symbol, paste0("\\ensuremath{", math, "}"), s, fixed = TRUE)
+  }
+  s
+}
+
+
 # Whether knitr is rendering to LaTeX, as for a PDF.
 nomo_apa_latex <- function() {
   isTRUE(requireNamespace("knitr", quietly = TRUE) && knitr::is_latex_output())
@@ -1722,7 +1743,10 @@ nomo_apa_markdown_name <- function(name) {
 nomo_apa_markdown <- function(x, latex = nomo_apa_latex()) {
   tex <- if (isTRUE(latex)) nomo_apa_tex else identity
   convert <- function(s) {
-    nomo_apa_render(s, tex, function(name) tex(nomo_apa_markdown_name(name)))
+    nomo_apa_render(s, tex, function(name) {
+      name <- nomo_apa_markdown_name(name)
+      if (isTRUE(latex)) nomo_apa_tex_name(name) else name
+    })
   }
   source <- nomo_apa_marked(x)
   body <- source$body

@@ -63,9 +63,10 @@ described here.
   knitted to PDF. Console printouts of the results, decision logs, and
   `nomo_table()` keep the hyphen. `contentvalidR` 1.0.1 also writes negative
   numbers with the minus sign.
-- The names you give to groups, items, factors, and occasions are shown as
-  written, in print and in every knitted format, when they hold Markdown,
-  HTML, or TeX characters (#187). Before, a group named "*star*" lost its
+- The names you give to groups, items, factors, occasions, and hypotheses, and
+  the `interval` of `nomo_retest()`, are shown as written, in print and in
+  every knitted format, when they hold Markdown, HTML, or TeX characters
+  (#187). Before, a group named "*star*" lost its
   asterisks, and in Word and PDF "<b>tag</b>" lost its tags and "A--3" its
   hyphens.
 

@@ -42,8 +42,10 @@ printed. Any of them may be empty.
 }
 
 Headings, cells, and notes are written in Markdown, as pandoc reads it:
-italics as \verb{*p*} and a superscript as \verb{^a^}. Knitted to HTML, only these
-two are read as Markdown; other Markdown added to a table, such as
+italics as \verb{*p*} and a superscript as \verb{^a^}. A name you gave, such as a
+group's, is the exception: it is shown as written, whatever characters it
+holds. Knitted to HTML, only italics and superscripts are read as
+Markdown; other Markdown added to a table, such as
 \verb{**bold**}, shows as written. \code{print()} shows the table as
 aligned text under its number and title, with its notes, the italics
 dropped, and a note marker written \code{(a)}; a table wider than the console
