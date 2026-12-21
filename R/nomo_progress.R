@@ -131,9 +131,10 @@ nomo_progress_tick <- function(bar, set = NULL, force = FALSE) {
 # Closes a bar its loop did not close, as after an error. No message is sent,
 # so no handler can interrupt it: the line is cleared with cat().
 nomo_progress_abandon <- function(bar) {
-  open <- cli::cli_progress_num()
+  open <- nomo_progress_try(cli::cli_progress_num())
   suppressMessages(nomo_progress_done(bar))
-  if (cli::cli_progress_num() < open) cat(nomo_progress_blank(), file = stderr())
+  closed <- isTRUE(nomo_progress_try(cli::cli_progress_num() < open))
+  if (closed) cat(nomo_progress_blank(), file = stderr())
   invisible(NULL)
 }
 

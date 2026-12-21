@@ -604,6 +604,18 @@ test_that("semTools' note on a higher-order model prints on a cleared line", {
 })
 
 
+test_that("a bar that cli cannot create is left out (#186)", {
+  # It replaces a function of cli, which a test run on CRAN does not do.
+  skip_on_cran()
+  progress_on()
+  testthat::local_mocked_bindings(
+    cli_progress_bar = function(...) stop("no bar"),
+    .package = "cli"
+  )
+  expect_null(nomo_progress_start(3L, "Test: steps", show_now = TRUE))
+})
+
+
 test_that("a bar is closed when a user's message handler exits or stops (#186)", {
   progress_on("cli")
   steps <- function() {

@@ -33,7 +33,7 @@ Roxygen: list(markdown = TRUE)
 Depends:
     R (>= 4.5.0)
 Imports:
-    cli (>= 3.6.0),
+    cli (>= 3.6.5),
     dplyr,
     EFAtools (>= 1.0.0),
     ggplot2,
