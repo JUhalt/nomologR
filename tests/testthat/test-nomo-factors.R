@@ -2423,6 +2423,29 @@ test_that("tetrachoric and mixed correlations print nothing to the console (#145
 })
 
 
+test_that("mixed correlations without a continuous item are the polychoric ones", {
+  # Ordinal and binary items alternate, so a matrix returned in another item
+  # order would not match.
+  set.seed(9422)
+  latent <- stats::rnorm(300)
+  item <- function() 0.7 * latent + stats::rnorm(300, sd = 0.7)
+  likert <- function() as.integer(cut(item(), c(-Inf, -1, 0, 1, Inf)))
+  binary <- function() as.integer(item() > 0)
+  items <- data.frame(o1 = likert(), b1 = binary(), o2 = likert(), b2 = binary(), o3 = likert())
+  types <- c(o1 = "ordinal", b1 = "binary", o2 = "ordinal", b2 = "binary", o3 = "ordinal")
+
+  correlate <- function(method, columns = names(items)) {
+    nomologR:::nomo_factors_correlation(items[columns], types[columns], method, "pairwise")
+  }
+  mixed <- correlate("mixed")
+  expect_identical(dimnames(mixed), list(names(items), names(items)))
+  expect_equal(mixed, correlate("polychoric"), tolerance = 1e-6)
+  # Nor does it need both of the other types.
+  ordinal <- c("o1", "o2", "o3")
+  expect_equal(correlate("mixed", ordinal), correlate("polychoric", ordinal), tolerance = 1e-6)
+})
+
+
 test_that("a minimal criterion set neither shows nor logs revised MAP (#145, factors-7)", {
   skip_on_cran()
   out <- nomo_factors(make_cov_final_data(), criterion_set = "minimal", n_iter = 10, seed = 9431)
