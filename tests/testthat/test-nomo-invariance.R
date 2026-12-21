@@ -2967,3 +2967,28 @@ test_that("an improper solution across occasions names no group", {
   ))
   expect_match(log$recommendation, "understood; check the sample size first.", fixed = TRUE)
 })
+
+
+test_that("a warning lavaan raises with the fit measures is recorded with its level", {
+  # lavaan 0.7-4 warns that robust fit measures are not available once
+  # thresholds are constrained. Any warning of fitMeasures() is kept with the
+  # level's and not sent on to the console.
+  skip_on_cran()
+  original <- lavaan::fitMeasures
+  testthat::local_mocked_bindings(
+    fitMeasures = function(...) {
+      warning("synthetic fit-measure warning")
+      original(...)
+    },
+    .package = "lavaan"
+  )
+  out <- expect_no_warning(
+    nomo_invariance("F =~ x1 + x2 + x3 + x4", make_invariance_fixture(), group = "group",
+                    levels = c("configural", "metric"), localize = FALSE)
+  )
+  for (level in c("configural", "metric")) {
+    expect_true(any(grepl("synthetic fit-measure warning", out$engine_warnings[[level]],
+                          fixed = TRUE)), label = level)
+  }
+  expect_true(is.finite(out$fit_evidence$cfi[[1L]]))
+})

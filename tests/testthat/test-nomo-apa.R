@@ -1412,9 +1412,6 @@ test_that("a group's name in a validity table is kept as written", {
 
 test_that("print() shows the minus sign only where the console can show it", {
   skip_if_not_installed("knitr")
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
   tab <- apa_minus_table()
   shown <- function() capture.output(print(tab))
   # Right-aligned as numbers, with or without a sign: the cells end in one

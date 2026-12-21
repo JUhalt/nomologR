@@ -1,18 +1,19 @@
 ## Resubmission
 
 TODO (maintainer, before submission): this file prepares the CRAN submission
-of 1.0.0, which follows its release on GitHub and R-universe. It holds four
+of 1.0.1, which follows the release of 1.0.0 on GitHub and R-universe. It holds four
 TODO paragraphs, this one included; the other three wait for figures from the
 submitted tarball: the cran-conditions workflow on the release commit (Linux
 and Windows, `NOT_CRAN` unset), win-builder (release and devel), the macOS
 builder, and R-hub (the rhub.yaml workflow). Delete all four before
-submitting. If a later version than 1.0.0 is submitted, change the version in
+submitting. If a later version than 1.0.1 is submitted, change the version in
 the next paragraph.
 
 This is a resubmission. nomologR is not on CRAN yet. Version 0.3.0 was
 reviewed on 2026-10-08 and returned with two requests, which are answered
-below. This submission is version 1.0.0, the package's first stable release,
-which was published on GitHub and R-universe first. Development went on while
+below. This submission is version 1.0.1. Version 1.0.0, the package's first
+stable release, was published on GitHub and R-universe first; 1.0.1 fixes what
+two audits of it found. Development went on while
 0.3.0 was under review; `NEWS.md` lists the changes.
 
 > Please ensure that your functions do not write by default or in your

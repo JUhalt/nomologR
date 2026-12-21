@@ -1510,18 +1510,28 @@ nomo_invariance_fit_levels <- function(levels,
       }
     )
 
-    fits[[level]] <- fit
-    engine_warnings[[level]] <- warnings
-
-    # Computed once per level and read by the evidence row too (#183).
+    # Computed once per level and read by the evidence row too (#183). A
+    # warning lavaan raises here is recorded with the level's, as a warning
+    # of the fit is, and not sent on: lavaan 0.7-4 warns that robust fit
+    # measures are not available once thresholds are constrained, which the
+    # level's row should say and a console warning per level should not.
     if (!is.null(fit)) {
       fit_measures[[level]] <- tryCatch(
-        lavaan::fitMeasures(fit),
+        withCallingHandlers(
+          lavaan::fitMeasures(fit),
+          warning = function(w) {
+            warnings <<- unique(c(warnings, conditionMessage(w)))
+            invokeRestart("muffleWarning")
+          }
+        ),
         error = function(e) numeric()
       )
     } else {
       fit_measures[[level]] <- numeric()
     }
+
+    fits[[level]] <- fit
+    engine_warnings[[level]] <- warnings
 
     row <- nomo_invariance_fit_row(
       level = level,

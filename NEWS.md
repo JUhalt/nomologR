@@ -1,11 +1,12 @@
-# nomologR (development version)
+# nomologR 1.0.1
 
-Changes since 1.0.0, made before the first CRAN submission (#175). Most fix
+Changes since 1.0.0, made before the first CRAN submission (#175). They fix
 the findings of the audit before the interface freeze (#145) that 1.0.0 left
-open; one raises the minimum version of R (#185). Every change fits a 1.0.x
-patch under the stability policy in `?nomologR`. Nothing that is computed
-changes. A few changes correct APA formatting, as the policy allows, and they
-are described here.
+open and those of a fresh audit of 1.0.0 (#183), and one raises the minimum
+version of R (#185). Every change fits a 1.0.x patch under the stability
+policy in `?nomologR`. No estimate changes. The analyses flag more than they
+did, and a few changes correct APA formatting, as the policy allows; they are
+described here.
 
 ## Requirements
 
@@ -21,6 +22,12 @@ are described here.
   column headings in the singular. Code that read `tab$body$Factors` or
   `tab$body$Constructs` should read `tab$body$Factor` or `tab$body$Construct`,
   or `tab$body[[tab$stub]]` (#145).
+- A negative number in an APA table is written with the minus sign (U+2212),
+  not the hyphen (#145). Code that reads a cell of `tab$body` as a number
+  should replace the minus sign first, `sub("\u2212", "-", cell)`, or read
+  the value from the result or from `nomo_table()`, which keep the hyphen.
+- A `guidance` list with a name that is not a setting of `nomo_defaults()` is
+  now an error that names it (#183). Before, the name was ignored.
 
 ## APA tables (#145)
 
@@ -47,6 +54,15 @@ are described here.
   It is pandoc's default, except that its table style draws APA's three rules.
   A Word report from `nomo_report()` uses it. `?nomo_apa_table` shows how to
   name it as `reference_docx` in your own Word document.
+
+- A negative number in a cell or a note takes the minus sign (U+2212), as
+  APA sets it: only a hyphen that starts a number changes, so "Tucker-Lewis"
+  and a range such as "1-2" keep theirs, and the stub and a column of group
+  names are left as written. HTML and Word keep the character, and a PDF gets
+  it as TeX math. `print()` shows a hyphen where the character cannot be
+  shown: in a locale that is not UTF-8, and in a document knitted to PDF.
+  Console printouts of the results, decision logs, and `nomo_table()` keep
+  the hyphen. `contentvalidR` 1.0.1 follows the same rule.
 
 ## Printed output (#145)
 
@@ -137,8 +153,129 @@ are described here.
   and his .70 for two competing sets of scores as Gorsuch (1983, p. 260, as
   cited in Rodriguez et al., 2016). No flag changes: determinacy and score
   validity are still flagged at .90.
+- Gorsuch (1983) is no longer an entry in a reference list, since the package
+  knows the book only through Grice (2001) and Rodriguez et al. (2016), and
+  APA 7 (section 8.6) lists the work that was read. The help pages, the
+  articles, `nomo_methods(references = TRUE)`, and the report's reference list
+  give those two.
+
+## What the analyses now say (#183)
+
+The audit of 1.0.0 used the package on real, messy data. These changes add
+review and concern rows, printed lines, and messages where an analysis said
+nothing before. No estimate changes.
+
+- **Partial guidance lists.** Every function that takes `guidance` completes
+  a list that holds only the settings to change from `nomo_defaults()`,
+  `fit_reference` included. Before, `nomo_screen()` dropped flags and
+  `nomo_reliability()` lost its model-strain check with such a list; only
+  `nomo_efa()` completed it.
+- **Screening.** Without `scale_range`, `nomo_screen()` names values set apart
+  from an item's other responses, with their counts. A common missing-value
+  code (-9, -99, -999, -9999, 99, 999, 9999) is a concern; another isolated
+  value is a review when it holds at most 5% of the item's responses. Values
+  that a column's labels declare missing are a concern. Nothing is recoded.
+- **Redundant items.** Item pairs that correlate at .90 or more in absolute
+  value are a review, and pairs at .99 or more, or with the same responses in
+  every row, a concern, when at least 30 cases answer both items.
+  `nomo_factors()` and `nomo_efa()` name such pairs, or the items that carry
+  the smallest eigenvalue, when the correlation matrix is not positive
+  definite.
+- **Columns that are not items.** With `items = NULL`, `nomo_screen()` and
+  `nomo_factors()` print "(all columns)" and name columns that look like
+  identifiers, demographics, or grouping variables. A pooled screen with many
+  negative or near-zero inter-item correlations suggests giving `scales`,
+  `reverse`, and `scale_range`.
+- **Screening printout.** Skipped correlations for category items are a
+  review line, the item flags are shown as the summary counts them, and the
+  suggestion to declare scales comes before the status lines.
+- **Improper solutions.** `nomo_cfa()` and `nomo_esem()` flag a latent or
+  residual covariance matrix that is not positive definite, and `nomo_cfa()`
+  flags a model fitted to fewer cases than free parameters.
+  `nomo_invariance()` and `nomo_invariance_longitudinal()` make the same
+  check on each converged level, group by group, and name the level and the
+  group.
+- **Few categories.** `nomo_cfa()` and `nomo_efa()` flag numeric indicators
+  with four or fewer observed categories that are fitted as continuous, and
+  give the remedy.
+- **Ordered columns in ESEM.** `nomo_esem()` records indicators stored as
+  ordered factors and the estimator `lavaan` used, and logs them. `lavaan`
+  fitted such columns as categorical before too; the result did not say so.
+- **Loading signs and reverse keying.** `nomo_cfa()` flags loadings that run
+  against most of their factor's, and `nomo_reliability()`, `nomo_validity()`,
+  and `nomo_run()` say so. `nomo_run()` judges items declared reverse-keyed
+  against the items of their factor that are not declared, and its
+  recommendation gives the recode for the declared response scale.
+  `nomo_scores()` names the items against most of a factor's loadings, the
+  rule the CFA uses, where it named the items against the strongest loading.
+- **Named fit flags.** CFA fit flags and out-of-range reliabilities name the
+  index or coefficient and its value.
+- **Configural fit in invariance.** `nomo_invariance()` and
+  `nomo_invariance_longitudinal()` read the configural model against
+  `guidance$fit_reference`: a `configural_fit` review row and a line under
+  Flagged.
+- **A new lavaan warning.** With ordered indicators, lavaan 0.7-4 warns at
+  each level with constrained thresholds that robust fit measures are not
+  available. `nomo_invariance()` and `nomo_invariance_longitudinal()` record a
+  warning raised with a level's fit measures in `engine_warnings`, with the
+  level's other warnings, where it was printed once per level. The fit
+  evidence already used one version of each measure at every level.
+- **Power.** `nomo_power_rmsea()` keeps the model's free parameters as
+  `n_parameters` and flags a smallest N under five cases per free parameter,
+  as a prompt to simulate (Wolf et al., 2013).
+- **Network.** `print()` and `summary()` of a `nomo_network()` result add a
+  line under the hypothesis table when relations were fixed to zero.
+- **Factor retention.** When EKC, NEST, Hull, comparison data, or Bartlett's
+  test is skipped for missing data, the reason gives the way out:
+  `missing = "complete"`, on the number of complete cases it names.
+- **Expectations.** `print()` of `positive()`, `negative()`, and
+  `negligible()` gives the prediction, its region in words, the scale, the
+  origin, and whether it can be confirmed.
+
+## Speed and long runs (#183)
+
+- `nomo_reliability()` and `nomo_validity()` reuse the fit measures a
+  `nomo_cfa()` result stores. `nomo_invariance()` computes each level's fit
+  measures once. `nomo_network()`, its APA fit table, `nomo_esem()`, and
+  `nomo_method_variance()` ask `lavaan` only for the measures they read. With
+  FIML, the full set took most of the time. Results are those of 1.0.0, and
+  tests hold them to it, ULS fits included.
+- A report is written faster: the text of a report is escaped a vector at a
+  time.
+- `nomo_factors()` says, before a parallel analysis with polychoric or mixed
+  correlations, how many null data sets it will compute and that a smaller
+  `n_iter` shortens it. `nomo_run()` says when each long step starts. These
+  are messages, which `suppressMessages()` silences.
+
+## Help pages, articles, and README (#183)
+
+- `?nomologR` is listed in `help(package = "nomologR")` and on the reference
+  index. It gains a Workflow section that lists the functions by stage and a
+  Decision logs section that defines the log's ten columns.
+- Every exported function's page names the others of its stage under See
+  Also.
+- `?nomo_defaults` lists each setting with its default, its unit, and the
+  function and flag it controls.
+- `?nomo_efa` and `?nomo_cfa` state the KEEP, REVIEW, and STRONG REVIEW
+  rules. `?nomo_screen` lists the `item_type` values. Help pages state the
+  limits the code enforces on `n_iter`, `ci_boot`, `reps`, `n`, and `df`.
+- Every `plot()` method has a help page with a runnable example of each
+  type.
+- The articles read their output against the known answers of the simulated
+  data, in the method-variance, hierarchical, longitudinal-invariance,
+  network, and careless-responding examples. New sections cover a calibration
+  and validation design, reporting a validation study, and putting scores
+  back with the data.
+- Get started, the README, and the website list the same ten articles in one
+  order. Every README example runs on the packaged teaching data.
+- The articles build faster: they use fewer iterations and resamples than a
+  reported analysis should, and each says so.
 
 ## Tests and checks
+
+- `Suggests` asks for testthat 3.1.7 or later, the version the tests need
+  (#183). A test that ran on CRAN asserted `psych`'s own message wording; it
+  now asserts it only off CRAN.
 
 - Tests that assert that code raises no warning, or runs silently, now make
   that assertion only off CRAN, so a warning added by a later release of

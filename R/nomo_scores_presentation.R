@@ -306,6 +306,11 @@ nomo_table.nomo_scores <- function(x,
 #'   its note in `notes` is a review. The references are reported, not applied
 #'   as rules.
 #'
+#' @references
+#' Grice, J. W. (2001). Computing and evaluating factor scores.
+#' *Psychological Methods, 6*(4), 430-450.
+#' \doi{10.1037/1082-989X.6.4.430}
+#'
 #' @examples
 #' fit <- nomo_cfa(
 #'   "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",

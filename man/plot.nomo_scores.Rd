@@ -33,3 +33,8 @@ fit <- nomo_cfa(
 scores <- nomo_scores(fit, method = "regression")
 p <- plot(scores, type = "validity")
 }
+\references{
+Grice, J. W. (2001). Computing and evaluating factor scores.
+\emph{Psychological Methods, 6}(4), 430-450.
+\doi{10.1037/1082-989X.6.4.430}
+}

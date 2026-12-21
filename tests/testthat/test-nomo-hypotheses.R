@@ -312,7 +312,7 @@ test_that("an expectation prints its prediction, region, scale, origin, and conf
   # The bounds print as given, so `digits` has nothing to change and says so.
   capture.output(expect_message(print(positive(min = .20), digits = 3),
                                 "`digits` changes nothing here", fixed = TRUE))
-  expect_silent(capture.output(print(positive(min = .20))))
+  expect_silent_off_cran(capture.output(print(positive(min = .20))))
 
   shown <- function(x) paste(capture.output(print(x)), collapse = "\n")
   expect_match(shown(positive()), "Region: > 0 |", fixed = TRUE)
