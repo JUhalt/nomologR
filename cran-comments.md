@@ -87,7 +87,7 @@ the second bullet below only for the words win-builder lists.
 * GitHub Actions, with all tests: macOS, Windows, and Ubuntu with R 4.6.2;
   Ubuntu with R-devel, R 4.5 (oldrel), and R 4.5.0, the minimum version; and
   Ubuntu with the minimum versions declared in `Imports`: Status OK.
-* R-hub, R-devel: Linux and Windows: Status OK.
+* R-hub, R-devel: Linux, Windows, and macOS (arm64): Status OK.
 
 TODO (maintainer, before submission): add win-builder (R release and R-devel)
 and the macOS builder.
