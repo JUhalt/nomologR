@@ -782,6 +782,7 @@ test_that("releases read as parameters in words", {
     c("ag3 ~ 1", "F =~ x2", "x3 ~~ x3", "F ~~ F", "x1 ~~ x2", "G ~~ H", "u1 | t2", "a == b"),
     observed = c("x1", "x2", "x3", "u1")
   )
+  words <- nomologR:::nomo_apa_render(words)
   expect_identical(words, c(
     "the intercept of ag3", "the loading of x2 on F", "the residual variance of x3",
     "the variance of F", "the residual covariance of x1 and x2", "the covariance of G and H",
@@ -1422,7 +1423,9 @@ test_that("a group's name in a note is kept as written (#145, apa-13)", {
 
   # A number in the same note still takes the minus.
   expect_identical(
-    nomologR:::nomo_apa_note_minus(paste0("From -1 (", nomologR:::nomo_apa_keep("-1"), ")")),
+    nomologR:::nomo_apa_render(nomologR:::nomo_apa_marked_minus(
+      paste0("From -1 (", nomologR:::nomo_apa_keep("-1"), ")")
+    )),
     "From \u22121 (-1)"
   )
   # A hyphen after a letter of any script, or closing a range, is not a sign.
@@ -1524,4 +1527,118 @@ test_that("knitted for a PDF, a table writes TeX minus signs in any chunk, and p
   # the hyphen.
   expect_true(any(grepl("^## item -1 +-1 +-\\.30$", out)))
   expect_false(any(grepl("\u2212", out, fixed = TRUE)))
+})
+
+
+# Names that hold Markdown, HTML, or TeX characters (#187).
+apa_odd_names <- c("*star*", "<b>tag</b>", "A--3", "a|b", "x^2^", "$x$", "_u_ v", "[a](b)",
+                   "R&amp;D", "it's \"q\"", "a...b", "~~s~~", "`k`", "back\\slash", "@ref",
+                   "Caf\u00e9-1", "a_b_c", "-1")
+
+apa_odd_table <- function() {
+  keep <- nomologR:::nomo_apa_keep
+  body <- data.frame(Item = keep(apa_odd_names), r = "-.12", stringsAsFactors = FALSE)
+  body[[keep("*F*")]] <- c("-.50^a^", rep(".50", length(apa_odd_names) - 1L))
+  names(body)[[2L]] <- "*r*"
+  nomologR:::nomo_apa_new(
+    body, title = "Odd names", stub = "Item",
+    general = sprintf("*n* = 3 (%s).", keep(apa_odd_names)),
+    specific = sprintf("The loading of %s.", keep("^b^")), source = "nomo_cfa"
+  )
+}
+
+test_that("a table's fields hold the names a user gave as plain text (#187)", {
+  tab <- apa_odd_table()
+  expect_identical(tab$body$Item, apa_odd_names)
+  expect_identical(names(tab$body), c("Item", "*r*", "*F*"))
+  expect_identical(tab$body[["*r*"]][[1L]], "\u2212.12")
+  expect_identical(tab$notes$general, sprintf("*n* = 3 (%s).", apa_odd_names))
+  expect_false(any(grepl("[\001\002]", unlist(c(tab$body, tab$notes, names(tab$body))))))
+  out <- c(nomologR:::nomo_apa_markdown(tab, latex = FALSE),
+           nomologR:::nomo_apa_markdown(tab, latex = TRUE), nomologR:::nomo_apa_html(tab))
+  expect_false(any(grepl("[\001\002]", out)))
+
+  # An ordinary name is written as it is.
+  plain <- c("a_b_c", "x1", "Site 2", "Tucker-Lewis", "p.1", "A & B")
+  expect_identical(nomologR:::nomo_apa_markdown_name(plain), plain)
+
+  # Text changed after the table was built is shown as it now stands.
+  tab$body$Item[[1L]] <- "changed"
+  tab$notes$general <- "One note."
+  tab$body[["New"]] <- "n"
+  html <- paste(nomologR:::nomo_apa_html(tab), collapse = "\n")
+  expect_match(html, "<td>changed</td>", fixed = TRUE)
+  expect_match(html, "One note.", fixed = TRUE)
+  expect_match(html, "<td>&lt;b&gt;tag&lt;/b&gt;</td>", fixed = TRUE)
+  expect_match(html, "<td>n</td>", fixed = TRUE)
+  attr(tab, "marked") <- NULL
+  expect_match(paste(nomologR:::nomo_apa_html(tab), collapse = "\n"), "<td>changed</td>",
+               fixed = TRUE)
+})
+
+
+test_that("the console prints a user's names as they are (#187)", {
+  tab <- apa_odd_table()
+  out <- paste(capture.output(print(tab)), collapse = "\n")
+  for (name in c("*star*", "x^2^", "<b>tag</b>", "*F*", "^b^")) {
+    expect_match(out, name, fixed = TRUE)
+  }
+  expect_false(grepl("*n*", out, fixed = TRUE))
+})
+
+
+test_that("pandoc renders a user's names as they are, in every output (#187)", {
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  tab <- apa_odd_table()
+  dir <- withr::local_tempdir()
+  text_of <- function(lines, to) {
+    input <- file.path(dir, "t.md")
+    writeLines(enc2utf8(lines), input, useBytes = TRUE)
+    middle <- file.path(dir, paste0("t.", to))
+    rmarkdown::pandoc_convert(input, to = to, from = "markdown", output = middle)
+    rmarkdown::pandoc_convert(middle, to = "json", from = to, output = file.path(dir, "t.json"))
+    rmarkdown::pandoc_convert(middle, to = "plain", from = to, output = file.path(dir, "t.txt"),
+                              options = "--wrap=none")
+    paste(readLines(file.path(dir, "t.txt"), encoding = "UTF-8"), collapse = "\n")
+  }
+  # The plain writer shows italics as "_n_", so a name's own underscores and
+  # asterisks are told from markup by the names themselves.
+  for (to in c("html", "docx")) {
+    text <- text_of(nomologR:::nomo_apa_markdown(tab, latex = FALSE), to)
+    for (name in c(apa_odd_names, "*F*", "^b^")) {
+      expect_true(grepl(name, text, fixed = TRUE), info = paste(to, name))
+    }
+  }
+  input <- file.path(dir, "raw.html")
+  writeLines(enc2utf8(nomologR:::nomo_apa_html(tab, css = FALSE)), input, useBytes = TRUE)
+  rmarkdown::pandoc_convert(input, to = "plain", from = "html", output = file.path(dir, "raw.txt"),
+                            options = "--wrap=none")
+  text <- paste(readLines(file.path(dir, "raw.txt"), encoding = "UTF-8"), collapse = "\n")
+  for (name in c(apa_odd_names, "*F*", "^b^")) {
+    expect_true(grepl(name, text, fixed = TRUE), info = paste("raw html", name))
+  }
+})
+
+
+test_that("each table marks the names it takes from the analysis (#187)", {
+  data <- lavaan::HolzingerSwineford1939
+  data$school <- ifelse(data$school == "Pasteur", "*star*", "A--3")
+  model <- "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6"
+  fit <- nomo_cfa(model, data = data)
+  inv <- nomo_invariance(model, data = data, group = "school",
+                         levels = c("configural", "metric"), localize = FALSE)
+  v <- suppressWarnings(nomo_validity(inv$fits[[1L]]))
+  marked <- function(tab) {
+    held <- unlist(attr(tab, "marked"))
+    unique(substring(unlist(regmatches(held, gregexpr("\001[^\002]*", held))), 2L))
+  }
+  expect_setequal(marked(nomo_apa_table(fit)), c("visual", "textual", paste0("x", 1:6)))
+  expect_setequal(marked(nomo_apa_table(fit, "factor_correlations")), c("visual", "textual"))
+  expect_setequal(marked(nomo_apa_table(inv)), c("school", "*star*", "A--3"))
+  expect_setequal(marked(nomo_apa_table(v, "convergent")),
+                  c("visual", "textual", "*star*", "A--3"))
+  expect_match(paste(nomologR:::nomo_apa_markdown(nomo_apa_table(inv), latex = FALSE),
+                     collapse = "\n"), "(\\*star\\*)", fixed = TRUE)
 })

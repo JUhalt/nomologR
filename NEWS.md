@@ -60,9 +60,14 @@ described here.
   groups, in a column or a note, are left as written. HTML and Word keep the
   character, and a PDF gets it as TeX math. `print()` shows a hyphen where the
   character cannot be shown: in a locale that is not UTF-8, and in a document
-  knitted to PDF. Console printouts of the results, decision logs, and `nomo_table()` keep
-  the hyphen. `contentvalidR` 1.0.1 also writes negative numbers with the
-  minus sign.
+  knitted to PDF. Console printouts of the results, decision logs, and
+  `nomo_table()` keep the hyphen. `contentvalidR` 1.0.1 also writes negative
+  numbers with the minus sign.
+- The names you give to groups, items, factors, and occasions are shown as
+  written, in print and in every knitted format, when they hold Markdown,
+  HTML, or TeX characters (#187). Before, a group named "*star*" lost its
+  asterisks, and in Word and PDF "<b>tag</b>" lost its tags and "A--3" its
+  hyphens.
 
 ## Printed output (#145)
 
