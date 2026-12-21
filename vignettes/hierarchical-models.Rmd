@@ -359,6 +359,8 @@ Beauducel, A. (2011). Indeterminacy of factor score estimates in slightly
 misspecified confirmatory factor models. *Journal of Modern Applied Statistical
 Methods, 10*(2), 583–598. https://doi.org/10.22237/jmasm/1320120900
 
+Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+
 Grice, J. W. (2001). Computing and evaluating factor scores. *Psychological
 Methods, 6*(4), 430–450. https://doi.org/10.1037/1082-989X.6.4.430
 

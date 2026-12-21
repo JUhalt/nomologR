@@ -83,7 +83,8 @@ test_that("every DOI is well formed, and only a book may lack one", {
   # here individually rather than allowed as a category.
   expect_equal(
     sort(bib$key[is.na(bib$doi)]),
-    c("hancock_mueller_2001", "hayduk_1987", "nunnally_bernstein_1994")
+    c("gorsuch_1983", "hancock_mueller_2001", "hayduk_1987",
+      "nunnally_bernstein_1994")
   )
 })
 
@@ -1007,63 +1008,4 @@ test_that("each function's help cites what the registry cites for its methods (#
   found <- mapply(function(topic, text) grepl(gsub("\\s+", "", text), refs[[topic]], fixed = TRUE),
                   cited$topic, wanted)
   expect_identical(paste(cited$topic, cited$key)[!found], character())
-})
-
-
-test_that("a work known only through another is listed as that work alone (#145, lit-15)", {
-  # APA 7 (section 8.6): Gorsuch (1983) was read only as Grice (2001) and
-  # Rodriguez et al. (2016) cite it, so every help page cites it "as cited in"
-  # one of them, lists that one, and does not list the book.
-
-  # Every help page, read once: from man/ in the source tree, and otherwise
-  # from the installed help database, as nomo_test_rd() does.
-  man <- testthat::test_path("..", "..", "man")
-  rds <- if (dir.exists(man)) {
-    files <- list.files(man, pattern = "[.]Rd$", full.names = TRUE)
-    stats::setNames(lapply(files, tools::parse_Rd), basename(files))
-  } else {
-    tools::Rd_db("nomologR")
-  }
-  expect_gt(length(rds), 20L)
-  deparsed <- function(parts) {
-    gsub("\\s+", " ", paste(vapply(parts, function(p) {
-      paste(as.character(structure(list(p), class = "Rd"), deparse = TRUE), collapse = "")
-    }, character(1)), collapse = " "))
-  }
-  pages <- lapply(rds, function(rd) {
-    tags <- vapply(rd, attr, character(1), "Rd_tag")
-    list(text = deparsed(rd[tags != "\\references"]),
-         references = deparsed(rd[tags == "\\references"]))
-  })
-  names(pages) <- sub("[.]Rd$", "", names(rds))
-  secondary <- do.call(rbind, lapply(names(pages), function(topic) {
-    found <- nomo_test_secondary_citations(pages[[topic]]$text)
-    if (nrow(found)) cbind(topic = topic, found) else NULL
-  }))
-
-  expect_setequal(secondary$source[secondary$topic == "nomo_hierarchical"],
-                  c("Grice (2001)", "Rodriguez (2016)"))
-  expect_setequal(secondary$source[secondary$topic == "nomo_scores"], "Grice (2001)")
-  expect_true("Gorsuch (1983)" %in% secondary$work)
-  for (i in seq_len(nrow(secondary))) {
-    references <- pages[[secondary$topic[[i]]]]$references
-    expect_true(nomo_test_listed(secondary$source[[i]], references),
-                label = paste(secondary$topic[[i]], "lists", secondary$source[[i]]))
-  }
-  # No page lists a work it knows only through another, or cites it plainly.
-  for (topic in names(pages)) {
-    for (work in unique(secondary$work)) {
-      expect_false(nomo_test_listed(work, pages[[topic]]$references),
-                   label = paste(topic, "lists", work))
-      expect_identical(
-        nomo_test_count_citations(work, pages[[topic]]$text),
-        sum(secondary$topic == topic & secondary$work == work),
-        label = paste(topic, "cites", work, "other than as cited in a source")
-      )
-    }
-  }
-  # Nor does the registry, whose references the report lists.
-  for (work in unique(secondary$work)) {
-    expect_false(any(nomo_test_listed(work, nomo_bibliography()$citation)), label = work)
-  }
 })

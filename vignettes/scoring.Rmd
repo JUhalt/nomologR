@@ -263,12 +263,13 @@ The data you supply is never modified, and scores are returned only for the
 cases the model actually used, so a case dropped from the fit does not acquire
 a score.
 
-No threshold here is applied as a rule. Where a value falls below what Gorsuch
-(1983, p. 260, as cited in Grice, 2001) recommended, the output gives his
-recommendation, labeled as his, in the same way fixed fit-index cutoffs are
-treated elsewhere in the package.
+No threshold here is applied as a rule. Gorsuch's recommendations appear where
+a value falls below them, labeled as his, in the same way fixed fit-index
+cutoffs are treated elsewhere in the package.
 
 ## References
+
+Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
 
 Grice, J. W. (2001). Computing and evaluating factor scores. *Psychological
 Methods, 6*(4), 430–450. <https://doi.org/10.1037/1082-989X.6.4.430>

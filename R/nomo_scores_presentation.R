@@ -289,9 +289,9 @@ nomo_table.nomo_scores <- function(x,
 }
 
 
-# Each score's validity against the recommendations of Gorsuch (1983, p. 260,
-# as cited in Grice, 2001), which are drawn as references and never applied as
-# rules. A validity below .90 is marked for review, as its note is.
+# Each score's validity against Gorsuch's (1983) recommendations, which are
+# drawn as references and never applied as rules. A validity below .90 is
+# marked for review, as its note is.
 #' Plot the validity of scores
 #'
 #' @param x A `nomo_scores` object.

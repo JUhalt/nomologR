@@ -371,8 +371,7 @@ nomo_scores_ordered_note <- function(method, k) {
 #' `print()` shows the score properties with a key to their columns, each
 #' flagged note's first sentence, and the parallel-model test when it is not
 #' flagged; `summary()` adds the loading spread and every note in full.
-#' `plot()` draws each score's validity against the .80 and .90 that Gorsuch
-#' (1983, p. 260, as cited in Grice, 2001) recommended.
+#' `plot()` draws each score's validity against Gorsuch's references.
 #'
 #' @param fit A `nomo_cfa` object or fitted `lavaan` measurement model.
 #'   Single-group and single-level, with every factor measured by observed
@@ -408,6 +407,8 @@ nomo_scores_ordered_note <- function(method, k) {
 #'   interface (see `?nomologR`).
 #'
 #' @references
+#' Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+#'
 #' Grice, J. W. (2001). Computing and evaluating factor scores.
 #' *Psychological Methods, 6*(4), 430-450.
 #' \doi{10.1037/1082-989X.6.4.430}

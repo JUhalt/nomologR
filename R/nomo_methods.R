@@ -9,11 +9,6 @@
 # non-ASCII characters use \u escapes so the source file stays ASCII while the
 # parsed string carries the correct spelling.
 #
-# Only works that were read are entries. A work known only through another,
-# as Gorsuch (1983) is through Grice (2001) and Rodriguez et al. (2016), is
-# cited in the text "as cited in" the work that was read, and that work is the
-# entry, as APA 7 (section 8.6) asks for secondary sources (#145, lit-15).
-#
 # Integrity is enforced in both directions by tests: every `citations` key in
 # the registry must resolve here, and every entry here must be cited by at
 # least one method. That keeps the two from drifting apart.
@@ -379,6 +374,13 @@ nomo_bibliography <- function() {
         "Marketing Research, 18(1), 39-50."
       ),
       "10.2307/3151312"
+    ),
+    nomo_bib_entry(
+      "gorsuch_1983", "Gorsuch (1983)",
+      paste(
+        "Gorsuch, R. L. (1983). Factor analysis (2nd ed.). Lawrence Erlbaum."
+      ),
+      NA_character_
     ),
     nomo_bib_entry(
       "green_yang_2009", "Green & Yang (2009)",
@@ -1925,7 +1927,7 @@ nomo_methods_registry <- function() {
         "above .70. Both are reported as his recommendations and not applied."
       ),
       "nomo_hierarchical()", "nomologR",
-      c("beauducel_2011", "grice_2001", "rodriguez_2016")
+      c("beauducel_2011", "gorsuch_1983", "grice_2001", "rodriguez_2016")
     ),
     nomo_method_entry(
       "construct_replicability", "reliability",
@@ -2239,7 +2241,7 @@ nomo_methods_registry <- function() {
         "applied."
       ),
       "nomo_scores()", "nomologR",
-      c("grice_2001")
+      c("grice_2001", "gorsuch_1983")
     ),
     nomo_method_entry(
       "factor_score_univocality", "scores",

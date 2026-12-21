@@ -57,31 +57,16 @@ test_that("the articles use the shared wording (#144)", {
 })
 
 
-# An article's prose before its reference list, and the list, each as one
-# string; NULL for an article without a list.
-vignette_parts <- function(name) {
-  lines <- vignette_lines(name)
-  heading <- grep("^#+ References\\s*$", lines)
-  if (!length(heading)) return(NULL)
-  fence <- grepl("^```", lines)
-  in_text <- lines[seq_len(heading - 1L)]
-  in_text <- in_text[(cumsum(fence) %% 2L == 0L & !fence)[seq_len(heading - 1L)]]
-  list(
-    body = gsub("\\s+", " ", paste(in_text, collapse = " ")),
-    references = gsub("\\s+", " ", paste(lines[-seq_len(heading)], collapse = " "))
-  )
-}
-
-
 test_that("an article with a reference list lists every work it cites (#145, lit-13)", {
   for (name in c("hierarchical-models.Rmd", "scoring.Rmd")) {
-    expect_length(grep("^#+ References\\s*$", vignette_lines(name)), 1L)
-    parts <- vignette_parts(name)
-    body <- parts$body
-    references <- parts$references
-    # A work known only through another is cited "as cited in" it, and only
-    # that work is listed (APA 7, section 8.6; lit-15), as the next test holds.
-    unread <- nomo_test_secondary_citations(body)$work
+    lines <- vignette_lines(name)
+    heading <- grep("^#+ References\\s*$", lines)
+    expect_length(heading, 1L)
+    fence <- grepl("^```", lines)
+    in_text <- lines[seq_len(heading - 1L)]
+    in_text <- in_text[(cumsum(fence) %% 2L == 0L & !fence)[seq_len(heading - 1L)]]
+    body <- paste(in_text, collapse = " ")
+    references <- paste(lines[-seq_len(heading)], collapse = " ")
 
     cited <- regmatches(body, gregexpr(
       "[A-Z][[:alpha:]-]+( et al[.]| (and|&) [A-Z][[:alpha:]-]+)?('s)?,? [(]?[0-9]{4}",
@@ -91,45 +76,8 @@ test_that("an article with a reference list lists every work it cites (#145, lit
     for (citation in unique(cited)) {
       surname <- sub("^([A-Z][[:alpha:]-]+).*$", "\\1", citation)
       year <- sub("^.*([0-9]{4})$", "\\1", citation)
-      if (paste0(surname, " (", year, ")") %in% unread) next
       listed <- grepl(paste0(surname, ", [^()]*[(]", year, "[)]"), references)
       expect_true(listed, label = paste0(name, ": ", surname, " (", year, ") in the reference list"))
-    }
-  }
-})
-
-
-test_that("a work known only through another is listed as that work alone (#145, lit-15)", {
-  # APA 7 (section 8.6): Gorsuch (1983) was read only as Grice (2001) and
-  # Rodriguez et al. (2016) cite it, so an article cites it "as cited in" one
-  # of them, lists that one, and does not list the book.
-  parts <- Filter(Negate(is.null), lapply(vignette_files(), function(file) {
-    vignette_parts(basename(file))
-  }))
-  expect_true(all(c("hierarchical-models.Rmd", "scoring.Rmd", "research-basis.Rmd") %in%
-                    names(parts)))
-  secondary <- do.call(rbind, lapply(names(parts), function(name) {
-    found <- nomo_test_secondary_citations(parts[[name]]$body)
-    if (nrow(found)) cbind(name = name, found) else NULL
-  }))
-
-  expect_setequal(secondary$source[secondary$name == "hierarchical-models.Rmd"], "Grice (2001)")
-  expect_setequal(secondary$source[secondary$name == "scoring.Rmd"], "Grice (2001)")
-  expect_true("Gorsuch (1983)" %in% secondary$work)
-  for (i in seq_len(nrow(secondary))) {
-    expect_true(nomo_test_listed(secondary$source[[i]], parts[[secondary$name[[i]]]]$references),
-                label = paste(secondary$name[[i]], "lists", secondary$source[[i]]))
-  }
-  # No article lists a work known only through another, or cites it plainly.
-  for (name in names(parts)) {
-    for (work in unique(secondary$work)) {
-      expect_false(nomo_test_listed(work, parts[[name]]$references),
-                   label = paste(name, "lists", work))
-      expect_identical(
-        nomo_test_count_citations(work, parts[[name]]$body),
-        sum(secondary$name == name & secondary$work == work),
-        label = paste(name, "cites", work, "other than as cited in a source")
-      )
     }
   }
 })

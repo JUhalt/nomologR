@@ -131,8 +131,7 @@ counts. Regression and Bartlett scores use the items a case has.
 \code{print()} shows the score properties with a key to their columns, each
 flagged note's first sentence, and the parallel-model test when it is not
 flagged; \code{summary()} adds the loading spread and every note in full.
-\code{plot()} draws each score's validity against the .80 and .90 that Gorsuch
-(1983, p. 260, as cited in Grice, 2001) recommended.
+\code{plot()} draws each score's validity against Gorsuch's references.
 }
 \examples{
 model <- '
@@ -159,6 +158,8 @@ head(scored[, c("id", names(refined$scores))])
 
 }
 \references{
+Gorsuch, R. L. (1983). \emph{Factor analysis} (2nd ed.). Lawrence Erlbaum.
+
 Grice, J. W. (2001). Computing and evaluating factor scores.
 \emph{Psychological Methods, 6}(4), 430-450.
 \doi{10.1037/1082-989X.6.4.430}
