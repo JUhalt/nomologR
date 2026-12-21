@@ -224,7 +224,10 @@ nomo_method_variance <- function(model,
   bar <- nomo_progress_start(6L + (length(structure$factors) > 1L),
                              "Marker-based method variance: models", show_now = TRUE)
   fit <- function(lines, label) {
-    out <- nomo_method_variance_fit(lines, data, estimator, missing, label)
+    out <- withCallingHandlers(
+      nomo_method_variance_fit(lines, data, estimator, missing, label),
+      message = function(m) nomo_progress_clear(bar, m)
+    )
     engine_warnings[[label]] <<- out$warnings
     nomo_progress_tick(bar)
     out$fit

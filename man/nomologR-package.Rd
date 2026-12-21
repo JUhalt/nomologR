@@ -150,9 +150,9 @@ once the analysis has run for a second or two, so a quick run shows none.
 The bar is cleared when the analysis ends.
 
 A bar is a message, so \code{\link[=suppressMessages]{suppressMessages()}} hides it. Code that handles
-messages itself, with \code{\link[=withCallingHandlers]{withCallingHandlers()}} or \code{\link[=tryCatch]{tryCatch()}}, sees each
-redraw of a bar as a message; set \code{options(nomologR.progress = FALSE)}
-there.
+messages itself sees a bar too: \code{\link[=withCallingHandlers]{withCallingHandlers()}} sees each redraw as
+a message, and with \code{\link[=tryCatch]{tryCatch()}} the first draw ends the analysis. Set
+\code{options(nomologR.progress = FALSE)} there.
 
 A bar changes nothing that an analysis computes or returns, and it draws no
 random numbers, so a seeded analysis gives the same result with a bar or

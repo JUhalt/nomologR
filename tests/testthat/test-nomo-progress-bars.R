@@ -1,4 +1,4 @@
-# Progress bars for long runs (#183) --------------------------------------------
+# Progress bars for long runs (#186) --------------------------------------------
 #
 # A bar is drawn only in a console that redraws a line in place and outside
 # knitr, unless options(nomologR.progress = FALSE) turns bars off. testthat
@@ -255,7 +255,7 @@ test_that("a bar is closed when the function that started it stops", {
 
   skip_on_cran()
   expect_identical(logged(log), c(created = "0/5", ended = "1/5"))
-  expect_match(log[[length(log)]], "terminated (failed)", fixed = TRUE)
+  expect_match(log[[length(log)]], "terminated", fixed = TRUE)
 })
 
 
@@ -601,4 +601,40 @@ test_that("semTools' note on a higher-order model prints on a cleared line", {
   expect_identical(on$value$ID.fac, "ul")
   expect_identical(on$value$fit_evidence, off$value$fit_evidence)
   expect_identical(on$value$decision_log, off$value$decision_log)
+})
+
+
+test_that("a bar is closed when a user's message handler exits or stops (#186)", {
+  progress_on("cli")
+  steps <- function() {
+    bar <- nomo_progress_start(2L, "Test: steps", show_now = TRUE)
+    for (i in 1:2) nomo_progress_tick(bar, force = TRUE)
+    nomo_progress_done(bar)
+    "returned"
+  }
+  before <- cli::cli_progress_num()
+  expect_identical(tryCatch(steps(), message = function(m) "caught"), "caught")
+  expect_identical(cli::cli_progress_num(), before)
+  strict <- function() withCallingHandlers(steps(), message = function(m) stop("strict"))
+  expect_error(strict(), "strict")
+  expect_identical(cli::cli_progress_num(), before)
+  # An ordinary run after them closes its own bar, too.
+  expect_identical(messages_of(steps())$value, "returned")
+  expect_identical(cli::cli_progress_num(), before)
+})
+
+
+test_that("lavaan's note on standardized data prints on a cleared line (#186)", {
+  skip_on_cran()
+  progress_on("cli")
+  withr::local_options(cli.width = 50)
+  data <- as.data.frame(scale(lavaan::HolzingerSwineford1939[paste0("x", 1:9)]))
+  sent <- messages_of(suppressWarnings(nomo_method_variance(
+    "visual =~ x1 + x2 + x3", data = data, marker = c("x7", "x8", "x9")
+  )))$messages
+  notes <- which(!vapply(sent, is_bar, logical(1)) &
+                   !vapply(sent, function(m) startsWith(conditionMessage(m), "\r"), logical(1)))
+  skip_if(!length(notes), "This lavaan sends no note on standardized data.")
+  cleared <- vapply(sent[notes - 1L], conditionMessage, "")
+  expect_identical(unique(cleared), clearing(50L))
 })

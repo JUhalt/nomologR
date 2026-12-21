@@ -1,4 +1,4 @@
-# Progress bars for long runs (#183) --------------------------------------------
+# Progress bars for long runs (#186) --------------------------------------------
 #
 # A few analyses repeat one slow step many times: the null data sets of
 # parallel analysis, the replications of a power simulation, the resamples of
@@ -41,7 +41,8 @@
 # which clears the line first and lets the message through as it is; cli
 # draws the bar again, below the message, at the next step. The handler is
 # set around the step that is known to print one (semTools' note on
-# higher-order models, in each invariance level) and around each call of a
+# higher-order models, in each invariance level; lavaan's note on standardized
+# data, in each model of the marker technique) and around each call of a
 # function that nomo_progress_counting() counts.
 #
 # A bar changes nothing that a run computes or returns. cli counts its bars
@@ -107,8 +108,14 @@ nomo_progress_start <- function(total, name, show_now = FALSE, envir = parent.fr
     format = nomo_progress_format,
     auto_terminate = FALSE,
     current = FALSE,
+    .auto_close = FALSE,
     .envir = envir
   ))
+  if (is.null(bar)) return(NULL)
+  # cli's own closing sends the clearing of the line as a message. A user's
+  # handler that exits on a message, or stops, would interrupt it, and cli
+  # would draw the bar again after every later message of the session.
+  withr::defer(nomo_progress_abandon(bar), envir = envir)
   if (isTRUE(show_now)) nomo_progress_tick(bar, set = 0L, force = TRUE)
   bar
 }
@@ -117,6 +124,16 @@ nomo_progress_start <- function(total, name, show_now = FALSE, envir = parent.fr
 nomo_progress_tick <- function(bar, set = NULL, force = FALSE) {
   if (is.null(bar)) return(invisible(NULL))
   nomo_progress_try(cli::cli_progress_update(set = set, id = bar, force = force))
+  invisible(NULL)
+}
+
+
+# Closes a bar its loop did not close, as after an error. No message is sent,
+# so no handler can interrupt it: the line is cleared with cat().
+nomo_progress_abandon <- function(bar) {
+  open <- cli::cli_progress_num()
+  suppressMessages(nomo_progress_done(bar))
+  if (cli::cli_progress_num() < open) cat(nomo_progress_blank(), file = stderr())
   invisible(NULL)
 }
 
@@ -133,11 +150,12 @@ nomo_progress_done <- function(bar) {
 # console, the widest line cli draws.
 nomo_progress_clear <- function(bar, condition) {
   if (is.null(bar) || inherits(condition, "cliMessage")) return(invisible(NULL))
-  nomo_progress_try(message(
-    "\r", strrep(" ", cli::console_width()), "\r",
-    appendLF = FALSE
-  ))
+  nomo_progress_try(message(nomo_progress_blank(), appendLF = FALSE))
   invisible(NULL)
+}
+
+nomo_progress_blank <- function() {
+  paste0("\r", strrep(" ", cli::console_width()), "\r")
 }
 
 

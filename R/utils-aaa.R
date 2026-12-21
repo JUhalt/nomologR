@@ -135,9 +135,9 @@
 #' The bar is cleared when the analysis ends.
 #'
 #' A bar is a message, so [suppressMessages()] hides it. Code that handles
-#' messages itself, with [withCallingHandlers()] or [tryCatch()], sees each
-#' redraw of a bar as a message; set `options(nomologR.progress = FALSE)`
-#' there.
+#' messages itself sees a bar too: [withCallingHandlers()] sees each redraw as
+#' a message, and with [tryCatch()] the first draw ends the analysis. Set
+#' `options(nomologR.progress = FALSE)` there.
 #'
 #' A bar changes nothing that an analysis computes or returns, and it draws no
 #' random numbers, so a seeded analysis gives the same result with a bar or
