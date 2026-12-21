@@ -290,6 +290,10 @@ summary(scr)
 
 }
 \references{
+Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
+in creating objective measuring instruments. \emph{Psychological Assessment,
+31}(12), 1412-1427. \doi{10.1037/pas0000626}
+
 Curran, P. G. (2016). Methods for the detection of carelessly invalid
 responses in survey data. \emph{Journal of Experimental Social Psychology, 66},
 4-19. \doi{10.1016/j.jesp.2015.07.006}
@@ -299,6 +303,9 @@ Huang, J. L., Curran, P. G., Keeney, J., Poposki, E. M., & DeShon, R. P.
 \emph{Journal of Business and Psychology, 27}(1), 99-114.
 \doi{10.1007/s10869-011-9231-8}
 
+Kuhn, M., & Johnson, K. (2013). \emph{Applied predictive modeling}. Springer.
+\doi{10.1007/978-1-4614-6849-3}
+
 Marjanovic, Z., Holden, R., Struthers, W., Cribbie, R., & Greenglass, E.
 (2015). The inter-item standard deviation (ISD): An index that discriminates
 between conscientious and random responders. \emph{Personality and Individual
@@ -307,13 +314,6 @@ Differences, 84}, 79-83. \doi{10.1016/j.paid.2014.08.021}
 Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in
 survey data. \emph{Psychological Methods, 17}(3), 437-455.
 \doi{10.1037/a0028085}
-
-Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
-in creating objective measuring instruments. \emph{Psychological Assessment,
-31}(12), 1412-1427. \doi{10.1037/pas0000626}
-
-Kuhn, M., & Johnson, K. (2013). \emph{Applied predictive modeling}. Springer.
-\doi{10.1007/978-1-4614-6849-3}
 
 Nunnally, J. C., & Bernstein, I. H. (1994). \emph{Psychometric theory} (3rd ed.).
 McGraw-Hill.

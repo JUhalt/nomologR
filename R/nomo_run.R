@@ -381,8 +381,8 @@ nomo_run_resume <- function(resume,
 #'   Both run after convergent and discriminant evidence, so they are in view
 #'   when the researcher decides whether to carry the model forward. Neither is
 #'   a stage of its own. Requested evidence that cannot be computed is recorded
-#'   in the design log, and the workflow continues, since no later stage depends
-#'   on it.
+#'   in `decision_log`, in a row whose `stage` is `"design"`, and the workflow
+#'   continues, since no later stage depends on it.
 #' @param resume Optional prior `nomo_run` object. When supplied, the existing
 #'   source data, scales, guidance, completed component results, decisions, and
 #'   provenance are reused.

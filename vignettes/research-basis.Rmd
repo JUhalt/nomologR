@@ -186,7 +186,8 @@ pairs that correlate at .90 or more in absolute value and, when no response
 scale is given, values that look like missing-value codes. Flags are review
 prompts; no item or case is removed or recoded. With `effort = TRUE` it adds
 the careless-responding indices those sources describe (long-string,
-inter-item standard deviation, Mahalanobis distance, even-odd consistency, and
+inter-item standard deviation [Marjanovic et al., 2015], Mahalanobis distance,
+even-odd consistency, and
 psychometric antonyms and synonyms). They are reported side by side because
 they detect different failures, and a case is flagged only where a source
 states a rule.

@@ -381,7 +381,8 @@ print.nomo_expectation <- function(x, digits = NULL, ...) {
 #' two paths, as a model of reciprocal effects identified by instruments does,
 #' and stops rather than add one of them.
 #'
-#' @param ... Named [nomo_expectations] created by [positive()], [negative()],
+#' @param ... Named expectations (see [nomo_expectations]), each created by
+#'   [positive()], [negative()],
 #'   or [negligible()]. Names must specify relations using `->` or `<->`.
 #'
 #' @return A `nomo_hypotheses` object whose `hypotheses` field is one row per

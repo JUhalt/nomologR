@@ -7,7 +7,8 @@
 nomo_hypotheses(...)
 }
 \arguments{
-\item{...}{Named \link{nomo_expectations} created by \code{\link[=positive]{positive()}}, \code{\link[=negative]{negative()}},
+\item{...}{Named expectations (see \link{nomo_expectations}), each created by
+\code{\link[=positive]{positive()}}, \code{\link[=negative]{negative()}},
 or \code{\link[=negligible]{negligible()}}. Names must specify relations using \verb{->} or \verb{<->}.}
 }
 \value{
