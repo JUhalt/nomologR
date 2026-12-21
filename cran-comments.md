@@ -1,14 +1,5 @@
 ## Resubmission
 
-TODO (maintainer, before submission): this file prepares the CRAN submission
-of 1.0.1, which follows the release of 1.0.0 on GitHub and R-universe. It holds four
-TODO paragraphs, this one included; the other three wait for figures from the
-submitted tarball: the cran-conditions workflow on the release commit (Linux
-and Windows, `NOT_CRAN` unset), win-builder (release and devel), the macOS
-builder, and R-hub (the rhub.yaml workflow). Delete all four before
-submitting. If a later version than 1.0.1 is submitted, change the version in
-the next paragraph.
-
 This is a resubmission. nomologR is not on CRAN yet. Version 0.3.0 was
 reviewed on 2026-10-08 and returned with two requests, which are answered
 below. This submission is version 1.0.1. Version 1.0.0, the package's first
@@ -66,12 +57,18 @@ two audits of it found. Development went on while
 
 ## R CMD check results
 
-TODO (maintainer, before submission): replace this paragraph with the result
-line of `R CMD check --as-cran` on the submitted tarball, from win-builder and
-from the cran-conditions workflow on the release commit. Keep the second
-bullet below only for the words win-builder lists, and add any other NOTE. The
-cran-conditions workflow also lists the examples that took over 5 s in the run
-without `\donttest{}`, which CRAN notes.
+`R CMD check --as-cran` on version 1.0.1:
+
+* win-builder, R 4.6.2 and R-devel (2026-12-18 r91115): 0 errors, 0 warnings,
+  1 note (new submission, with the words below).
+* GitHub Actions, Windows Server, `NOT_CRAN` unset: 0 errors, 0 warnings, 1 note
+  (new submission).
+* GitHub Actions, Ubuntu, `NOT_CRAN` unset: 0 errors, 0 warnings, 2 notes. The
+  second, "Examples with CPU time > 2.5 times elapsed time", comes from that
+  machine's multi-threaded OpenBLAS; with `OPENBLAS_NUM_THREADS=1` it is not
+  given. No example starts parallel workers.
+
+The note:
 
 * This is a new submission.
 * win-builder lists possibly misspelled words in DESCRIPTION. Cronbach, Meehl,
@@ -82,14 +79,13 @@ without `\donttest{}`, which CRAN notes.
 
 ## Test environments
 
-TODO (maintainer, before submission): list the environments the submitted
-tarball was checked on, with their results: the cran-conditions workflow
-(ubuntu-latest and windows-latest, R release, `NOT_CRAN` unset); win-builder
-(R release and R-devel); the macOS builder; R-hub (linux, windows, and macos,
-through the rhub.yaml workflow); and the R-CMD-check workflow (macOS, Windows,
-and Ubuntu devel, release, oldrel-1, and 4.5.0, the minimum R version, plus
-Ubuntu with the minimum versions declared in `Imports`). The results reported
-with 0.3.0 describe the version that was reviewed and are not repeated.
+* win-builder, Windows Server 2022: R 4.6.2 and R-devel, as above.
+* GitHub Actions, `--as-cran` with `NOT_CRAN` unset: Windows Server and Ubuntu,
+  R 4.6.2, as above.
+* GitHub Actions, with all tests: macOS, Windows, and Ubuntu with R 4.6.2;
+  Ubuntu with R-devel, R 4.5 (oldrel), and R 4.5.0, the minimum version; and
+  Ubuntu with the minimum versions declared in `Imports`: Status OK.
+* R-hub, R-devel: Linux, Windows, and macOS (arm64): Status OK.
 
 ## Notes for the reviewer
 
@@ -99,12 +95,11 @@ with 0.3.0 describe the version that was reviewed and are not repeated.
   of the test. They run in continuous integration, whose coverage job fails
   when a line in `R/` is not covered. Tests that check the package against
   lavaan's own estimates run on CRAN.
-  TODO (maintainer, before submission): confirm that the coverage job passed
-  on the release commit, and add the time of the whole check, the tests, and
-  the vignettes from the cran-conditions workflow on that commit (its job
-  summary gives them for Linux and Windows) and from win-builder. The 2.5
-  minutes reported with 0.3.0 no longer holds, and no time measured on the
-  maintainer's laptop is a figure to report.
+  On the released version every line in `R/` was covered.
+  The whole check took 7.7 and 10.4 minutes in two runs on Windows (tests 3.1
+  and 4.2, vignettes 1.6 and 2.0) and 7.0 on Ubuntu (tests 2.7, vignettes 1.3).
+  On win-builder the whole check took about 9 minutes with R 4.6.2 and 8 with
+  R-devel (tests 4.1 and 3.8, vignettes 1.8, examples 0.5).
 * Examples. Every exported function has examples that run in the ordinary
   check, except `nomo_report()` and `nomo_revise()`, whose examples are
   wrapped whole in `\donttest{}`. The first renders a report, which needs
