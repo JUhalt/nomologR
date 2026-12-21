@@ -12,7 +12,7 @@
 - `options(nomologR.progress = FALSE)` turns the bars off. None is drawn while
   knitr renders a document, or when output goes to a file. Results and the
   random-number stream are the same with a bar or without one.
-- `cli` (3.6.5 or later) is a new import. `?nomologR` describes the bars.
+- `cli` (3.6.6 or later) is a new import. `?nomologR` describes the bars.
 
 # nomologR 1.0.1
 
