@@ -19,7 +19,7 @@
 **Current stable release:**
 [1.0.1](https://github.com/JUhalt/nomologR/releases/tag/v1.0.1)
 (December 21, 2026), GPL-3.0-only — a patch release that fixes the
-findings of two audits, and the first version prepared for CRAN; see
+findings of two audits, submitted to CRAN the same day; see
 [v1.0.1](#v101--patch-release-and-first-cran-version) below. It follows
 [1.0.0](https://github.com/JUhalt/nomologR/releases/tag/v1.0.0)
 (November 21, 2026), the joint stable release with `contentvalidR`
@@ -49,14 +49,17 @@ returned on 2026-10-08 with two requests, both since met;
 [0.1.0](https://github.com/JUhalt/nomologR/releases/tag/v0.1.0) release
 (September 9, 2026) keeps its original MIT license. **Next release:** a
 1.x release. Its candidates, all additive, are under
-[1.x](#id_1x--modern-extensions) below; none is selected yet.
-**Distribution:** [R-universe](https://juhalt.r-universe.dev), which
-builds each GitHub release. The package is not on CRAN yet: CRAN
-returned `v0.3.0` with two requests, both since met
-([\#39](https://github.com/JUhalt/nomologR/issues/39)), and the CRAN
-submission follows the 1.0.0 release
-([\#175](https://github.com/JUhalt/nomologR/issues/175)). The version
-submitted is 1.0.1; see
+[1.x](#id_1x--modern-extensions) below. Progress bars
+([\#186](https://github.com/JUhalt/nomologR/issues/186)) are ready in
+[\#188](https://github.com/JUhalt/nomologR/pull/188) and merge once CRAN
+has accepted 1.0.1, so that `master` stays at the version submitted
+until then. **Distribution:**
+[R-universe](https://juhalt.r-universe.dev), which builds each GitHub
+release. The package is not on CRAN yet: CRAN returned `v0.3.0` with two
+requests, both since met
+([\#39](https://github.com/JUhalt/nomologR/issues/39)), and 1.0.1 was
+submitted on 2026-12-21
+([\#175](https://github.com/JUhalt/nomologR/issues/175)); see
 [v1.0.1](#v101--patch-release-and-first-cran-version) below.
 
 The complete v0.1 milestone specifications, exit gates, and
@@ -477,7 +480,7 @@ A scope note: every analysis assumes reflective measurement.
 resubmission. CRAN returned 0.3.0 on 2026-10-08 with two requests
 ([\#39](https://github.com/JUhalt/nomologR/issues/39), now closed): no
 default write paths, and no changes to the global environment. Both are
-met. The version submitted is 1.0.1 (see
+met. The version submitted, on 2026-12-21, is 1.0.1 (see
 [v1.0.1](#v101--patch-release-and-first-cran-version)). The resubmission
 is 1.0.0 or later, after its release on GitHub and R-universe, on the
 maintainer’s go-ahead. It waits until every finding of the audit
@@ -504,10 +507,9 @@ counts it (decided 2026-11-20).
 
 **Status:** Released 2026-12-21
 ([\#184](https://github.com/JUhalt/nomologR/pull/184)). 1.0.1 is the
-version submitted to CRAN
-([\#175](https://github.com/JUhalt/nomologR/issues/175)), on the
-maintainer’s go-ahead. Every change fits a 1.0.x patch under the
-stability policy in
+version submitted to CRAN, on 2026-12-21, on the maintainer’s go-ahead
+([\#175](https://github.com/JUhalt/nomologR/issues/175)). Every change
+fits a 1.0.x patch under the stability policy in
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md):
 no estimate changes, and an analysis that said nothing about a problem
 now says so. 1.0.0 stays on GitHub for R 4.2 to 4.4.
@@ -603,11 +605,12 @@ resubmissions while the API is still growing. CRAN returned 0.3.0 on
 the global environment. Both are met.
 
 CRAN resubmission with 1.0.0 or later
-([\#175](https://github.com/JUhalt/nomologR/issues/175)); the version
-submitted is 1.0.1. Decision recorded 2026-11-16: 1.0.0 is released on
-GitHub and R-universe first, and the CRAN submission follows it, on the
-maintainer’s go-ahead. On 2026-11-21 the maintainer added that it waits
-until every open finding of the audit before the freeze
+([\#175](https://github.com/JUhalt/nomologR/issues/175)); 1.0.1 was
+submitted on 2026-12-21, and the box is ticked when CRAN accepts it.
+Decision recorded 2026-11-16: 1.0.0 is released on GitHub and R-universe
+first, and the CRAN submission follows it, on the maintainer’s go-ahead.
+On 2026-11-21 the maintainer added that it waits until every open
+finding of the audit before the freeze
 ([\#145](https://github.com/JUhalt/nomologR/issues/145)) is fixed. The
 cran-conditions workflow checks each pull request and each push to
 `master` as CRAN does, with `NOT_CRAN` unset, and reports how long the
