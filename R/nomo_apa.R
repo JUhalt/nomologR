@@ -12,6 +12,24 @@
 nomo_apa_dash <- "\u2014"
 
 
+# The minus sign of an APA table (#145, apa-13). APA 7 sets a negative number
+# with a true minus sign (U+2212), not the hyphen. Only the manuscript table
+# takes it: the cells that hold numbers and the notes of a nomo_apa_table, and
+# so the table a knitted document renders. The console printouts of the
+# analyses, decision logs, numeric columns, the contentvalidR handoff, and
+# plots keep the hyphen. The table holds the minus whatever the locale; only
+# print() shows a hyphen where the character cannot be shown
+# (nomo_apa_console_text()). The rule is contentvalidR's (.apa_minus()).
+nomo_apa_minus_sign <- "\u2212"
+
+# A hyphen becomes the minus only where it starts a number: not after a
+# letter, a digit, an underscore, a point, or another hyphen, so
+# "Tucker-Lewis", "A-1", "1-2", "pp. 6-47", and "--" keep theirs.
+nomo_apa_minus <- function(x) {
+  gsub("(?<![A-Za-z0-9_.-])-(?=[.0-9])", nomo_apa_minus_sign, x, perl = TRUE)
+}
+
+
 # A null default. It predates the R 4.5.0 minimum; base R's `%||%` (R 4.4.0
 # and later) does the same and could replace it at the call sites.
 nomo_apa_or <- function(x, y) if (is.null(x)) y else x
@@ -81,9 +99,12 @@ nomo_apa_interval <- function(estimate, lower, upper, digits = 2L,
 }
 
 
+# A table's cells take APA's minus sign in every column but the stub and the
+# columns named in `labels`, whose cells are names, such as a group's, kept
+# as written; its notes take it too (#145, apa-13).
 nomo_apa_new <- function(body, title, stub, general = character(),
                          specific = character(), probability = character(),
-                         number = NULL, source = "") {
+                         number = NULL, source = "", labels = character()) {
   if (!is.null(number)) {
     if (!is.numeric(number) || length(number) != 1L || !is.finite(number) ||
           number < 1 || number != round(number)) {
@@ -95,12 +116,15 @@ nomo_apa_new <- function(body, title, stub, general = character(),
     stop("`title` must be NULL or one string.", call. = FALSE)
   }
   body[] <- lapply(body, as.character)
+  numbers <- setdiff(names(body)[-1L], labels)
+  body[numbers] <- lapply(body[numbers], nomo_apa_minus)
+  notes <- list(general = general, specific = specific, probability = probability)
   out <- list(
     number = number,
     title = title,
     body = body,
     stub = stub,
-    notes = list(general = general, specific = specific, probability = probability),
+    notes = lapply(notes, nomo_apa_minus),
     source = source
   )
   class(out) <- c("nomo_apa_table", "list")
@@ -306,6 +330,17 @@ nomo_apa_mark <- function(body, marks) {
 #' Below .001 it reads `<.001`, and a value that would round to 1 reads
 #' `>.999`, written without a space as APA writes them in tables. Running text
 #' and notes keep the spaces, "*p* < .001".
+#'
+#' **Minus signs.** A negative number in a cell or a note is written with a
+#' true minus sign (U+2212), as APA sets it, not a hyphen: `-.12` becomes
+#' the minus sign followed by `.12`. Only a hyphen that starts a number
+#' changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
+#' stub and a column of group names are left as written. The returned table
+#' holds the minus sign whatever the locale. `print()` shows a hyphen instead
+#' in a session whose locale is not UTF-8, and in a document being knitted to
+#' PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
+#' as TeX math for a PDF. The console printouts of the results themselves,
+#' their decision logs, and their numeric columns keep the hyphen.
 #'
 #' **No verdicts.** Table notes keep the package's reference-value language.
 #' No cell reads PASS or FAIL, and fit indices are not labeled good or poor.
@@ -1078,7 +1113,9 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
       nomo_apa_dash_note(body, "not estimated")
     ),
     specific = marked$specific,
-    number = number, source = "nomo_network"
+    # The prediction's region holds numbers, "[-.15, .15]", and takes the
+    # minus; the evidence labels are words.
+    number = number, source = "nomo_network", labels = "Evidence"
   )
 }
 
@@ -1181,7 +1218,8 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
         nomo_apa_improper_note(x$fit),
         nomo_apa_dash_note(body, "not computed")
       ),
-      number = number, source = "nomo_validity"
+      # A group's name is kept as written, as a construct's is.
+      number = number, source = "nomo_validity", labels = "Group"
     ))
   }
 
@@ -1250,7 +1288,7 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
         body, if (nrow(fixed)) "fixed by the model or not computed" else "not computed"
       )
     ),
-    number = number, source = "nomo_validity"
+    number = number, source = "nomo_validity", labels = "Group"
   )
 }
 
@@ -1325,11 +1363,29 @@ nomo_apa_notes_text <- function(notes, run_in = TRUE) {
 
 
 # Markdown as the console shows it: italics dropped, and a superscript note
-# marker written "(a)" in a cell and before its note alike (#145).
+# marker written "(a)" in a cell and before its note alike (#145); and the
+# minus sign as the console can show it (apa-13).
 nomo_apa_console_text <- function(s) {
   s <- gsub("[[:space:]]*\\^([^^]+)\\^", " (\\1)", s)
-  trimws(gsub("*", "", s, fixed = TRUE))
+  nomo_apa_console_minus(trimws(gsub("*", "", s, fixed = TRUE)))
 }
+
+
+# The minus sign back to the hyphen where it cannot be shown (apa-13): in a
+# session whose locale is not UTF-8, and in a document knitted to PDF, where
+# printed output reaches pdflatex, which stops at the character ("Unicode
+# character not set up for use with LaTeX"). The table keeps the minus; only
+# what print() shows changes.
+nomo_apa_console_minus <- function(s) {
+  if (nomo_apa_utf8() && !nomo_apa_latex_knit()) return(s)
+  gsub(nomo_apa_minus_sign, "-", s, fixed = TRUE)
+}
+
+
+# Whether the session can print characters beyond ASCII: a UTF-8 locale. A
+# function of its own, so that tests can stand in for another locale.
+nomo_apa_utf8 <- function() isTRUE(l10n_info()[["UTF-8"]])
+
 
 # A note marker as the console writes it: "(a)", or "(a,b)" for two notes.
 nomo_apa_marker <- "\\([a-z](,[a-z])*\\)"
@@ -1378,6 +1434,8 @@ nomo_apa_cell_floor <- function(text, exdent = 2L) {
 nomo_apa_console_layout <- function(headings, cells, room) {
   marker <- paste0(" ", nomo_apa_marker, "$")
   stripped <- lapply(cells, function(v) sub(marker, "", v))
+  # A column is text when a cell has a letter. The minus sign is not one, so a
+  # column of negative numbers stays right-aligned (apa-13).
   text <- vapply(stripped, function(v) any(grepl("[A-Za-z]", v)), logical(1))
   text[[1L]] <- TRUE
   # A note marker hangs to the right of a column of numbers, so the numbers
@@ -1533,6 +1591,11 @@ nomo_apa_tex_map <- c(
 )
 
 nomo_apa_tex <- function(s) {
+  # A minus that starts a number goes into the math with its number, "$-0.12$"
+  # (apa-13). Pandoc does not read "$-$0.12" as math: a closing dollar sign
+  # followed by a digit does not close it, and the dollar signs would be
+  # printed. Any other minus, as in "(1 - reliability)", is "$-$".
+  s <- gsub(paste0(nomo_apa_minus_sign, "([0-9]*\\.?[0-9]+)"), "$-\\1$", s)
   for (symbol in names(nomo_apa_tex_map)) {
     s <- gsub(symbol, nomo_apa_tex_map[[symbol]], s, fixed = TRUE)
   }
@@ -1543,6 +1606,13 @@ nomo_apa_tex <- function(s) {
 # Whether knitr is rendering to LaTeX, as for a PDF.
 nomo_apa_latex <- function() {
   isTRUE(requireNamespace("knitr", quietly = TRUE) && knitr::is_latex_output())
+}
+
+
+# Whether knitr is knitting a document to LaTeX right now, so that what
+# print() writes reaches pdflatex (apa-13).
+nomo_apa_latex_knit <- function() {
+  isTRUE(getOption("knitr.in.progress")) && nomo_apa_latex()
 }
 
 
@@ -1687,6 +1757,10 @@ nomo_apa_knitted <- function(x, html = nomo_apa_html_output(), css = TRUE) {
 }
 
 
+# knitr writes this output into the document as Markdown in every chunk, as
+# it writes any knitr::asis_output(), whatever the chunk's `results` option.
+# So a PDF table has the TeX minus in every chunk (apa-13); the hyphen is for
+# what print() writes, which a chunk shows as console output.
 #' @exportS3Method knitr::knit_print
 knit_print.nomo_apa_table <- function(x, ...) {
   knitr::asis_output(nomo_apa_knitted(x))

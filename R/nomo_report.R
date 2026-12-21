@@ -289,7 +289,11 @@ nomo_report_format_numbers <- function(value, name, metric = NULL, reference = N
 # between two numbers (".50-.75") is not a sign. A limit given in words, the
 # missing-data log's "Half a reference standard error", is the number it
 # names, .5 (#145). No other half is a limit: in the careless-responding
-# reference, "half the items" counts items.
+# reference, "half the items" counts items. A sign is the ASCII hyphen only:
+# the text read here is the `reference` column of a decision log or a
+# nomo_table() table, which keeps the hyphen; the minus sign (U+2212) is
+# written only into APA tables (nomo_apa_minus()), and no APA table is read
+# here (apa-13).
 nomo_report_reference_numbers <- function(text) {
   number <- paste0(
     "(?<![A-Za-z0-9.^])-?(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)",

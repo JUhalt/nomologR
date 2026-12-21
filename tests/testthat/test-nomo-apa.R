@@ -85,11 +85,11 @@ test_that("the loadings table lays out one column per factor", {
   expect_match(tab$notes$general, "fixed to zero", fixed = TRUE)
 
   # A loading of 1 or more, as in an improper solution, keeps its integer
-  # digit; a negative one keeps its sign.
+  # digit; a negative one keeps its sign, a true minus (apa-13).
   improper <- apa_cfa()
   improper$standardized_loadings$loading[1:2] <- c(1.04, -0.3)
   body <- nomo_apa_table(improper, "loadings")$body
-  expect_identical(body$Agency[1:2], c("1.04", "-.30"))
+  expect_identical(body$Agency[1:2], c("1.04", "\u2212.30"))
 })
 
 
@@ -127,7 +127,7 @@ test_that("the invariance table reports changes without a signed zero", {
   tab <- nomo_apa_table(inv)
 
   expect_identical(tab$body$Model[[1L]], "Configural")
-  expect_false(any(grepl("^-\\.0+$|^-0\\.0+$", unlist(tab$body))))
+  expect_false(any(grepl("^(-|\u2212)0?\\.0+$", unlist(tab$body))))
   expect_match(tab$notes$general, "Grouping variable: group, with", fixed = TRUE)
   expect_match(tab$notes$general,
                "standardized root mean square residual; \u0394 = change from the model above.",
@@ -178,7 +178,7 @@ test_that("the hypotheses table reports evidence, not whether it was prespecifie
   directed <- he$relation_type == "directed"
   expect_true(any(directed) && any(!directed))
   expect_match(tab$body[[3L]][directed], "^\\.")
-  expect_match(tab$body[[3L]][!directed], "^-?\\.")
+  expect_match(tab$body[[3L]][!directed], "^\u2212?\\.")
   # The region beside it is written the same way.
   expect_identical(tab$body$Prediction[directed], "Positive, \u2265 .20")
 })
@@ -644,6 +644,9 @@ test_that("a multi-group model's tables name the groups the same way", {
 
 test_that("the validity tables are stable", {
   skip_on_cran()
+  # The pair table's body holds the minus sign (U+2212), which a console
+  # shows only in a UTF-8 locale (apa-13).
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]))
   # The pair table's note cites Ronkko with its diacritics, so only its body is
   # snapshotted; the convergent table is ASCII throughout.
   expect_snapshot(print(nomo_apa_table(apa_validity(), number = 4)$body))
@@ -990,15 +993,17 @@ test_that("the hypotheses table shows the interval each concordance was judged o
   tab <- nomo_apa_table(net)
   # The region beside the prediction; a direction alone needs none.
   expect_identical(tab$body$Prediction,
-                   c("Positive, \u2265 .20", "Negligible, [-.15, .088]", "Positive"))
+                   c("Positive, \u2265 .20", "Negligible, [\u2212.15, .088]", "Positive"))
   # The negligible prediction shows its 90% equivalence interval, marked, and
   # the unstandardized estimate is marked too.
   h2 <- he[he$id == "H2", ]
   expect_identical(
     tab$body[["Estimate [95% CI]"]][[2L]],
-    sprintf("%s [%s, %s]^a^", nomologR:::nomo_apa_number(h2$estimate, 2, TRUE),
-            nomologR:::nomo_apa_number(h2$equivalence_ci_lower, 2, TRUE),
-            nomologR:::nomo_apa_number(h2$equivalence_ci_upper, 2, TRUE))
+    nomologR:::nomo_apa_minus(sprintf(
+      "%s [%s, %s]^a^", nomologR:::nomo_apa_number(h2$estimate, 2, TRUE),
+      nomologR:::nomo_apa_number(h2$equivalence_ci_lower, 2, TRUE),
+      nomologR:::nomo_apa_number(h2$equivalence_ci_upper, 2, TRUE)
+    ))
   )
   expect_match(tab$body[["Estimate [95% CI]"]][[3L]], "^b^", fixed = TRUE)
   expect_identical(tab$notes$specific, c(
@@ -1159,7 +1164,9 @@ test_that("a console too narrow drops columns from the right, a p value among th
   expect_true(all(nchar(out, type = "width") <= 40L))
   expect_true(any(grepl("^Factor +r \\[95% CI\\]$", out)))
   expect_true(any(grepl("Not shown for width: p. See x$body.", out, fixed = TRUE)))
-  expect_true(any(grepl(".00 [-.09, .09] (a)", out, fixed = TRUE)))
+  # The minus sign as this session's console shows it (apa-13).
+  minus <- if (isTRUE(l10n_info()[["UTF-8"]])) "\u2212" else "-"
+  expect_true(any(grepl(paste0(".00 [", minus, ".09, .09] (a)"), out, fixed = TRUE)))
   # In the console each specific note has its line; knitted, they run on in
   # one paragraph, as APA sets them.
   expect_true(all(c("(a) First.", "(b) Second.") %in% out))
@@ -1267,6 +1274,14 @@ test_that("a PDF knitted with pdflatex gets TeX math, not Greek letters (#145)",
   rt_tex <- paste(nomologR:::nomo_apa_markdown(tables[[4L]], latex = TRUE), collapse = "\n")
   expect_match(rt_tex, "1.96 $\\times$ $\\sqrt{2}$ $\\times$ *SEM*", fixed = TRUE)
   expect_identical(nomologR:::nomo_apa_tex("\u2264 \u2212 \u00b2"), "$\\leq$ $-$ $^2$")
+  # A minus that starts a number goes into the math with it: pandoc does not
+  # read "$-$0.12" as math, a closing dollar sign before a digit (apa-13).
+  expect_identical(
+    nomologR:::nomo_apa_tex(c("\u2212.12", "\u22120.12 [\u22121.04, 0.30]^a^",
+                              "(1 \u2212 reliability)", "is \u22120.20.", "(\u22121 to 1)")),
+    c("$-.12$", "$-0.12$ [$-1.04$, 0.30]^a^", "(1 $-$ reliability)", "is $-0.20$.",
+      "($-1$ to 1)")
+  )
 })
 
 
@@ -1294,4 +1309,199 @@ test_that("specific-note markers follow reading order and share a cell (#145)", 
   expect_identical(marked$specific, c("First.", "Second.", "Third."))
   expect_identical(marked$body$A, c("x", "y^b^"))
   expect_identical(marked$body$B, c("1^a^", "2^a,c^"))
+})
+
+
+# Minus signs (#145, apa-13) ------------------------------------------------------
+
+# A small table with a negative number, a name with a hyphen in its stub and
+# in a column of labels, and a range in its note.
+apa_minus_table <- function() {
+  nomologR:::nomo_apa_new(
+    body = data.frame(
+      Item = c("item -1", "ag2"), Group = c("-1", "1"), Agency = c("-.30", ".82"),
+      stringsAsFactors = FALSE
+    ),
+    title = "Loadings", stub = "Item", general = "Scores range (-1 to 1); Tucker-Lewis.",
+    specific = "Pages 6-47.", labels = "Group"
+  )
+}
+
+
+test_that("a hyphen becomes the minus sign only where it starts a number", {
+  minus <- nomologR:::nomo_apa_minus
+  expect_identical(
+    minus(c("-.12", "-0.12", "[-0.12, 0.30]", "(-1 to 1)", "\u2265 -0.20",
+            ".00 [-.09, .09]^a^")),
+    c("\u2212.12", "\u22120.12", "[\u22120.12, 0.30]", "(\u22121 to 1)", "\u2265 \u22120.20",
+      ".00 [\u2212.09, .09]^a^")
+  )
+  # A hyphen after a letter, a digit, an underscore, a point, or a hyphen, or
+  # one before anything but a number, is left as written.
+  kept <- c("--", "Hinkin-Tracey", "A-1", "1-2", "pp. 6-47", "- a bullet", "x_-1", "x.-1",
+            "-x", "Tucker-Lewis", "14-21 days", "\u2014", "", NA)
+  expect_identical(minus(kept), kept)
+})
+
+
+test_that("a table holds the minus sign in its numbers and notes, not in its names", {
+  tab <- apa_minus_table()
+  expect_identical(tab$body$Agency, c("\u2212.30", ".82"))
+  # The stub and a column of labels keep their names as written.
+  expect_identical(tab$body$Item, c("item -1", "ag2"))
+  expect_identical(tab$body$Group, c("-1", "1"))
+  # A note's range takes the minus; a hyphenated word and a page range do not.
+  expect_identical(tab$notes$general, "Scores range (\u22121 to 1); Tucker-Lewis.")
+  expect_identical(tab$notes$specific, "Pages 6-47.")
+
+  # A mean change and its interval, and the notes nomologR writes, whose
+  # hyphenated words keep their hyphens.
+  rt <- nomo_retest(data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(1.2, 2.1, 2.8, 4.3, 5.1, 5.7)),
+                    scores = c("a", "b"), interval = "14-21 days")
+  rt$icc$mean_change <- -0.05
+  rt$icc$change_ci_lower <- -0.21
+  retest <- nomo_apa_table(rt)
+  expect_identical(retest$body[["Mean change [95% CI]"]],
+                   sprintf("\u22120.05 [\u22120.21, %s]",
+                           nomologR:::nomo_apa_number(rt$icc$change_ci_upper, 2L)))
+  expect_match(retest$notes$general, "two-way mixed-effects model", fixed = TRUE)
+  expect_match(retest$notes$general, "Interval between occasions: 14-21 days.", fixed = TRUE)
+  expect_match(nomo_apa_table(apa_cfa(), "fit")$notes$general, "TLI = Tucker-Lewis index",
+               fixed = TRUE)
+})
+
+
+test_that("loadings, correlation bounds, and changes in fit take the minus sign", {
+  skip_on_cran()
+  cfa <- apa_cfa()
+  cfa$standardized_loadings$loading[[2L]] <- -0.3
+  cfa$factor_correlations$ci_lower[[1L]] <- -0.12
+  loadings <- nomo_apa_table(cfa, "loadings")
+  expect_identical(loadings$body$Agency[[2L]], "\u2212.30")
+  expect_false(any(grepl("-", unlist(loadings$body), fixed = TRUE)))
+  expect_match(nomo_apa_table(cfa, "factor_correlations")$body[["*r* [95% CI]"]],
+               "^\\.[0-9]{2} \\[\u2212\\.12, \\.[0-9]{2}\\]$")
+
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"))
+  inv$fit_evidence$delta_cfi[[2L]] <- -0.012
+  inv$fit_evidence$delta_rmsea[[2L]] <- -0.004
+  changes <- nomo_apa_table(inv)$body
+  expect_identical(changes[["\u0394CFI"]][[2L]], "\u2212.012")
+  expect_identical(changes[["\u0394RMSEA"]][[2L]], "\u22120.004")
+
+  # The notes of the network and validity tables keep their hyphenated words.
+  expect_match(paste(nomo_apa_table(apa_net())$notes$specific, collapse = " "),
+               "two one-sided tests", fixed = TRUE)
+  expect_match(paste(nomo_apa_table(apa_validity())$notes$general, collapse = " "),
+               "heterotrait-monotrait ratio", fixed = TRUE)
+})
+
+
+test_that("a group's name in a validity table is kept as written", {
+  skip_on_cran()
+  data <- lavaan::HolzingerSwineford1939
+  data$sign <- ifelse(data$school == "Pasteur", "-1", "1")
+  fit <- lavaan::cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+                     data = data, group = "sign")
+  v <- nomo_validity(fit)
+  expect_setequal(nomo_apa_table(v)$body$Group, c("-1", "1"))
+  expect_setequal(nomo_apa_table(v, "convergent")$body$Group, c("-1", "1"))
+})
+
+
+test_that("print() shows the minus sign only where the console can show it", {
+  skip_if_not_installed("knitr")
+  skip_if_not(
+    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
+  )
+  tab <- apa_minus_table()
+  shown <- function() capture.output(print(tab))
+  # Right-aligned as numbers, with or without a sign: the cells end in one
+  # column.
+  aligned <- function(out) {
+    rows <- out[grepl("^(item|ag2) ", out)]
+    length(rows) == 2L && length(unique(nchar(rows, type = "width"))) == 1L
+  }
+
+  # A session whose locale is not UTF-8 shows the hyphen; the table keeps the
+  # minus sign.
+  testthat::local_mocked_bindings(nomo_apa_utf8 = function() FALSE)
+  out <- shown()
+  expect_false(any(grepl("\u2212", out, fixed = TRUE)))
+  expect_true(any(grepl("-1 +-\\.30$", out)))
+  expect_true(any(grepl("(-1 to 1)", out, fixed = TRUE)))
+  expect_true(aligned(out))
+  expect_identical(tab$body$Agency[[1L]], "\u2212.30")
+
+  # Knitted to PDF, print() writes the hyphen in any locale, since what it
+  # writes reaches pdflatex.
+  testthat::local_mocked_bindings(nomo_apa_utf8 = function() TRUE)
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  withr::with_options(list(knitr.in.progress = TRUE), {
+    expect_false(any(grepl("\u2212", shown(), fixed = TRUE)))
+  })
+  # Outside a knit, a LaTeX target left set does not count.
+  expect_false(nomologR:::nomo_apa_latex_knit())
+
+  # A UTF-8 console shows the minus sign, still right-aligned.
+  knitr::opts_knit$set(rmarkdown.pandoc.to = old)
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]))
+  out <- shown()
+  expect_true(any(grepl("-1 +\u2212\\.30$", out)))
+  expect_true(any(grepl("(\u22121 to 1)", out, fixed = TRUE)))
+  expect_true(any(grepl("Tucker-Lewis", out, fixed = TRUE)))
+  expect_true(aligned(out))
+})
+
+
+test_that("a knitted table keeps the minus sign, as TeX math for a PDF", {
+  skip_if_not_installed("knitr")
+  tab <- apa_minus_table()
+  # HTML and Word keep the character.
+  html <- apa_knit_for(tab, "html")
+  expect_match(html, "<td>\u2212.30</td>", fixed = TRUE)
+  expect_false(grepl("<td>-.", html, fixed = TRUE))
+  expect_match(html, "<td>item -1</td><td>-1</td>", fixed = TRUE)
+  expect_match(html, "(\u22121 to 1)", fixed = TRUE)
+  word <- apa_knit_for(tab, "docx")
+  expect_match(word, "| item -1 | -1 | \u2212.30 |", fixed = TRUE)
+  # For a PDF, a minus that starts a number is TeX math with its number, and
+  # pdflatex never meets the character.
+  tex <- apa_knit_for(tab, "latex")
+  expect_match(tex, "| item -1 | -1 | $-.30$ |", fixed = TRUE)
+  expect_match(tex, "($-1$ to 1)", fixed = TRUE)
+  expect_false(grepl("\u2212", tex, fixed = TRUE))
+  # The column of numbers is centered as every column but the stub is.
+  expect_match(nomologR:::nomo_apa_markdown(tab, latex = FALSE)[[4L]],
+               "^\\| :-+ \\| :-+: \\| :-+: \\|$")
+})
+
+
+test_that("knitted for a PDF, a table writes TeX minus signs in any chunk, and print() hyphens", {
+  skip_if_not_installed("knitr")
+  dir <- withr::local_tempdir()
+  rmd <- file.path(dir, "minus.Rmd")
+  md <- file.path(dir, "minus.md")
+  writeLines(c(
+    "```{r, echo = FALSE, results = 'asis'}", "tab", "```", "",
+    "```{r, echo = FALSE}", "tab", "```", "",
+    "```{r, echo = FALSE}", "print(tab)", "```"
+  ), rmd)
+  env <- new.env()
+  env$tab <- apa_minus_table()
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  knitr::knit(rmd, md, envir = env, quiet = TRUE)
+  out <- readLines(md, warn = FALSE, encoding = "UTF-8")
+  # knitr writes a knitted table into the document as Markdown, in a chunk
+  # with results = "asis" and in one without, so both have the TeX minus.
+  expect_identical(sum(grepl("| item -1 | -1 | $-.30$ |", out, fixed = TRUE)), 2L)
+  # print() is console output, which the document shows as written, so it has
+  # the hyphen.
+  expect_true(any(grepl("^## item -1 +-1 +-\\.30$", out)))
+  expect_false(any(grepl("\u2212", out, fixed = TRUE)))
 })
