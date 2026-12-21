@@ -359,7 +359,7 @@ interactions, and multitrait-multimethod models to this list.
 - [ ] IRT as a complementary item-level framework, and DIF.
 - [ ] Bayesian CFA/SEM (`blavaan`) robustness module, posterior predictive checking, and frequentist/Bayesian concordance summaries; with it, content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)).
 - [ ] Additional equivalence/SESOI functionality beyond v0.1's researcher-specified negligible regions. No SESOI is invented by the package.
-- [ ] Model-specific fit diagnostics ([#23](https://github.com/JUhalt/nomologR/issues/23)).
+- [x] Model-specific fit cutoffs, `nomo_fit_cutoffs()`, for continuous items ([#23](https://github.com/JUhalt/nomologR/issues/23)).
 - [ ] Formative (causal-indicator) measurement models. Until then, the scope
   note in Get started says why the reflective tools do not apply to them.
 - [ ] Measurement invariance across many groups by alignment.

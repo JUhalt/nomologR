@@ -185,6 +185,7 @@ rt_two <- nomo_retest(panel, scores = list(
 ), interval = "two weeks")
 
 pw_rmsea <- nomo_power_rmsea(nomo_model(ab), n = c(100, 200, 400))
+cutoffs <- nomo_fit_cutoffs(nomo_cfa(nomo_model(ab), nomo_demo_continuous), reps = 50, seed = 7)
 pw_never <- nomo_power_rmsea(df = 1, rmsea_null = .05, rmsea_alt = .05001)
 pw_population <- "
   A =~ 0.7*a1 + 0.7*a2 + 0.6*a3 + 0.5*a4
@@ -312,7 +313,7 @@ objects <- list(
   nomo_reliability = rel, nomo_validity = val, nomo_compare = cmp,
   nomo_invariance = inv, nomo_invariance_longitudinal = long, nomo_network = net_val,
   nomo_hierarchical = hier, nomo_scores = sc, nomo_missing = mis,
-  nomo_power_rmsea = pw_rmsea, nomo_power_simulate = pw_sim, nomo_esem = esem,
+  nomo_fit_cutoffs = cutoffs, nomo_power_rmsea = pw_rmsea, nomo_power_simulate = pw_sim, nomo_esem = esem,
   nomo_method_variance = mv, nomo_retest = rt_two
 )
 

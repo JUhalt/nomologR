@@ -259,7 +259,7 @@ Rhemtulla et al., 2012). Data-driven respecification is recognized as
 capitalization on chance (MacCallum et al., 1992). Improper solutions such as
 Heywood cases are treated as possible signs of misspecification (Kolenikov &
 Bollen, 2012). Model-specific ("dynamic") fit-index cutoffs are an emerging
-alternative to fixed thresholds (McNeish & Wolf, 2023).
+alternative to fixed thresholds (McNeish & Wolf, 2023a, 2023b).
 
 **What nomologR does.** Retains the unchanged `lavaan` fit (Rosseel, 2012) and
 reports chi-square, CFI (Bentler, 1990), TLI, RMSEA with its interval, and SRMR
@@ -326,8 +326,12 @@ themselves by Monte Carlo simulation from a population model, checking bias,
 coverage, and power together (Muthén & Muthén, 2002).
 `nomo_power_rmsea()` and `nomo_power_simulate()` implement both.
 
-**Candidate (1.x).** Model-specific fit cutoffs remain a research proposal
-([#23](https://github.com/JUhalt/nomologR/issues/23)).
+**Model-specific cutoffs.** `nomo_fit_cutoffs()` simulates cutoffs for the
+fitted model, by the published rules for one factor (McNeish & Wolf, 2023b) and
+for several (McNeish & Wolf, 2023a). It is experimental, and covers continuous
+items fitted by maximum likelihood. The method is recent, and its levels of
+misspecification are conventions: they give fit indices a scale, and do not say
+which misfit is acceptable.
 
 # 5. Reliability — `nomo_reliability()`
 
@@ -876,9 +880,13 @@ McNeish, D. (2018). Thanks coefficient alpha, we'll take it from here.
 McNeish, D., & Wolf, M. G. (2020). Thinking twice about sum scores. *Behavior
 Research Methods, 52*(6), 2287–2305. https://doi.org/10.3758/s13428-020-01398-0
 
-McNeish, D., & Wolf, M. G. (2023). Dynamic fit index cutoffs for confirmatory
+McNeish, D., & Wolf, M. G. (2023a). Dynamic fit index cutoffs for confirmatory
 factor analysis models. *Psychological Methods, 28*(1), 61–88.
 https://doi.org/10.1037/met0000425
+
+McNeish, D., & Wolf, M. G. (2023b). Dynamic fit index cutoffs for one-factor
+models. *Behavior Research Methods, 55*(3), 1157–1174.
+https://doi.org/10.3758/s13428-022-01847-y
 
 Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in survey
 data. *Psychological Methods, 17*(3), 437–455. https://doi.org/10.1037/a0028085

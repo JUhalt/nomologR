@@ -688,6 +688,22 @@ nomo_bibliography <- function() {
       "10.3758/s13428-020-01398-0"
     ),
     nomo_bib_entry(
+      "mcneish_wolf_2023a", "McNeish & Wolf (2023a)",
+      paste(
+        "McNeish, D., & Wolf, M. G. (2023a). Dynamic fit index cutoffs for",
+        "confirmatory factor analysis models. Psychological Methods, 28(1), 61-88."
+      ),
+      "10.1037/met0000425"
+    ),
+    nomo_bib_entry(
+      "mcneish_wolf_2023b", "McNeish & Wolf (2023b)",
+      paste(
+        "McNeish, D., & Wolf, M. G. (2023b). Dynamic fit index cutoffs for",
+        "one-factor models. Behavior Research Methods, 55(3), 1157-1174."
+      ),
+      "10.3758/s13428-022-01847-y"
+    ),
+    nomo_bib_entry(
       "meade_craig_2012", "Meade & Craig (2012)",
       paste(
         "Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in",
@@ -1617,6 +1633,22 @@ nomo_methods_registry <- function() {
       c("hu_bentler_1999", "marsh_2004")
     ),
     nomo_method_entry(
+      "model_specific_cutoffs", "cfa",
+      "Fit cutoffs simulated for the fitted model",
+      "emerging", "supporting",
+      paste(
+        "The SRMR, RMSEA, and CFI that tell the fitted model, if correct, from",
+        "one that leaves out cross-loadings or residual correlations of a",
+        "stated size, at its own sample size."
+      ),
+      paste(
+        "Assumes multivariate normal items. The levels are yardsticks chosen",
+        "by a published rule; they do not locate misfit or pass a model."
+      ),
+      "nomo_fit_cutoffs()", "lavaan",
+      c("mcneish_wolf_2023a", "mcneish_wolf_2023b")
+    ),
+    nomo_method_entry(
       "local_strain", "cfa",
       "Localized residual correlations",
       "contemporary", "supporting",
@@ -2512,6 +2544,7 @@ nomo_methods_history <- function() {
     c("incremental_fit", "bentler_bonett_1980", NA),
     c("rmsea_interval", "browne_cudeck_1992", NA),
     c("fit_cutoffs", "hu_bentler_1999", "local_strain"),
+    c("model_specific_cutoffs", "mcneish_wolf_2023a", NA),
     c("modification_indices", NA, "local_strain; revision_lineage"),
     c("bifactor_model", "holzinger_swineford_1937", NA),
     c("lrt_scaled", "satorra_bentler_2001", NA),
@@ -2558,9 +2591,10 @@ nomo_methods_history <- function() {
 }
 
 
-# The year in a bibliography entry's short citation, such as "Horn (1965)".
+# The year in a bibliography entry's short citation, such as "Horn (1965)". Two
+# works of one year by the same authors take a letter, "(2023a)", in APA style.
 nomo_methods_year <- function(short) {
-  as.integer(sub(".*\\((\\d{4})\\).*", "\\1", short))
+  as.integer(sub(".*\\((\\d{4})[a-z]?\\).*", "\\1", short))
 }
 
 

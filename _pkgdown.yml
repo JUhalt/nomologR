@@ -51,6 +51,8 @@ reference:
       - nomo_power_rmsea
       - nomo_power_simulate
       - plot.nomo_power
+      - nomo_fit_cutoffs
+      - plot.nomo_fit_cutoffs
       - nomo_esem
       - nomo_model
       - nomo_split

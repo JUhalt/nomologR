@@ -682,6 +682,24 @@ marker the technique can find method variance that is absent
 (Richardson, Simmering, & Sturman, 2009). `nomo_method_variance()` is
 experimental and stays so after 1.0.0.
 
+#### Fit cutoffs for your own model
+
+Fixed cutoffs, such as an RMSEA of .06, come from a simulation of one
+kind of model and need not hold for yours. `nomo_fit_cutoffs()`
+simulates your fitted model twice over, as if it were correct and as if
+it left out something of a known size, and gives the SRMR, RMSEA, and
+CFI that tell the two apart (McNeish & Wolf, 2023).
+
+``` r
+cutoffs <- nomo_fit_cutoffs(fit, seed = 2026)   # 500 samples per level
+cutoffs
+plot(cutoffs)
+```
+
+The levels say how large the misfit is, not what causes it, and none is
+a pass mark. The function covers continuous items fitted by maximum
+likelihood to complete data in one group. It is experimental.
+
 #### Planning the sample size
 
 `nomo_power_rmsea()` gives the power of MacCallum, Browne, and
@@ -1422,9 +1440,9 @@ the next.
 - **APA formatting.** `nomo_apa_table()`’s types and returned structure
   are covered; a table’s formatting may still be corrected toward APA
   style.
-- **Experimental.** `nomo_method_variance()` and `nomo_power_simulate()`
-  remain experimental after 1.0.0 and may change during 1.x without a
-  deprecation period, with changes listed in NEWS.
+- **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
+  and `nomo_fit_cutoffs()` are experimental and may change during 1.x
+  without a deprecation period, with changes listed in NEWS.
 
 The full policy is on the package help page, `?nomologR`. The
 `contentvalidR` handoff is versioned by schema. Within a version, fields

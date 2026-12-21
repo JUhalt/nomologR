@@ -29,7 +29,8 @@
 #'    [nomo_compare()] compares rival models. [nomo_esem()] checks the model
 #'    against cross-loadings, [nomo_missing()] against the missing-data
 #'    strategy, and [nomo_method_variance()] against a method marker.
-#'    [nomo_power_rmsea()] and [nomo_power_simulate()] plan the sample size.
+#'    [nomo_power_rmsea()] and [nomo_power_simulate()] plan the sample size,
+#'    and [nomo_fit_cutoffs()] simulates fit cutoffs for the fitted model.
 #'    Article: `vignette("measurement-model-evidence")`.
 #' 4. Reliability and construct-validity evidence: [nomo_reliability()],
 #'    [nomo_validity()], [nomo_hierarchical()] for bifactor and higher-order
@@ -94,12 +95,14 @@
 #' headings, number formats, and notes, may still be corrected where it departs
 #' from APA style, with the correction described in NEWS.
 #'
-#' **Experimental.** Two functions remain experimental after 1.0.0. They may
+#' **Experimental.** Three functions are experimental. They may
 #' change during 1.x without a deprecation period, with each change described in
 #' NEWS:
 #'
 #' * [nomo_method_variance()]. Its output may be reorganized as the marker
 #'   technique is extended beyond continuous indicators.
+#' * [nomo_fit_cutoffs()]. Its arguments and output may change as it is
+#'   extended beyond continuous items.
 #' * [nomo_power_simulate()]. The metric of its estimates and its summaries may
 #'   be refined as it is extended beyond complete continuous data.
 #'
@@ -114,6 +117,7 @@
 #' real data. While they run, they show a progress bar with the steps done and
 #' an estimate of the time left: the null data sets of the parallel analysis
 #' in [nomo_factors()], the replications of [nomo_power_simulate()], the
+#' samples of [nomo_fit_cutoffs()], the
 #' bootstrap resamples of [nomo_reliability()] when they are drawn in this
 #' session rather than on workers, the levels fitted by [nomo_invariance()]
 #' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the

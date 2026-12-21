@@ -31,6 +31,9 @@
 #'   `"notes"`; see [nomo_scores()].
 #' * `nomo_power`: `"power"` from [nomo_power_rmsea()]; `"summary"` (default)
 #'   and `"parameters"` from [nomo_power_simulate()].
+#' * `nomo_fit_cutoffs`: `"cutoffs"` (default), `"observed"`,
+#'   `"misspecifications"`, `"convergence"`, `"replications"`,
+#'   `"decision_log"`; see [nomo_fit_cutoffs()].
 #' * `nomo_hypotheses`: the machine-readable hypothesis table (no `type`;
 #'   any `type` given is an error).
 #' * `nomo_network`: `"hypotheses"` (default), `"fit"`, `"measurement"`,

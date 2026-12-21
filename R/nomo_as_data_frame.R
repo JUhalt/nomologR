@@ -34,9 +34,11 @@
 #' @rawNamespace S3method(as.data.frame, nomo_hypotheses, nomo_as_data_frame_refuse)
 #' @rawNamespace S3method(as.data.frame, nomo_network, nomo_as_data_frame_refuse)
 #' @rawNamespace S3method(as.data.frame, nomo_power, nomo_as_data_frame_refuse)
+#' @rawNamespace S3method(as.data.frame, nomo_fit_cutoffs, nomo_as_data_frame_refuse)
 #' @rawNamespace S3method(as.data.frame, nomo_run, nomo_as_data_frame_refuse)
 #' @rawNamespace S3method(as.data.frame, summary_nomo_scores, nomo_as_data_frame_refuse)
 #' @rawNamespace S3method(as.data.frame, summary_nomo_power, nomo_as_data_frame_refuse)
+#' @rawNamespace S3method(as.data.frame, summary_nomo_fit_cutoffs, nomo_as_data_frame_refuse)
 nomo_as_data_frame_refuse <- function(x, row.names = NULL, optional = FALSE, ...) {
   # An object without a stored call converts as before: nomo_power_rmsea()
   # keeps none, though nomo_power_simulate(), of the same class, does.
