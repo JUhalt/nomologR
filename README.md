@@ -23,7 +23,15 @@ explanations, decision logging, and theory-aware guidance.
 From version 1.0.1, `nomologR` requires R 4.5.0 or later. On an older R,
 install 1.0.0 from GitHub with `pak::pak("JUhalt/nomologR@v1.0.0")`.
 
-Install the stable release from the JUhalt R-universe:
+Install the released version from CRAN:
+
+``` r
+install.packages("nomologR")
+```
+
+CRAN is updated less often than GitHub, so its version can trail the
+newest release. To install the newest stable release, use the JUhalt
+R-universe:
 
 ``` r
 install.packages(
@@ -42,12 +50,10 @@ To install the current GitHub version:
 pak::pak("JUhalt/nomologR")
 ```
 
-`nomologR` is distributed through R-universe, which builds each GitHub
-release, usually within a few hours. It is not on CRAN yet: CRAN
-returned `v0.3.0` with two requests, both since met
-([\#39](https://github.com/JUhalt/nomologR/issues/39)), and `1.0.1` was
-submitted on 2026-12-21. Until CRAN accepts it, install from R-universe
-or GitHub.
+`nomologR` is distributed through CRAN and through R-universe, which
+builds each GitHub release, usually within a few hours. `1.0.1` is the
+first version on CRAN, which had returned `v0.3.0` with two requests,
+both since met ([\#39](https://github.com/JUhalt/nomologR/issues/39)).
 
 The R-universe build is the current stable release, `1.0.1`. This README
 and the [website](https://juhalt.github.io/nomologR/) describe the
@@ -1241,8 +1247,8 @@ The detailed release plan lives in
 
 ### Current release: `v1.0.1`
 
-`v1.0.1` is a patch release, submitted to CRAN on 2026-12-21. It fixes
-the findings of two audits
+`v1.0.1` is a patch release and the first version on CRAN. It fixes the
+findings of two audits
 ([\#145](https://github.com/JUhalt/nomologR/issues/145),
 [\#183](https://github.com/JUhalt/nomologR/issues/183)): the analyses
 say more about problems in the data and the model, APA tables follow APA
@@ -1281,8 +1287,8 @@ after 1.0.0; the rest fall under the stability promise.
 The release candidate, `v1.0.0-rc.1`, was planned for 2026-11-24
 together with `contentvalidR`’s, or earlier if both packages were ready.
 Both packages tagged it on 2026-11-21, and its tag was the interface
-freeze. `v1.0.0` is released on GitHub and R-universe first; the version
-submitted to CRAN is `v1.0.1`.
+freeze. `v1.0.0` is released on GitHub and R-universe first; the first
+version on CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 

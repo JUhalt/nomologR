@@ -37,6 +37,9 @@ nomologR_version <- local({
 
 nomologR_url <- "https://github.com/JUhalt/nomologR"
 
+# The DOI CRAN registers for the package, the same for every version.
+nomologR_doi <- "10.32614/CRAN.package.nomologR"
+
 citHeader("To cite nomologR in publications, please use:")
 
 bibentry(
@@ -46,12 +49,10 @@ bibentry(
   year = nomologR_year,
   note = paste0(nomologR_version, "[Computer software]"),
   url = nomologR_url,
-  # Once CRAN has accepted the package, add its DOI on the next line, and put
-  # it in `textVersion` in place of the URL, as https://doi.org/<the DOI>:
-  # doi = "10.32614/CRAN.package.nomologR",
+  doi = nomologR_doi,
   textVersion = paste0(
     "Uhalt, J. (", nomologR_year, "). ",
     "nomologR: Guided scale development and construct validation ",
-    nomologR_version, "[Computer software]. ", nomologR_url
+    nomologR_version, "[Computer software]. https://doi.org/", nomologR_doi
   )
 )
