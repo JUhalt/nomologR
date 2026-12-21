@@ -1,7 +1,7 @@
 ## Resubmission
 
-TODO (maintainer, before submission): fill the three paragraphs marked TODO
-below from win-builder and the macOS builder, and delete this one. If a later
+TODO (maintainer, before submission): fill the two paragraphs marked TODO
+below from win-builder (R-devel) and the macOS builder, and delete this one. If a later
 version than 1.0.1 is submitted, change the version in the next paragraph and
 the figures.
 
@@ -62,16 +62,18 @@ two audits of it found. Development went on while
 
 ## R CMD check results
 
-`R CMD check --as-cran` on version 1.0.1, R 4.6.2, with `NOT_CRAN` unset:
+`R CMD check --as-cran` on version 1.0.1, R 4.6.2:
 
-* Windows Server: 0 errors, 0 warnings, 1 note (new submission).
-* Ubuntu: 0 errors, 0 warnings, 2 notes. The second, "Examples with CPU time >
-  2.5 times elapsed time", comes from that machine's multi-threaded OpenBLAS;
-  with `OPENBLAS_NUM_THREADS=1` it is not given. No example starts parallel
-  workers.
+* win-builder (R release): 0 errors, 0 warnings, 1 note (new submission, with
+  the words below).
+* GitHub Actions, Windows Server, `NOT_CRAN` unset: 0 errors, 0 warnings, 1 note
+  (new submission).
+* GitHub Actions, Ubuntu, `NOT_CRAN` unset: 0 errors, 0 warnings, 2 notes. The
+  second, "Examples with CPU time > 2.5 times elapsed time", comes from that
+  machine's multi-threaded OpenBLAS; with `OPENBLAS_NUM_THREADS=1` it is not
+  given. No example starts parallel workers.
 
-TODO (maintainer, before submission): add win-builder's result lines, and keep
-the second bullet below only for the words win-builder lists.
+TODO (maintainer, before submission): add win-builder's R-devel result line.
 
 * This is a new submission.
 * win-builder lists possibly misspelled words in DESCRIPTION. Cronbach, Meehl,
@@ -82,6 +84,7 @@ the second bullet below only for the words win-builder lists.
 
 ## Test environments
 
+* win-builder: R 4.6.2, Windows Server 2022: as above.
 * GitHub Actions, `--as-cran` with `NOT_CRAN` unset: Windows Server and Ubuntu,
   R 4.6.2, as above.
 * GitHub Actions, with all tests: macOS, Windows, and Ubuntu with R 4.6.2;
@@ -89,8 +92,8 @@ the second bullet below only for the words win-builder lists.
   Ubuntu with the minimum versions declared in `Imports`: Status OK.
 * R-hub, R-devel: Linux, Windows, and macOS (arm64): Status OK.
 
-TODO (maintainer, before submission): add win-builder (R release and R-devel)
-and the macOS builder.
+TODO (maintainer, before submission): add win-builder (R-devel) and, if its
+server answers, the macOS builder.
 
 ## Notes for the reviewer
 
@@ -103,7 +106,8 @@ and the macOS builder.
   On the released version every line in `R/` was covered.
   The whole check took 7.7 and 10.4 minutes in two runs on Windows (tests 3.1
   and 4.2, vignettes 1.6 and 2.0) and 7.0 on Ubuntu (tests 2.7, vignettes 1.3).
-  TODO (maintainer, before submission): add win-builder's time.
+  On win-builder (R release) the tests took 4.1 minutes, the vignettes 1.8, and
+  the examples 0.5; the whole check took about 9.
 * Examples. Every exported function has examples that run in the ordinary
   check, except `nomo_report()` and `nomo_revise()`, whose examples are
   wrapped whole in `\donttest{}`. The first renders a report, which needs
