@@ -11,7 +11,52 @@
 #'
 #' `print()` shows a result's main evidence and any flags and ends with a
 #' pointer to where to look next; `summary()` shows the full evidence, with the
-#' reason for every flag.
+#' reason for every flag. Either printout takes `digits` for the decimals of
+#' the statistics it shows; see [printing].
+#'
+#' @section Workflow:
+#' Start with `vignette("nomologR")`, which introduces the package and suggests
+#' an order for the articles. [nomo_run()] is the guided entry point: it
+#' runs the stages in order, pauses at each consequential decision for the
+#' researcher to make, and logs every design choice. Each stage can also be run
+#' on its own:
+#'
+#' 1. Item and data audit: [nomo_screen()].
+#' 2. Dimensionality and exploratory structure: [nomo_factors()], then
+#'    [nomo_efa()]. Article: `vignette("exploratory-workflow")`.
+#' 3. Confirmatory measurement model: [nomo_model()] writes the model and
+#'    [nomo_cfa()] fits it. [nomo_split()] holds out validation cases and
+#'    [nomo_compare()] compares rival models. [nomo_esem()] checks the model
+#'    against cross-loadings, [nomo_missing()] against the missing-data
+#'    strategy, and [nomo_method_variance()] against a method marker.
+#'    [nomo_power_rmsea()] and [nomo_power_simulate()] plan the sample size.
+#'    Article: `vignette("measurement-model-evidence")`.
+#' 4. Reliability and construct-validity evidence: [nomo_reliability()],
+#'    [nomo_validity()], [nomo_hierarchical()] for bifactor and higher-order
+#'    models, and [nomo_retest()]. Articles:
+#'    `vignette("measurement-model-evidence")` and
+#'    `vignette("hierarchical-models")`.
+#' 5. Measurement invariance: [nomo_invariance()] across groups and
+#'    [nomo_invariance_longitudinal()] across occasions, with [nomo_partial()]
+#'    for releases the researcher specifies. Article:
+#'    `vignette("measurement-invariance")`.
+#' 6. Scoring: [nomo_scores()]. Article: `vignette("scoring")`.
+#' 7. Theory-specified nomological network: [nomo_hypotheses()] records the
+#'    predictions made with [positive()], [negative()], and [negligible()],
+#'    and [nomo_network()] evaluates them; [nomo_single_indicator()] models a
+#'    composite as one indicator. Article: `vignette("nomological-network")`.
+#'
+#' [nomo_table()] returns the tables of an analysis result, and
+#' [nomo_apa_table()] formats APA tables for the results that have them.
+#' [nomo_revise()] revises a guided run, [nomo_report()] archives it, and
+#' [nomo_methods()] lists the methods a result used with their literature.
+#' [nomo_defaults()] holds the review references the analyses read.
+#'
+#' More articles: `vignette("guided-workflow")` and
+#' `vignette("reproducible-report")` cover the guided run and its report,
+#' `vignette("content-review")` starts from a `contentvalidR` review,
+#' `vignette("research-basis")` places each method in its literature, and
+#' `vignette("teaching")` suggests uses in a course.
 #'
 #' @section Stability and deprecation:
 #' From version 1.0.0, the public interface changes only after a deprecation
@@ -25,8 +70,9 @@
 #' * the `type` values [nomo_table()] accepts;
 #' * the columns of decision logs. Each analysis's decision log has the
 #'   columns `stage`, `object`, `metric`, `value`, `reference`, `severity`,
-#'   `observation`, `recommendation`, `decision`, and `rationale`; the guided
-#'   workflow keeps its own log, described in [nomo_run()].
+#'   `observation`, `recommendation`, `decision`, and `rationale`, which
+#'   **Decision logs** below defines; the guided workflow keeps its own log,
+#'   described in [nomo_run()].
 #'
 #' Functions reached only with `:::`, undocumented fields, the wording of
 #' decision-log rows, and the layout of rendered reports are not covered.
@@ -122,6 +168,45 @@
 #' The **Fit tables** section of [nomo_table()] names the index columns of
 #' each fit table.
 #'
+#' @section Decision logs:
+#' Most analyses return a `decision_log`, one row per check, event, or
+#' recorded choice, which `nomo_table(x, "decision_log")` also returns. A
+#' guided run gathers its components' logs in `nomo_table(run,
+#' "component_log")`, with the columns `pipeline_component` and
+#' `pipeline_scope` in front. The columns are:
+#'
+#' * `stage`: the analysis that wrote the row, such as `"screen"`, `"cfa"`,
+#'   or `"validity"`.
+#' * `object`: what the row is about: an item, a construct, a pair of
+#'   constructs, or a part of the analysis, such as `"model"` or `"sample"`.
+#' * `metric`: a short name for what was checked, such as `"kmo"` or
+#'   `"corrected_item_rest"`.
+#' * `value`: the number checked, or `NA` when the row records an event
+#'   without one.
+#' * `reference`: what `value` is read against, as text. Its form differs
+#'   from one analysis to another. For example, it is a configured review
+#'   reference from [nomo_defaults()] with its value, as in "configured review
+#'   reference = .50" in the AVE rows of [nomo_validity()]; a standard stated
+#'   in prose, as in [nomo_cfa()]; the literature the row follows; the engine
+#'   function that computed the value; or the groups, levels, or setting the
+#'   row compares, as in [nomo_invariance()]. It is context to read, not a
+#'   number to compare with.
+#' * `severity`: `"info"`, `"review"`, or `"concern"`. A review or a concern
+#'   asks for a second look; no row deletes an item or changes a model.
+#' * `observation`: what was found, in a sentence.
+#' * `recommendation`: what to examine next, written by the package.
+#' * `decision`: empty (`""`) unless the row records a decision. In these
+#'   logs only [nomo_compare()] writes one, "no model selected
+#'   automatically". A researcher's decisions in a guided run are recorded in
+#'   the log of [nomo_run()].
+#' * `rationale`: in [nomo_reliability()], [nomo_validity()], and
+#'   [nomo_compare()], why the row's guidance holds, written by the package;
+#'   empty in the other analyses. The row of [nomo_compare()] that records
+#'   the comparison is the exception: its `rationale` is the researcher's, as
+#'   given to that function's `rationale` argument. The rationale of a release
+#'   from [nomo_partial()] is quoted in the `recommendation` of the row
+#'   [nomo_invariance()] writes for that release.
+#'
 #' @section Status words shared with contentvalidR:
 #' `nomologR` and `contentvalidR`, which reviews item content before the
 #' analyses here, show status in words that correspond, so an item can be
@@ -141,5 +226,4 @@
 #' a `nomologR` decision log it is prose advice about what to examine next; in
 #' `contentvalidR`'s results and handoff it is a decision word.
 #'
-#' @keywords internal
 "_PACKAGE"

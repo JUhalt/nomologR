@@ -42,7 +42,11 @@ printed. Any of them may be empty.
 }
 
 Headings, cells, and notes are written in Markdown, as pandoc reads it:
-italics as \verb{*p*} and a superscript as \verb{^a^}. \code{print()} shows the table as
+italics as \verb{*p*} and a superscript as \verb{^a^}. A name you gave, such as a
+group's, is the exception: it is shown as written, whatever characters it
+holds. Knitted to HTML, only italics and superscripts are read as
+Markdown; other Markdown added to a table, such as
+\verb{**bold**}, shows as written. \code{print()} shows the table as
 aligned text under its number and title, with its notes, the italics
 dropped, and a note marker written \code{(a)}; a table wider than the console
 wraps its long headings and text cells, and names any column it still
@@ -56,13 +60,29 @@ order general, specific, probability.
 }
 \details{
 \strong{Leading zeros follow the statistic, not the value.} APA 7 drops the
-leading zero only for statistics that \emph{cannot} exceed 1. So \emph{p} values,
+leading zero for statistics that cannot exceed 1. So \emph{p} values,
 correlations, reliability coefficients, and CFI are written \code{.95}, while TLI,
-RMSEA, SRMR, and standardized loadings keep it, \code{0.95}, because each can
-exceed 1 in principle: TLI is not bounded above, and a standardized loading
-does in an improper (Heywood) solution. Many published tables print
-standardized loadings without the zero; this follows the rule as written,
-as the output style shared with \code{contentvalidR} does.
+RMSEA, SRMR, and heterotrait-monotrait ratios keep it, \code{0.95}, because each
+can exceed 1. Standardized loadings and standardized path coefficients are
+written without the zero, \code{.82}, as APA's own sample tables write them. A
+standardized value of 1 or more, as in an improper (Heywood) solution, keeps
+its integer digit, \code{1.04}. Unstandardized estimates keep the zero.
+
+\strong{\emph{p} values.} A \emph{p} cell gives the exact value to three decimals, \code{.015}.
+Below .001 it reads \verb{<.001}, and a value that would round to 1 reads
+\verb{>.999}, written without a space as APA writes them in tables. Running text
+and notes keep the spaces, "\emph{p} < .001".
+
+\strong{Minus signs.} A negative number in a cell or a note is written with a
+true minus sign (U+2212), as APA sets it, not a hyphen: \code{-.12} becomes
+the minus sign followed by \code{.12}. Only a hyphen that starts a number
+changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
+stub and the names of groups, in a column or a note, are left as written.
+The returned table holds the minus sign whatever the locale. \code{print()} shows
+a hyphen instead in a session whose locale is not UTF-8, and in a document being knitted to
+PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
+as TeX math for a PDF. The console printouts of the results themselves,
+their decision logs, and their numeric columns keep the hyphen.
 
 \strong{No verdicts.} Table notes keep the package's reference-value language.
 No cell reads PASS or FAIL, and fit indices are not labeled good or poor.
@@ -99,10 +119,36 @@ problems (Henseler et al., 2015). AVE is convergent evidence and has its own
 \code{"convergent"} table.
 
 \strong{Knitting.} In an R Markdown or Quarto document the table renders as a
-table with its number, title, and notes. Each column's share of the page
-follows its widest entry. Knitted to PDF, the Greek letters and math
-symbols are written as TeX math, so the default \code{pdflatex} engine compiles
-them.
+table with its number, title, and notes, ruled as APA sets a table: a rule
+above it, one beneath the column headings, and one below it, and none
+between rows. Knitted to HTML, the table is written as HTML with its own
+style sheet, so the rules hold in any HTML document, whatever its theme.
+Knitted to Word or PDF, each column's share of the page follows its widest
+entry. Knitted to PDF, the Greek letters and math symbols are written as TeX
+math, so the default \code{pdflatex} engine compiles them.
+
+\strong{Word.} A Word document draws a table's rules from its reference
+document's table style, and pandoc's default draws only the rule beneath the
+headings. The package ships a reference document whose table style draws
+all three APA rules and nothing between rows; it is otherwise pandoc's
+default, and \code{\link[=nomo_report]{nomo_report()}} uses it for a Word report. To use it in your
+own document, name it as the reference document in the YAML header:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{output:
+  word_document:
+    reference_docx: !expr system.file("rmarkdown", "nomo-apa-reference.docx", package = "nomologR")
+}\if{html}{\out{</div>}}
+
+or in R:
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{rmarkdown::word_document(reference_docx = system.file(
+  "rmarkdown", "nomo-apa-reference.docx", package = "nomologR"
+))
+}\if{html}{\out{</div>}}
+
+Every table in the document then takes these rules. A reference document of
+your own, such as a journal's, can be given the same rules by editing its
+"Table" style in Word.
 
 The rules come from the \emph{Publication Manual of the American Psychological
 Association} (7th ed.), checked against Purdue OWL's APA 7 guides.
@@ -153,3 +199,13 @@ Rönkkö, M., & Cho, E. (2022). An updated guideline for assessing
 discriminant validity. \emph{Organizational Research Methods, 25}(1), 6-47.
 \doi{10.1177/1094428120968614}
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_run]{nomo_run()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

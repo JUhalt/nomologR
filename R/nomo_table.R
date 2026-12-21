@@ -103,6 +103,7 @@
 #'   without `effort = TRUE`, and `"reliability"` for a `nomo_missing` object
 #'   whose reliability comparison was not made, because `reliability = FALSE`
 #'   was given or the fit is not a `nomo_cfa` object.
+#' @family guided workflow and reporting
 #' @export
 #'
 #' @examples

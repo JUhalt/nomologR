@@ -21,7 +21,9 @@ Must be strictly between 0 and 1.}
 \code{rng_kind}, to make the split reproducible. The session's random-number
 state is restored afterwards.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_split} object. The fields to read are:
@@ -39,8 +41,9 @@ Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
 
-\code{print()} shows the sizes of the two samples, the proportion requested and
-realized, the seed, and the random-number generator.
+\code{print()} shows the cases split, the sizes of the two samples, the
+proportion requested and realized, the seed, and the random-number
+generator.
 }
 \description{
 \code{nomo_split()} creates an explicit random split for workflows in which EFA
@@ -77,3 +80,15 @@ modifications in covariance structure analysis: The problem of
 capitalization on chance. \emph{Psychological Bulletin, 111}(3), 490-504.
 \doi{10.1037/0033-2909.111.3.490}
 }
+\seealso{
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}}
+}
+\concept{confirmatory measurement model}

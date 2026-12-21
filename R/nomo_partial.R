@@ -49,6 +49,7 @@
 #' psychological research. *Developmental Review, 41*, 71-90.
 #' \doi{10.1016/j.dr.2016.06.004}
 #'
+#' @family measurement invariance
 #' @export
 #'
 #' @examples
@@ -126,8 +127,10 @@ nomo_partial <- function(level, syntax, rationale) {
 }
 
 
+#' @rdname printing
 #' @export
-print.nomo_partial <- function(x, ...) {
+print.nomo_partial <- function(x, digits = NULL, ...) {
+  nomo_present_digits_unused(digits, "a `nomo_partial` prints parameter releases, not statistics.")
   nomo_present_header("nomo_partial", "Partial invariance releases")
   nomo_present_facts(sprintf("Releases: %d (researcher specified)", x$n))
   nomo_present_section("Releases")

@@ -42,7 +42,9 @@ or label. Defaults to the first model.}
 reliability (\code{\link[=nomo_reliability]{nomo_reliability()}}) and convergent/discriminant
 (\code{\link[=nomo_validity]{nomo_validity()}}) evidence for each model.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 A \code{nomo_compare} object. The fields to read are:
@@ -210,4 +212,15 @@ Statistics, 6}(2), 461-464. \doi{10.1214/aos/1176344136}
 }
 \seealso{
 \code{\link[=nomo_cfa]{nomo_cfa()}} to fit the models.
+
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
 }
+\concept{confirmatory measurement model}

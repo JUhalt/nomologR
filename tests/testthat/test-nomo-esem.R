@@ -66,7 +66,8 @@ test_that("ESEM recovers cross-loadings the CFA inflates the correlation with", 
   expect_s4_class(es$fits$ESEM, "lavaan")
   expect_equal(es$models$chisq[[2L]], unname(lavaan::fitMeasures(es$fits$CFA, "chisq")))
   expect_identical(es$ordered, character())
-  expect_identical(es$estimator, NA_character_)
+  # The estimator lavaan chose is recorded (helppages-7).
+  expect_identical(es$estimator, "ML")
   expect_identical(es$missing, NA_character_)
 
   log <- es$decision_log
@@ -196,9 +197,12 @@ esem_two <- nomo_model(list(Agency = paste0("ag", 1:4), Persistence = paste0("pe
 
 
 test_that("guidance is checked before any model is fitted (#145)", {
-  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = list()),
+  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = 1),
                "`guidance` is missing required setting `efa_crossloading_reference`.",
                fixed = TRUE)
+  expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200),
+                         guidance = list(efa_cross_reference = .3)),
+               "`guidance` has an unknown setting: efa_cross_reference.", fixed = TRUE)
   bad <- nomo_defaults()
   bad$efa_loading_reference <- "high"
   expect_error(nomo_esem(esem_model, esem_data(cross = FALSE, n = 200), guidance = bad),

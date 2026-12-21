@@ -47,8 +47,11 @@ test_that("nomo_split validates arguments", {
   expect_error(nomo_split(data.frame(x = 1:10), 0), "strictly between")
   expect_error(nomo_split(data.frame(x = 1:10), 1), "strictly between")
   expect_error(nomo_split(data.frame(x = 1:10), seed = 1.5), "finite integer")
+  # An empty list is completed from nomo_defaults(); a value that is not a
+  # list is refused.
+  expect_s3_class(nomo_split(data.frame(x = 1:10), guidance = list()), "nomo_split")
   expect_error(
-    nomo_split(data.frame(x = 1:10), guidance = list()),
+    nomo_split(data.frame(x = 1:10), guidance = 1),
     "factor_small_n_reference"
   )
 })
@@ -59,7 +62,7 @@ test_that("print.nomo_split communicates the design tradeoff", {
   local_reproducible_output(width = 80)
   txt <- capture.output(print(out))
 
-  expect_true("Rows: 200 | Calibration: 100 | Validation: 100" %in% txt)
+  expect_true("Cases: 200 | Calibration: 100 | Validation: 100" %in% txt)
   # Proportions without the leading zero (#144).
   expect_true(any(grepl("Validation proportion: .50 requested, .50 realized", txt, fixed = TRUE)))
   # The sentence wraps at the console width, so search the joined text.

@@ -42,8 +42,10 @@ decision log.}
 Fornell-Larcker matrix and pairwise comparison where available. It is not
 used as the primary discriminant-validity criterion.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. The AVE and HTMT
-references are review prompts rather than universal pass/fail cutoffs.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. The AVE and HTMT references are
+review prompts rather than universal pass/fail cutoffs.}
 }
 \value{
 A \code{nomo_validity} object. The fields to read are:
@@ -79,9 +81,13 @@ as information rather than as missing evidence.
 }
 
 \code{attention} in \code{standardized_loadings} is \code{"KEEP"}, \code{"REVIEW"}, or
-\code{"STRONG REVIEW"}, as in \code{\link[=nomo_cfa]{nomo_cfa()}}. \code{attention} in \code{ave} and
-\code{discriminant}, and \code{severity} in \code{decision_log}, are \code{"info"},
-\code{"review"}, or \code{"concern"}. \code{attention} in \code{fornell_larcker_pairs} is
+\code{"STRONG REVIEW"}, as in \code{\link[=nomo_cfa]{nomo_cfa()}}. \code{attention} in \code{ave},
+\code{latent_correlations}, and \code{discriminant}, and \code{severity} in
+\code{decision_log}, are \code{"info"}, \code{"review"}, or \code{"concern"}. In \code{ave} and
+\code{latent_correlations}, \code{attention} is also \code{"unavailable"} for a value
+that was not computed: the AVE of a factor with a cross-loaded indicator,
+or a latent correlation with no finite estimate. \code{attention} in
+\code{fornell_larcker_pairs} is
 \code{"info"} or \code{"review"}, or \code{"unavailable"} when the comparison could not
 be computed, as when an AVE is missing or negative and so has no square
 root. See \strong{Conventions in returned tables} in \code{?nomologR}.
@@ -99,10 +105,11 @@ Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
 
-\code{print()} counts the convergent and construct-separation flags and names
-each flagged construct or pair; \code{summary()} adds the AVE and loading
-summary for each construct, the latent correlation and HTMT-family values
-for each pair, and the full reason for each flag.
+\code{print()} gives the cases the model analyzed, counts the convergent and
+construct-separation flags, and names each flagged construct or pair;
+\code{summary()} adds the AVE and loading summary for each construct, the
+latent correlation and HTMT-family values for each pair, and the full
+reason for each flag.
 }
 \description{
 \code{nomo_validity()} summarizes several complementary forms of measurement
@@ -120,6 +127,13 @@ indicator content, CFA fit, and latent-factor overlap. The Fornell-Larcker
 comparison is available only by explicit request and is labeled legacy/
 supporting evidence because simulation work has shown that it can miss
 discriminant-validity problems that HTMT detects.
+
+An indicator that loads on its factor with the opposite sign to the factor's
+other indicators, as a reverse-keyed item does until it is recoded, is flagged for
+review in \code{standardized_loadings} and recorded as a concern: AVE and HTMT do
+not depend on the signs, but a unit-weighted score does. When most of a
+factor's loadings are negative, the concern adds that the factor's
+correlations with other factors change sign.
 }
 \examples{
 model <- '
@@ -164,3 +178,11 @@ Discriminant validity testing in marketing: An analysis, causes for concern,
 and proposed remedies. \emph{Journal of the Academy of Marketing Science, 44}(1),
 119-134. \doi{10.1007/s11747-015-0455-4}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_scores]{nomo_scores()}}
+}
+\concept{reliability and construct-validity evidence}

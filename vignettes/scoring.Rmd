@@ -82,11 +82,14 @@ nomo_table(summed, "diagnostics")
 ```
 
 `validity` is the correlation between a score and the factor it estimates.
-Gorsuch (1983) recommended at least .80, and above .90 where scores are used as
-substitutes for the factors themselves. For `method = "regression"` this
-quantity is the factor determinacy coefficient that
-[`nomo_hierarchical()`](hierarchical-models.html) reports, because that method
-maximizes it.
+Gorsuch (1983, p. 260) judged factor score estimates that correlate about .80
+with their factors adequate for most scientific purposes, and Grice (2001)
+gives above .90 where scores are used as substitutes for the factors
+themselves. Grice (2001) attributes the .90 to Gorsuch (1983), but Gorsuch's
+text gives only the .80 (p. 260), so each value is credited to the work that
+states it. For `method = "regression"` this quantity is the factor determinacy
+coefficient that [`nomo_hierarchical()`](hierarchical-models.html) reports,
+because that method maximizes it.
 
 `univocality` is a score's largest correlation with a factor it does *not*
 represent. When the factors correlate, a score reaches the others through its
@@ -217,15 +220,56 @@ loadings are equal (essential tau-equivalence). Coefficient H, reported by
 weighted scores. Reporting one for the other describes a scale that was not
 used.
 
+## Putting scores back with the data
+
+The model above was fitted to complete data. `nomo_demo_continuous` has
+missing values in `a2` and `b3`, and `nomo_cfa()` fits it the way lavaan does
+by default, with listwise deletion:
+
+```{r merge}
+demo <- nomo_demo_continuous
+demo_cfa <- nomo_cfa(
+  "A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5",
+  data = demo
+)
+sc <- nomo_scores(demo_cfa, method = "regression")
+
+nrow(demo)
+nrow(sc$scores)
+head(sc$rows, 10)
+```
+
+`sc$rows` gives, for each row of `sc$scores`, the row of the data it belongs
+to. Use it to put the scores back:
+
+```{r merge-back}
+demo$A_score <- NA_real_
+demo$A_score[sc$rows] <- sc$scores$A
+head(demo[, c("a1", "a2", "b3", "A_score")], 10)
+```
+
+```{r merge-values, include=FALSE}
+unscored <- which(is.na(demo$A_score))
+```
+
+`r length(unscored)` cases have no score. Each is missing `a2` or `b3`, so
+listwise deletion left it out of the model, and a case the model did not use is
+not scored; row `r unscored[[1]]` above is one. A case missing only `b3`, a B
+item, has no A score either, because listwise deletion drops the whole case.
+Fitting the model with `missing = "fiml"` uses every case, and then regression
+scores are returned for all of them; a sum score still has none for a case
+missing one of its items, and `nomo_scores()` notes that.
+
 ## What is never done
 
 The data you supply is never modified, and scores are returned only for the
 cases the model actually used, so a case dropped from the fit does not acquire
 a score.
 
-No threshold here is applied as a rule. Gorsuch's recommendations appear where
-a value falls below them, labeled as his, in the same way fixed fit-index
-cutoffs are treated elsewhere in the package.
+No threshold here is applied as a rule. The .80 of Gorsuch (1983) and the .90
+of Grice (2001) appear when a value falls below .90, each credited to its
+source, in the same way fixed fit-index cutoffs are treated elsewhere in the
+package.
 
 ## References
 

@@ -11,7 +11,104 @@ nomo_defaults(profile = "teaching")
 reference values commonly taught in measurement courses.}
 }
 \value{
-A named list of guidance settings.
+A named list of guidance settings. Each is listed below with its
+default, its unit, and the function and flag it controls. Most settings
+change only which evidence is flagged. \code{factor_parallel_iterations},
+\code{factor_parallel_quantile}, \code{factor_cd_population}, \code{factor_cd_samples},
+and \code{factor_cd_alpha} change how \code{\link[=nomo_factors]{nomo_factors()}} computes parallel
+analysis, NEST, Hull, and comparison data, and so the factor counts those
+criteria suggest. No setting changes an estimate of a fitted model.
+
+\describe{
+\item{\code{profile}}{\code{"teaching"}, the name of the profile. No flag reads
+it.}
+\item{\code{item_total_reference}}{.30, a correlation. \code{\link[=nomo_screen]{nomo_screen()}} flags
+an item for review when its corrected item-rest correlation is below
+it (metric \code{corrected_item_rest} in the decision log). A negative
+item-rest correlation is flagged whatever this value is.}
+\item{\code{response_concentration_reference}}{.80, a proportion of an
+item's observed responses. \code{\link[=nomo_screen]{nomo_screen()}} flags an item for review
+when at least this share falls in one category (metric
+\code{response_concentration}, or \code{floor_concentration} or
+\code{ceiling_concentration} at an end of the scale).}
+\item{\code{nzv_frequency_ratio_reference}}{19, a ratio: the count of the
+most common response over the count of the second most common.
+\code{\link[=nomo_screen]{nomo_screen()}} flags an item for near-zero variance (metric
+\code{near_zero_variance}) when its ratio is at or above this value and its
+\code{percent_unique} is at or below \code{nzv_percent_unique_reference}.}
+\item{\code{nzv_percent_unique_reference}}{10, a percentage from 0 to 100:
+distinct responses as a percentage of the observed responses, the
+scale of \code{percent_unique} in the item summary of \code{\link[=nomo_screen]{nomo_screen()}}.
+See \code{nzv_frequency_ratio_reference}.}
+\item{\code{long_string_min_items}}{20, a number of items. \code{\link[=nomo_screen]{nomo_screen()}}
+with \code{effort = TRUE} flags a case on long-string only when at least
+this many items are screened; see Details.}
+\item{\code{factor_small_n_reference}}{100, a number of cases.
+\code{\link[=nomo_factors]{nomo_factors()}} (metric \code{small_sample_prompt}) and \code{\link[=nomo_efa]{nomo_efa()}}
+(metric \code{sample_size}) flag for review a smallest number of cases
+observed jointly on an item pair below it, and \code{\link[=nomo_split]{nomo_split()}} (metric
+\code{split_sample_size}) a calibration or validation sample below it.}
+\item{\code{factor_kmo_review_reference}}{.60, an overall KMO, from 0 to 1.
+\code{\link[=nomo_factors]{nomo_factors()}} and \code{\link[=nomo_efa]{nomo_efa()}} flag an overall KMO below it for
+review (metric \code{kmo}).}
+\item{\code{factor_kmo_concern_reference}}{.50, an overall KMO. Below it, the
+\code{kmo} row of \code{\link[=nomo_factors]{nomo_factors()}} and \code{\link[=nomo_efa]{nomo_efa()}} is a concern instead.}
+\item{\code{factor_parallel_iterations}}{100, a number of simulated data
+sets. It is the default \code{n_iter} of \code{\link[=nomo_factors]{nomo_factors()}}: the null-data
+iterations of parallel analysis and the simulated data sets of NEST
+and Hull. It must be at least 10.}
+\item{\code{factor_parallel_quantile}}{.95, a quantile between 0 and 1. It
+is the default \code{quantile} of \code{\link[=nomo_factors]{nomo_factors()}}: the quantile of the
+null eigenvalues an observed eigenvalue must exceed under the
+\code{"percentile"} and \code{"crawford"} rules. Hull uses the same quantile in
+the parallel analysis that sets the most factors it considers.}
+\item{\code{factor_cd_population}}{5000, a number of cases: the size of each
+population that comparison data (\code{criterion_set = "all"} in
+\code{\link[=nomo_factors]{nomo_factors()}}) simulates. It is raised to the number of cases
+analyzed when that is larger.}
+\item{\code{factor_cd_samples}}{100, the number of samples comparison data
+draws from each simulated population.}
+\item{\code{factor_cd_alpha}}{.30, a significance level. Comparison data
+stops adding factors when one more factor does not improve the fit
+at this level.}
+\item{\code{efa_loading_reference}}{.40, an absolute pattern loading.
+\code{\link[=nomo_efa]{nomo_efa()}} marks a primary loading below it as weak
+(\code{weak_primary}), and \code{\link[=nomo_esem]{nomo_esem()}} flags a main loading below it for
+review.}
+\item{\code{efa_crossloading_reference}}{.30, an absolute pattern loading.
+\code{\link[=nomo_efa]{nomo_efa()}} marks a secondary loading at or above it as a
+cross-loading (\code{cross_loading}), and \code{\link[=nomo_esem]{nomo_esem()}} flags a
+cross-loading at or above it for review.}
+\item{\code{efa_communality_reference}}{.40, a communality, the proportion
+of an item's variance the factors explain. \code{\link[=nomo_efa]{nomo_efa()}} marks a
+communality below it as low (\code{low_communality}). How the three marks
+set \code{attention} is stated in \code{\link[=nomo_efa]{nomo_efa()}}.}
+\item{\code{cfa_loading_reference}}{.50, an absolute standardized loading.
+\code{\link[=nomo_cfa]{nomo_cfa()}} and \code{\link[=nomo_validity]{nomo_validity()}} mark a loading below it
+\code{"REVIEW"} in \code{standardized_loadings}, and \code{\link[=nomo_network]{nomo_network()}} flags a
+measurement loading below it for review in the \code{loadings} table of
+\code{measurement_context}.}
+\item{\code{fit_reference}}{A list of four fit-index references: \code{cfi} .95
+and \code{tli} .95, below which an index is flagged, and \code{rmsea} .06 and
+\code{srmr} .08, above which it is. \code{\link[=nomo_cfa]{nomo_cfa()}} marks such an index
+\code{"review"} in \code{fit_evidence}. \code{\link[=nomo_reliability]{nomo_reliability()}} then records that
+the model shows strain (\code{model_strain}). \code{\link[=nomo_network]{nomo_network()}} flags the
+indices beyond them for the fitted network and for its measurement
+model.}
+\item{\code{reliability_reference}}{.70, a reliability coefficient.
+\code{\link[=nomo_reliability]{nomo_reliability()}} flags an omega or alpha below it for review.}
+\item{\code{ave_reference}}{.50, an average variance extracted, a
+proportion. \code{\link[=nomo_validity]{nomo_validity()}} flags an AVE below it for review.}
+\item{\code{htmt_reference}}{.85, a heterotrait-monotrait ratio.
+\code{\link[=nomo_validity]{nomo_validity()}} flags for review an HTMT2 or HTMT above it, and a
+latent correlation whose interval limit farthest from zero, or whose
+estimate when there is no interval, is above it.}
+\item{\code{auto_delete}, \code{auto_respecify}}{\code{FALSE}. Neither can be \code{TRUE};
+see Details.}
+\item{\code{interpretation}}{A sentence saying that the references prompt
+discussion and decide nothing. It is kept with the settings; no
+function reads it.}
+}
 }
 \description{
 The numerical values returned by this function are teaching/reference points,
@@ -25,11 +122,14 @@ the corresponding analysis function (for example, \code{\link[=nomo_efa]{nomo_ef
 reference changes which evidence is flagged for review; it never deletes
 items, respecifies models, or declares validity.
 
-Pass a complete list as \code{guidance}: start from \code{nomo_defaults()} and change
-the settings you need, as the example does. A list that holds only some of
-the settings is completed from the defaults by \code{\link[=nomo_efa]{nomo_efa()}} only. Another
-function may stop because a setting it needs is missing, or may run without
-the reference and so not raise the flags that depend on it.
+Every function that takes \code{guidance} completes the list it is given from
+\code{nomo_defaults()}, so a list can hold only the settings to change, such as
+\code{guidance = list(efa_loading_reference = 0.60)}. \code{fit_reference} is
+completed the same way: \code{list(fit_reference = list(cfi = 0.90))} keeps the
+other three fit references. A name that is not a setting is an error, so a
+misspelled setting stops the call instead of changing nothing. Starting from
+\code{nomo_defaults()} and changing the settings you need, as the example does,
+gives the same result.
 
 \code{long_string_min_items} is a count of items, not a reference value for a
 statistic: \code{\link[=nomo_screen]{nomo_screen()}} flags a case on long-string only when at least
@@ -64,3 +164,13 @@ stricter$efa_loading_reference <- 0.60
 efa <- nomo_efa(nomo_demo_continuous, factors = 2, guidance = stricter)
 efa$item_summary[, c("item", "primary_loading", "attention")]
 }
+\seealso{
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_revise]{nomo_revise()}},
+\code{\link[=nomo_run]{nomo_run()}},
+\code{\link[=nomo_table]{nomo_table()}}
+}
+\concept{guided workflow and reporting}

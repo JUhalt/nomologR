@@ -12,8 +12,63 @@
 nomo_apa_dash <- "\u2014"
 
 
-# A null default, written out because the base R operator for it arrived only in
-# R 4.4 and this package supports R 4.2.
+# The minus sign of an APA table (#145, apa-13). APA 7 sets a negative number
+# with a true minus sign (U+2212), not the hyphen. Only the manuscript table
+# takes it: the cells that hold numbers and the notes of a nomo_apa_table, and
+# so the table a knitted document renders. The console printouts of the
+# analyses, decision logs, numeric columns, the contentvalidR handoff, and
+# plots keep the hyphen. The table holds the minus whatever the locale; only
+# print() shows a hyphen where the character cannot be shown
+# (nomo_apa_console_text()). contentvalidR writes the same sign (.apa_minus()).
+nomo_apa_minus_sign <- "\u2212"
+
+# A hyphen becomes the minus only where it starts a number: not after a
+# letter or digit of any script, an underscore, a point, a closing
+# parenthesis, a percent sign, a slash, or another hyphen, so
+# "Tucker-Lewis", "A-1", "1-2", "50%-60%", "pp. 6-47", and "--" keep theirs.
+nomo_apa_minus <- function(x) {
+  gsub("(?<![\\p{L}\\p{N}_.)%/-])-(?=[.0-9])", nomo_apa_minus_sign, x, perl = TRUE)
+}
+
+# Names the user gave: a group's, an item's, a factor's, an occasion's (#187).
+#
+# A name is text, not markup: "*star*" keeps its asterisks, "<b>" its brackets,
+# and "-1" its hyphen, in a cell, a heading, or a note. So a table is built
+# with each name between two control characters (nomo_apa_keep()), and every
+# step that reads or writes markup works around the names (nomo_apa_render()),
+# which are then written as the output needs them. `x$body` and `x$notes` hold
+# the plain text; the marked copy goes in an attribute, for rendering.
+nomo_apa_keep <- function(name) {
+  if (!length(name)) return(character())
+  paste0("\001", name, "\002")
+}
+
+# `markup` applied to `s` with each name held out as a numbered token, then
+# each name put back as `name` writes it.
+nomo_apa_render <- function(s, markup = identity, name = identity) {
+  found <- gregexpr("\001[^\001\002]*\002", s)
+  held <- unlist(regmatches(s, found))
+  if (!length(held)) return(markup(s))
+  tokens <- paste0("\001", seq_along(held), "\002")
+  sizes <- vapply(regmatches(s, found), length, integer(1))
+  regmatches(s, found) <- split(tokens, factor(rep(seq_along(s), sizes), seq_along(s)))
+  s <- markup(s)
+  shown <- name(substr(held, 2L, nchar(held) - 1L))
+  # In one pass: a name such as "3", put back marked, looks like a token.
+  found <- gregexpr("\001[0-9]+\002", s)
+  regmatches(s, found) <- lapply(regmatches(s, found), function(token) {
+    shown[as.integer(gsub("[\001\002]", "", token))]
+  })
+  s
+}
+
+# The same text with its numbers' hyphens as minus signs, and its names still
+# marked.
+nomo_apa_marked_minus <- function(s) nomo_apa_render(s, nomo_apa_minus, nomo_apa_keep)
+
+
+# A null default. It predates the R 4.5.0 minimum; base R's `%||%` (R 4.4.0
+# and later) does the same and could replace it at the call sites.
 nomo_apa_or <- function(x, y) if (is.null(x)) y else x
 
 
@@ -47,12 +102,14 @@ nomo_apa_number <- function(x, digits = 2L, bounded = FALSE) {
 
 # p values are bounded, so they take no leading zero; anything below .001 is
 # written as a bound rather than a rounded zero, and anything that would round
-# to 1.000 as "> .999".
+# to 1.000 as a bound too. These are table cells, which APA's Numbers and
+# Statistics Guide writes without a space: "<.001", and so ">.999". Running
+# text and notes keep the spaces, "p < .001".
 nomo_apa_p <- function(p) {
   p <- suppressWarnings(as.numeric(p))
   out <- nomo_apa_number(p, digits = 3L, bounded = TRUE)
-  out[is.finite(p) & out == "1.000"] <- "> .999"
-  out[is.finite(p) & p < 0.001] <- "< .001"
+  out[is.finite(p) & out == "1.000"] <- ">.999"
+  out[is.finite(p) & p < 0.001] <- "<.001"
   out
 }
 
@@ -79,9 +136,13 @@ nomo_apa_interval <- function(estimate, lower, upper, digits = 2L,
 }
 
 
+# A table's cells take APA's minus sign in every column but the stub and the
+# columns named in `labels`, whose cells are names, such as a group's, kept
+# as written; its notes take it too, except in a name marked by
+# nomo_apa_keep() (#145, apa-13).
 nomo_apa_new <- function(body, title, stub, general = character(),
                          specific = character(), probability = character(),
-                         number = NULL, source = "") {
+                         number = NULL, source = "", labels = character()) {
   if (!is.null(number)) {
     if (!is.numeric(number) || length(number) != 1L || !is.finite(number) ||
           number < 1 || number != round(number)) {
@@ -93,16 +154,58 @@ nomo_apa_new <- function(body, title, stub, general = character(),
     stop("`title` must be NULL or one string.", call. = FALSE)
   }
   body[] <- lapply(body, as.character)
+  numbers <- setdiff(names(body)[-1L], labels)
+  body[numbers] <- lapply(body[numbers], nomo_apa_marked_minus)
+  notes <- lapply(
+    list(general = general, specific = specific, probability = probability),
+    nomo_apa_marked_minus
+  )
+  marked <- list(headings = names(body), body = unname(as.list(body)), notes = notes)
+  names(body) <- nomo_apa_render(names(body))
+  body[] <- lapply(body, nomo_apa_render)
   out <- list(
     number = number,
     title = title,
     body = body,
     stub = stub,
-    notes = list(general = general, specific = specific, probability = probability),
+    notes = lapply(notes, nomo_apa_render),
     source = source
   )
   class(out) <- c("nomo_apa_table", "list")
+  attr(out, "marked") <- marked
   out
+}
+
+
+# The headings, cells, and notes of a table with its names marked, for
+# rendering. A cell or note the user has changed since the table was built is
+# taken as it now stands; rows may be dropped or put in another order.
+nomo_apa_marked <- function(x) {
+  marked <- attr(x, "marked", exact = TRUE)
+  if (is.null(marked)) {
+    return(list(headings = names(x$body), body = lapply(unname(as.list(x$body)), as.character),
+                notes = x$notes))
+  }
+  current <- function(now, then) {
+    now <- as.character(now)
+    at <- match(now, nomo_apa_render(as.character(then)))
+    ifelse(is.na(at), now, then[at])
+  }
+  at <- match(names(x$body), nomo_apa_render(marked$headings))
+  # A renamed column of an otherwise unchanged set is known by its place.
+  if (length(at) == length(marked$headings)) {
+    renamed <- is.na(at) & !(seq_along(at) %in% at)
+    at[renamed] <- which(renamed)
+  }
+  list(
+    headings = current(names(x$body), marked$headings),
+    body = lapply(seq_along(at), function(j) {
+      if (is.na(at[[j]])) as.character(x$body[[j]]) else {
+        current(x$body[[j]], marked$body[[at[[j]]]])
+      }
+    }),
+    notes = Map(current, x$notes, marked$notes[names(x$notes)])
+  )
 }
 
 
@@ -292,13 +395,29 @@ nomo_apa_mark <- function(body, marks) {
 #'
 #' @details
 #' **Leading zeros follow the statistic, not the value.** APA 7 drops the
-#' leading zero only for statistics that *cannot* exceed 1. So *p* values,
+#' leading zero for statistics that cannot exceed 1. So *p* values,
 #' correlations, reliability coefficients, and CFI are written `.95`, while TLI,
-#' RMSEA, SRMR, and standardized loadings keep it, `0.95`, because each can
-#' exceed 1 in principle: TLI is not bounded above, and a standardized loading
-#' does in an improper (Heywood) solution. Many published tables print
-#' standardized loadings without the zero; this follows the rule as written,
-#' as the output style shared with `contentvalidR` does.
+#' RMSEA, SRMR, and heterotrait-monotrait ratios keep it, `0.95`, because each
+#' can exceed 1. Standardized loadings and standardized path coefficients are
+#' written without the zero, `.82`, as APA's own sample tables write them. A
+#' standardized value of 1 or more, as in an improper (Heywood) solution, keeps
+#' its integer digit, `1.04`. Unstandardized estimates keep the zero.
+#'
+#' ***p* values.** A *p* cell gives the exact value to three decimals, `.015`.
+#' Below .001 it reads `<.001`, and a value that would round to 1 reads
+#' `>.999`, written without a space as APA writes them in tables. Running text
+#' and notes keep the spaces, "*p* < .001".
+#'
+#' **Minus signs.** A negative number in a cell or a note is written with a
+#' true minus sign (U+2212), as APA sets it, not a hyphen: `-.12` becomes
+#' the minus sign followed by `.12`. Only a hyphen that starts a number
+#' changes, so "Tucker-Lewis" and a range such as "1-2" keep theirs, and the
+#' stub and the names of groups, in a column or a note, are left as written.
+#' The returned table holds the minus sign whatever the locale. `print()` shows
+#' a hyphen instead in a session whose locale is not UTF-8, and in a document being knitted to
+#' PDF. A knitted table keeps the minus sign in HTML and Word, and writes it
+#' as TeX math for a PDF. The console printouts of the results themselves,
+#' their decision logs, and their numeric columns keep the hyphen.
 #'
 #' **No verdicts.** Table notes keep the package's reference-value language.
 #' No cell reads PASS or FAIL, and fit indices are not labeled good or poor.
@@ -335,10 +454,38 @@ nomo_apa_mark <- function(body, marks) {
 #' `"convergent"` table.
 #'
 #' **Knitting.** In an R Markdown or Quarto document the table renders as a
-#' table with its number, title, and notes. Each column's share of the page
-#' follows its widest entry. Knitted to PDF, the Greek letters and math
-#' symbols are written as TeX math, so the default `pdflatex` engine compiles
-#' them.
+#' table with its number, title, and notes, ruled as APA sets a table: a rule
+#' above it, one beneath the column headings, and one below it, and none
+#' between rows. Knitted to HTML, the table is written as HTML with its own
+#' style sheet, so the rules hold in any HTML document, whatever its theme.
+#' Knitted to Word or PDF, each column's share of the page follows its widest
+#' entry. Knitted to PDF, the Greek letters and math symbols are written as TeX
+#' math, so the default `pdflatex` engine compiles them.
+#'
+#' **Word.** A Word document draws a table's rules from its reference
+#' document's table style, and pandoc's default draws only the rule beneath the
+#' headings. The package ships a reference document whose table style draws
+#' all three APA rules and nothing between rows; it is otherwise pandoc's
+#' default, and [nomo_report()] uses it for a Word report. To use it in your
+#' own document, name it as the reference document in the YAML header:
+#'
+#' ```
+#' output:
+#'   word_document:
+#'     reference_docx: !expr system.file("rmarkdown", "nomo-apa-reference.docx", package = "nomologR")
+#' ```
+#'
+#' or in R:
+#'
+#' ```
+#' rmarkdown::word_document(reference_docx = system.file(
+#'   "rmarkdown", "nomo-apa-reference.docx", package = "nomologR"
+#' ))
+#' ```
+#'
+#' Every table in the document then takes these rules. A reference document of
+#' your own, such as a journal's, can be given the same rules by editing its
+#' "Table" style in Word.
 #'
 #' The rules come from the *Publication Manual of the American Psychological
 #' Association* (7th ed.), checked against Purdue OWL's APA 7 guides.
@@ -378,7 +525,11 @@ nomo_apa_mark <- function(body, marks) {
 #'     `"nomo_cfa"`.
 #'
 #'   Headings, cells, and notes are written in Markdown, as pandoc reads it:
-#'   italics as `*p*` and a superscript as `^a^`. `print()` shows the table as
+#'   italics as `*p*` and a superscript as `^a^`. A name you gave, such as a
+#'   group's, is the exception: it is shown as written, whatever characters it
+#'   holds. Knitted to HTML, only italics and superscripts are read as
+#'   Markdown; other Markdown added to a table, such as
+#'   `**bold**`, shows as written. `print()` shows the table as
 #'   aligned text under its number and title, with its notes, the italics
 #'   dropped, and a note marker written `(a)`; a table wider than the console
 #'   wraps its long headings and text cells, and names any column it still
@@ -423,6 +574,7 @@ nomo_apa_mark <- function(body, marks) {
 #' nomo_apa_table(cfa, "fit", number = 2)
 #' nomo_apa_table(nomo_reliability(cfa), number = 3)
 #'
+#' @family guided workflow and reporting
 #' @export
 nomo_apa_table <- function(x, type = NULL, number = NULL, title = NULL, ...) {
   UseMethod("nomo_apa_table")
@@ -462,12 +614,15 @@ nomo_apa_table.nomo_cfa <- function(x, type = c("loadings", "fit", "factor_corre
     sl <- x$standardized_loadings
     factors <- unique(as.character(sl$factor))
     items <- unique(as.character(sl$item))
-    body <- data.frame(Item = items, stringsAsFactors = FALSE)
+    body <- data.frame(Item = nomo_apa_keep(items), stringsAsFactors = FALSE)
+    # Standardized loadings without the leading zero, as APA's sample
+    # factor-analysis table prints them; a loading of 1 or more, which the
+    # console flags as improper, keeps its integer digit.
     for (f in factors) {
       rows <- sl[sl$factor == f, , drop = FALSE]
-      body[[f]] <- ifelse(
+      body[[nomo_apa_keep(f)]] <- ifelse(
         items %in% rows$item,
-        nomo_apa_number(rows$loading[match(items, rows$item)], 2L, bounded = FALSE),
+        nomo_apa_number(rows$loading[match(items, rows$item)], 2L, bounded = TRUE),
         ""
       )
     }
@@ -494,7 +649,7 @@ nomo_apa_table.nomo_cfa <- function(x, type = c("loadings", "fit", "factor_corre
     # A correlation the model fixes, such as a zero of a bifactor model, is not
     # an estimate, so it is not tabled as one with a degenerate interval (#145).
     fixed <- nomo_cfa_fixed_correlations(fc, x$fit)
-    pairs <- paste(fc$factor1, "with", fc$factor2)
+    pairs <- paste(nomo_apa_keep(fc$factor1), "with", nomo_apa_keep(fc$factor2))
     fc <- fc[!fixed, , drop = FALSE]
     if (!nrow(fc)) {
       stop(paste(
@@ -502,17 +657,18 @@ nomo_apa_table.nomo_cfa <- function(x, type = c("loadings", "fit", "factor_corre
         "one, or relates its factors through a higher-order factor."
       ), call. = FALSE)
     }
+    # The stub heading is singular, as APA 7 writes column headings (#145).
     body <- data.frame(
-      Factors = paste(fc$factor1, "with", fc$factor2),
+      Factor = pairs[!fixed],
       r = nomo_apa_interval(fc$correlation, fc$ci_lower, fc$ci_upper, bounded = TRUE),
       p = nomo_apa_p(fc$p_value),
       stringsAsFactors = FALSE
     )
-    names(body) <- c("Factors", "*r* [95% CI]", "*p*")
+    names(body) <- c("Factor", "*r* [95% CI]", "*p*")
     return(nomo_apa_new(
       body = body,
       title = nomo_apa_or(title, "Factor Correlations"),
-      stub = "Factors",
+      stub = "Factor",
       general = nomo_apa_join(
         "*r* = latent correlation from the confirmatory factor analysis; CI =",
         "confidence interval.",
@@ -613,9 +769,9 @@ nomo_apa_table.nomo_reliability <- function(x, type = NULL, number = NULL,
                       bounded = TRUE)
   }
   label <- if (length(unique(keys$block)) > 1L) {
-    paste0(keys$construct, " (", keys$block, ")")
+    paste0(nomo_apa_keep(keys$construct), " (", nomo_apa_keep(keys$block), ")")
   } else {
-    keys$construct
+    nomo_apa_keep(keys$construct)
   }
   omega <- vapply(seq_len(nrow(keys)), pick, character(1), tbl = x$omega)
   alpha <- vapply(seq_len(nrow(keys)), pick, character(1), tbl = x$alpha)
@@ -695,24 +851,26 @@ nomo_apa_table.nomo_reliability <- function(x, type = NULL, number = NULL,
 # of x2 on F". Syntax of another form is given as written.
 nomo_apa_release_words <- function(syntax, observed = character()) {
   s <- trimws(as.character(syntax))
-  out <- s
+  out <- nomo_apa_keep(s)
+  keep <- function(name) nomo_apa_keep(trimws(name))
   intercept <- grepl("^[^~=|]+~[[:space:]]*1$", s)
-  out[intercept] <- paste("the intercept of", trimws(sub("~.*$", "", s[intercept])))
+  out[intercept] <- paste("the intercept of", keep(sub("~.*$", "", s[intercept])))
   loading <- grepl("=~", s, fixed = TRUE)
-  out[loading] <- sprintf("the loading of %s on %s", trimws(sub("^.*=~", "", s[loading])),
-                          trimws(sub("=~.*$", "", s[loading])))
+  out[loading] <- sprintf("the loading of %s on %s", keep(sub("^.*=~", "", s[loading])),
+                          keep(sub("=~.*$", "", s[loading])))
   covariance <- grepl("~~", s, fixed = TRUE)
   lhs <- trimws(sub("~~.*$", "", s[covariance]))
   rhs <- trimws(sub("^.*~~", "", s[covariance]))
   out[covariance] <- ifelse(
     lhs == rhs,
-    paste(ifelse(lhs %in% observed, "the residual variance of", "the variance of"), lhs),
+    paste(ifelse(lhs %in% observed, "the residual variance of", "the variance of"), keep(lhs)),
     sprintf("the %s of %s and %s",
-            ifelse(lhs %in% observed, "residual covariance", "covariance"), lhs, rhs)
+            ifelse(lhs %in% observed, "residual covariance", "covariance"),
+            keep(lhs), keep(rhs))
   )
   threshold <- grepl("|", s, fixed = TRUE)
   out[threshold] <- sprintf("threshold %s of %s", trimws(sub("^.*\\|", "", s[threshold])),
-                            trimws(sub("\\|.*$", "", s[threshold])))
+                            keep(sub("\\|.*$", "", s[threshold])))
   out
 }
 
@@ -785,13 +943,14 @@ nomo_apa_table.nomo_invariance <- function(x, type = NULL, number = NULL,
   design <- if (across_occasions) {
     sprintf(
       "Occasions: %s. Each item's residuals are correlated across occasions.",
-      paste(x$occasions, collapse = ", ")
+      paste(nomo_apa_keep(x$occasions), collapse = ", ")
     )
   } else if (is.data.frame(sizes) && nrow(sizes)) {
-    sprintf("Grouping variable: %s, with %s.", x$group,
-            nomo_present_or(sprintf("*n* = %d (%s)", as.integer(sizes$n), sizes$group), "and"))
+    sprintf("Grouping variable: %s, with %s.", nomo_apa_keep(x$group),
+            nomo_present_or(sprintf("*n* = %d (%s)", as.integer(sizes$n),
+                                    nomo_apa_keep(sizes$group)), "and"))
   } else {
-    sprintf("Grouping variable: %s.", x$group)
+    sprintf("Grouping variable: %s.", nomo_apa_keep(x$group))
   }
   variants <- nomo_apa_or(x[["fit_variants"]], character())
   version <- function(name) {
@@ -868,7 +1027,7 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
     # the RMSEA the evidence reports. Any warning lavaan raises here was raised
     # when nomo_network() read the same fit and is recorded in
     # `engine_warnings` and the decision log, so it is not raised again.
-    measures <- tryCatch(suppressWarnings(lavaan::fitMeasures(x$fit)),
+    measures <- tryCatch(suppressWarnings(nomo_fit_measures_read(x$fit)),
                          error = function(e) numeric())
     variants <- c(".robust", ".scaled", "")
     reported <- vapply(variants, function(v) {
@@ -907,11 +1066,14 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
   spec <- as.data.frame(x$hypotheses$hypotheses, stringsAsFactors = FALSE)
   h <- spec[match(he$id, spec$id), , drop = FALSE]
 
-  # Each estimate in its kind: a standardized correlation cannot exceed 1 and
-  # loses its leading zero; a standardized path can, with more than one
-  # predictor, and keeps it, as does any unstandardized value. A value just off
-  # a bound of its predicted region shows the decimals that tell them apart.
+  # Each estimate in its kind. Every standardized estimate, a path as well as a
+  # correlation, is written without its leading zero, as APA's sample
+  # regression table writes standardized coefficients; a path of 1 or more
+  # keeps its integer digit. An unstandardized value keeps its zero. The
+  # console keeps the zero of a standardized path. A value just off a bound of
+  # its predicted region shows the decimals that tell them apart.
   kind <- nomo_network_kind(he$scale, he$relation_type)
+  kind[he$scale %in% "standardized"] <- "r"
   # The interval each concordance was judged on, as the console shows it: the
   # equivalence interval for a negligible() prediction with a region (#145).
   equivalence <- he$prediction %in% "negligible" & h$magnitude_specified %in% TRUE
@@ -941,7 +1103,7 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
   all_equivalence <- length(equivalence) && all(equivalence)
   estimate_heading <- sprintf("Estimate [%s]", if (all_equivalence) equivalence_ci else "95% CI")
   body <- data.frame(
-    Hypothesis = paste0(he$id, ": ", he$relation),
+    Hypothesis = nomo_apa_keep(paste0(he$id, ": ", he$relation)),
     Prediction = prediction,
     Estimate = estimate,
     Evidence = nomo_apa_concordance(he$concordance),
@@ -983,12 +1145,12 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
         "%s %s modeled as %s, with %s fixed at",
         "(1 \u2212 reliability) \u00d7 variance (reliability: %s)."
       ),
-      nomo_present_or(single$variable, "and"),
+      nomo_present_or(nomo_apa_keep(single$variable), "and"),
       if (one) "was" else "were",
       if (one) "a single-indicator latent variable" else "single-indicator latent variables",
       if (one) "its error variance" else "error variances",
       paste0(
-        single$variable, " = ",
+        nomo_apa_keep(single$variable), " = ",
         nomo_apa_number(single$reliability, 2L, bounded = TRUE),
         ifelse(single$coefficient == "unspecified", "",
                paste0(", ", single$coefficient)),
@@ -1033,7 +1195,9 @@ nomo_apa_table.nomo_network <- function(x, type = c("hypotheses", "fit"),
       nomo_apa_dash_note(body, "not estimated")
     ),
     specific = marked$specific,
-    number = number, source = "nomo_network"
+    # The prediction's region holds numbers, "[-.15, .15]", and takes the
+    # minus; the evidence labels are words.
+    number = number, source = "nomo_network", labels = "Evidence"
   )
 }
 
@@ -1046,7 +1210,7 @@ nomo_apa_table.nomo_retest <- function(x, type = NULL, number = NULL,
   # Word entries in the stub take sentence case; a composite the researcher
   # named keeps its name.
   composite <- as.character(icc$composite)
-  composite[composite == "composite"] <- "Composite"
+  composite <- ifelse(composite == "composite", "Composite", nomo_apa_keep(composite))
   body <- data.frame(
     Composite = composite,
     n = as.character(icc$n),
@@ -1077,7 +1241,9 @@ nomo_apa_table.nomo_retest <- function(x, type = NULL, number = NULL,
       "interval; *SEM* = standard error of measurement; SDC = smallest",
       "detectable change, 1.96 \u00d7 \u221a2 \u00d7 *SEM* (Weir, 2005).",
       "Mean change is from the first to the last occasion.",
-      if (is.na(x$interval)) "" else sprintf("Interval between occasions: %s.", x$interval),
+      if (is.na(x$interval)) "" else {
+        sprintf("Interval between occasions: %s.", nomo_apa_keep(x$interval))
+      },
       nomo_apa_dash_note(body, "not computed")
     ),
     number = number, source = "nomo_retest"
@@ -1113,8 +1279,8 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
     ave <- nomo_present_stat(tab$AVE, "reliability", reference = x$ave_reference)
     ave[!is.finite(tab$AVE)] <- nomo_apa_dash
     body <- data.frame(
-      Construct = as.character(tab$construct),
-      Group = as.character(tab$block),
+      Construct = nomo_apa_keep(tab$construct),
+      Group = nomo_apa_keep(tab$block),
       k = as.character(k),
       AVE = ave,
       stringsAsFactors = FALSE
@@ -1136,7 +1302,8 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
         nomo_apa_improper_note(x$fit),
         nomo_apa_dash_note(body, "not computed")
       ),
-      number = number, source = "nomo_validity"
+      # A group's name is kept as written, as a construct's is.
+      number = number, source = "nomo_validity", labels = "Group"
     ))
   }
 
@@ -1156,8 +1323,8 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
     stop("The model has one construct, so there are no construct pairs.", call. = FALSE)
   }
   body <- data.frame(
-    Constructs = paste(tab$construct_1, "with", tab$construct_2),
-    Group = as.character(tab$block),
+    Construct = paste(nomo_apa_keep(tab$construct_1), "with", nomo_apa_keep(tab$construct_2)),
+    Group = nomo_apa_keep(tab$block),
     r = nomo_apa_interval(tab$latent_r, tab$latent_r_ci_lower, tab$latent_r_ci_upper,
                           bounded = TRUE),
     # A heterotrait-monotrait ratio can exceed 1, so it keeps its leading zero.
@@ -1180,7 +1347,7 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
   nomo_apa_new(
     body = body,
     title = nomo_apa_or(title, "Construct Correlations and Heterotrait-Monotrait Ratios"),
-    stub = "Constructs",
+    stub = "Construct",
     general = c(
       "*r* = latent correlation from the confirmatory factor analysis; CI =",
       "confidence interval, whose upper limit shows how high the correlation",
@@ -1199,13 +1366,13 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
       },
       if (nrow(fixed)) {
         sprintf("Correlations the model fixes are not shown: %s.",
-                nomo_present_or(fixed$label, "and"))
+                nomo_present_or(nomo_apa_keep(fixed$label), "and"))
       },
       nomo_apa_dash_note(
         body, if (nrow(fixed)) "fixed by the model or not computed" else "not computed"
       )
     ),
-    number = number, source = "nomo_validity"
+    number = number, source = "nomo_validity", labels = "Group"
   )
 }
 
@@ -1280,11 +1447,32 @@ nomo_apa_notes_text <- function(notes, run_in = TRUE) {
 
 
 # Markdown as the console shows it: italics dropped, and a superscript note
-# marker written "(a)" in a cell and before its note alike (#145).
+# marker written "(a)" in a cell and before its note alike (#145); and the
+# minus sign as the console can show it (apa-13).
 nomo_apa_console_text <- function(s) {
-  s <- gsub("[[:space:]]*\\^([^^]+)\\^", " (\\1)", s)
-  trimws(gsub("*", "", s, fixed = TRUE))
+  plain <- function(s) {
+    s <- gsub("[[:space:]]*\\^([^^]+)\\^", " (\\1)", s)
+    trimws(gsub("*", "", s, fixed = TRUE))
+  }
+  nomo_apa_console_minus(nomo_apa_render(s, plain, function(name) gsub("[\r\n]+", " ", name)))
 }
+
+
+# The minus sign back to the hyphen where it cannot be shown (apa-13): in a
+# session whose locale is not UTF-8, and in a document knitted to PDF, where
+# printed output reaches pdflatex, which stops at the character ("Unicode
+# character not set up for use with LaTeX"). The table keeps the minus; only
+# what print() shows changes.
+nomo_apa_console_minus <- function(s) {
+  if (nomo_apa_utf8() && !nomo_apa_latex_knit()) return(s)
+  gsub(nomo_apa_minus_sign, "-", s, fixed = TRUE)
+}
+
+
+# Whether the session can print characters beyond ASCII: a UTF-8 locale. A
+# function of its own, so that tests can stand in for another locale.
+nomo_apa_utf8 <- function() isTRUE(l10n_info()[["UTF-8"]])
+
 
 # A note marker as the console writes it: "(a)", or "(a,b)" for two notes.
 nomo_apa_marker <- "\\([a-z](,[a-z])*\\)"
@@ -1333,6 +1521,8 @@ nomo_apa_cell_floor <- function(text, exdent = 2L) {
 nomo_apa_console_layout <- function(headings, cells, room) {
   marker <- paste0(" ", nomo_apa_marker, "$")
   stripped <- lapply(cells, function(v) sub(marker, "", v))
+  # A column is text when a cell has a letter. The minus sign is not one, so a
+  # column of negative numbers stays right-aligned (apa-13).
   text <- vapply(stripped, function(v) any(grepl("[A-Za-z]", v)), logical(1))
   text[[1L]] <- TRUE
   # A note marker hangs to the right of a column of numbers, so the numbers
@@ -1425,15 +1615,20 @@ nomo_apa_console_layout <- function(headings, cells, room) {
 }
 
 
+#' @rdname printing
 #' @export
-print.nomo_apa_table <- function(x, ...) {
+print.nomo_apa_table <- function(x, digits = NULL, ...) {
+  nomo_present_digits_unused(
+    digits, "the cells of a `nomo_apa_table` are formatted by APA rules when the table is built."
+  )
   nomo_present_header("nomo_apa_table", "Manuscript table in APA style")
   cat("\n")
   if (!is.null(x$number)) cat(sprintf("Table %d\n", x$number))
   nomo_present_text(x$title)
 
-  headings <- nomo_apa_console_text(names(x$body))
-  cells <- lapply(x$body, function(v) nomo_apa_console_text(as.character(v)))
+  source <- nomo_apa_marked(x)
+  headings <- nomo_apa_console_text(source$headings)
+  cells <- lapply(source$body, nomo_apa_console_text)
   laid <- nomo_apa_console_layout(headings, cells, nomo_present_width())
   nomo_present_cat(laid$lines)
   if (length(laid$hidden)) {
@@ -1447,9 +1642,10 @@ print.nomo_apa_table <- function(x, ...) {
   # specific note on its own line. A specific note whose marker is only in
   # columns not shown for width is left out with them; the others keep their
   # letters, so each still matches its cells in x$body (#145).
-  notes <- nomo_apa_notes_text(x$notes, run_in = FALSE)
+  notes <- nomo_apa_notes_text(source$notes, run_in = FALSE)
   marked <- function(columns) {
-    cells <- unlist(x$body[columns], use.names = FALSE)
+    cells <- as.character(unlist(source$body[columns]))
+    cells <- nomo_apa_render(cells, name = function(name) rep("", length(name)))
     markers <- unlist(regmatches(cells, gregexpr("\\^[a-z](,[a-z])*\\^", cells)))
     unlist(strsplit(gsub("^", "", markers, fixed = TRUE), ",", fixed = TRUE))
   }
@@ -1460,7 +1656,7 @@ print.nomo_apa_table <- function(x, ...) {
     nomo_present_text(nomo_apa_bind(note))
   }
   nomo_present_pointer(c("x$body", "knitr::knit_print(x)"),
-                       c("the cells", "the Markdown a knitted document renders"))
+                       c("the cells", "the table a knitted document renders"))
   invisible(x)
 }
 
@@ -1484,8 +1680,25 @@ nomo_apa_tex_map <- c(
 )
 
 nomo_apa_tex <- function(s) {
+  # A minus that starts a number goes into the math with its number, "$-0.12$"
+  # (apa-13). Pandoc does not read "$-$0.12" as math: a closing dollar sign
+  # followed by a digit does not close it, and the dollar signs would be
+  # printed. Any other minus, as in "(1 - reliability)", is "$-$".
+  s <- gsub(paste0(nomo_apa_minus_sign, "([0-9]*\\.?[0-9]+)"), "$-\\1$", s)
   for (symbol in names(nomo_apa_tex_map)) {
     s <- gsub(symbol, nomo_apa_tex_map[[symbol]], s, fixed = TRUE)
+  }
+  s
+}
+
+
+# The same symbols in a user's name, as LaTeX's own command for math within
+# text: pandoc does not read "$\\alpha$1" as math, since a digit follows the
+# closing dollar sign (#187).
+nomo_apa_tex_name <- function(s) {
+  for (symbol in names(nomo_apa_tex_map)) {
+    math <- gsub("$", "", nomo_apa_tex_map[[symbol]], fixed = TRUE)
+    s <- gsub(symbol, paste0("\\ensuremath{", math, "}"), s, fixed = TRUE)
   }
   s
 }
@@ -1494,6 +1707,28 @@ nomo_apa_tex <- function(s) {
 # Whether knitr is rendering to LaTeX, as for a PDF.
 nomo_apa_latex <- function() {
   isTRUE(requireNamespace("knitr", quietly = TRUE) && knitr::is_latex_output())
+}
+
+
+# Whether knitr is knitting a document to LaTeX right now, so that what
+# print() writes reaches pdflatex (apa-13).
+nomo_apa_latex_knit <- function() {
+  isTRUE(getOption("knitr.in.progress")) && nomo_apa_latex()
+}
+
+
+# A user's name as Markdown that pandoc reads as plain text (#187): a backslash
+# before each character that could open markup or be changed by pandoc's
+# typography. An underscore within a word, and a hyphen or a point that stands
+# alone, are not markup and stay as they are, so an ordinary name is written
+# as it is.
+nomo_apa_markdown_name <- function(name) {
+  name <- gsub("[\r\n]+", " ", name)
+  name <- gsub("([\\\\`*^~$<>|\\[\\]@'\"])", "\\\\\\1", name, perl = TRUE)
+  name <- gsub("(?<![\\p{L}\\p{N}])_|_(?![\\p{L}\\p{N}])", "\\\\_", name, perl = TRUE)
+  name <- gsub("-(?=-)|(?<=-)-", "\\\\-", name, perl = TRUE)
+  name <- gsub("[.](?=[.])|(?<=[.])[.]", "\\\\.", name, perl = TRUE)
+  gsub("&(?=#?[A-Za-z0-9]+;)", "\\\\&", name, perl = TRUE)
 }
 
 
@@ -1506,26 +1741,34 @@ nomo_apa_latex <- function() {
 # shares it gives the columns follow their content and the stub is not
 # squeezed (#145).
 nomo_apa_markdown <- function(x, latex = nomo_apa_latex()) {
-  convert <- if (isTRUE(latex)) nomo_apa_tex else identity
-  body <- x$body
+  tex <- if (isTRUE(latex)) nomo_apa_tex else identity
+  convert <- function(s) {
+    nomo_apa_render(s, tex, function(name) {
+      name <- nomo_apa_markdown_name(name)
+      if (isTRUE(latex)) nomo_apa_tex_name(name) else name
+    })
+  }
+  source <- nomo_apa_marked(x)
+  body <- source$body
   shown <- function(s) {
-    nchar(gsub("\\^[^^]+\\^", "a", gsub("*", "", s, fixed = TRUE)), type = "width")
+    plain <- function(s) gsub("\\^[^^]+\\^", "a", gsub("*", "", s, fixed = TRUE))
+    nchar(nomo_apa_render(s, plain), type = "width")
   }
   dashes <- vapply(seq_along(body), function(j) {
-    max(3L, shown(c(names(body)[[j]], body[[j]]))) + 2L
+    max(3L, shown(c(source$headings[[j]], body[[j]]))) + 2L
   }, numeric(1))
-  heads <- convert(names(body))
-  cells <- lapply(body, function(v) convert(as.character(v)))
+  heads <- convert(source$headings)
+  cells <- lapply(body, convert)
   align <- paste0(":", strrep("-", dashes), c("", rep(":", length(dashes) - 1L)))
   row <- function(v) paste0("| ", paste(v, collapse = " | "), " |")
-  notes <- convert(nomo_apa_notes_text(x$notes))
+  notes <- convert(nomo_apa_notes_text(source$notes))
   c(
     if (!is.null(x$number)) c(sprintf("**Table %d**", x$number), ""),
     sprintf("*%s*", convert(x$title)),
     "",
     row(heads),
     row(align),
-    vapply(seq_len(nrow(body)), function(i) {
+    vapply(seq_len(nrow(x$body)), function(i) {
       row(vapply(cells, `[[`, character(1), i))
     }, character(1)),
     as.vector(rbind("", notes))
@@ -1533,7 +1776,128 @@ nomo_apa_markdown <- function(x, latex = nomo_apa_latex()) {
 }
 
 
+# The rules of an APA table on a web page (#145): one above the table, one
+# beneath the column headings, and one below the table, and none between body
+# rows or columns. Headings are not bold, the stub is flush left, and the
+# other columns are centered. The selectors outweigh the table styles of the
+# common HTML themes, which rule every row (Bootstrap, as html_document and
+# pkgdown use it) or shade every other one (html_vignette). A knitted table
+# and the HTML report share this one style sheet.
+nomo_apa_css <- paste(
+  ".nomo-apa { margin: 1em 0 1.5em 0; }",
+  ".nomo-apa > p { margin: 0 0 0.5em 0; }",
+  ".nomo-apa table {",
+  "  width: auto; max-width: 100%; margin: 0 0 0.5em 0;",
+  "  border-collapse: collapse; border-spacing: 0; border: none;",
+  "  border-top: 2px solid currentColor !important;",
+  "  border-bottom: 2px solid currentColor !important;",
+  "}",
+  ".nomo-apa thead, .nomo-apa tbody, .nomo-apa tr, .nomo-apa th, .nomo-apa td {",
+  "  background: transparent !important; box-shadow: none !important;",
+  "}",
+  ".nomo-apa sup { line-height: 0; }",
+  ".nomo-apa th, .nomo-apa td {",
+  "  border: none !important; padding: 0.2em 0.8em;",
+  "  font-weight: normal; text-align: center; vertical-align: top;",
+  "}",
+  ".nomo-apa thead th {",
+  "  border-bottom: 1px solid currentColor !important; vertical-align: bottom;",
+  "}",
+  ".nomo-apa th:first-child, .nomo-apa td:first-child {",
+  "  text-align: left; padding-left: 0;",
+  "}",
+  sep = "\n"
+)
+
+
+# A heading, cell, note, or title as HTML: the text escaped, its Markdown
+# italics and superscripts written as tags, a note's letter kept on the line
+# of the note it opens, and an apostrophe made the typographic one pandoc
+# writes for the Markdown table. A user's name is only escaped (#187).
+nomo_apa_html_text <- function(s) {
+  escape <- function(s) {
+    s <- gsub("&", "&amp;", s, fixed = TRUE)
+    s <- gsub("<", "&lt;", s, fixed = TRUE)
+    gsub(">", "&gt;", s, fixed = TRUE)
+  }
+  nomo_apa_render(s, function(s) {
+    s <- gsub("\\*([^*]+)\\*", "<em>\\1</em>", escape(s))
+    s <- gsub("\\^([^^]+)\\^ ", "<sup>\\1</sup>&#160;", s)
+    s <- gsub("\\^([^^]+)\\^", "<sup>\\1</sup>", s)
+    gsub("'", "\u2019", s, fixed = TRUE)
+  }, escape)
+}
+
+
+# The table as HTML, for an HTML document: the bold number and italic title
+# above it, the notes below, each kind its own paragraph, and with `css`, the
+# style sheet that draws its rules, so it needs nothing from the document.
+# Each piece carries a class for a document that styles it further.
+nomo_apa_html <- function(x, css = TRUE) {
+  text <- nomo_apa_html_text
+  row <- function(open, close, v) {
+    paste0("<tr>", paste0(open, text(v), close, collapse = ""), "</tr>")
+  }
+  source <- nomo_apa_marked(x)
+  c(
+    if (isTRUE(css)) c("<style>", nomo_apa_css, "</style>"),
+    '<div class="nomo-apa">',
+    if (!is.null(x$number)) {
+      sprintf('<p class="nomo-apa-number"><strong>Table %d</strong></p>', x$number)
+    },
+    sprintf('<p class="nomo-apa-title"><em>%s</em></p>', text(x$title)),
+    # Quarto would otherwise turn the table into one of its own and restyle it.
+    '<table data-quarto-disable-processing="true">',
+    "<thead>",
+    row('<th scope="col">', "</th>", source$headings),
+    "</thead>",
+    "<tbody>",
+    vapply(seq_len(nrow(x$body)), function(i) {
+      row("<td>", "</td>", vapply(source$body, `[[`, character(1), i))
+    }, character(1)),
+    "</tbody>",
+    "</table>",
+    sprintf('<p class="nomo-apa-note">%s</p>', text(nomo_apa_notes_text(source$notes))),
+    "</div>"
+  )
+}
+
+
+# Whether knitr is rendering an HTML page. Markdown and EPUB targets, which
+# knitr also counts as HTML, keep the Markdown table.
+nomo_apa_html_output <- function() {
+  isTRUE(knitr::is_html_output(excludes = c("markdown", "gfm", "epub", "epub2")))
+}
+
+
+# What a knitted table writes into the document: for an HTML page, the HTML
+# table in a raw block, which pandoc passes through as written; otherwise the
+# Markdown table, which pandoc renders as Word or PDF. Either way it starts
+# and ends with a line break, so a blank line separates it from the text or
+# table before and after it: knitr joins the outputs of a chunk with nothing
+# between them, and the number of a second table would otherwise end the
+# last note of the first (#145).
+nomo_apa_knitted <- function(x, html = nomo_apa_html_output(), css = TRUE) {
+  if (isTRUE(html)) {
+    return(paste(c("", "```{=html}", nomo_apa_html(x, css = css), "```", ""), collapse = "\n"))
+  }
+  paste(c("", nomo_apa_markdown(x), ""), collapse = "\n")
+}
+
+
+# knitr writes this output into the document as Markdown in every chunk, as
+# it writes any knitr::asis_output(), whatever the chunk's `results` option.
+# So a PDF table has the TeX minus in every chunk (apa-13); the hyphen is for
+# what print() writes, which a chunk shows as console output.
 #' @exportS3Method knitr::knit_print
 knit_print.nomo_apa_table <- function(x, ...) {
-  knitr::asis_output(paste(nomo_apa_markdown(x), collapse = "\n"))
+  knitr::asis_output(nomo_apa_knitted(x))
+}
+
+
+# The Word reference document the package ships (#145): pandoc's default, with
+# a "Table" style that draws APA's three rules and nothing between rows.
+# data-raw/nomo-apa-reference.R builds it.
+nomo_apa_reference_docx <- function() {
+  system.file("rmarkdown", "nomo-apa-reference.docx", package = "nomologR", mustWork = TRUE)
 }

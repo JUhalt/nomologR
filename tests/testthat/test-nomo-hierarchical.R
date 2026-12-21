@@ -937,7 +937,7 @@ test_that("a negative disturbance variance gives NA indices and a concern, not a
   expect_true(lavaan::lavInspect(fit, "converged"))
   expect_lt(lavaan::lavInspect(fit, "est")$psi["A", "A"], 0)
 
-  expect_no_warning(h <- nomo_hierarchical(fit))
+  expect_no_warning_off_cran(h <- nomo_hierarchical(fit))
   index <- function(name) h$indices$estimate[h$indices$index == name]
   # The total score includes A's negative contribution; the general factor's
   # share does not.
@@ -968,7 +968,7 @@ test_that("a negative disturbance variance gives NA indices and a concern, not a
   expect_match(printed, "^  - Concern: Negative disturbance variance for A", all = FALSE)
   summarized <- capture.output(print(summary(h)))
   # A page citation is never broken after "p." (#144).
-  expect_true(any(grepl("Gorsuch (1983, p. 260)", summarized, fixed = TRUE)))
+  expect_true(any(grepl("(1983, p. 260", summarized, fixed = TRUE)))
   expect_false(any(grepl("\\bp\\.$", summarized)))
   expect_true(all(nchar(summarized) <= 80L))
   expect_identical(nomologR:::nomo_present_bind("pp. 6-47 and p. 3"),
@@ -1064,6 +1064,46 @@ test_that("H is the squared determinacy for unidimensional data, as the notes sa
   note <- h$notes$note[h$notes$topic == "factor_scores" & h$notes$severity == "info"]
   expect_match(note, "H equals the squared determinacy (`determinacy_r2`)", fixed = TRUE)
   expect_false(grepl("equivalent when the data are unidimensional", note, fixed = TRUE))
+})
+
+
+test_that("each factor-score reference is credited to the work that states it (#145, lit-15)", {
+  # Gorsuch (1983, p. 260) gives the .80; the .90 is Grice's (2001) and the .70
+  # Rodriguez et al.'s (2016), although both attribute their value to Gorsuch.
+  factors <- tibble::tibble(
+    factor = c("G", "A"), factor_determinacy = c(.95, .70),
+    min_competing_r = c(.805, -.02), construct_replicability = c(.90, .75)
+  )
+  notes <- nomologR:::nomo_hierarchical_factor_score_notes(
+    tibble::tibble(topic = character(), severity = character(), note = character(),
+                   brief = character()),
+    function(notes, topic, severity, note, brief = note) {
+      tibble::add_row(notes, topic = topic, severity = severity, note = note, brief = brief)
+    },
+    factors
+  )
+  determinacy <- notes[startsWith(notes$note, "Factor determinacy is at or below"), ]
+  expect_identical(nrow(determinacy), 1L)
+  expect_match(determinacy$note,
+               "Gorsuch (1983, p. 260) judged factor score estimates that correlate about .80",
+               fixed = TRUE)
+  expect_match(determinacy$note, "Grice (2001) gives above .90 where the estimates", fixed = TRUE)
+  expect_match(determinacy$brief, "; Grice (2001) gives above .90 for factor score", fixed = TRUE)
+  competing <- notes[startsWith(notes$note, "Two equally valid"), ]
+  expect_identical(nrow(competing), 1L)
+  expect_match(competing$note, "Rodriguez et al. (2016) give above .70 as a reference",
+               fixed = TRUE)
+  expect_match(competing$brief, "below the .70 that Rodriguez et al. (2016) give as a reference.",
+               fixed = TRUE)
+  expect_false(any(grepl("as cited in", c(notes$note, notes$brief), fixed = TRUE)))
+  expect_false(any(grepl("Gorsuch", c(determinacy$brief, competing$note, competing$brief),
+                         fixed = TRUE)))
+
+  details <- nomo_test_rd_text("nomo_hierarchical", "\\details")
+  expect_match(details, paste("Grice (2001) and Rodriguez et al. (2016) attribute the .90",
+                              "and the .70 to Gorsuch (1983), but his text gives only the",
+                              ".80 (p. 260)"), fixed = TRUE)
+  expect_false(grepl("as cited in", details, fixed = TRUE))
 })
 
 

@@ -14,7 +14,7 @@ graduate students meet in published articles were reasonable responses to the
 computing and theory of their time, and several have since been refined or
 replaced. This article maps each `nomologR` workflow stage from **historical
 practice** to **contemporary practice**, states **what `nomologR` does**, and
-notes what is **planned**.
+notes what is a **candidate** for a later release.
 
 How to read the labels:
 
@@ -24,7 +24,8 @@ How to read the labels:
   contemporary evidence. "Historical" is not the same as "always wrong."
 - **Contemporary practice** — what the current methodological literature
   recommends. These methods provide `nomologR`'s primary evidence.
-- **Planned** — work accepted for a future release, linked to its issue.
+- **Candidate (1.x)** — work proposed for a 1.x release but not yet committed
+  to, linked to its issue.
 
 Full references appear at the end of this article and in each function's help
 page.
@@ -70,7 +71,7 @@ nomo_methods(lineage = "historical")[, c("stage", "method", "role")]
 ```
 
 The registry lists only what the package actually computes. Methods that are
-planned but not yet implemented appear in this article and in the issue
+candidates but not yet implemented appear in this article and in the issue
 tracker, not in the registry, so that `nomo_methods()` never describes a
 capability the package lacks.
 
@@ -180,10 +181,13 @@ single exclusion rule (Meade & Craig, 2012; Huang et al., 2012; Curran, 2016).
 **What nomologR does.** Reports item and case missingness, response
 distributions, unused categories, response concentration, near-zero variance
 (using heuristics described by Kuhn & Johnson, 2013), corrected item–rest and
-inter-item correlations, and descriptive shape statistics. Flags are review
+inter-item correlations, and descriptive shape statistics. It also names item
+pairs that correlate at .90 or more in absolute value and, when no response
+scale is given, values that look like missing-value codes. Flags are review
 prompts; no item or case is removed or recoded. With `effort = TRUE` it adds
 the careless-responding indices those sources describe (long-string,
-inter-item standard deviation, Mahalanobis distance, even-odd consistency, and
+inter-item standard deviation [Marjanovic et al., 2015], Mahalanobis distance,
+even-odd consistency, and
 psychometric antonyms and synonyms). They are reported side by side because
 they detect different failures, and a case is flagged only where a source
 states a rule.
@@ -259,7 +263,7 @@ alternative to fixed thresholds (McNeish & Wolf, 2023).
 
 **What nomologR does.** Retains the unchanged `lavaan` fit (Rosseel, 2012) and
 reports chi-square, CFI (Bentler, 1990), TLI, RMSEA with its interval, and SRMR
-against teaching references; localized residual correlations; Heywood and
+against review references; localized residual correlations; Heywood and
 convergence diagnostics; and modification indices quarantined as post hoc
 diagnostics that never change the model. Declared ordered indicators request
 WLSMV. `nomo_split()` supports calibration and validation samples because
@@ -322,7 +326,7 @@ themselves by Monte Carlo simulation from a population model, checking bias,
 coverage, and power together (Muthén & Muthén, 2002).
 `nomo_power_rmsea()` and `nomo_power_simulate()` implement both.
 
-**Planned.** Model-specific fit cutoffs remain a research proposal
+**Candidate (1.x).** Model-specific fit cutoffs remain a research proposal
 ([#23](https://github.com/JUhalt/nomologR/issues/23)).
 
 # 5. Reliability — `nomo_reliability()`
@@ -354,11 +358,21 @@ percentage of uncontaminated correlations (Reise, 2012; Reise et al., 2013;
 Rodriguez et al., 2016). A bifactor model will
 usually fit at least as well as the alternatives even when it did not generate
 the data (Reise, 2012), and a higher-order model is a constrained bifactor model
-(Yung et al., 1999), so fit alone cannot choose between them.
+(Yung et al., 1999), so fit alone cannot choose between them. Bonifay et al.
+(2017) treat the bifactor model's tendency to fit better as a possible symptom
+of overfitting. In Murray and Johnson's (2013) simulation, unless essentially
+no complexity was left unmodeled, the comparison favored the bifactor model
+even when a higher-order model generated the data.
+Whether each factor can be recovered as a score is a separate question,
+answered by factor determinacy (Beauducel, 2011) and by construct
+replicability H (Hancock & Mueller, 2001). Gorsuch (1983, p. 260) judged factor
+score estimates that correlate about .80 with their factors adequate for most
+scientific purposes, and Grice (2001) gives above .90 where the estimates are to
+serve as substitutes for the factors.
 `nomo_model()` writes all three structures, `nomo_hierarchical()` computes the
 indices with their estimands stated and no pass/fail thresholds, and
 `nomo_compare()` compares the structures; see
-[Total and subscale scores](hierarchical-models.html).
+[Total and subscale scores: bifactor and higher-order models](hierarchical-models.html).
 
 **Stability over time.** Historically, test-retest reliability was a Pearson
 correlation between occasions, which ignores systematic change (Weir, 2005),
@@ -514,8 +528,8 @@ Graham, 2002), agreement between strategies is reported as insensitivity, not
 as evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Planned.** Multiple-imputation integration is a candidate for a 1.x release
-after 1.0.0. The reasons for deferring it are recorded in
+**Candidate (1.x).** Multiple-imputation integration is proposed for a 1.x
+release. The reasons for deferring it are recorded in
 [#38](https://github.com/JUhalt/nomologR/issues/38) and
 [#113](https://github.com/JUhalt/nomologR/issues/113).
 

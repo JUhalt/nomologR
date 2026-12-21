@@ -54,7 +54,30 @@ interpretation calls them exploratory.}
 negligible-effect region. The interval must contain zero.}
 }
 \value{
-An object of class \code{nomo_expectation}.
+An object of class \code{nomo_expectation}, a list with these fields:
+\itemize{
+\item \code{prediction}: \code{"positive"}, \code{"negative"}, or \code{"negligible"}.
+\item \code{lower} and \code{upper}: the bounds of the predicted region. Without \code{min},
+\code{positive()} has \code{lower} 0, and without \code{max}, \code{upper} \code{Inf}; without
+\code{max}, \code{negative()} has \code{upper} 0, and without \code{min}, \code{lower} \code{-Inf}. A
+\code{negligible()} without \code{within} has \code{NA} for both.
+\item \code{lower_inclusive} and \code{upper_inclusive}: whether the region includes
+each bound: \code{TRUE} for a bound given in \code{min}, \code{max}, or \code{within},
+\code{FALSE} for a bound of 0 or infinity filled in, and \code{NA} for a
+\code{negligible()} without \code{within}.
+\item \code{scale} and \code{origin}, as given.
+\item \code{magnitude_specified}: \code{TRUE} when \code{min}, \code{max}, or \code{within} was given.
+\item \code{confirmable}: \code{FALSE} only for a \code{negligible()} without \code{within},
+which data cannot confirm.
+}
+
+\code{print()} shows the prediction, its region in words, the scale, the
+origin, and whether the prediction can be confirmed. A bound prints with
+the decimals it was given, from two to four, and with its leading zero,
+because the relation is not known yet; the table of \code{\link[=nomo_hypotheses]{nomo_hypotheses()}}
+drops the zero for a standardized association, which cannot exceed 1.
+Expectations become a theory specification when \code{\link[=nomo_hypotheses]{nomo_hypotheses()}}
+names the relation each predicts.
 }
 \description{
 These helpers create machine-readable theoretical expectations for use with
@@ -78,3 +101,10 @@ negative(max = -.20)
 negligible()
 negligible(within = c(-.10, .10))
 }
+\seealso{
+Other theory-specified nomological network:
+\code{\link[=nomo_hypotheses]{nomo_hypotheses()}},
+\code{\link[=nomo_network]{nomo_network()}},
+\code{\link[=nomo_single_indicator]{nomo_single_indicator()}}
+}
+\concept{theory-specified nomological network}

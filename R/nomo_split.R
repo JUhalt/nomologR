@@ -23,6 +23,8 @@
 #'   `rng_kind`, to make the split reproducible. The session's random-number
 #'   state is restored afterwards.
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_split` object. The fields to read are:
 #'
@@ -38,8 +40,9 @@
 #'   results. They may change between releases and are not part of the stable
 #'   interface (see `?nomologR`).
 #'
-#'   `print()` shows the sizes of the two samples, the proportion requested and
-#'   realized, the seed, and the random-number generator.
+#'   `print()` shows the cases split, the sizes of the two samples, the
+#'   proportion requested and realized, the seed, and the random-number
+#'   generator.
 #'
 #' @references
 #' Fokkema, M., & Greiff, S. (2017). How performing PCA and CFA on the same
@@ -52,6 +55,7 @@
 #' capitalization on chance. *Psychological Bulletin, 111*(3), 490-504.
 #' \doi{10.1037/0033-2909.111.3.490}
 #'
+#' @family confirmatory measurement model
 #' @export
 #'
 #' @examples
@@ -74,6 +78,7 @@ nomo_split <- function(data,
   if (!nomo_is_whole_number(seed)) {
     stop("`seed` must be one finite integer.", call. = FALSE)
   }
+  guidance <- nomo_guidance_complete(guidance)
   if (!is.list(guidance) ||
       !"factor_small_n_reference" %in% names(guidance)) {
     stop(
@@ -184,19 +189,22 @@ nomo_split <- function(data,
 }
 
 
+#' @rdname printing
 #' @export
-print.nomo_split <- function(x, ...) {
+print.nomo_split <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   nomo_present_header("nomo_split", "Calibration and validation split")
   nomo_present_facts(c(
-    sprintf("Rows: %d", x$n_total),
+    sprintf("Cases: %d", x$n_total),
     sprintf("Calibration: %d", x$n_calibration),
     sprintf("Validation: %d", x$n_validation)
   ))
   # A proportion, without the leading zero, and the realized one with the
-  # decimals that tell it from the requested one.
+  # decimals that tell it from the requested one. The requested one was given,
+  # so `digits` never rounds it further.
   nomo_present_facts(c(
     sprintf("Validation proportion: %s requested, %s realized",
-            nomo_present_stat(x$validation_prop_requested, "proportion"),
+            nomo_present_stat(x$validation_prop_requested, "proportion", given = TRUE),
             nomo_present_stat(x$validation_prop_realized, "proportion",
                               reference = x$validation_prop_requested)),
     sprintf("Seed: %d", x$seed),

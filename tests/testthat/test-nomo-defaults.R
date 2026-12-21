@@ -20,7 +20,7 @@ test_that("auto_delete and auto_respecify cannot be switched on (#145)", {
   # They record a design rule; setting either to TRUE was silently ignored.
   check <- nomologR:::nomo_defaults_check_safeguards
   expect_identical(check(nomo_defaults()), nomo_defaults())
-  expect_silent(check(list()))
+  expect_identical(check(list()), list())
 
   guidance <- nomo_defaults()
   guidance$auto_delete <- TRUE
@@ -104,19 +104,30 @@ test_that("?nomo_defaults names every function that refuses the safeguards set t
 })
 
 
-test_that("?nomo_defaults says to pass a complete guidance list", {
-  # The rule is written once, on this page; ?nomo_efa says what nomo_efa() adds.
+test_that("?nomo_defaults and every guidance argument say a partial list is completed", {
+  # The rule is written on this page, and each @param guidance says it in the
+  # same words (helppages-1).
   details <- nomo_test_rd_text("nomo_defaults", "\\details")
-  expect_true(grepl("Pass a complete list as \\code{guidance}", details, fixed = TRUE))
   expect_true(grepl(
-    "is completed from the defaults by \\code{\\link[=nomo_efa]{nomo_efa()}} only",
+    "Every function that takes \\code{guidance} completes the list it is given from",
     details, fixed = TRUE
   ))
-  expect_true(grepl("is completed from", nomo_test_rd_text("nomo_efa", "\\arguments"),
-                    fixed = TRUE))
+  expect_false(grepl("Pass a complete list", details, fixed = TRUE))
+  ns <- asNamespace("nomologR")
+  takes_guidance <- Filter(function(name) {
+    f <- get(name, envir = ns)
+    is.function(f) && "guidance" %in% names(formals(f))
+  }, getNamespaceExports("nomologR"))
+  for (topic in takes_guidance) {
+    arguments <- gsub("\\s+", " ", nomo_test_rd_text(topic, "\\arguments"))
+    expect_true(grepl(paste(
+      "A list holding only the settings to change is completed from the defaults;",
+      "a name that is not a setting is an error."
+    ), arguments, fixed = TRUE), label = topic)
+  }
 
-  # What the paragraph describes. A list with one setting is completed by
-  # nomo_efa(), and gives what the complete list with that change gives.
+  # What the paragraph describes. A list with one setting gives what the
+  # complete list with that change gives.
   skip_on_cran()
   dat <- nomo_demo_continuous[, c(paste0("a", 1:5), paste0("b", 1:5))]
   one <- list(efa_loading_reference = 0.60)
@@ -127,12 +138,12 @@ test_that("?nomo_defaults says to pass a complete guidance list", {
   expect_identical(completed$item_summary$attention,
                    nomo_efa(dat, factors = 2, guidance = whole)$item_summary$attention)
 
-  # Elsewhere a missing setting can stop the call, which names it.
-  expect_error(nomo_split(dat, guidance = one),
-               "`guidance` must include `factor_small_n_reference`", fixed = TRUE)
-  expect_error(nomo_cfa("A =~ a1 + a2 + a3 + a4 + a5", dat, guidance = one),
-               "`guidance` is missing required setting(s): cfa_loading_reference, fit_reference.",
-               fixed = TRUE)
-  # The complete list is accepted.
-  expect_s3_class(nomo_split(dat, guidance = whole), "nomo_split")
+  # A function that had stopped for a missing setting now completes it.
+  expect_s3_class(nomo_split(dat, guidance = one), "nomo_split")
+  fit <- nomo_cfa("A =~ a1 + a2 + a3 + a4 + a5", dat, guidance = one,
+                  modification_indices = FALSE)
+  expect_identical(fit$guidance, whole)
+  expect_identical(fit$fit_evidence,
+                   nomo_cfa("A =~ a1 + a2 + a3 + a4 + a5", dat, guidance = whole,
+                            modification_indices = FALSE)$fit_evidence)
 })

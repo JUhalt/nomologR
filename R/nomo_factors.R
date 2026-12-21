@@ -46,7 +46,9 @@
 #'
 #' @param data A data frame containing candidate items.
 #' @param items Optional character vector identifying item columns. If `NULL`,
-#'   all columns are treated as candidate items.
+#'   all columns are treated as candidate items, the print says so, and a
+#'   review names each column that looks like an identifier, a demographic, or
+#'   a grouping variable, as [nomo_screen()] does (see its **Item selection**).
 #' @param correlation Correlation strategy: `"auto"`, `"pearson"`,
 #'   `"polychoric"`, `"tetrachoric"`, or `"mixed"`.
 #' @param types Optional named character vector overriding modeling types for
@@ -65,13 +67,17 @@
 #'   `c(item1 = "ordinal", item2 = "ordinal")`.
 #' @param missing Missing-data handling for correlation estimation. `"pairwise"`
 #'   uses pairwise-complete observations; `"complete"` restricts the analysis to
-#'   cases complete on all selected items.
+#'   cases complete on all selected items. EKC, NEST, Hull, comparison data, and
+#'   Bartlett's test need one sample size for the whole matrix, so when any
+#'   value is missing, `"pairwise"` skips them; the skip reason gives the number
+#'   of complete cases that `missing = "complete"` would evaluate them on.
 #' @param criterion_set Retention-criterion bundle. `"minimal"` uses parallel
 #'   analysis plus original MAP; `"core"` (default) adds revised MAP and EKC;
 #'   `"extended"` adds NEST and Hull where supported; `"all"` additionally
 #'   requests comparison data and the legacy Kaiser-Guttman rule. Criteria whose
 #'   assumptions are not compatible with the current data are explicitly marked
-#'   as skipped rather than silently substituted.
+#'   as skipped rather than silently substituted. When any value is missing,
+#'   EKC, NEST, Hull, and comparison data run only under `missing = "complete"`.
 #' @param parallel_rule Parallel-analysis decision rule: `"percentile"`
 #'   (default), `"mean"`, or `"crawford"`. A factor is retained while its
 #'   observed eigenvalue exceeds the null reference. `"percentile"` compares
@@ -80,15 +86,21 @@
 #'   first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 #'   three rules are computed from the same null simulations and retained in
 #'   the result as sensitivity evidence.
-#' @param n_iter Number of null-data iterations used for parallel analysis. If
+#' @param n_iter Number of null-data iterations used for parallel analysis, a
+#'   whole number of at least 10. If
 #'   `NULL`, the value in `guidance$factor_parallel_iterations` is used. It
 #'   also sets the number of simulated data sets for NEST and Hull, which
 #'   default to 1000 in `EFAtools`, so a small `n_iter` makes those criteria
-#'   coarser too.
+#'   coarser too. Each null data set needs its own correlation matrix. With
+#'   ordinal items it is polychoric (or mixed), which takes far longer than
+#'   Pearson: the default 100 can take many minutes for a large item set, such
+#'   as 25 items and 2800 cases. A message says so before parallel analysis
+#'   starts. A smaller `n_iter` shortens it and makes the null reference
+#'   coarser.
 #' @param quantile Quantile of null eigenvalues used as the parallel-analysis
 #'   reference. If `NULL`, the value in
-#'   `guidance$factor_parallel_quantile` is used. It also sets the percentile
-#'   Hull compares its fit values with.
+#'   `guidance$factor_parallel_quantile` is used. Hull uses the same quantile
+#'   in the parallel analysis that sets the most factors it considers.
 #' @param max_factors Maximum number of factors/components evaluated for MAP,
 #'   and the largest factor count comparison data tries. If `NULL`, up to 10
 #'   or `p - 1`, whichever is smaller, are evaluated.
@@ -105,9 +117,13 @@
 #'   two or more factors). `"minrank"` is not supported, because
 #'   [psych::fa()] needs the `Rcsdp` package for it.
 #' @param smooth Logical. If `FALSE` (default), a non-positive-definite observed
-#'   correlation matrix blocks factor-retention analysis. If `TRUE`, smoothing
-#'   is explicit, recorded, and performed with [psych::cor.smooth()].
+#'   correlation matrix blocks factor-retention analysis, and the error names
+#'   the item pairs that correlate above .99 in absolute value, or else the
+#'   items that carry the smallest eigenvalue. If `TRUE`, smoothing is
+#'   explicit, recorded, and performed with [psych::cor.smooth()].
 #' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return An object of class `nomo_factors`. The fields to read are:
 #'
@@ -192,8 +208,23 @@
 #' Journal of Statistical Psychology, 3*(2), 77-85.
 #' \doi{10.1111/j.2044-8317.1950.tb00285.x}
 #'
+#' Kaiser, H. F. (1970). A second generation little jiffy. *Psychometrika,
+#' 35*(4), 401-415. \doi{10.1007/BF02291817}
+#'
 #' Kaiser, H. F. (1974). An index of factorial simplicity. *Psychometrika,
 #' 39*(1), 31-36. \doi{10.1007/BF02291575}
+#'
+#' Correlations for ordered categories:
+#'
+#' Flora, D. B., & Curran, P. J. (2004). An empirical evaluation of alternative
+#' methods of estimation for confirmatory factor analysis with ordinal data.
+#' *Psychological Methods, 9*(4), 466-491. \doi{10.1037/1082-989X.9.4.466}
+#'
+#' Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can
+#' categorical variables be treated as continuous? A comparison of robust
+#' continuous and categorical SEM estimation methods under suboptimal
+#' conditions. *Psychological Methods, 17*(3), 354-373.
+#' \doi{10.1037/a0029315}
 #'
 #' @examples
 #' fac <- nomo_factors(nomo_demo_continuous, n_iter = 20, seed = 2026)
@@ -202,10 +233,11 @@
 #'
 #' \donttest{
 #' # Ordered five-category items are analyzed with polychoric correlations
-#' fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 20, seed = 2026)
+#' fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 10, seed = 2026)
 #' fac_ord$correlation_method
 #' }
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_factors <- function(data,
                          items = NULL,
@@ -243,13 +275,15 @@ nomo_factors <- function(data,
     )
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   correlation <- nomo_match_arg(correlation)
   missing <- nomo_match_arg(missing)
   criterion_set <- nomo_match_arg(criterion_set)
   parallel_rule <- nomo_match_arg(parallel_rule)
 
-  if (is.null(items)) {
+  all_columns <- is.null(items)
+  if (all_columns) {
     items <- names(data)
   } else {
     if (!is.character(items) || length(items) == 0L) {
@@ -437,12 +471,10 @@ nomo_factors <- function(data,
   if (original_min_eigen <= 1e-08) {
     if (!smooth) {
       stop(
-        paste(
-          "The observed correlation matrix is not positive definite.",
-          "Inspect redundant items, sparse categories, missingness, or coding.",
+        nomo_factors_npd_message(corr, paste(
           "If smoothing is substantively justified, rerun with `smooth = TRUE`",
           "so that the intervention is explicit and recorded."
-        ),
+        )),
         call. = FALSE
       )
     }
@@ -460,7 +492,8 @@ nomo_factors <- function(data,
   bartlett <- nomo_factors_bartlett(
     corr = corr,
     n = nrow(analysis_data),
-    available = missing == "complete" || !any_missing
+    available = missing == "complete" || !any_missing,
+    hint = nomo_factors_complete_hint(analysis_data)
   )
 
   if (is.null(max_factors)) {
@@ -483,6 +516,7 @@ nomo_factors <- function(data,
     np_obs = if (fm == "minchi") pairwise_n
   )
 
+  nomo_factors_parallel_message(method, n_iter, ncol(analysis_data), nrow(analysis_data))
   pa <- nomo_factors_parallel(
     x = analysis_data,
     model_types = item_types$model_type,
@@ -554,6 +588,9 @@ nomo_factors <- function(data,
     synthesis = synthesis,
     guidance = guidance
   )
+  if (all_columns) {
+    decision_log <- dplyr::bind_rows(nomo_factors_selection_log(selected), decision_log)
+  }
 
   out <- list(
     call = match.call(),
@@ -598,6 +635,84 @@ nomo_factors <- function(data,
 
   class(out) <- c("nomo_factors", "list")
   out
+}
+
+
+# With `items = NULL`, the log records that every column was analyzed and, as
+# nomo_screen() does, names each column that looks like an identifier, a
+# demographic, or a grouping variable rather than an item.
+nomo_factors_selection_log <- function(selected) {
+  log <- nomo_log_add(
+    nomo_log_new(),
+    stage = "factors",
+    object = "item_selection",
+    metric = "all_columns_selected",
+    value = ncol(selected),
+    severity = "info",
+    observation = "Because `items = NULL`, all columns in `data` were analyzed as items.",
+    recommendation = paste(
+      "Verify that identifiers, demographics, grouping variables, and other",
+      "non-item columns are not being analyzed as items."
+    )
+  )
+  dplyr::bind_rows(log, nomo_screen_non_item_log(
+    selected, "factors", "analyzed",
+    "A column that is not an item changes the correlation model and the factor count."
+  ))
+}
+
+
+# The error for a correlation matrix that is not positive definite, saying
+# what makes it so where that can be seen: the item pairs that correlate above
+# .99 in absolute value, for which smoothing would hide a duplicated or
+# recoded item rather than remove it, or else the items that carry the
+# smallest eigenvalue. `smooth_advice` ends the message when smoothing may be
+# justified.
+nomo_factors_npd_message <- function(corr, smooth_advice) {
+  r <- corr
+  r[lower.tri(r, diag = TRUE)] <- NA
+  close <- which(abs(r) > 0.99, arr.ind = TRUE)
+  if (nrow(close)) {
+    pairs <- sprintf("%s and %s (r = %s)", rownames(corr)[close[, 1L]],
+                     colnames(corr)[close[, 2L]], nomo_present_stat(r[close], "r"))
+    found <- if (nrow(close) == 1L) {
+      sprintf(paste(
+        "%s and %s correlate r = %s, above .99 in absolute value, so one nearly",
+        "repeats the other."
+      ), rownames(corr)[close[, 1L]], colnames(corr)[close[, 2L]],
+      nomo_present_stat(r[close], "r"))
+    } else {
+      sprintf(paste(
+        "These pairs correlate above .99 in absolute value, so one item of each",
+        "nearly repeats the other: %s."
+      ), paste(pairs, collapse = "; "))
+    }
+    return(paste(
+      "The observed correlation matrix is not positive definite.", found,
+      "Look for a duplicated column or a recoded copy of an item, and name only",
+      "one item of each such pair in `items`; smoothing would hide the",
+      "redundancy, not remove it."
+    ))
+  }
+  vectors <- eigen(corr, symmetric = TRUE)$vectors
+  weight <- abs(vectors[, ncol(vectors)])
+  carriers <- order(weight, decreasing = TRUE)
+  carriers <- carriers[weight[carriers] >= max(weight) / 2]
+  carriers <- utils::head(carriers, 5L)
+  paste(
+    "The observed correlation matrix is not positive definite.",
+    sprintf(
+      paste(
+        "Its smallest eigenvalue is carried mostly by %s; check whether %s a",
+        "sum, a copy, or a recode of %s."
+      ),
+      nomo_present_or(colnames(corr)[carriers], "and"),
+      if (length(carriers) == 1L) "it is" else "one of them is",
+      if (length(carriers) == 1L) "other items" else "the others"
+    ),
+    "Inspect redundant items, sparse categories, missingness, or coding.",
+    smooth_advice
+  )
 }
 
 
@@ -1012,6 +1127,26 @@ nomo_factors_parallel <- function(x,
 }
 
 
+# Parallel analysis estimates one correlation matrix per null data set. A
+# polychoric or mixed matrix can take seconds where a Pearson one takes
+# milliseconds, so with ordinal items the loop can run for many minutes with
+# no output (#183). A message says so before it starts; suppressMessages()
+# silences it.
+nomo_factors_parallel_message <- function(method, n_iter, n_items, n_cases) {
+  if (!method %in% c("polychoric", "mixed")) return(invisible(NULL))
+  message(sprintf(
+    "Parallel analysis with %s correlations: %s for %s and %s; this can take several minutes.%s",
+    method,
+    nomo_present_count(n_iter, "null data set"),
+    nomo_present_count(n_items, "item"),
+    nomo_present_count(n_cases, "case"),
+    # 10 is the fewest `n_iter` allows.
+    if (n_iter > 10L) " Lower `n_iter` to shorten it." else ""
+  ))
+  invisible(NULL)
+}
+
+
 # The null eigenvalues and the retention counts they give. It draws from the
 # random-number stream as it stands, so nomo_factors_parallel() seeds it.
 nomo_factors_parallel_null <- function(x,
@@ -1327,7 +1462,7 @@ nomo_factors_kmo <- function(corr, items) {
 }
 
 
-nomo_factors_bartlett <- function(corr, n, available) {
+nomo_factors_bartlett <- function(corr, n, available, hint = NULL) {
   if (!available) {
     return(
       list(
@@ -1338,7 +1473,8 @@ nomo_factors_bartlett <- function(corr, n, available) {
         n = NA_integer_,
         reason = paste(
           "Bartlett's test was not computed because pairwise missing-data",
-          "handling does not provide one common sample size for the full matrix."
+          "handling does not provide one common sample size for the full matrix.",
+          hint
         )
       )
     )
@@ -1486,12 +1622,12 @@ nomo_factors_log <- function(item_types,
       metric = "small_sample_prompt",
       value = min_pairwise_n,
       reference = sprintf(
-        "%d is a teaching prompt, not a universal factor-analysis minimum",
+        "%d is a review reference, not a universal factor-analysis minimum",
         small_ref
       ),
       severity = "review",
       observation = sprintf(
-        "The effective sample size is below the teaching reference of %d.",
+        "The effective sample size is below the review reference %d.",
         small_ref
       ),
       recommendation = paste(
@@ -1540,7 +1676,7 @@ nomo_factors_log <- function(item_types,
       metric = "kmo",
       value = kmo$overall,
       reference = sprintf(
-        "%s and %s are teaching review and concern prompts, not universal laws",
+        "%s and %s are review and concern references, not universal laws",
         nomo_present_stat(review_ref, "proportion"),
         nomo_present_stat(concern_ref, "proportion")
       ),

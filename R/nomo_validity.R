@@ -17,6 +17,13 @@
 #' supporting evidence because simulation work has shown that it can miss
 #' discriminant-validity problems that HTMT detects.
 #'
+#' An indicator that loads on its factor with the opposite sign to the factor's
+#' other indicators, as a reverse-keyed item does until it is recoded, is flagged for
+#' review in `standardized_loadings` and recorded as a concern: AVE and HTMT do
+#' not depend on the signs, but a unit-weighted score does. When most of a
+#' factor's loadings are negative, the concern adds that the factor's
+#' correlations with other factors change sign.
+#'
 #' @param fit A fitted [nomo_cfa()] object or fitted `lavaan` CFA model.
 #' @param ave_obs_var Logical passed to [semTools::AVE()]. `TRUE` (default) uses
 #'   observed variances in the denominator; `FALSE` uses model-implied
@@ -40,8 +47,10 @@
 #' @param fornell_larcker Logical. If `TRUE`, also produce a legacy
 #'   Fornell-Larcker matrix and pairwise comparison where available. It is not
 #'   used as the primary discriminant-validity criterion.
-#' @param guidance Guidance settings from [nomo_defaults()]. The AVE and HTMT
-#'   references are review prompts rather than universal pass/fail cutoffs.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. The AVE and HTMT references are
+#'   review prompts rather than universal pass/fail cutoffs.
 #'
 #' @return A `nomo_validity` object. The fields to read are:
 #'
@@ -75,9 +84,13 @@
 #'   * `standardized_loadings`, `references`, and `decision_log`.
 #'
 #'   `attention` in `standardized_loadings` is `"KEEP"`, `"REVIEW"`, or
-#'   `"STRONG REVIEW"`, as in [nomo_cfa()]. `attention` in `ave` and
-#'   `discriminant`, and `severity` in `decision_log`, are `"info"`,
-#'   `"review"`, or `"concern"`. `attention` in `fornell_larcker_pairs` is
+#'   `"STRONG REVIEW"`, as in [nomo_cfa()]. `attention` in `ave`,
+#'   `latent_correlations`, and `discriminant`, and `severity` in
+#'   `decision_log`, are `"info"`, `"review"`, or `"concern"`. In `ave` and
+#'   `latent_correlations`, `attention` is also `"unavailable"` for a value
+#'   that was not computed: the AVE of a factor with a cross-loaded indicator,
+#'   or a latent correlation with no finite estimate. `attention` in
+#'   `fornell_larcker_pairs` is
 #'   `"info"` or `"review"`, or `"unavailable"` when the comparison could not
 #'   be computed, as when an AVE is missing or negative and so has no square
 #'   root. See **Conventions in returned tables** in `?nomologR`.
@@ -95,10 +108,11 @@
 #'   results. They may change between releases and are not part of the stable
 #'   interface (see `?nomologR`).
 #'
-#'   `print()` counts the convergent and construct-separation flags and names
-#'   each flagged construct or pair; `summary()` adds the AVE and loading
-#'   summary for each construct, the latent correlation and HTMT-family values
-#'   for each pair, and the full reason for each flag.
+#'   `print()` gives the cases the model analyzed, counts the convergent and
+#'   construct-separation flags, and names each flagged construct or pair;
+#'   `summary()` adds the AVE and loading summary for each construct, the
+#'   latent correlation and HTMT-family values for each pair, and the full
+#'   reason for each flag.
 #'
 #' @references
 #' Historical context:
@@ -132,6 +146,7 @@
 #' and proposed remedies. *Journal of the Academy of Marketing Science, 44*(1),
 #' 119-134. \doi{10.1007/s11747-015-0455-4}
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 #'
 #' @examples
@@ -171,6 +186,7 @@ nomo_validity <- function(fit,
     stop("`fornell_larcker` must be TRUE or FALSE.", call. = FALSE)
   }
 
+  guidance <- nomo_guidance_complete(guidance)
   loading_reference <- nomo_guidance_value(guidance, "cfa_loading_reference")
   ave_reference <- nomo_guidance_value(guidance, "ave_reference")
   htmt_reference <- nomo_guidance_value(guidance, "htmt_reference")
@@ -426,7 +442,9 @@ nomo_validity <- function(fit,
     }
   }
 
-  fit_context <- nomo_reliability_fit_context(fit_info$fit, guidance)
+  fit_context <- nomo_reliability_fit_context(
+    fit_info$fit, guidance, fit_info$wrapper$fit_measures_all
+  )
 
   references <- tibble::tibble(
     topic = c(
@@ -478,21 +496,17 @@ nomo_validity <- function(fit,
       weak_loadings$loading, "loading",
       reference = sign(weak_loadings$loading) * ifelse(extreme, 1, loading_reference)
     )
+    # Any other flag keeps the CFA's explanation: below the reference it is
+    # the sentence this function once wrote itself, followed by the sign's
+    # when the loading also runs against its factor (usefulness-02).
     loading_observation <- ifelse(
-      !is.finite(weak_loadings$loading), weak_loadings$explanation,
-      ifelse(
-        extreme,
-        paste0(
-          "Standardized loading ", loading_shown, " exceeds 1 in absolute value; ",
-          "inspect for a Heywood case or improper solution, model misspecification, ",
-          "sampling instability, or identification issues."
-        ),
-        paste0(
-          "Standardized loading ", loading_shown, " is below the review reference ",
-          nomo_present_stat(loading_reference, "loading"), " in absolute value; ",
-          "inspect item content, precision, and model specification."
-        )
-      )
+      extreme,
+      paste0(
+        "Standardized loading ", loading_shown, " exceeds 1 in absolute value; ",
+        "inspect for a Heywood case or improper solution, model misspecification, ",
+        "sampling instability, or identification issues."
+      ),
+      weak_loadings$explanation
     )
     for (i in seq_len(nrow(weak_loadings))) {
       log <- nomo_log_add(
@@ -511,6 +525,12 @@ nomo_validity <- function(fit,
       )
     }
   }
+
+  # Indicators that load against their factor, as unrecoded reverse-keyed
+  # items do, and the factors that most of their loadings run against, whose
+  # correlations then change sign (usefulness-02).
+  against <- nomo_cfa_against_items(fit_info$fit)
+  log <- nomo_reliability_signs_log(log, against, "validity", reversed = attr(against, "reversed"))
 
   if (nrow(ave)) {
     for (i in seq_len(nrow(ave))) {

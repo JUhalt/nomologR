@@ -1,7 +1,7 @@
 Package: nomologR
 Type: Package
 Title: Guided Scale Development and Construct Validation
-Version: 1.0.0
+Version: 1.0.1
 Authors@R: c(
     person(
       "Joshua", "Uhalt",
@@ -31,7 +31,7 @@ Language: en-US
 LazyData: true
 Roxygen: list(markdown = TRUE)
 Depends:
-    R (>= 4.2)
+    R (>= 4.5.0)
 Imports:
     dplyr,
     EFAtools (>= 1.0.0),
@@ -46,9 +46,9 @@ Suggests:
     knitr,
     parallel,
     rmarkdown,
-    testthat (>= 3.0.0)
+    testthat (>= 3.1.7)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
 URL: https://github.com/JUhalt/nomologR, https://juhalt.github.io/nomologR/
 BugReports: https://github.com/JUhalt/nomologR/issues
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.2

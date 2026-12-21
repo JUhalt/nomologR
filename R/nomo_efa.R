@@ -59,10 +59,13 @@
 #' @param smooth Optional logical. If `NULL` (default), smoothing is inherited
 #'   from a supplied `nomo_factors` object when that object explicitly used
 #'   smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
-#'   correlation matrix stops the analysis. If `TRUE`, [psych::cor.smooth()] is
-#'   used explicitly and the intervention is recorded.
-#' @param guidance Guidance settings from [nomo_defaults()]. A list holding
-#'   only the settings to change is completed from [nomo_defaults()].
+#'   correlation matrix stops the analysis, and the error names the item pairs
+#'   that correlate above .99 in absolute value, or else the items that carry
+#'   the smallest eigenvalue. If `TRUE`, [psych::cor.smooth()] is used
+#'   explicitly and the intervention is recorded.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @details
 #' The decision log also records what can make a solution improper or hard to
@@ -71,7 +74,12 @@
 #' extractions often stop just short of 1), a model with more parameters than
 #' the correlations can identify (negative degrees of freedom) or exactly as
 #' many (zero), an extraction that did not converge, and any warning or message
-#' from [psych::fa()].
+#' from [psych::fa()]. Numeric items modeled as continuous, with Pearson
+#' correlations, are flagged for review when they use 4 or fewer observed
+#' categories between them. Marking them as ordinal in `types` uses polychoric
+#' correlations, the EFA counterpart of the categorical estimation that
+#' recovers CFA loadings better with so few categories (Rhemtulla et al.,
+#' 2012).
 #'
 #' `print()` shows the settings, the residual misfit, the item flags, and any
 #' problem with the solution; `summary()` adds the item loadings and
@@ -111,6 +119,17 @@
 #'   `"STRONG REVIEW"`; `severity` in `decision_log` is `"info"`, `"review"`,
 #'   or `"concern"`. See **Conventions in returned tables** in `?nomologR`.
 #'
+#'   `attention` counts three marks, each a column of `item_summary`:
+#'   `weak_primary`, an absolute primary loading below
+#'   `guidance$efa_loading_reference` (.40 by default); `cross_loading`, an
+#'   absolute secondary loading at or above
+#'   `guidance$efa_crossloading_reference` (.30); and `low_communality`, a
+#'   communality below `guidance$efa_communality_reference` (.40). An item
+#'   with none of them is `"KEEP"`, with one `"REVIEW"`, and with two or three
+#'   `"STRONG REVIEW"`, which the decision log records as a concern.
+#'   `explanation` names the marks an item has. A flag asks for the item to be
+#'   read again; it never removes it.
+#'
 #'   Other fields record the call, the settings used, and intermediate engine
 #'   results. They may change between releases and are not part of the stable
 #'   interface (see `?nomologR`).
@@ -137,6 +156,12 @@
 #' Kaiser, H. F. (1958). The varimax criterion for analytic rotation in factor
 #' analysis. *Psychometrika, 23*(3), 187-200. \doi{10.1007/BF02289233}
 #'
+#' Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can
+#' categorical variables be treated as continuous? A comparison of robust
+#' continuous and categorical SEM estimation methods under suboptimal
+#' conditions. *Psychological Methods, 17*(3), 354-373.
+#' \doi{10.1037/a0029315}
+#'
 #' Watkins, M. W. (2018). Exploratory factor analysis: A guide to best
 #' practice. *Journal of Black Psychology, 44*(3), 219-246.
 #' \doi{10.1177/0095798418771807}
@@ -151,6 +176,7 @@
 #' efa_from_evidence <- nomo_efa(nomo_demo_continuous, factors = fac)
 #' summary(efa_from_evidence)
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_efa <- function(data,
                      items = NULL,
@@ -178,7 +204,7 @@ nomo_efa <- function(data,
   nomo_defaults_check_safeguards(guidance)
   # A list holding only the settings to change is completed from the defaults
   # (#145, efa-6), as nomo_factors() reads a missing setting as its default.
-  guidance <- utils::modifyList(nomo_defaults(), guidance)
+  guidance <- nomo_guidance_complete(guidance)
   if (!is.character(rotation) || length(rotation) != 1L ||
       is.na(rotation) || rotation == "") {
     stop("`rotation` must be a single non-empty character value.", call. = FALSE)
@@ -445,10 +471,8 @@ nomo_efa <- function(data,
   if (original_min_eigen <= 1e-08) {
     if (!smooth) {
       stop(
-        paste(
-          "The observed correlation matrix is not positive definite.",
-          "Inspect redundant items, sparse categories, missingness, or coding.",
-          "If smoothing is substantively justified, rerun with `smooth = TRUE`."
+        nomo_factors_npd_message(
+          corr, "If smoothing is substantively justified, rerun with `smooth = TRUE`."
         ),
         call. = FALSE
       )
@@ -621,7 +645,8 @@ nomo_efa <- function(data,
     oblique = oblique,
     heywood = heywood,
     dof = dof,
-    engine_messages = engine_messages
+    engine_messages = engine_messages,
+    few_categories = nomo_efa_few_categories(selected, item_types)
   )
 
   out <- list(
@@ -858,7 +883,8 @@ nomo_efa_log <- function(k,
                          oblique = rotation %in% nomo_efa_rotations$oblique,
                          heywood = character(),
                          dof = NA_real_,
-                         engine_messages = character()) {
+                         engine_messages = character(),
+                         few_categories = character()) {
   log <- nomo_log_new()
 
   log <- nomo_log_add(
@@ -1036,6 +1062,29 @@ nomo_efa_log <- function(k,
     )
   }
 
+  # In the words nomo_factors() uses for numeric-discrete items (usefulness-04).
+  if (length(few_categories)) {
+    log <- nomo_log_add(
+      log,
+      stage = "efa",
+      object = paste(few_categories, collapse = ", "),
+      metric = "few_categories",
+      value = length(few_categories),
+      reference = "Numeric storage does not establish ordinal measurement",
+      severity = "review",
+      observation = sprintf(
+        "%s with 4 or fewer observed categories %s modeled as continuous: %s.",
+        nomo_present_count(length(few_categories), "numeric-discrete item"),
+        nomo_present_noun(length(few_categories), "was", "were"),
+        paste(few_categories, collapse = ", ")
+      ),
+      recommendation = paste(
+        "If these are Likert/ordered indicators, rerun with `types` marking them",
+        "as ordinal, which uses polychoric correlations, and compare the loadings."
+      )
+    )
+  }
+
   if (smoothed) {
     log <- nomo_log_add(
       log,
@@ -1145,7 +1194,7 @@ nomo_efa_log <- function(k,
       metric = "item_structure_review",
       value = abs(row$primary_loading),
       reference = sprintf(
-        "Teaching references: loading %s, cross-loading %s, communality %s",
+        "Review references: loading %s, cross-loading %s, communality %s",
         nomo_present_stat(loading_ref, "loading"),
         nomo_present_stat(cross_ref, "loading"),
         nomo_present_stat(communality_ref, "proportion")
@@ -1223,7 +1272,7 @@ nomo_efa_log <- function(k,
       object = "sample",
       metric = "sample_size",
       value = min_pairwise_n,
-      reference = sprintf("%d cases is a teaching review reference, not a universal minimum", small_n_ref),
+      reference = sprintf("%d cases is a review reference, not a universal minimum", small_n_ref),
       severity = "review",
       observation = sprintf(
         "%d cases were analyzed for %d items%s (%.1f cases per item).",
@@ -1312,6 +1361,20 @@ nomo_efa_engine_messages <- function(messages) {
 }
 
 
+# The items with 4 or fewer observed categories that were modeled as
+# continuous, with Pearson correlations, without a `types` declaration making
+# them so (usefulness-04). Categories are counted over all such items
+# together, as nomo_cfa() counts them over a factor's indicators, so a
+# five-point item whose answers fall in three categories is not named.
+nomo_efa_few_categories <- function(selected, item_types) {
+  continuous <- item_types$item[item_types$model_type == "continuous" &
+                                  item_types$source != "user_override"]
+  values <- unique(stats::na.omit(unlist(selected[continuous], use.names = FALSE)))
+  if (!length(continuous) || length(values) > 4L) return(character())
+  continuous
+}
+
+
 # "3 factors on 4 items leave -3 degrees of freedom: ..." (#145, efa-3).
 nomo_efa_dof_text <- function(k, n_items, dof) {
   lead <- sprintf(
@@ -1349,7 +1412,7 @@ nomo_efa_heywood_text <- function(item, h2) {
     digits <- nchar(shown) - as.integer(regexpr(".", shown, fixed = TRUE))
     sprintf(
       "%s is %s, so its unique variance (%s) is at or near 0: an improper (Heywood) solution.",
-      subject, shown, nomo_present_stat(1 - h2, "proportion", digits = digits)
+      subject, shown, nomo_present_number(1 - h2, digits, bounded = TRUE)
     )
   }
 }

@@ -34,3 +34,6 @@ vignettes/*_cache/
 # R CMD build and R CMD check run in the package directory:
 *.Rcheck/
 /nomologR_*.tar.gz
+
+# testthat writes failing tests here
+tests/testthat/_problems/

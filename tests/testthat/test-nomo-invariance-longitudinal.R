@@ -351,3 +351,32 @@ test_that("a guidance list asking to delete or respecify is refused across occas
     "`guidance$auto_delete` cannot be `TRUE`", fixed = TRUE
   )
 })
+
+
+test_that("across occasions, a misfitting configural model is flagged and a fitting one is not (usefulness-05)", {
+  skip_on_cran()
+  clean <- nomo_invariance_longitudinal(long_model, nomo_demo_longitudinal, c("t1", "t2", "t3"),
+                                        levels = c("configural", "metric"), localize = FALSE)
+  expect_false(any(clean$decision_log$metric %in% "configural_fit"))
+  expect_false(any(clean$decision_log$severity %in% c("review", "concern")))
+
+  # w1 and w2 share a source of variance at each occasion that the one-factor
+  # model leaves out.
+  d <- nomo_demo_longitudinal
+  shared <- withr::with_seed(11, matrix(stats::rnorm(2 * nrow(d), sd = 1.2), ncol = 2))
+  d$w1_t1 <- d$w1_t1 + shared[, 1]
+  d$w2_t1 <- d$w2_t1 + shared[, 1]
+  d$w1_t2 <- d$w1_t2 + shared[, 2]
+  d$w2_t2 <- d$w2_t2 + shared[, 2]
+  strained <- nomo_invariance_longitudinal(long_model, d, c("t1", "t2"), levels = "configural",
+                                           localize = FALSE)
+  row <- strained$decision_log[strained$decision_log$metric == "configural_fit", , drop = FALSE]
+  expect_identical(row$severity, "review")
+  expect_match(row$observation, "The configural model's fit is beyond the review references:",
+               fixed = TRUE)
+  expect_identical(row$recommendation, paste(
+    "Fit the model at each occasion with nomo_cfa() to see where it misfits, before",
+    "reading the changes in fit at later levels."
+  ))
+  expect_false(any(strained$decision_log$severity %in% "concern"))
+})

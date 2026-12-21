@@ -25,8 +25,16 @@
 #' tests of close and not-close fit a null above 0.
 #'
 #' Power depends on the degrees of freedom: a model with few of them needs a
-#' large sample to test its fit. This is power for the model's overall fit test,
-#' not for any one parameter; [nomo_power_simulate()] gives that.
+#' large sample to test its fit. The converse holds too: a model with many of
+#' them reaches the target power at a sample size that can be too small to
+#' estimate its parameters stably. A 25-item, five-factor model has 265 df and
+#' 60 free parameters, and the test of close fit reaches power .80 at N = 71.
+#' When `model` is given and the smallest N gives fewer than 5 cases for each
+#' free parameter, `print()` flags it for review. That ratio is nomologR's own
+#' review reference, a prompt to simulate and not a sample-size rule: the
+#' sample size a model needs varies with its structure (Wolf et al., 2013).
+#' This is power for the model's overall fit test, not for any one parameter;
+#' [nomo_power_simulate()] gives that, and the sample size the parameters need.
 #'
 #' The calculation is for a single-group model. A multi-group `lavaan` fit is
 #' refused, because lavaan's RMSEA for several groups carries a factor of the
@@ -37,23 +45,29 @@
 #'   object, a fitted [nomo_cfa()] result, or a `lavaan` fit. Its degrees of
 #'   freedom are used. Give `model` or `df`, not both. A multi-group fit is
 #'   refused (see Details).
-#' @param n Optional sample sizes at which to compute power.
-#' @param df The model's degrees of freedom, instead of `model`.
+#' @param n Optional sample sizes at which to compute power, whole numbers of
+#'   at least 2.
+#' @param df The model's degrees of freedom, instead of `model`: a positive
+#'   whole number.
 #' @param power Target power for the smallest sample size. Default `.80`.
 #' @param test `"close"` (default), `"not_close"`, or `"exact"`.
 #' @param rmsea_null,rmsea_alt Optional null and alternative RMSEA values,
 #'   replacing the test's defaults. The null is 0 for `"exact"` and above 0
-#'   for the other tests.
+#'   for the other tests. The alternative is above the null for `"close"` and
+#'   `"exact"`, and below it for `"not_close"`.
 #' @param alpha Significance level. Default `.05`.
 #'
 #' @return A `nomo_power` object. The fields to read are `test`, `df`,
 #'   `rmsea_null`, `rmsea_alt`, `alpha`, `target_power`, `power` (a table of
-#'   sample sizes and their power), and `n_required` (the smallest sample size
-#'   reaching `target_power`, or `NA` if none up to one million does).
+#'   sample sizes and their power), `n_required` (the smallest sample size
+#'   reaching `target_power`, or `NA` if none up to one million does), and
+#'   `n_parameters` (the number of free parameters in `model`, or `NA` when
+#'   `df` is given).
 #'   [nomo_table()] returns the `"power"` table, its one `type`. `print()`
-#'   shows the test, its RMSEA values, and the power at each sample size;
-#'   `summary()` shows the same. `plot()` draws the power curve with the
-#'   target power and the smallest sample size that reaches it.
+#'   shows the test, its RMSEA values, the power at each sample size, and the
+#'   flag for a small N described in Details; `summary()` shows the same.
+#'   `plot()` draws the power curve with the target power and the smallest
+#'   sample size that reaches it.
 #'
 #'   Other fields record the kind of power analysis. They may change between
 #'   releases and are not part of the stable interface (see `?nomologR`).
@@ -63,6 +77,11 @@
 #' and determination of sample size for covariance structure modeling.
 #' *Psychological Methods, 1*(2), 130-149. \doi{10.1037/1082-989X.1.2.130}
 #'
+#' Wolf, E. J., Harrington, K. M., Clark, S. L., & Miller, M. W. (2013). Sample
+#' size requirements for structural equation models: An evaluation of power,
+#' bias, and solution propriety. *Educational and Psychological Measurement,
+#' 73*(6), 913-934. \doi{10.1177/0013164413495237}
+#'
 #' @seealso [nomo_power_simulate()] for the power to detect particular
 #'   parameters.
 #'
@@ -70,6 +89,7 @@
 #' model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
 #' nomo_power_rmsea(model)
 #' nomo_power_rmsea(model, n = c(100, 200, 400), test = "not_close")
+#' @family confirmatory measurement model
 #' @export
 nomo_power_rmsea <- function(model = NULL,
                              n = NULL,
@@ -178,7 +198,9 @@ nomo_power_rmsea <- function(model = NULL,
     alpha = alpha,
     target_power = power,
     power = tibble::tibble(n = sizes, power = vapply(sizes, power_at, numeric(1))),
-    n_required = n_required
+    n_required = n_required,
+    # The model's free parameters, when `model` is given (usefulness-06).
+    n_parameters = as.integer(c(attr(df, "parameters"), NA)[[1L]])
   )
   class(out) <- c("nomo_power", "list")
   out
@@ -210,10 +232,13 @@ nomo_power_check_probability <- function(x, name) {
 
 
 # A planned model's degrees of freedom, from lavaan itself: the model fitted to
-# an identity covariance matrix, which it reproduces easily.
+# an identity covariance matrix, which it reproduces easily. Its number of free
+# parameters is kept as the attribute "parameters", for the caution about a
+# small N (usefulness-06).
 nomo_power_model_df <- function(model) {
   if (inherits(model, "nomo_cfa")) {
-    return(model$fit_evidence$value[model$fit_evidence$metric == "df"][[1L]])
+    return(structure(model$fit_evidence$value[model$fit_evidence$metric == "df"][[1L]],
+                     parameters = lavaan::lavInspect(model$fit, "npar")))
   }
   if (inherits(model, "lavaan")) {
     # lavaan's RMSEA for several groups carries a factor of the square root of
@@ -234,7 +259,8 @@ nomo_power_model_df <- function(model) {
         call. = FALSE
       )
     }
-    return(unname(lavaan::fitMeasures(model, "df")))
+    return(structure(unname(lavaan::fitMeasures(model, "df")),
+                     parameters = lavaan::lavInspect(model, "npar")))
   }
   if (inherits(model, "nomo_model")) model <- as.character(model)
   if (!is.character(model) || length(model) != 1L || is.na(model) ||
@@ -248,7 +274,36 @@ nomo_power_model_df <- function(model) {
   identity <- diag(length(observed))
   dimnames(identity) <- list(observed, observed)
   fit <- suppressWarnings(lavaan::sem(model, sample.cov = identity, sample.nobs = 500))
-  unname(lavaan::fitMeasures(fit, "df"))
+  structure(unname(lavaan::fitMeasures(fit, "df")), parameters = lavaan::lavInspect(fit, "npar"))
+}
+
+
+# The caution about a small N (usefulness-06). A model with many degrees of
+# freedom reaches power for its fit test at a sample size that can be too small
+# to estimate its parameters, as a 25-item, five-factor model reaches power .80
+# for the test of close fit at N = 71, with 60 free parameters. Fewer than 5
+# cases per free parameter is nomologR's own review reference for saying so, a
+# prompt to simulate and not a sample-size rule: the N the parameters need
+# varies with the model's structure (Wolf et al., 2013), and
+# nomo_power_simulate() estimates it.
+nomo_power_cases_reference <- 5
+
+
+nomo_power_small_n <- function(x) {
+  parameters <- x[["n_parameters"]]
+  if (!length(parameters) || !is.finite(parameters) || !is.finite(x$n_required)) return("")
+  per <- x$n_required / parameters
+  if (per >= nomo_power_cases_reference) return("")
+  sprintf(
+    paste(
+      "With %s df, the fit test reaches power %s at N = %d, which gives %s",
+      "cases for each of the model's %d free parameters, fewer than the review",
+      "reference of %d. Estimates at that N can be unstable or improper; use",
+      "nomo_power_simulate() for the N the parameters need."
+    ),
+    nomo_present_stat(x$df, "df"), nomo_present_stat(x$target_power, "level"), x$n_required,
+    nomo_present_stat(per, "estimate"), as.integer(parameters), nomo_power_cases_reference
+  )
 }
 
 
@@ -273,8 +328,8 @@ nomo_power_model_df <- function(model) {
 #' residual variances of the observed variables are set so that each has unit
 #' variance. Values that explain more than a variable's whole variance leave no
 #' residual variance to set, and lavaan then generates the data in another
-#' metric; a warning names the variances `population` implies when any is not
-#' 1. The `analysis` model, which by default is `population` without its
+#' metric; a warning names the variances `population` implies when any is
+#' not 1. The `analysis` model, which by default is `population` without its
 #' values, is fitted to each data set with `lavaan::sem(std.lv = TRUE)`.
 #'
 #' **The metric.** Each estimate is the analysis model's unstandardized
@@ -310,9 +365,9 @@ nomo_power_model_df <- function(model) {
 #' Summaries use the replications that converged.
 #'
 #' @param population A lavaan model with population values for its parameters.
-#' @param n Sample sizes to simulate.
-#' @param reps Replications per sample size. Default 500; Muthén and Muthén used
-#'   10,000, and more replications give steadier estimates.
+#' @param n Sample sizes to simulate, whole numbers of at least 10.
+#' @param reps Replications per sample size, at least 2. Default 500; Muthén
+#'   and Muthén used 10,000, and more replications give steadier estimates.
 #' @param analysis Optional analysis model. By default, `population` with its
 #'   numeric values removed.
 #' @param focus Optional parameters whose power is of interest, written as in
@@ -372,10 +427,12 @@ nomo_power_model_df <- function(model) {
 #' nomo_table(quick, "summary")
 #'
 #' \donttest{
-#' pw <- nomo_power_simulate(population, n = c(100, 200), reps = 100,
+#' # Use many more replications (500 or more) for a planned study.
+#' pw <- nomo_power_simulate(population, n = c(100, 200), reps = 20,
 #'                           focus = "A~~B", seed = 2026)
 #' pw
 #' }
+#' @family confirmatory measurement model
 #' @export
 nomo_power_simulate <- function(population,
                                 n,
@@ -634,8 +691,10 @@ nomo_power_summary <- function(run, parameters, focus, size) {
 }
 
 
+#' @rdname printing
 #' @export
-print.nomo_power <- function(x, ...) {
+print.nomo_power <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   nomo_power_present(x)
   invisible(x)
 }
@@ -651,8 +710,10 @@ summary.nomo_power <- function(object, ...) {
 }
 
 
+#' @rdname printing
 #' @export
-print.summary_nomo_power <- function(x, ...) {
+print.summary_nomo_power <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   nomo_power_present(x, detail = TRUE)
   invisible(x)
 }
@@ -693,11 +754,13 @@ nomo_power_present <- function(x, detail = FALSE) {
     nomo_present_header("nomo_power", sprintf("Power of the test of %s", labels[[x$test]]),
                         summary = detail,
                         source = "MacCallum, Browne, & Sugawara (1996)")
-    # An alternative just off the null shows the decimals that tell them apart.
+    # Both RMSEAs were given, so `digits` never rounds them further, and an
+    # alternative just off the null shows the decimals that tell them apart.
     nomo_present_facts(c(
       sprintf("df: %s", nomo_present_stat(x$df, "df")),
-      sprintf("RMSEA: null %s, alternative %s", nomo_present_stat(x$rmsea_null, "fit"),
-              nomo_present_stat(x$rmsea_alt, "fit", reference = x$rmsea_null)),
+      sprintf("RMSEA: null %s, alternative %s",
+              nomo_present_stat(x$rmsea_null, "fit", given = TRUE),
+              nomo_present_stat(x$rmsea_alt, "fit", reference = x$rmsea_null, given = TRUE)),
       sprintf("alpha = %s", nomo_present_stat(x$alpha, "level"))
     ))
     # The target keeps the digits it was given, and a power just short of it
@@ -716,6 +779,8 @@ nomo_power_present <- function(x, detail = FALSE) {
         more = "nomo_table(x, \"power\")"
       )
     }
+    small_n <- nomo_power_small_n(x)
+    if (nzchar(small_n)) nomo_present_flagged(unit = "Smallest N", status = "review", text = small_n)
     nomo_power_key_note(c("RMSEA", "df", "N"))
     cat("\n")
     nomo_present_text(
@@ -735,6 +800,7 @@ nomo_power_present <- function(x, detail = FALSE) {
   ))
   summary <- x$summary
   power <- function(v) nomo_present_stat(v, "power")
+  reference <- function(v) nomo_present_stat(v, "level")
   # The range of coverage across parameters, or the missing marker when an N
   # has no converged replication: never half a range.
   summary$coverage <- ifelse(
@@ -778,7 +844,8 @@ nomo_power_present <- function(x, detail = FALSE) {
       c("N" = "n", "Parameter" = "parameter", "Population" = "population",
         "Estimate" = "mean_estimate", "Bias" = "relative_bias",
         "SE bias" = "se_bias", "Coverage" = "coverage", "Power" = "power"),
-      formats = list(population = estimate, mean_estimate = estimate,
+      formats = list(population = function(v) nomo_present_stat(v, "estimate", given = TRUE),
+                     mean_estimate = estimate,
                      relative_bias = nomo_present_percent,
                      se_bias = nomo_present_percent,
                      coverage = power, power = power),
@@ -824,8 +891,11 @@ nomo_power_present <- function(x, detail = FALSE) {
   nomo_present_text(
     "References: parameter and SE bias within 10% for every parameter given a ",
     "population value, SE bias within 5% for the focus parameters, coverage ",
-    # A range is kept on one line, as an interval is (guide point 17).
-    paste(power(0.91), "to", power(0.98), sep = nomo_present_nbsp), ", and power ", power(0.80),
+    # A range is kept on one line, as an interval is (guide point 17). The
+    # references keep the digits they are given, as the target power of
+    # nomo_power_rmsea() does.
+    paste(reference(0.91), "to", reference(0.98), sep = nomo_present_nbsp),
+    ", and power ", reference(0.80),
     " for the focus parameters. They are guides for choosing N, not rules."
   )
   nomo_present_pointer(
@@ -839,6 +909,38 @@ nomo_power_present <- function(x, detail = FALSE) {
 
 # Plot -------------------------------------------------------------------------------
 
+#' Plot power by sample size
+#'
+#' @param x A `nomo_power` object from [nomo_power_rmsea()] or
+#'   [nomo_power_simulate()].
+#' @param type Plot type. `"power"`, the only one, draws power against the
+#'   sample size.
+#' @param ... Unused.
+#'
+#' @return A `ggplot2` object. For [nomo_power_rmsea()], the power curve of
+#'   the RMSEA test from 10 cases upwards, with a dashed line at the target
+#'   power, a dotted line at the smallest N that reaches it, and the sample
+#'   sizes the object holds marked on the curve. For [nomo_power_simulate()],
+#'   one panel per parameter in `focus`, with a dashed line at power .80; an
+#'   N at which the references of Muthén and Muthén (2002) are not all met is
+#'   drawn with the review shape.
+#'
+#' @examples
+#' model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
+#' p <- plot(nomo_power_rmsea(model), type = "power")
+#'
+#' \donttest{
+#' population <- "
+#'   A =~ 0.7*a1 + 0.7*a2 + 0.6*a3 + 0.5*a4
+#'   B =~ 0.7*b1 + 0.6*b2 + 0.6*b3 + 0.5*b4
+#'   A ~~ 0.3*B
+#' "
+#' # Two replications per N only show the plot; estimating power takes
+#' # hundreds (see ?nomo_power_simulate).
+#' quick <- nomo_power_simulate(population, n = c(100, 200), reps = 2,
+#'                              focus = "A~~B", seed = 2026)
+#' p <- plot(quick, type = "power")
+#' }
 #' @export
 plot.nomo_power <- function(x, type = c("power"), ...) {
   type <- nomo_match_arg(type)

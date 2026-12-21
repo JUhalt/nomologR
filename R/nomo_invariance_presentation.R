@@ -278,6 +278,16 @@ nomo_invariance_fit_abbr <- function(fit, columns) {
 }
 
 
+# TLI, which no column shows, defined after CFI when the configural model's
+# fit flag in `log` names it (usefulness-05).
+nomo_invariance_with_flag_abbr <- function(abbr, log) {
+  if (!any(log$metric %in% "configural_fit" & grepl("TLI ", log$observation, fixed = TRUE))) {
+    return(abbr)
+  }
+  append(abbr, "TLI", after = match("CFI", abbr, nomatch = 0L))
+}
+
+
 # Labels ----------------------------------------------------------------------------
 
 # Labels use ASCII so figures render on every graphics device. Non-ASCII
@@ -348,13 +358,32 @@ nomo_invariance_parameter_label <- function(pt, row, group_labels, occasion_map 
 }
 
 
+# What the labels of a fit's equality constraints are read from: its parameter
+# table, NULL when lavaan cannot give one, and its group labels.
+nomo_invariance_constraint_context <- function(fit) {
+  list(
+    pt = tryCatch(
+      as.data.frame(lavaan::parTable(fit)),
+      error = function(e) NULL
+    ),
+    group_labels = tryCatch(
+      as.character(lavaan::lavInspect(fit, "group.label")),
+      error = function(e) character()
+    )
+  )
+}
+
+
 # An equality constraint in words. lavaan writes each as the first group's (or
 # occasion's) parameter equal to another's, and a score test frees that one
 # constraint. With two groups it compares them; with three or more, the other
 # groups stay equal to the first, so the test frees the named group from the
 # value the rest share: "Intercept: y3 (three vs. others)", not "(one vs.
-# three)", which read as a comparison of two groups (#145).
-nomo_invariance_pretty_constraint <- function(constraint, fit, occasion_map = NULL) {
+# three)", which read as a comparison of two groups (#145). `context` holds
+# the fit's parameter table and group labels, which a table of many constraints
+# computes once per fit (#183).
+nomo_invariance_pretty_constraint <- function(constraint, fit, occasion_map = NULL,
+                                              context = NULL) {
   if (is.null(fit) ||
       !is.character(constraint) ||
       length(constraint) != 1L ||
@@ -371,10 +400,8 @@ nomo_invariance_pretty_constraint <- function(constraint, fit, occasion_map = NU
 
   if (length(parts) != 2L) return(constraint)
 
-  pt <- tryCatch(
-    as.data.frame(lavaan::parTable(fit)),
-    error = function(e) NULL
-  )
+  if (is.null(context)) context <- nomo_invariance_constraint_context(fit)
+  pt <- context$pt
 
   if (is.null(pt) || !nrow(pt)) return(constraint)
 
@@ -393,10 +420,7 @@ nomo_invariance_pretty_constraint <- function(constraint, fit, occasion_map = NU
 
   if (!length(left) || !length(right)) return(constraint)
 
-  group_labels <- tryCatch(
-    as.character(lavaan::lavInspect(fit, "group.label")),
-    error = function(e) character()
-  )
+  group_labels <- context$group_labels
 
   a <- nomo_invariance_parameter_label(
     pt,
@@ -455,6 +479,12 @@ nomo_invariance_local_strain_display <- function(x) {
     )
   }
 
+  # The parameter table and group labels are read once per level, not once per
+  # row (#183).
+  fitted <- unique(as.character(dat$level))
+  contexts <- lapply(stats::setNames(fitted, fitted), function(level) {
+    if (!is.null(x$fits[[level]])) nomo_invariance_constraint_context(x$fits[[level]])
+  })
   dat$constraint_display <- vapply(
     seq_len(nrow(dat)),
     function(i) {
@@ -463,7 +493,8 @@ nomo_invariance_local_strain_display <- function(x) {
       nomo_invariance_pretty_constraint(
         dat$constraint[[i]],
         fit,
-        occasion_map
+        occasion_map,
+        contexts[[level]]
       )
     },
     character(1)
@@ -548,8 +579,10 @@ nomo_invariance_present_flagged <- function(log, recommendation = FALSE) {
 
 # print() and summary() ---------------------------------------------------------------
 
+#' @rdname printing
 #' @export
-print.nomo_invariance <- function(x, ...) {
+print.nomo_invariance <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   object <- x
   x <- nomo_invariance_display_fields(x)
   nomo_invariance_present_header(x)
@@ -577,7 +610,10 @@ print.nomo_invariance <- function(x, ...) {
   nomo_invariance_present_flagged(x$decision_log)
 
   nomo_invariance_key_note(c(
-    nomo_invariance_fit_abbr(fit, c("cfi", "rmsea", "srmr", "delta_cfi", "delta_rmsea")),
+    nomo_invariance_with_flag_abbr(
+      nomo_invariance_fit_abbr(fit, c("cfi", "rmsea", "srmr", "delta_cfi", "delta_rmsea")),
+      x$decision_log
+    ),
     if (tested) "LRT", x$estimator_shown
   ))
   cat("\n")
@@ -659,8 +695,10 @@ summary.nomo_invariance <- function(object, ...) {
 }
 
 
+#' @rdname printing
 #' @export
-print.summary_nomo_invariance <- function(x, ...) {
+print.summary_nomo_invariance <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   across_occasions <- identical(x$design, "occasions")
   formats <- nomo_invariance_fit_formats()
   nomo_invariance_present_header(x, summary = TRUE)
@@ -765,6 +803,7 @@ print.summary_nomo_invariance <- function(x, ...) {
     if (changes) c("delta_cfi", "delta_rmsea", "delta_srmr", "lrt_df")
   ))
   if (nrow(x$top_local_strain)) shown <- union(shown, "df")
+  shown <- nomo_invariance_with_flag_abbr(shown, x$decision_log)
   nomo_present_key(
     nomo_invariance_key_entries(c(shown, if (has_means) "CI", x$estimator_shown)),
     title = if (has_fit) "What these columns mean" else "Abbreviations"
@@ -804,6 +843,17 @@ nomo_invariance_level_axis <- function() {
 #'   level, `"change"` each one's change from the level before, and
 #'   `"local_strain"` the 20 largest score diagnostics for the equality
 #'   constraints, one panel per level.
+#'
+#' @examples
+#' inv <- nomo_invariance(
+#'   "Agency =~ ag1 + ag2 + ag3 + ag4",
+#'   data = nomo_demo_network,
+#'   group = "group",
+#'   levels = c("configural", "metric")
+#' )
+#' p <- plot(inv, type = "fit")
+#' p <- plot(inv, type = "change")
+#' p <- plot(inv, type = "local_strain")
 #' @export
 plot.nomo_invariance <- function(
     x,

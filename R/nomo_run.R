@@ -22,6 +22,7 @@ nomo_run_fresh <- function(data,
     )
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   scales <- nomo_run_validate_scales(scales, roles)
   settings <- nomo_run_validate_settings(settings, scales, roles)
@@ -140,6 +141,7 @@ nomo_run_fresh <- function(data,
       scales = scales
     )
 
+    nomo_run_progress("Estimating factor-retention evidence for `%s`...", scope)
     result <- nomo_run_safe_component(
       fun = nomo_factors,
       fixed = list(
@@ -185,12 +187,11 @@ nomo_run_fresh <- function(data,
 # Whether two guidance lists hold the same values. An element one of them lacks
 # is read as its nomo_defaults() value, so a run saved before nomo_defaults()
 # gained an element resumes with the defaults; only a changed value differs.
+# Both are completed as the run completes them, `fit_reference` included.
 nomo_run_same_guidance <- function(a, b) {
   if (!is.list(a) || !is.list(b)) return(identical(a, b))
   complete <- function(g) {
-    defaults <- nomo_defaults()
-    absent <- setdiff(names(defaults), names(g))
-    g[absent] <- defaults[absent]
+    g <- nomo_guidance_complete(g)
     g[order(names(g))]
   }
   identical(complete(a), complete(b))
@@ -300,6 +301,13 @@ nomo_run_resume <- function(resume,
 #' parameters automatically, and network results never collapse to a one-number
 #' validity score.
 #'
+#' A long step says that it has started, with a message such as "Fitting the
+#' CFA model...". The steps are factor-retention evidence for each scale, the
+#' CFA, bootstrap intervals for reliability, the invariance models, the
+#' network, and the missing-data refits. [nomo_factors()] adds a message before
+#' parallel analysis with polychoric or mixed correlations, which can take
+#' minutes. Wrap the call in `suppressMessages()` to silence them.
+#'
 #' @param data A non-empty data frame or a [nomo_split()] object. A split uses
 #'   calibration rows for exploratory stages and validation rows for CFA,
 #'   reliability, validity, and invariance. A network branch receives the split
@@ -314,8 +322,15 @@ nomo_run_resume <- function(resume,
 #'   refused, because a guided run needs scales and nomologR does not invent
 #'   them.
 #' @param mode Presentation mode: `"teaching"` or `"research"`. Mode changes
-#'   presentation, not statistical behavior.
-#' @param guidance Guidance settings from [nomo_defaults()]. `auto_delete` and
+#'   only what `print()` shows, never a result. In `"research"` mode, a
+#'   decision request shows what was observed and an example call, without
+#'   its reason, options, and consequence; the note after a decision request
+#'   is left out; and the messages of a blocked or complete run are shorter.
+#'   `summary()`, [nomo_table()], [nomo_report()], and every component
+#'   result are the same in both modes.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. `auto_delete` and
 #'   `auto_respecify` cannot be `TRUE`, since nomologR never deletes an item or
 #'   respecifies a model.
 #' @param decisions Named list of explicit researcher decisions. Decisions may
@@ -343,7 +358,10 @@ nomo_run_resume <- function(resume,
 #'   `scale_range` is taken from its declared keying unless given here, as in
 #'   [nomo_screen()]; giving one replaces only that one. The decision log
 #'   records a declared value replaced, or a response scale the handoff did not
-#'   record supplied here.
+#'   record supplied here. The data are never recoded: when an item declared
+#'   reverse-keyed still loads in the CFA with the opposite sign to the items
+#'   of its factor that are not declared, the pause for `measurement_model`
+#'   says so, and the component log records it as a concern.
 #'
 #'   The invariance and network stages refit the measurement model with the
 #'   CFA stage's `ordered`, `estimator`, and `missing` from `settings$cfa`,
@@ -363,8 +381,8 @@ nomo_run_resume <- function(resume,
 #'   Both run after convergent and discriminant evidence, so they are in view
 #'   when the researcher decides whether to carry the model forward. Neither is
 #'   a stage of its own. Requested evidence that cannot be computed is recorded
-#'   in the design log, and the workflow continues, since no later stage depends
-#'   on it.
+#'   in `decision_log`, in a row whose `stage` is `"design"`, and the workflow
+#'   continues, since no later stage depends on it.
 #' @param resume Optional prior `nomo_run` object. When supplied, the existing
 #'   source data, scales, guidance, completed component results, decisions, and
 #'   provenance are reused.
@@ -410,6 +428,10 @@ nomo_run_resume <- function(resume,
 #' objective scale development. *Psychological Assessment, 7*(3), 309-319.
 #' \doi{10.1037/1040-3590.7.3.309}
 #'
+#' Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
+#' in creating objective measuring instruments. *Psychological Assessment,
+#' 31*(12), 1412-1427. \doi{10.1037/pas0000626}
+#'
 #' Flake, J. K., & Fried, E. I. (2020). Measurement schmeasurement:
 #' Questionable measurement practices and how to avoid them. *Advances in
 #' Methods and Practices in Psychological Science, 3*(4), 456-465.
@@ -428,6 +450,12 @@ nomo_run_resume <- function(resume,
 #' psychology: Undisclosed flexibility in data collection and analysis allows
 #' presenting anything as significant. *Psychological Science, 22*(11),
 #' 1359-1366. \doi{10.1177/0956797611417632}
+#'
+#' Wicherts, J. M., Veldkamp, C. L. S., Augusteijn, H. E. M., Bakker, M., van
+#' Aert, R. C. M., & van Assen, M. A. L. M. (2016). Degrees of freedom in
+#' planning, running, analyzing, and reporting psychological studies: A
+#' checklist to avoid p-hacking. *Frontiers in Psychology, 7*, 1832.
+#' \doi{10.3389/fpsyg.2016.01832}
 #'
 #' @examples
 #' scales <- list(
@@ -479,6 +507,7 @@ nomo_run_resume <- function(resume,
 #' nomo_table(run, "stages")
 #' }
 #'
+#' @family guided workflow and reporting
 #' @export
 nomo_run <- function(data = NULL,
                      scales = NULL,

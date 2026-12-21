@@ -394,14 +394,22 @@ nomo_screen_relationships <- function(selected, item_summary, guidance,
           "Negative sign requires coding/structure review"
         } else {
           sprintf(
-            "Teaching reference %s; negative sign requires coding/structure review",
+            "Review reference %s; negative sign requires coding/structure review",
             nomo_present_stat(item_total_reference, "r")
           )
         },
         severity = "review",
         observation = paste0(
           sprintf(
-            "`%s` has a negative corrected item-rest correlation%s (r = %s, n = %d).",
+            # A value that prints as .00 is called near zero, not negative.
+            if (nomo_present_round(item_rest_r, 2L) == 0) {
+              paste(
+                "`%s` has a corrected item-rest correlation%s that is negative",
+                "but near zero (r = %s, n = %d)."
+              )
+            } else {
+              "`%s` has a negative corrected item-rest correlation%s (r = %s, n = %d)."
+            },
             item,
             within_text,
             r_text(item_rest_r),
@@ -439,7 +447,7 @@ nomo_screen_relationships <- function(selected, item_summary, guidance,
         metric = "corrected_item_rest",
         value = item_rest_r,
         reference = sprintf(
-          "Teaching reference %s; not a retention rule",
+          "Review reference %s; not a retention rule",
           nomo_present_stat(item_total_reference, "r")
         ),
         severity = "review",
@@ -558,6 +566,50 @@ nomo_screen_relationships <- function(selected, item_summary, guidance,
         "Read correlations between scales as evidence about how the",
         "constructs relate, in the measurement model rather than here."
       )
+    )
+  }
+
+  # A pool of items from several scales, or with reverse-keyed items not yet
+  # declared, shows many negative or near-zero inter-item correlations, and
+  # every pooled item-rest value reads low. Without two or more scales the
+  # review cannot tell these apart, so the log says what to declare. Declared
+  # keying is read as recoded: recoding one item of a pair reverses its sign.
+  keyed_items <- if (length(keyed_all)) declared else character()
+  flip <- (inter_item_correlations$item1 %in% keyed_items) !=
+    (inter_item_correlations$item2 %in% keyed_items)
+  keyed_pair_r <- ifelse(flip, -1, 1) * inter_item_correlations$r
+  low <- vapply(eligible_items, function(item) {
+    r <- keyed_pair_r[(inter_item_correlations$item1 == item |
+                         inter_item_correlations$item2 == item) & !is.na(keyed_pair_r)]
+    length(r) > 0L && (any(r < 0) || mean(r) < 0.10)
+  }, logical(1))
+  if (!length(sets) && length(eligible_items) >= 3L &&
+        sum(low) >= length(eligible_items) / 2) {
+    decision_log <- nomo_log_add(
+      decision_log,
+      stage = "screen",
+      object = "relationship_diagnostics",
+      metric = "scales_not_declared",
+      value = sum(low),
+      reference = "Without `scales`, every item is read against all the others",
+      severity = "info",
+      observation = sprintf(
+        paste(
+          "No scales were declared, and %d of the %d items in the correlation",
+          "diagnostics have a negative inter-item correlation or a mean",
+          "inter-item correlation below .10%s."
+        ),
+        sum(low), length(eligible_items),
+        if (length(keyed_items)) ", with the declared reverse-keyed items recoded" else ""
+      ),
+      recommendation = if (length(keyed_all)) {
+        "If these items belong to several scales, give `scales`."
+      } else {
+        paste(
+          "If these items belong to several scales, give `scales`; if some are",
+          "reverse-keyed, give `reverse` and `scale_range`."
+        )
+      }
     )
   }
 
@@ -729,4 +781,104 @@ nomo_screen_no_scale_rest_row <- function(log, item, scale, n_items, n_complete)
       "the measurement model."
     )
   )
+}
+
+
+# Pairs of items that hold the same response in every row, or correlate at
+# |r| of .99 or more (a concern) or .90 or more (a review): a duplicated
+# column, or a recoded copy of an item, left in the data. Same responses are
+# found in every item that varies, whatever its storage; correlations only
+# among those in the correlation diagnostics. A pair is read only when at
+# least 30 cases answer both items, since in a small example two items can
+# match or mirror each other by construction. Each item of a pair gets a row
+# in the same words, so the summary groups the two.
+nomo_screen_redundancy_log <- function(selected, item_summary, pairs) {
+  log <- nomo_log_new()
+  min_n <- 30L
+  varies <- item_summary$item[!item_summary$constant & !item_summary$all_missing]
+  values <- lapply(selected[varies], function(x) {
+    if (is.factor(x)) return(as.character(x))
+    attributes(x) <- NULL
+    if (is.character(x)) x else as.double(x)
+  })
+  # Every pair within a group of identical columns is named.
+  dup <- which(duplicated(values))
+  first <- vapply(dup, function(i) {
+    Position(function(v) identical(v, values[[i]]), values)
+  }, integer(1))
+  same <- list()
+  for (g in split(c(first, dup), c(first, first))) {
+    g <- sort(unique(g))
+    if (sum(!is.na(values[[g[[1L]]]])) < min_n) next
+    for (a in g) for (b in g[g > a]) same[[length(same) + 1L]] <- varies[c(a, b)]
+  }
+
+  close <- pairs[!is.na(pairs$r) & abs(pairs$r) >= 0.90 & pairs$n_pair >= min_n, ,
+                 drop = FALSE]
+  key <- function(a, b) paste(pmin(a, b), pmax(a, b), sep = "\r")
+  same_keys <- vapply(same, function(p) key(p[[1L]], p[[2L]]), character(1))
+  close <- close[!key(close$item1, close$item2) %in% same_keys, , drop = FALSE]
+
+  add <- function(log, a, b, r, severity, observation, recommendation) {
+    for (item in c(a, b)) {
+      log <- nomo_log_add(
+        log,
+        stage = "screen",
+        object = item,
+        metric = "redundant_pair",
+        value = r,
+        reference = "Review reference |r| >= .90; concern at |r| >= .99 or the same responses",
+        severity = severity,
+        observation = observation,
+        recommendation = recommendation
+      )
+    }
+    log
+  }
+  # An exact copy makes the correlation matrix singular; a pair at .99 or more
+  # that is not exact leaves it nearly singular, and factor analysis may run.
+  copy_advice <- function(exact) {
+    paste(
+      "Check for a duplicated column or a recoded copy of an item left in the",
+      "data, and name only one of the two in `items`.",
+      if (exact) {
+        paste("An exact copy makes the correlation matrix singular, and factor",
+              "analysis stops.")
+      } else {
+        "A pair this close leaves the correlation matrix nearly singular."
+      }
+    )
+  }
+
+  for (p in same) {
+    log <- add(log, p[[1L]], p[[2L]], NA_real_, "concern",
+               sprintf("`%s` and `%s` hold the same response in every row.", p[[1L]], p[[2L]]),
+               copy_advice(TRUE))
+  }
+  for (i in seq_len(nrow(close))) {
+    r <- close$r[[i]]
+    pair <- sprintf("`%s` and `%s` correlate r = %s (n = %d)", close$item1[[i]],
+                    close$item2[[i]], nomo_present_stat(r, "r"), close$n_pair[[i]])
+    exact <- isTRUE(all.equal(abs(r), 1))
+    log <- if (abs(r) >= 0.99) {
+      add(log, close$item1[[i]], close$item2[[i]], r, "concern",
+          paste0(pair, ", so one ", if (exact) "repeats" else "nearly repeats", " the other",
+                 if (r < 0) " reversed, as a recoded copy would" else "", "."),
+          copy_advice(exact))
+    } else {
+      add(log, close$item1[[i]], close$item2[[i]], r, "review",
+          paste0(pair, ", at or above the review reference of .90 in absolute value: ",
+                 if (r < 0) {
+                   "one may be the other reversed."
+                 } else {
+                   "the two may ask the same thing."
+                 }),
+          paste(
+            "Compare the two items' wording. Near-identical items inflate",
+            "reliability and can form a factor of their own; do not delete",
+            "either automatically."
+          ))
+    }
+  }
+  log
 }

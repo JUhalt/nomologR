@@ -143,4 +143,13 @@ checklist to avoid p-hacking. \emph{Frontiers in Psychology, 7}, 1832.
 }
 \seealso{
 \code{\link[=nomo_run]{nomo_run()}}, \code{\link[=nomo_compare]{nomo_compare()}}
+
+Other guided workflow and reporting:
+\code{\link[=nomo_apa_table]{nomo_apa_table()}},
+\code{\link[=nomo_defaults]{nomo_defaults()}},
+\code{\link[=nomo_methods]{nomo_methods()}},
+\code{\link[=nomo_report]{nomo_report()}},
+\code{\link[=nomo_run]{nomo_run()}},
+\code{\link[=nomo_table]{nomo_table()}}
 }
+\concept{guided workflow and reporting}

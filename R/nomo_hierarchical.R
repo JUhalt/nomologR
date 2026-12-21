@@ -86,12 +86,17 @@
 #' Determinacy is always computed from the model-reproduced matrix, whatever
 #' `obs.var` is set to, because that is what the formula is defined on.
 #'
-#' Gorsuch (1983) recommended using factor score estimates only when
-#' determinacy exceeds .90, with competing score sets correlating above .70, and
-#' Hancock and Mueller (2001) proposed .70 as a standard for H. These are
-#' reported as their authors' recommendations where a value falls below them,
-#' as with fixed fit-index cutoffs elsewhere in the package, and are never
-#' applied as rules.
+#' Gorsuch (1983, p. 260) judged factor score estimates that correlate about
+#' .80 with their factors adequate for most scientific purposes. Grice (2001)
+#' gives above .90 where the scores are to serve as substitutes for the
+#' factors, Rodriguez et al. (2016) give above .70 as a reference for the
+#' minimum correlation between competing score sets, and Hancock and Mueller
+#' (2001) proposed .70 as a standard for H. Grice (2001) and Rodriguez et al.
+#' (2016) attribute the .90 and the .70 to Gorsuch (1983), but his text gives
+#' only the .80 (p. 260), so each value is credited to the work that states it.
+#' These are reported as their authors' references where a value falls below
+#' them, as with fixed fit-index cutoffs elsewhere in the package, and are
+#' never applied as rules.
 #'
 #' **Improper solutions.** A negative variance estimate, a residual variance or
 #' the variance of a general or group source (in a higher-order model, a
@@ -109,7 +114,9 @@
 #'   observed covariances in each omega's denominator; `FALSE` uses
 #'   model-implied covariances, which reproduces the formulas in Rodriguez,
 #'   Reise, and Haviland (2016).
-#' @param guidance Guidance settings returned by [nomo_defaults()].
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error.
 #'
 #' @return A `nomo_hierarchical` object. The fields to read are:
 #'
@@ -135,9 +142,10 @@
 #'   They may change between releases and are not part of the stable interface
 #'   (see `?nomologR`).
 #'
-#'   `print()` shows the indices for the total score and the item set, the
-#'   subscale and factor-score tables, and one sentence for each flagged note;
-#'   `summary()` adds each index's interpretation and every note in full.
+#'   `print()` shows the cases the model analyzed, the indices for the total
+#'   score and the item set, the subscale and factor-score tables, and one
+#'   sentence for each flagged note; `summary()` adds each index's
+#'   interpretation and every note in full.
 #'
 #' @references
 #' Beauducel, A. (2011). Indeterminacy of factor score estimates in slightly
@@ -150,6 +158,10 @@
 #' Science, 5*(1), 184-186. \doi{10.1177/2167702616657069}
 #'
 #' Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+#'
+#' Grice, J. W. (2001). Computing and evaluating factor scores.
+#' *Psychological Methods, 6*(4), 430-450.
+#' \doi{10.1037/1082-989X.6.4.430}
 #'
 #' Hancock, G. R., & Mueller, R. O. (2001). Rethinking construct reliability
 #' within latent variable systems. In R. Cudeck, S. du Toit, & D. Sörbom (Eds.),
@@ -184,6 +196,7 @@
 #' between the higher-order factor model and the hierarchical factor model.
 #' *Psychometrika, 64*(2), 113-128. \doi{10.1007/BF02294531}
 #'
+#' @family reliability and construct-validity evidence
 #' @export
 #'
 #' @examples
@@ -222,6 +235,7 @@ nomo_hierarchical <- function(fit,
     stop("`guidance` must be a list from `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   input <- nomo_hierarchical_input(fit)
   structure <- nomo_hierarchical_structure(input, general)
@@ -935,8 +949,8 @@ nomo_hierarchical_notes <- function(input, structure, matrices, computed, obs.va
 
 
 # Determinacy and replicability describe different things, and a researcher
-# reading them side by side will not know that unless told. The thresholds are
-# their original authors' and are reported as context, never applied.
+# reading them side by side will not know that unless told. Each threshold is
+# credited to the work that states it and reported as context, never applied.
 nomo_hierarchical_factor_score_notes <- function(notes, add, factors) {
   if (is.null(factors) || !nrow(factors)) return(notes)
 
@@ -963,14 +977,16 @@ nomo_hierarchical_factor_score_notes <- function(notes, add, factors) {
     notes <- add(notes, "factor_scores", "review", paste0(
       "Factor determinacy is at or below .90 for ",
       paste(undetermined, collapse = ", "),
-      ". Gorsuch (1983, p. 260) recommended using factor score estimates only ",
-      "above that value. This is his recommendation reported as context, not a ",
-      "rule applied here; the score may still be usable for some purposes."
+      ". Gorsuch (1983, p. 260) judged factor score estimates that correlate ",
+      "about .80 with their factors adequate for most scientific purposes, and ",
+      "Grice (2001) gives above .90 where the estimates are to serve as ",
+      "substitutes for the factors. These are reported as context, not rules ",
+      "applied here; the score may still be usable for some purposes."
     ), brief = paste0(
       "Factor determinacy is at or below .90 for ",
       paste(undetermined, collapse = ", "),
-      ", the value above which Gorsuch (1983) recommended using factor score ",
-      "estimates."
+      "; Grice (2001) gives above .90 for factor score estimates that serve as ",
+      "substitutes for the factors."
     ))
   }
 
@@ -985,12 +1001,13 @@ nomo_hierarchical_factor_score_notes <- function(notes, add, factors) {
     notes <- add(notes, "factor_scores", "review", paste0(
       "Two equally valid sets of factor scores could correlate as low as ",
       lowest,
-      ". Gorsuch (1983, p. 260) suggested this minimum be above .70. A ",
-      "negative value means two researchers scoring the same data could rank ",
-      "people in opposite orders and both be consistent with the model."
+      ". Rodriguez et al. (2016) give above .70 as a reference for this ",
+      "minimum. A negative value means two researchers scoring the same data ",
+      "could rank people in opposite orders and both be consistent with the ",
+      "model."
     ), brief = paste0(
       "Two equally valid sets of factor scores could correlate as low as ",
-      lowest, ", below the .70 Gorsuch (1983) suggested."
+      lowest, ", below the .70 that Rodriguez et al. (2016) give as a reference."
     ))
   }
 

@@ -21,9 +21,11 @@ object, a fitted \code{\link[=nomo_cfa]{nomo_cfa()}} result, or a \code{lavaan} 
 freedom are used. Give \code{model} or \code{df}, not both. A multi-group fit is
 refused (see Details).}
 
-\item{n}{Optional sample sizes at which to compute power.}
+\item{n}{Optional sample sizes at which to compute power, whole numbers of
+at least 2.}
 
-\item{df}{The model's degrees of freedom, instead of \code{model}.}
+\item{df}{The model's degrees of freedom, instead of \code{model}: a positive
+whole number.}
 
 \item{power}{Target power for the smallest sample size. Default \code{.80}.}
 
@@ -31,19 +33,23 @@ refused (see Details).}
 
 \item{rmsea_null, rmsea_alt}{Optional null and alternative RMSEA values,
 replacing the test's defaults. The null is 0 for \code{"exact"} and above 0
-for the other tests.}
+for the other tests. The alternative is above the null for \code{"close"} and
+\code{"exact"}, and below it for \code{"not_close"}.}
 
 \item{alpha}{Significance level. Default \code{.05}.}
 }
 \value{
 A \code{nomo_power} object. The fields to read are \code{test}, \code{df},
 \code{rmsea_null}, \code{rmsea_alt}, \code{alpha}, \code{target_power}, \code{power} (a table of
-sample sizes and their power), and \code{n_required} (the smallest sample size
-reaching \code{target_power}, or \code{NA} if none up to one million does).
+sample sizes and their power), \code{n_required} (the smallest sample size
+reaching \code{target_power}, or \code{NA} if none up to one million does), and
+\code{n_parameters} (the number of free parameters in \code{model}, or \code{NA} when
+\code{df} is given).
 \code{\link[=nomo_table]{nomo_table()}} returns the \code{"power"} table, its one \code{type}. \code{print()}
-shows the test, its RMSEA values, and the power at each sample size;
-\code{summary()} shows the same. \code{plot()} draws the power curve with the
-target power and the smallest sample size that reaches it.
+shows the test, its RMSEA values, the power at each sample size, and the
+flag for a small N described in Details; \code{summary()} shows the same.
+\code{plot()} draws the power curve with the target power and the smallest
+sample size that reaches it.
 
 Other fields record the kind of power analysis. They may change between
 releases and are not part of the stable interface (see \code{?nomologR}).
@@ -73,8 +79,16 @@ contradicts it is refused: the test of exact fit has a null of 0, and the
 tests of close and not-close fit a null above 0.
 
 Power depends on the degrees of freedom: a model with few of them needs a
-large sample to test its fit. This is power for the model's overall fit test,
-not for any one parameter; \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} gives that.
+large sample to test its fit. The converse holds too: a model with many of
+them reaches the target power at a sample size that can be too small to
+estimate its parameters stably. A 25-item, five-factor model has 265 df and
+60 free parameters, and the test of close fit reaches power .80 at N = 71.
+When \code{model} is given and the smallest N gives fewer than 5 cases for each
+free parameter, \code{print()} flags it for review. That ratio is nomologR's own
+review reference, a prompt to simulate and not a sample-size rule: the
+sample size a model needs varies with its structure (Wolf et al., 2013).
+This is power for the model's overall fit test, not for any one parameter;
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}} gives that, and the sample size the parameters need.
 
 The calculation is for a single-group model. A multi-group \code{lavaan} fit is
 refused, because lavaan's RMSEA for several groups carries a factor of the
@@ -90,8 +104,24 @@ nomo_power_rmsea(model, n = c(100, 200, 400), test = "not_close")
 MacCallum, R. C., Browne, M. W., & Sugawara, H. M. (1996). Power analysis
 and determination of sample size for covariance structure modeling.
 \emph{Psychological Methods, 1}(2), 130-149. \doi{10.1037/1082-989X.1.2.130}
+
+Wolf, E. J., Harrington, K. M., Clark, S. L., & Miller, M. W. (2013). Sample
+size requirements for structural equation models: An evaluation of power,
+bias, and solution propriety. \emph{Educational and Psychological Measurement,
+73}(6), 913-934. \doi{10.1177/0013164413495237}
 }
 \seealso{
 \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} for the power to detect particular
 parameters.
+
+Other confirmatory measurement model:
+\code{\link[=nomo_cfa]{nomo_cfa()}},
+\code{\link[=nomo_compare]{nomo_compare()}},
+\code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_method_variance]{nomo_method_variance()}},
+\code{\link[=nomo_missing]{nomo_missing()}},
+\code{\link[=nomo_model]{nomo_model()}},
+\code{\link[=nomo_power_simulate]{nomo_power_simulate()}},
+\code{\link[=nomo_split]{nomo_split()}}
 }
+\concept{confirmatory measurement model}

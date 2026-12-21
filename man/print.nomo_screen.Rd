@@ -4,10 +4,14 @@
 \alias{print.nomo_screen}
 \title{Print a nomo_screen object}
 \usage{
-\method{print}{nomo_screen}(x, ...)
+\method{print}{nomo_screen}(x, digits = NULL, ...)
 }
 \arguments{
 \item{x}{A \code{nomo_screen} object.}
+
+\item{digits}{Changes nothing here: \code{print()} shows counts, and a value
+given is answered with a message. \code{\link[=summary.nomo_screen]{summary.nomo_screen()}} shows each
+item's statistics. See \link{printing}.}
 
 \item{...}{Additional arguments, currently ignored.}
 }
@@ -16,6 +20,10 @@
 }
 \description{
 \code{print()} shows the counts of cases and items by data condition, how many
-items entered the correlation diagnostics, and how many decision-log
-entries are flagged; \code{\link[=summary.nomo_screen]{summary.nomo_screen()}} shows each item's review.
+items are flagged, how many items entered the correlation diagnostics, and
+how many decision-log entries are flagged, followed by any suggestion to
+declare scales, any review of the item selection, and any values that look
+like missing-value codes; \code{\link[=summary.nomo_screen]{summary.nomo_screen()}} shows each item's
+review. The item flags count items, as the summary does, and the flagged
+entries count decision-log rows.
 }

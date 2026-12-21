@@ -75,15 +75,20 @@ would not constrain what their names say.}
 \item{parameterization}{Lavaan categorical parameterization. \code{"theta"} is
 the default for ordered indicators.}
 
-\item{guidance}{Guidance settings from \code{nomo_defaults()}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. Its \code{fit_reference} is applied
+to the configural model (see Details).}
 }
 \value{
 A \code{nomo_invariance_longitudinal} object, which is also a
 \code{nomo_invariance} object, so \code{\link[=nomo_table]{nomo_table()}}, \code{\link[=nomo_apa_table]{nomo_apa_table()}}, and
 \code{plot()} work as they do for groups, and \code{print()} and \code{summary()} show
 what they show for groups. The fields to read are those of
-\code{\link[=nomo_invariance]{nomo_invariance()}}, with \code{occasions} in place of \code{groups} and without
-\code{group_n}, since every occasion has the same people, and:
+\code{\link[=nomo_invariance]{nomo_invariance()}}, without \code{group_n}, since every occasion has the same
+people, and with \code{occasions}, the occasion labels. \code{groups} repeats the
+occasion labels, and \code{group}, which names a grouping column in
+\code{\link[=nomo_invariance]{nomo_invariance()}}, is \code{NA}. Also:
 \itemize{
 \item \code{latent_means}: at each level that holds intercepts equal, each later
 occasion's latent mean relative to the first, in the first occasion's
@@ -121,8 +126,9 @@ biases the estimates (Widaman et al., 2010). \code{auto} sets how many lags they
 span.
 
 \strong{The sequence.} The levels, the ordered-item identification, partial
-releases, and score diagnostics are those of \code{\link[=nomo_invariance]{nomo_invariance()}}, applied
-across occasions instead of groups. A partial release names the item as in
+releases, score diagnostics, and the checks of the configural model's fit
+and of improper solutions are those of \code{\link[=nomo_invariance]{nomo_invariance()}}, applied across
+occasions instead of groups. A partial release names the item as in
 \code{model}, and frees that parameter across all occasions: \code{"w3 ~ 1"} releases
 the intercept of \code{w3}. A release naming a column, such as \code{"w3_t2 ~ 1"}, is
 an error, as is any release that frees no parameter. Ordered items follow
@@ -181,6 +187,9 @@ Liu, Y., Millsap, R. E., West, S. G., Tein, J.-Y., Tanaka, R., & Grimm, K. J.
 ordered-categorical measures. \emph{Psychological Methods, 22}(3), 486-506.
 \doi{10.1037/met0000075}
 
+Meredith, W. (1993). Measurement invariance, factor analysis and factorial
+invariance. \emph{Psychometrika, 58}(4), 525-543. \doi{10.1007/BF02294825}
+
 Widaman, K. F., Ferrer, E., & Conger, R. D. (2010). Factorial invariance
 within longitudinal structural equation models: Measuring the same construct
 across time. \emph{Child Development Perspectives, 4}(1), 10-18.
@@ -194,4 +203,9 @@ outcomes. \emph{Psychometrika, 81}(4), 1014-1045.
 \seealso{
 \code{\link[=nomo_invariance]{nomo_invariance()}} across groups, and \code{\link[=nomo_partial]{nomo_partial()}} for
 researcher-specified releases.
+
+Other measurement invariance:
+\code{\link[=nomo_invariance]{nomo_invariance()}},
+\code{\link[=nomo_partial]{nomo_partial()}}
 }
+\concept{measurement invariance}

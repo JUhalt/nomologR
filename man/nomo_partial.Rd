@@ -70,3 +70,9 @@ conventions and reporting: The state of the art and future directions for
 psychological research. \emph{Developmental Review, 41}, 71-90.
 \doi{10.1016/j.dr.2016.06.004}
 }
+\seealso{
+Other measurement invariance:
+\code{\link[=nomo_invariance]{nomo_invariance()}},
+\code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}
+}
+\concept{measurement invariance}

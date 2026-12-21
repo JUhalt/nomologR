@@ -44,7 +44,7 @@ repeatedly refitting the same CFA with \code{\link[lavaan:bootstrapLavaan]{lavaa
 \item{ci_level}{Confidence level for bootstrap intervals. Default is \code{0.95}.}
 
 \item{ci_boot}{Number of ordinary bootstrap resamples when
-\code{ci = "bootstrap"}. Default is \code{1000}.}
+\code{ci = "bootstrap"}, a whole number of at least 20. Default is \code{1000}.}
 
 \item{ci_seed}{Optional integer seed for reproducible bootstrap intervals.
 The session's random-number state is restored afterwards.}
@@ -54,12 +54,14 @@ The session's random-number state is restored afterwards.}
 works on Windows, macOS, and Linux. The draws depend on the worker count as
 well as the seed, so a result is reproducible for a given seed \emph{and} worker
 count, and both are recorded. More workers are not always faster: each
-worker must start and load its packages, and in the evaluation recorded in
-the package's issue tracker, eight workers were slower than four. Workers
-must be able to load nomologR, lavaan, and semTools from the library.}
+worker must start and load its packages, and in the package's own timing,
+eight workers were slower than four. Workers must be able to load
+nomologR, lavaan, and semTools from the library.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. The configured
-reliability reference is a review prompt, not a pass/fail criterion.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. The configured reliability
+reference is a review prompt, not a pass/fail criterion.}
 }
 \value{
 A \code{nomo_reliability} object. The fields to read are:
@@ -84,8 +86,9 @@ Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
 
-\code{print()} shows the range of omega, the flags it raised against the review
-reference, and how uncertainty was handled; \code{summary()} adds each
+\code{print()} shows the cases the model analyzed, the range of omega, the
+flags it raised against the review reference, and how uncertainty was
+handled; \code{summary()} adds each
 construct's omega and alpha with their intervals and score scales, the
 reason any alpha was not computed, and every flag in the decision log
 with its reason.
@@ -102,7 +105,11 @@ The function is deliberately measurement-first: it refuses nonconverged
 models, structural SEMs, higher-order models, and cross-loaded first-order
 indicators. When global CFA strain or an improper solution is present,
 reliability is still inspectable but the decision log warns that
-model-based reliability can be distorted by misspecification.
+model-based reliability can be distorted by misspecification. An indicator
+that loads on its factor with the opposite sign to the factor's other
+indicators, as a reverse-keyed item does until it is recoded, is a concern:
+omega and alpha describe the unit-weighted sum, in which such an item counts
+against the factor. Recode reverse-keyed items before fitting the CFA.
 
 For ordered indicators, the observed-score omega (\code{ordinal_scale = TRUE})
 is the same whether lavaan fitted the model with its delta or theta
@@ -130,7 +137,7 @@ rel$decision_log
 \donttest{
 # Bootstrap intervals refit the same CFA repeatedly; use more resamples
 # (for example 1000) for final reporting.
-rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 100, ci_seed = 2026)
+rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 50, ci_seed = 2026)
 summary(rel_ci)
 }
 }
@@ -173,3 +180,11 @@ Sijtsma, K. (2009). On the use, the misuse, and the very limited usefulness
 of Cronbach's alpha. \emph{Psychometrika, 74}(1), 107-120.
 \doi{10.1007/s11336-008-9101-0}
 }
+\seealso{
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_scores]{nomo_scores()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
+}
+\concept{reliability and construct-validity evidence}

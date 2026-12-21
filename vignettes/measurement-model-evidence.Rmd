@@ -11,6 +11,8 @@ vignette: >
 library(nomologR)
 
 knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
   echo = TRUE,
   message = FALSE,
   warning = FALSE,
@@ -65,16 +67,18 @@ model <- '
 ```{r healthy-fit}
 cfa <- nomo_cfa(model, data = healthy)
 
-# Modest resampling here keeps vignette build time reasonable.
-# Use more resamples for final reporting.
+# 50 resamples keep this article quick.
 rel <- nomo_reliability(
   cfa,
   ci = "bootstrap",
-  ci_boot = 100,
+  ci_boot = 50,
   ci_seed = 2026
 )
 val <- nomo_validity(cfa, htmt = "both")
 ```
+
+The bootstrap above uses 50 resamples so that the article builds quickly. That
+is too few for a reported interval; use 1000 or more.
 
 The compact summaries are intentionally different from the raw engine output. They
 surface the evidence most relevant to the user's next decision without repeating the
@@ -639,17 +643,53 @@ mv <- nomo_method_variance(
 mv
 ```
 
-The marker detects the method variance, and the effects are consistent with
-being equal, so Method-C is retained. The correlation between A and B barely
-moves, and the sensitivity models do not change it.
+```{r method-variance-values, include=FALSE}
+mv_test <- mv$comparisons[mv$comparisons$comparison == "Baseline vs. Method-C", ]
+mv_share <- function(factor) mv$reliability$method_share[mv$reliability$factor == factor]
 
-The technique has a limit worth teaching. In simulations it did not find method
-variance that was absent when the marker was ideal. With a nonideal marker it
-sometimes did, and with either kind it did not recover the substantive
-correlations accurately (Richardson et al., 2009). The results
-describe the method variance this marker captures. They are not corrected
-estimates, and a marker chosen only because it is unrelated, such as a
-demographic, may capture no method variance at all.
+# The population answer. Each composite's reliable variance is its summed
+# construct loadings squared plus its summed method loadings squared, and the
+# method's share is the second part over the whole: the loadings simulated above,
+# with .30 on the method factor for every item.
+population_share <- function(loadings, method = .30) {
+  (length(loadings) * method)^2 /
+    (sum(loadings)^2 + (length(loadings) * method)^2)
+}
+share_a <- population_share(c(.70, .70, .60, .60))
+share_b <- population_share(c(.70, .60, .60, .50))
+
+# Percentages on a base over 100 take one decimal, as the package prints them.
+pct <- function(x) paste0(formatC(half_up(100 * x, 1), format = "f", digits = 1), "%")
+marker_sum <- rowSums(survey[c("m1", "m2", "m3")])
+```
+
+Read against the known answer, the result is less reassuring than it looks.
+The marker test is significant (`r delta_chisq(mv_test)`), and the effects are
+consistent with being equal, so Method-C is retained. But the decomposition
+assigns `r pct(mv_share("A"))` of A's reliability and `r pct(mv_share("B"))` of
+B's to the method, where the population model puts the method's share at
+`r pct(share_a)` and `r pct(share_b)`. Method-C's correlation between A and B,
+`r num(mv$correlations$retained, 3, bounded = TRUE)`, stays close to the CFA's
+`r num(mv$correlations$cfa, 3, bounded = TRUE)` and well above the .40 the data
+were simulated with (the simulated A and B correlate
+`r num(cor(A, B), 3, bounded = TRUE)` in this sample). The sensitivity models
+do not move it either.
+
+The marker explains the shortfall. Its items load 0.60 to 0.70 on their own
+construct and only 0.30 on the method factor, so the factor they define is
+mostly that construct: the marker's sum score correlates
+`r num(cor(marker_sum, M), bounded = TRUE)` with `M` and only
+`r num(cor(marker_sum, method), bounded = TRUE)` with the method factor. The
+technique counts as method variance only what the substantive items share with
+the marker's factor, so most of the method variance stays in A and B.
+
+This is the limit Richardson et al. (2009) found. In their simulations the
+technique did not find method variance that was absent when the marker was
+ideal. With a nonideal marker it sometimes did, and with either kind it did not
+recover the substantive correlations accurately. The results describe the
+method variance this marker captures. They are not corrected estimates, and a
+marker chosen only because it is unrelated, such as a demographic, may capture
+no method variance at all.
 
 # Planning the sample size
 
@@ -696,6 +736,13 @@ therefore designed around four questions:
 
 The resulting decision logs preserve observations, references, recommendations, and
 researcher decisions without automatically changing the scale or model.
+
+The learning path continues with
+[Total and subscale scores: bifactor and higher-order models](hierarchical-models.html),
+for a scale scored as a total and subscales, and
+[Scoring a measurement model with nomo_scores()](scoring.html), for the scores
+themselves. [Measurement invariance](measurement-invariance.html) then asks
+whether the model holds across groups and occasions.
 
 # Research basis
 

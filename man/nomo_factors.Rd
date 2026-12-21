@@ -25,7 +25,9 @@ nomo_factors(
 \item{data}{A data frame containing candidate items.}
 
 \item{items}{Optional character vector identifying item columns. If \code{NULL},
-all columns are treated as candidate items.}
+all columns are treated as candidate items, the print says so, and a
+review names each column that looks like an identifier, a demographic, or
+a grouping variable, as \code{\link[=nomo_screen]{nomo_screen()}} does (see its \strong{Item selection}).}
 
 \item{correlation}{Correlation strategy: \code{"auto"}, \code{"pearson"},
 \code{"polychoric"}, \code{"tetrachoric"}, or \code{"mixed"}.}
@@ -47,14 +49,18 @@ item with more is refused with the alternatives. For example,
 
 \item{missing}{Missing-data handling for correlation estimation. \code{"pairwise"}
 uses pairwise-complete observations; \code{"complete"} restricts the analysis to
-cases complete on all selected items.}
+cases complete on all selected items. EKC, NEST, Hull, comparison data, and
+Bartlett's test need one sample size for the whole matrix, so when any
+value is missing, \code{"pairwise"} skips them; the skip reason gives the number
+of complete cases that \code{missing = "complete"} would evaluate them on.}
 
 \item{criterion_set}{Retention-criterion bundle. \code{"minimal"} uses parallel
 analysis plus original MAP; \code{"core"} (default) adds revised MAP and EKC;
 \code{"extended"} adds NEST and Hull where supported; \code{"all"} additionally
 requests comparison data and the legacy Kaiser-Guttman rule. Criteria whose
 assumptions are not compatible with the current data are explicitly marked
-as skipped rather than silently substituted.}
+as skipped rather than silently substituted. When any value is missing,
+EKC, NEST, Hull, and comparison data run only under \code{missing = "complete"}.}
 
 \item{parallel_rule}{Parallel-analysis decision rule: \code{"percentile"}
 (default), \code{"mean"}, or \code{"crawford"}. A factor is retained while its
@@ -65,16 +71,22 @@ first eigenvalue and the mean for the rest (Crawford et al., 2010). All
 three rules are computed from the same null simulations and retained in
 the result as sensitivity evidence.}
 
-\item{n_iter}{Number of null-data iterations used for parallel analysis. If
+\item{n_iter}{Number of null-data iterations used for parallel analysis, a
+whole number of at least 10. If
 \code{NULL}, the value in \code{guidance$factor_parallel_iterations} is used. It
 also sets the number of simulated data sets for NEST and Hull, which
 default to 1000 in \code{EFAtools}, so a small \code{n_iter} makes those criteria
-coarser too.}
+coarser too. Each null data set needs its own correlation matrix. With
+ordinal items it is polychoric (or mixed), which takes far longer than
+Pearson: the default 100 can take many minutes for a large item set, such
+as 25 items and 2800 cases. A message says so before parallel analysis
+starts. A smaller \code{n_iter} shortens it and makes the null reference
+coarser.}
 
 \item{quantile}{Quantile of null eigenvalues used as the parallel-analysis
 reference. If \code{NULL}, the value in
-\code{guidance$factor_parallel_quantile} is used. It also sets the percentile
-Hull compares its fit values with.}
+\code{guidance$factor_parallel_quantile} is used. Hull uses the same quantile
+in the parallel analysis that sets the most factors it considers.}
 
 \item{max_factors}{Maximum number of factors/components evaluated for MAP,
 and the largest factor count comparison data tries. If \code{NULL}, up to 10
@@ -95,10 +107,14 @@ two or more factors). \code{"minrank"} is not supported, because
 \code{\link[psych:fa]{psych::fa()}} needs the \code{Rcsdp} package for it.}
 
 \item{smooth}{Logical. If \code{FALSE} (default), a non-positive-definite observed
-correlation matrix blocks factor-retention analysis. If \code{TRUE}, smoothing
-is explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
+correlation matrix blocks factor-retention analysis, and the error names
+the item pairs that correlate above .99 in absolute value, or else the
+items that carry the smallest eigenvalue. If \code{TRUE}, smoothing is
+explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error.}
 }
 \value{
 An object of class \code{nomo_factors}. The fields to read are:
@@ -181,7 +197,7 @@ summary(fac)
 
 \donttest{
 # Ordered five-category items are analyzed with polychoric correlations
-fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 20, seed = 2026)
+fac_ord <- nomo_factors(nomo_demo_ordinal, n_iter = 10, seed = 2026)
 fac_ord$correlation_method
 }
 
@@ -243,6 +259,27 @@ Bartlett, M. S. (1950). Tests of significance in factor analysis. \emph{British
 Journal of Statistical Psychology, 3}(2), 77-85.
 \doi{10.1111/j.2044-8317.1950.tb00285.x}
 
+Kaiser, H. F. (1970). A second generation little jiffy. \emph{Psychometrika,
+35}(4), 401-415. \doi{10.1007/BF02291817}
+
 Kaiser, H. F. (1974). An index of factorial simplicity. \emph{Psychometrika,
 39}(1), 31-36. \doi{10.1007/BF02291575}
+
+Correlations for ordered categories:
+
+Flora, D. B., & Curran, P. J. (2004). An empirical evaluation of alternative
+methods of estimation for confirmatory factor analysis with ordinal data.
+\emph{Psychological Methods, 9}(4), 466-491. \doi{10.1037/1082-989X.9.4.466}
+
+Rhemtulla, M., Brosseau-Liard, P. É., & Savalei, V. (2012). When can
+categorical variables be treated as continuous? A comparison of robust
+continuous and categorical SEM estimation methods under suboptimal
+conditions. \emph{Psychological Methods, 17}(3), 354-373.
+\doi{10.1037/a0029315}
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_efa]{nomo_efa()}},
+\code{\link[=nomo_screen]{nomo_screen()}}
+}
+\concept{item audit and exploratory structure}

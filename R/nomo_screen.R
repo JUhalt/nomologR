@@ -12,12 +12,15 @@
 #' @param data A data frame containing candidate items.
 #' @param items Optional character vector identifying item columns. If `NULL`,
 #'   all columns are audited and the decision log reminds the user to verify that
-#'   identifiers, demographics, and other non-item columns were not included.
+#'   identifiers, demographics, and other non-item columns were not included;
+#'   see **Item selection**.
 #'   May also be a handoff from `contentvalidR`'s `content_handoff()`; see
 #'   **Items from content review**.
-#' @param guidance Guidance settings from [nomo_defaults()]. A list that sets
-#'   `auto_delete` or `auto_respecify` to `TRUE` is refused, since nomologR
-#'   never deletes an item on its own.
+#' @param guidance Guidance settings from [nomo_defaults()].
+#'   A list holding only the settings to change is completed from the defaults;
+#'   a name that is not a setting is an error. A list that sets `auto_delete`
+#'   or `auto_respecify` to `TRUE` is refused, since nomologR never deletes an
+#'   item on its own.
 #' @param effort Logical. If `TRUE`, case-level indices of careless or
 #'   insufficient-effort responding are added. See **Careless responding**.
 #' @param scales Optional named list of character vectors assigning items to
@@ -42,24 +45,30 @@
 #'   outside it gets a concern in the decision log, and with `effort = TRUE` a
 #'   reverse-keyed item with responses outside it is refused, since recoding
 #'   it on that scale would give wrong values. It also sets the floor and
-#'   ceiling of numeric-discrete items (see Details).
+#'   ceiling of numeric-discrete items (see Details). Without it, values that
+#'   look like missing-value codes are flagged instead; see **Missing-value
+#'   codes**.
 #' @param pair_magnitude Minimum absolute between-person correlation for an
 #'   item pair to count as a psychometric antonym or synonym. Curran (2016)
 #'   suggests .60 while saying there is no firm basis for it, so it is an
 #'   argument rather than a constant.
 #'
 #' @details
-#' Item-type labels are descriptive, not modeling decisions. In particular,
-#' `numeric_discrete` means that the observed numeric values are integer-like
-#' with 10 or fewer distinct observed values. It does **not** automatically mean
-#' that the item should be treated as ordinal in later analyses.
+#' Item-type labels (`item_type` in `item_summary`, listed under Value) are
+#' descriptive, not modeling decisions. In particular, `numeric_discrete` means
+#' that the observed numeric values are integer-like with 10 or fewer distinct
+#' observed values. It does **not** automatically mean that the item should be
+#' treated as ordinal in later analyses.
 #'
-#' A `constant` item has only one distinct observed value. An `all_missing` item
-#' has no observed values. These are hard data conditions rather than
-#' psychometric cutoff rules.
+#' Two logical columns of `item_summary` mark hard data conditions rather than
+#' psychometric cutoff rules: `constant` is `TRUE` for an item with only one
+#' distinct observed value, and `all_missing` for an item with no observed
+#' values. They are not item types. A numeric item with one observed value is
+#' typed `"binary"`, since it has two or fewer, and an item with none is typed
+#' `"empty"`.
 #'
 #' Response concentration and near-zero-variance flags use configurable
-#' teaching references from [nomo_defaults()]. They are screening heuristics,
+#' review references from [nomo_defaults()]. They are screening heuristics,
 #' not psychometric laws or automatic item-retention rules. Ordered and
 #' numeric-discrete items also receive descriptive boundary concentration
 #' summaries, `floor_prop` and `ceiling_prop`. An ordered item's boundaries are
@@ -76,6 +85,51 @@
 #' in the diagnostics or too few cases are complete on the scale's items, it is
 #' not reviewed on the pooled value, which would judge it against other
 #' constructs; the decision log says why there is no value.
+#'
+#' When fewer than two scales are declared and at least half the items in the
+#' correlation diagnostics have a negative inter-item correlation or a mean
+#' inter-item correlation below .10, as a pool of several scales or of
+#' reverse-keyed items not yet declared has, the decision log, the print, and
+#' the summary suggest giving `scales`, and `reverse` with `scale_range`.
+#' Items declared reverse-keyed, with `scale_range`, are read here as recoded.
+#'
+#' **Redundant items.** A pair of items that correlate at |r| of .90 or more
+#' gets a review, and a pair at .99 or more, or two columns holding the same
+#' response in every row, a concern. A pair is read only when at least 30
+#' cases answer both items. A duplicated column or a recoded copy of an item
+#' left in the data looks like this. An exact copy makes the correlation
+#' matrix singular, and factor analysis stops; a pair at .99 or more that is
+#' not exact leaves it nearly singular. Both items of the pair are named.
+#' These are review references, not deletion rules.
+#'
+#' **Missing-value codes.** Without `scale_range`, a numeric item whose most
+#' extreme values sit far from its other responses gets a decision-log row
+#' naming those values and their counts. A group of values at either end is
+#' isolated when the gap between it and the other responses is more than twice
+#' their span, or, when every value in it is a common missing-value code (-9,
+#' -99, -999, -9999, 99, 999, or 9999), more than half their span. The other
+#' responses must hold at least half the responses and three distinct values
+#' (two when only common codes are set apart). Values set apart that are not
+#' common codes may hold at most 5% of the item's responses, so a cluster of
+#' real responses at one end of the scale is not named. A common code is a
+#' concern, and any other isolated value a review. A code close to the
+#' responses, such as 9 on a 1 to 5 scale, is not set apart; only the
+#' comparison with `scale_range` finds it. Supplying `scale_range` replaces
+#' this isolated-value check with the comparison against the response scale.
+#'
+#' A numeric column with user-defined missing values declared in an
+#' `na_values` or `na_range` attribute, as `haven` keeps them from an SPSS
+#' file, gets one concern that names the declared values it holds, with or
+#' without `scale_range`, since nomologR reads the raw values. Nothing is
+#' recoded.
+#'
+#' **Item selection.** With `items = NULL`, the print and summary say that
+#' every column was audited, and a review names each column that looks like an
+#' identifier, a demographic, or a grouping variable rather than an item: by
+#' its name (`id`, `age`, `gender`, `sex`, `education`, `group`, `cohort`, and
+#' similar words), by text or unordered-factor storage, by two values where
+#' most columns have more, or by whole numbers that differ in every row or
+#' take more than 10 values where most columns take 10 or fewer.
 #'
 #' **Careless responding.** With `effort = TRUE`, each case receives the indices
 #' Meade and Craig (2012), Huang et al. (2012), and Curran (2016) describe:
@@ -140,16 +194,25 @@
 #' completes keying declared without a response scale. An item is never
 #' treated as forward keyed because keying was undeclared, and a response scale
 #' the handoff did not record is never inferred. A handoff with a schema version
-#' this release does not read is refused, naming both package versions. The
-#' interface is specified in nomologR issue #46, and `contentvalidR` is not
-#' needed to read it.
+#' this release does not read is refused, naming both package versions.
+#' `contentvalidR` does not need to be installed to read a handoff.
 #'
 #' @return An object of class `nomo_screen`. The fields to read are:
 #'
 #'   * `items`: the items screened, and `n_cases`, the number of rows.
 #'   * `item_summary`: one row per item, with its storage, inferred type,
 #'     missingness, most common response, descriptive statistics, and
-#'     near-zero-variance indicators.
+#'     near-zero-variance indicators. `item_type` is one of `"empty"` (no
+#'     observed value); `"binary"` (a logical column, a factor with two or
+#'     fewer levels, or a numeric or text column with two or fewer distinct
+#'     observed values, so a constant numeric item is `"binary"`);
+#'     `"ordered"` (an ordered factor with three or more levels); `"nominal"`
+#'     (an unordered factor with three or more levels); `"numeric_discrete"`
+#'     (finite whole numbers with 3 to 10 distinct values);
+#'     `"numeric_continuous"` (any other numeric column); `"text"` (a
+#'     character column with three or more distinct values); or `"other"`.
+#'     The logical columns `constant` and `all_missing` mark an item with one
+#'     distinct observed value and an item with none.
 #'   * `response_distribution`: counts and proportions of each response.
 #'   * `case_summary`: missingness per row.
 #'   * `relationship_summary`: each item's corrected item-rest correlation and
@@ -178,11 +241,17 @@
 #'   interface (see `?nomologR`).
 #'
 #'   Printed, the object shows the counts of cases and items by data
-#'   condition and how many decision-log entries are flagged. [summary()]
-#'   shows each item's review in a table, with the reason for each flag in a
-#'   Flagged section.
+#'   condition, how many items are flagged, as [summary()] counts them, and
+#'   how many decision-log entries are flagged, labeled apart since an item
+#'   can have several entries and an entry can concern no single item.
+#'   [summary()] shows each item's review in a table, with the reason for each
+#'   flag in a Flagged section.
 #'
 #' @references
+#' Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
+#' in creating objective measuring instruments. *Psychological Assessment,
+#' 31*(12), 1412-1427. \doi{10.1037/pas0000626}
+#'
 #' Curran, P. G. (2016). Methods for the detection of carelessly invalid
 #' responses in survey data. *Journal of Experimental Social Psychology, 66*,
 #' 4-19. \doi{10.1016/j.jesp.2015.07.006}
@@ -192,6 +261,9 @@
 #' *Journal of Business and Psychology, 27*(1), 99-114.
 #' \doi{10.1007/s10869-011-9231-8}
 #'
+#' Kuhn, M., & Johnson, K. (2013). *Applied predictive modeling*. Springer.
+#' \doi{10.1007/978-1-4614-6849-3}
+#'
 #' Marjanovic, Z., Holden, R., Struthers, W., Cribbie, R., & Greenglass, E.
 #' (2015). The inter-item standard deviation (ISD): An index that discriminates
 #' between conscientious and random responders. *Personality and Individual
@@ -200,13 +272,6 @@
 #' Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in
 #' survey data. *Psychological Methods, 17*(3), 437-455.
 #' \doi{10.1037/a0028085}
-#'
-#' Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
-#' in creating objective measuring instruments. *Psychological Assessment,
-#' 31*(12), 1412-1427. \doi{10.1037/pas0000626}
-#'
-#' Kuhn, M., & Johnson, K. (2013). *Applied predictive modeling*. Springer.
-#' \doi{10.1007/978-1-4614-6849-3}
 #'
 #' Nunnally, J. C., & Bernstein, I. H. (1994). *Psychometric theory* (3rd ed.).
 #' McGraw-Hill.
@@ -226,6 +291,7 @@
 #' scr <- nomo_screen(nomo_demo_continuous)
 #' summary(scr)
 #'
+#' @family item audit and exploratory structure
 #' @export
 nomo_screen <- function(data,
                         items = NULL,
@@ -251,6 +317,7 @@ nomo_screen <- function(data,
     stop("`guidance` must be a list, typically returned by `nomo_defaults()`.", call. = FALSE)
   }
   nomo_defaults_check_safeguards(guidance)
+  guidance <- nomo_guidance_complete(guidance)
 
   # A contentvalidR handoff supplies the carried items, and, where the call
   # leaves them unset, its scales and declared keying (#46). Arguments given in
@@ -381,6 +448,13 @@ nomo_screen <- function(data,
         "non-item columns are not being interpreted as scale items."
       )
     )
+    decision_log <- dplyr::bind_rows(
+      decision_log,
+      nomo_screen_non_item_log(selected, "screen", "audited", paste(
+        "A column that is not an item changes every item-rest and inter-item",
+        "value it enters."
+      ))
+    )
   }
 
   # Declared keying is used only on a copy recoded against the response scale,
@@ -420,6 +494,13 @@ nomo_screen <- function(data,
   # it, and every value recoded on the wrong scale is wrong (#145).
   decision_log <- dplyr::bind_rows(
     decision_log, nomo_screen_range_log(selected, scale_range, reverse)
+  )
+
+  # Without the response scale, a missing-value code left in the data is
+  # analyzed as a response. Values far from the rest, and values the column's
+  # own labels declare missing, are named; nothing is recoded.
+  decision_log <- dplyr::bind_rows(
+    decision_log, nomo_screen_code_log(selected, scale_range)
   )
 
   for (i in seq_len(nrow(item_summary))) {
@@ -575,6 +656,7 @@ nomo_screen <- function(data,
     decision_log,
     descriptives$decision_log,
     relationships$decision_log,
+    nomo_screen_redundancy_log(selected, item_summary, relationships$inter_item_correlations),
     effort_log
   )
 
@@ -634,24 +716,38 @@ nomo_screen <- function(data,
 #' Print a nomo_screen object
 #'
 #' `print()` shows the counts of cases and items by data condition, how many
-#' items entered the correlation diagnostics, and how many decision-log
-#' entries are flagged; [summary.nomo_screen()] shows each item's review.
+#' items are flagged, how many items entered the correlation diagnostics, and
+#' how many decision-log entries are flagged, followed by any suggestion to
+#' declare scales, any review of the item selection, and any values that look
+#' like missing-value codes; [summary.nomo_screen()] shows each item's
+#' review. The item flags count items, as the summary does, and the flagged
+#' entries count decision-log rows.
 #'
 #' @param x A `nomo_screen` object.
+#' @param digits Changes nothing here: `print()` shows counts, and a value
+#'   given is answered with a message. [summary.nomo_screen()] shows each
+#'   item's statistics. See [printing].
 #' @param ... Additional arguments, currently ignored.
 #'
 #' @return `x`, invisibly.
 #' @export
-print.nomo_screen <- function(x, ...) {
+print.nomo_screen <- function(x, digits = NULL, ...) {
+  nomo_present_digits_unused(
+    digits, "print() of a `nomo_screen` shows counts; summary(x) shows each item's statistics."
+  )
   n_items <- length(x$items)
   n_missing_items <- sum(x$item_summary$n_missing > 0L)
   n_constant <- sum(x$item_summary$constant)
   n_all_missing <- sum(x$item_summary$all_missing)
+  # Items are counted as the summary counts them; the decision-log count
+  # below is of entries, and each count is labeled for what it counts.
+  attention <- nomo_screen_item_review(x)$attention
 
   nomo_present_header("nomo_screen", "Item and data audit")
   nomo_present_facts(c(
     sprintf("Cases: %d", x$n_cases),
-    sprintf("Candidate items: %d", n_items)
+    paste0("Candidate items: ", nomo_screen_items_text(n_items, x$decision_log)),
+    paste0("Item flags: ", nomo_screen_item_flags(attention, x$relationship_summary))
   ))
   nomo_present_facts(c(
     sprintf("Items with missing responses: %d", n_missing_items),
@@ -705,8 +801,9 @@ print.nomo_screen <- function(x, ...) {
   n_log <- nrow(x$decision_log)
   nomo_present_facts(c(
     paste0("Decision log: ", if (n_log) nomo_present_count(n_log, "entry", "entries") else "no entries"),
-    if (n_log) paste0("Flagged: ", nomo_present_flag_counts(x$decision_log$severity))
+    if (n_log) paste0("Flagged entries: ", nomo_present_flag_counts(x$decision_log$severity))
   ))
+  nomo_screen_present_notes(x$decision_log)
 
   nomo_present_text("No rows or items were removed or modified.")
   nomo_present_pointer(
@@ -727,7 +824,9 @@ nomo_screen_of <- function(k, n) {
 
 # One line saying why items were left out of the correlation diagnostics when
 # they are stored as categories: nomologR does not turn labels into scores, and
-# without the line the counts read as a fault (#145, clarity-30).
+# without the line the counts read as a fault (#145, clarity-30). The checks
+# did not run, so the line is a review, and the item flags beside it say they
+# count only the checks that ran.
 nomo_screen_present_skipped <- function(item_summary, relationships) {
   skipped <- relationships$item[
     relationships$relationship_reason %in% "not_explicitly_scored_numeric"
@@ -739,14 +838,161 @@ nomo_screen_present_skipped <- function(item_summary, relationships) {
   nomo_present_text(
     sprintf(
       paste(
-        "Correlations were not computed for %s %s: nomologR does not turn",
-        "category labels into scores. Supply numeric scores to include %s."
+        "Review: Correlations were not computed for %s %s, so %s no item-rest",
+        "or inter-item check: nomologR does not turn category labels into",
+        "scores. Supply numeric scores to include %s."
       ),
       kinds,
       nomo_present_noun(length(skipped), "item", "items"),
+      nomo_present_noun(length(skipped), "it had", "they had"),
       nomo_present_noun(length(skipped), "it", "them")
     ),
     indent = 2L
+  )
+}
+
+
+# "28", or "28 (all columns)" when `items = NULL` selected every column of
+# `data`, as the decision log records.
+nomo_screen_items_text <- function(n, log) {
+  all_columns <- any(log$metric %in% "all_columns_selected")
+  paste0(n, if (all_columns) " (all columns)")
+}
+
+
+# The item flags: "2 concern, 1 review", or "none". When items were left out of
+# the correlation diagnostics, "none" covers only the checks that ran.
+nomo_screen_item_flags <- function(attention, relationships) {
+  counts <- nomo_present_flag_counts(attention)
+  skipped <- any(relationships$relationship_reason %in% "not_explicitly_scored_numeric")
+  if (identical(counts, "none") && skipped) "none among the checks run" else counts
+}
+
+
+# The notes under the print's counts: the suggestion to declare scales, the
+# review of the item selection, and the items holding values that look like
+# missing-value codes. Each says what to do. The suggestion has no status
+# word, so it comes first, where it cannot read as part of a flag.
+nomo_screen_present_notes <- function(log) {
+  nomo_screen_present_hint(log)
+  nomo_screen_present_non_items(log, indent = 2L)
+  codes <- log[log$metric %in% c("possible_missing_code", "declared_missing_values"), ,
+               drop = FALSE]
+  if (nrow(codes)) {
+    items <- unique(codes$object)
+    nomo_present_text(
+      nomo_present_status(if (any(codes$severity == "concern")) "concern" else "review"),
+      ": ", nomo_present_or(items, "and"), " ",
+      nomo_present_noun(length(items), "has", "have"),
+      " values that look like missing-value codes and are analyzed as responses;",
+      " summary(x) names them.",
+      if (any(codes$metric == "possible_missing_code")) {
+        " Supply `scale_range = c(min, max)` to check responses against the response scale."
+      },
+      indent = 2L
+    )
+  }
+}
+
+
+# The review that names the columns that look like identifiers, demographics,
+# or grouping variables, as a line with what to do. Shared with nomo_factors().
+nomo_screen_present_non_items <- function(log, indent = 0L) {
+  row <- log[log$metric %in% "possible_non_items", , drop = FALSE]
+  if (!nrow(row)) return(invisible(NULL))
+  nomo_present_text("Review: ", row$observation[[1L]],
+                    " Give `items` to name the item columns.", indent = indent)
+}
+
+
+# The suggestion to declare scales and keying, when the decision log made it.
+nomo_screen_present_hint <- function(log, indent = 2L) {
+  row <- log[log$metric %in% "scales_not_declared", , drop = FALSE]
+  if (!nrow(row)) return(invisible(NULL))
+  nomo_present_text(row$recommendation[[1L]], indent = indent)
+}
+
+
+# Name tokens of columns that are usually identifiers, demographics, or
+# grouping variables rather than items. A token is a run of letters and
+# digits, with camel case split: "RespondentID" has "respondent" and "id".
+nomo_screen_non_item_tokens <- c(
+  "id", "uid", "pid", "respondent", "participant", "subject", "case", "age",
+  "gender", "sex", "education", "educ", "edu", "ethnicity", "race", "income",
+  "country", "group", "condition", "cohort", "wave", "date", "time"
+)
+
+
+# The columns that look like identifiers, demographics, or grouping variables
+# rather than items, each with what makes it look so: its name, text or
+# unordered-factor storage, two values where most columns have more, or whole
+# numbers that differ in every row or take more than 10 values where most
+# columns take 10 or fewer. Read only when every column was selected.
+nomo_screen_non_items <- function(selected) {
+  n_unique <- vapply(selected, function(x) length(unique(x[!is.na(x)])), integer(1))
+  typical <- stats::median(n_unique)
+  reasons <- vapply(names(selected), function(name) {
+    x <- selected[[name]]
+    tokens <- strsplit(tolower(gsub("([a-z0-9])([A-Z])", "\\1_\\2", name)), "[^a-z0-9]+")[[1L]]
+    observed <- x[!is.na(x)]
+    k <- length(unique(observed))
+    if (is.numeric(observed)) attributes(observed) <- NULL
+    whole <- is.numeric(observed) && k > 10L && all(is.finite(observed)) &&
+      all(observed == round(observed))
+    value_reason <- if (is.character(x)) {
+      "text"
+    } else if (is.factor(x) && !is.ordered(x)) {
+      "an unordered factor"
+    } else if (k == 2L && typical > 2) {
+      "two values"
+    } else if (whole && k == length(observed)) {
+      "a different whole number in every row"
+    } else if (whole && typical <= 10) {
+      sprintf("%d whole-number values", k)
+    }
+    named <- any(tokens %in% nomo_screen_non_item_tokens)
+    paste(c(if (named) "its name", value_reason), collapse = "; ")
+  }, character(1))
+  reasons[nzchar(reasons)]
+}
+
+
+# With `items = NULL`, a review naming each column that looks like an
+# identifier, a demographic, or a grouping variable, and why; empty when none
+# does. `verb` says what was done with the columns ("audited", "analyzed"),
+# and `consequence` what such a column does to the results.
+nomo_screen_non_item_log <- function(selected, stage, verb, consequence) {
+  log <- nomo_log_new()
+  suspects <- nomo_screen_non_items(selected)
+  if (!length(suspects)) return(log)
+  one <- length(suspects) == 1L
+  nomo_log_add(
+    log,
+    stage = stage,
+    object = "item_selection",
+    metric = "possible_non_items",
+    value = length(suspects),
+    reference = "A column is an item only when `items` names it",
+    severity = "review",
+    observation = sprintf(
+      paste(
+        "Because `items = NULL`, all %d columns of `data` were %s as items, and",
+        "%d %s like %s rather than %s: %s."
+      ),
+      ncol(selected), verb, length(suspects),
+      if (one) "looks" else "look",
+      if (one) {
+        "an identifier, a demographic, or a grouping variable"
+      } else {
+        "identifiers, demographics, or grouping variables"
+      },
+      if (one) "an item" else "items",
+      nomo_present_or(sprintf("%s (%s)", names(suspects), suspects), "and")
+    ),
+    recommendation = paste(
+      "Give `items` to name the item columns; nomologR does not choose them.",
+      consequence
+    )
   )
 }
 

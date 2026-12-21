@@ -22,3 +22,14 @@ constraints, one panel per level.
 \description{
 Plot measurement-invariance evidence
 }
+\examples{
+inv <- nomo_invariance(
+  "Agency =~ ag1 + ag2 + ag3 + ag4",
+  data = nomo_demo_network,
+  group = "group",
+  levels = c("configural", "metric")
+)
+p <- plot(inv, type = "fit")
+p <- plot(inv, type = "change")
+p <- plot(inv, type = "local_strain")
+}

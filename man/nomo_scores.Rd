@@ -20,9 +20,11 @@ higher-order factors.}
 \item{method}{Scoring method. \code{"sum"} and \code{"mean"} are unit weighted;
 \code{"regression"} and \code{"bartlett"} are model weighted.}
 
-\item{guidance}{A \code{nomo_guidance} object from \code{\link[=nomo_defaults]{nomo_defaults()}}. It is
-checked and recorded with the result; the references the notes apply are
-fixed values from the literature (see Details), not settings read from it.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. It is checked and recorded with
+the result; the references the notes apply are fixed values from the
+literature (see Details), not settings read from it.}
 }
 \value{
 An object of class \code{nomo_scores}. The fields to read are:
@@ -112,12 +114,15 @@ treat the scores as observed are not corrected by this, and the result does
 not extend to nonlinear models. \code{vignette("scoring", package = "nomologR")}
 works through the design.
 
-\strong{Thresholds are context.} Gorsuch's (1983) recommendation that validity
-reach .80, and above .90 for scores serving as substitutes for the factors
-themselves, is reported where a value falls below it and is never applied as
-a rule. These references, and the .05 for a discrepancy between
-correlations, are fixed values from the literature; they are not read from
-\code{guidance}.
+\strong{Thresholds are context.} Gorsuch (1983, p. 260) judged factor score
+estimates whose validity is about .80 adequate for most scientific purposes,
+and Grice (2001) gives above .90 where the scores are to serve as
+substitutes for the factors themselves. Grice (2001) attributes the .90 to
+Gorsuch (1983), but Gorsuch's text gives only the .80 (p. 260), so each value
+is credited to the work that states it. Both are given when a value falls
+below .90 and are never applied as rules. These references, and the .05
+for a discrepancy between correlations, are fixed values from the
+literature; they are not read from \code{guidance}.
 
 The supplied data is never modified, and scores are computed only for the
 cases the model used. \code{rows} records which rows of the data those are, so
@@ -129,7 +134,7 @@ counts. Regression and Bartlett scores use the items a case has.
 \code{print()} shows the score properties with a key to their columns, each
 flagged note's first sentence, and the parallel-model test when it is not
 flagged; \code{summary()} adds the loading spread and every note in full.
-\code{plot()} draws each score's validity against Gorsuch's references.
+\code{plot()} draws each score's validity against the .80 and .90 references.
 }
 \examples{
 model <- '
@@ -172,4 +177,11 @@ Skrondal, A., & Laake, P. (2001). Regression among factor scores.
 \seealso{
 \code{\link[=nomo_hierarchical]{nomo_hierarchical()}} for factor determinacy and construct
 replicability.
+
+Other reliability and construct-validity evidence:
+\code{\link[=nomo_hierarchical]{nomo_hierarchical()}},
+\code{\link[=nomo_reliability]{nomo_reliability()}},
+\code{\link[=nomo_retest]{nomo_retest()}},
+\code{\link[=nomo_validity]{nomo_validity()}}
 }
+\concept{reliability and construct-validity evidence}

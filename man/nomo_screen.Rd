@@ -20,13 +20,16 @@ nomo_screen(
 
 \item{items}{Optional character vector identifying item columns. If \code{NULL},
 all columns are audited and the decision log reminds the user to verify that
-identifiers, demographics, and other non-item columns were not included.
+identifiers, demographics, and other non-item columns were not included;
+see \strong{Item selection}.
 May also be a handoff from \code{contentvalidR}'s \code{content_handoff()}; see
 \strong{Items from content review}.}
 
-\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}. A list that sets
-\code{auto_delete} or \code{auto_respecify} to \code{TRUE} is refused, since nomologR
-never deletes an item on its own.}
+\item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
+A list holding only the settings to change is completed from the defaults;
+a name that is not a setting is an error. A list that sets \code{auto_delete}
+or \code{auto_respecify} to \code{TRUE} is refused, since nomologR never deletes an
+item on its own.}
 
 \item{effort}{Logical. If \code{TRUE}, case-level indices of careless or
 insufficient-effort responding are added. See \strong{Careless responding}.}
@@ -55,7 +58,9 @@ numeric item's responses are compared with it: an item with responses
 outside it gets a concern in the decision log, and with \code{effort = TRUE} a
 reverse-keyed item with responses outside it is refused, since recoding
 it on that scale would give wrong values. It also sets the floor and
-ceiling of numeric-discrete items (see Details).}
+ceiling of numeric-discrete items (see Details). Without it, values that
+look like missing-value codes are flagged instead; see \strong{Missing-value
+codes}.}
 
 \item{pair_magnitude}{Minimum absolute between-person correlation for an
 item pair to count as a psychometric antonym or synonym. Curran (2016)
@@ -68,7 +73,17 @@ An object of class \code{nomo_screen}. The fields to read are:
 \item \code{items}: the items screened, and \code{n_cases}, the number of rows.
 \item \code{item_summary}: one row per item, with its storage, inferred type,
 missingness, most common response, descriptive statistics, and
-near-zero-variance indicators.
+near-zero-variance indicators. \code{item_type} is one of \code{"empty"} (no
+observed value); \code{"binary"} (a logical column, a factor with two or
+fewer levels, or a numeric or text column with two or fewer distinct
+observed values, so a constant numeric item is \code{"binary"});
+\code{"ordered"} (an ordered factor with three or more levels); \code{"nominal"}
+(an unordered factor with three or more levels); \code{"numeric_discrete"}
+(finite whole numbers with 3 to 10 distinct values);
+\code{"numeric_continuous"} (any other numeric column); \code{"text"} (a
+character column with three or more distinct values); or \code{"other"}.
+The logical columns \code{constant} and \code{all_missing} mark an item with one
+distinct observed value and an item with none.
 \item \code{response_distribution}: counts and proportions of each response.
 \item \code{case_summary}: missingness per row.
 \item \code{relationship_summary}: each item's corrected item-rest correlation and
@@ -98,9 +113,11 @@ results. They may change between releases and are not part of the stable
 interface (see \code{?nomologR}).
 
 Printed, the object shows the counts of cases and items by data
-condition and how many decision-log entries are flagged. \code{\link[=summary]{summary()}}
-shows each item's review in a table, with the reason for each flag in a
-Flagged section.
+condition, how many items are flagged, as \code{\link[=summary]{summary()}} counts them, and
+how many decision-log entries are flagged, labeled apart since an item
+can have several entries and an entry can concern no single item.
+\code{\link[=summary]{summary()}} shows each item's review in a table, with the reason for each
+flag in a Flagged section.
 }
 \description{
 \code{nomo_screen()} performs a conservative audit of candidate item data before
@@ -113,17 +130,21 @@ observations from recommendations.
 The function never removes rows or items, changes scores, reverse-keys items,
 or decides whether a scale is valid.
 
-Item-type labels are descriptive, not modeling decisions. In particular,
-\code{numeric_discrete} means that the observed numeric values are integer-like
-with 10 or fewer distinct observed values. It does \strong{not} automatically mean
-that the item should be treated as ordinal in later analyses.
+Item-type labels (\code{item_type} in \code{item_summary}, listed under Value) are
+descriptive, not modeling decisions. In particular, \code{numeric_discrete} means
+that the observed numeric values are integer-like with 10 or fewer distinct
+observed values. It does \strong{not} automatically mean that the item should be
+treated as ordinal in later analyses.
 
-A \code{constant} item has only one distinct observed value. An \code{all_missing} item
-has no observed values. These are hard data conditions rather than
-psychometric cutoff rules.
+Two logical columns of \code{item_summary} mark hard data conditions rather than
+psychometric cutoff rules: \code{constant} is \code{TRUE} for an item with only one
+distinct observed value, and \code{all_missing} for an item with no observed
+values. They are not item types. A numeric item with one observed value is
+typed \code{"binary"}, since it has two or fewer, and an item with none is typed
+\code{"empty"}.
 
 Response concentration and near-zero-variance flags use configurable
-teaching references from \code{\link[=nomo_defaults]{nomo_defaults()}}. They are screening heuristics,
+review references from \code{\link[=nomo_defaults]{nomo_defaults()}}. They are screening heuristics,
 not psychometric laws or automatic item-retention rules. Ordered and
 numeric-discrete items also receive descriptive boundary concentration
 summaries, \code{floor_prop} and \code{ceiling_prop}. An ordered item's boundaries are
@@ -140,6 +161,51 @@ that scale. When it has none there, because it is the only item of its scale
 in the diagnostics or too few cases are complete on the scale's items, it is
 not reviewed on the pooled value, which would judge it against other
 constructs; the decision log says why there is no value.
+
+When fewer than two scales are declared and at least half the items in the
+correlation diagnostics have a negative inter-item correlation or a mean
+inter-item correlation below .10, as a pool of several scales or of
+reverse-keyed items not yet declared has, the decision log, the print, and
+the summary suggest giving \code{scales}, and \code{reverse} with \code{scale_range}.
+Items declared reverse-keyed, with \code{scale_range}, are read here as recoded.
+
+\strong{Redundant items.} A pair of items that correlate at |r| of .90 or more
+gets a review, and a pair at .99 or more, or two columns holding the same
+response in every row, a concern. A pair is read only when at least 30
+cases answer both items. A duplicated column or a recoded copy of an item
+left in the data looks like this. An exact copy makes the correlation
+matrix singular, and factor analysis stops; a pair at .99 or more that is
+not exact leaves it nearly singular. Both items of the pair are named.
+These are review references, not deletion rules.
+
+\strong{Missing-value codes.} Without \code{scale_range}, a numeric item whose most
+extreme values sit far from its other responses gets a decision-log row
+naming those values and their counts. A group of values at either end is
+isolated when the gap between it and the other responses is more than twice
+their span, or, when every value in it is a common missing-value code (-9,
+-99, -999, -9999, 99, 999, or 9999), more than half their span. The other
+responses must hold at least half the responses and three distinct values
+(two when only common codes are set apart). Values set apart that are not
+common codes may hold at most 5\% of the item's responses, so a cluster of
+real responses at one end of the scale is not named. A common code is a
+concern, and any other isolated value a review. A code close to the
+responses, such as 9 on a 1 to 5 scale, is not set apart; only the
+comparison with \code{scale_range} finds it. Supplying \code{scale_range} replaces
+this isolated-value check with the comparison against the response scale.
+
+A numeric column with user-defined missing values declared in an
+\code{na_values} or \code{na_range} attribute, as \code{haven} keeps them from an SPSS
+file, gets one concern that names the declared values it holds, with or
+without \code{scale_range}, since nomologR reads the raw values. Nothing is
+recoded.
+
+\strong{Item selection.} With \code{items = NULL}, the print and summary say that
+every column was audited, and a review names each column that looks like an
+identifier, a demographic, or a grouping variable rather than an item: by
+its name (\code{id}, \code{age}, \code{gender}, \code{sex}, \code{education}, \code{group}, \code{cohort}, and
+similar words), by text or unordered-factor storage, by two values where
+most columns have more, or by whole numbers that differ in every row or
+take more than 10 values where most columns take 10 or fewer.
 
 \strong{Careless responding.} With \code{effort = TRUE}, each case receives the indices
 Meade and Craig (2012), Huang et al. (2012), and Curran (2016) describe:
@@ -204,9 +270,8 @@ call changed: \code{scales} that replace the handoff's, a \code{reverse} or
 completes keying declared without a response scale. An item is never
 treated as forward keyed because keying was undeclared, and a response scale
 the handoff did not record is never inferred. A handoff with a schema version
-this release does not read is refused, naming both package versions. The
-interface is specified in nomologR issue #46, and \code{contentvalidR} is not
-needed to read it.
+this release does not read is refused, naming both package versions.
+\code{contentvalidR} does not need to be installed to read a handoff.
 }
 \examples{
 dat <- data.frame(
@@ -225,6 +290,10 @@ summary(scr)
 
 }
 \references{
+Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
+in creating objective measuring instruments. \emph{Psychological Assessment,
+31}(12), 1412-1427. \doi{10.1037/pas0000626}
+
 Curran, P. G. (2016). Methods for the detection of carelessly invalid
 responses in survey data. \emph{Journal of Experimental Social Psychology, 66},
 4-19. \doi{10.1016/j.jesp.2015.07.006}
@@ -233,6 +302,9 @@ Huang, J. L., Curran, P. G., Keeney, J., Poposki, E. M., & DeShon, R. P.
 (2012). Detecting and deterring insufficient effort responding to surveys.
 \emph{Journal of Business and Psychology, 27}(1), 99-114.
 \doi{10.1007/s10869-011-9231-8}
+
+Kuhn, M., & Johnson, K. (2013). \emph{Applied predictive modeling}. Springer.
+\doi{10.1007/978-1-4614-6849-3}
 
 Marjanovic, Z., Holden, R., Struthers, W., Cribbie, R., & Greenglass, E.
 (2015). The inter-item standard deviation (ISD): An index that discriminates
@@ -243,13 +315,12 @@ Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in
 survey data. \emph{Psychological Methods, 17}(3), 437-455.
 \doi{10.1037/a0028085}
 
-Clark, L. A., & Watson, D. (2019). Constructing validity: New developments
-in creating objective measuring instruments. \emph{Psychological Assessment,
-31}(12), 1412-1427. \doi{10.1037/pas0000626}
-
-Kuhn, M., & Johnson, K. (2013). \emph{Applied predictive modeling}. Springer.
-\doi{10.1007/978-1-4614-6849-3}
-
 Nunnally, J. C., & Bernstein, I. H. (1994). \emph{Psychometric theory} (3rd ed.).
 McGraw-Hill.
 }
+\seealso{
+Other item audit and exploratory structure:
+\code{\link[=nomo_efa]{nomo_efa()}},
+\code{\link[=nomo_factors]{nomo_factors()}}
+}
+\concept{item audit and exploratory structure}

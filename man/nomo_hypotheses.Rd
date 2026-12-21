@@ -7,7 +7,8 @@
 nomo_hypotheses(...)
 }
 \arguments{
-\item{...}{Named \link{nomo_expectations} created by \code{\link[=positive]{positive()}}, \code{\link[=negative]{negative()}},
+\item{...}{Named expectations (see \link{nomo_expectations}), each created by
+\code{\link[=positive]{positive()}}, \code{\link[=negative]{negative()}},
 or \code{\link[=negligible]{negligible()}}. Names must specify relations using \verb{->} or \verb{<->}.}
 }
 \value{
@@ -57,7 +58,18 @@ Psychological Science, 1}(2), 259-269. \doi{10.1177/2515245918770963}
 Nosek, B. A., Ebersole, C. R., DeHaven, A. C., & Mellor, D. T. (2018). The
 preregistration revolution. \emph{Proceedings of the National Academy of
 Sciences, 115}(11), 2600-2606. \doi{10.1073/pnas.1708274114}
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. \emph{Journal of Pharmacokinetics and Biopharmaceutics, 15}(6),
+657-680. \doi{10.1007/BF01068419}
 }
 \seealso{
 \code{\link[=nomo_network]{nomo_network()}} to evaluate the hypotheses.
+
+Other theory-specified nomological network:
+\code{\link{nomo_expectations}},
+\code{\link[=nomo_network]{nomo_network()}},
+\code{\link[=nomo_single_indicator]{nomo_single_indicator()}}
 }
+\concept{theory-specified nomological network}

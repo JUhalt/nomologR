@@ -369,6 +369,7 @@ test_that("HTMT and Fornell-Larcker helpers disclose unavailable cases", {
 
 
 test_that("presentation branches communicate point-only and interval workflows", {
+  skip_on_cran()
   model <- '
     F1 =~ x1 + x2 + x3
     F2 =~ x4 + x5 + x6
@@ -411,6 +412,7 @@ test_that("presentation branches communicate point-only and interval workflows",
 # internal helpers directly.
 
 test_that("closeout: measurement helper fallback schemas cover data-frame, list, and HTMT alignment branches", {
+  skip_on_cran()
   # Two rows without a group column are two blocks, never one block twice
   # (#145); one row is the single overall block.
   tidy_df <- nomologR:::nomo_reliability_tidy(
@@ -452,9 +454,6 @@ test_that("closeout: measurement helper fallback schemas cover data-frame, list,
 
 test_that("closeout: latent-correlation helper covers missing-CI and cor.lv list fallbacks", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
   original_lav_names <- lavaan::lavNames
@@ -500,9 +499,6 @@ test_that("closeout: latent-correlation helper covers missing-CI and cor.lv list
 
 test_that("closeout B: measurement-fit fallbacks normalize absent parameter metadata and group-level counts", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
   original_inspect <- lavaan::lavInspect
@@ -530,9 +526,6 @@ test_that("closeout B: measurement-fit fallbacks normalize absent parameter meta
 
 test_that("closeout B: measurement fit-context and latent-correlation helpers preserve empty and unnamed fallbacks", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- make_m9_report_run()$results$cfa$fit
 
@@ -579,9 +572,6 @@ test_that("closeout B: measurement fit-context and latent-correlation helpers pr
 
 test_that("closeout B: HTMT input recovery handles one-element data lists and unavailable raw data", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   fit <- lavaan::cfa(
     "

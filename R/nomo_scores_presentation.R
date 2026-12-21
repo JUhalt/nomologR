@@ -43,9 +43,9 @@ nomo_scores_scored <- function(scores, factors) {
 
 
 # Grice's (2001) three criteria, as one table for print() and summary(). A
-# validity just below Gorsuch's .90, or a discrepancy just short of .05, shows
-# the decimals that tell it from the reference.
-nomo_scores_present_properties <- function(diagnostics, scored, n_cases, digits = NULL) {
+# validity just below the .90 reference, or a discrepancy just short of .05,
+# shows the decimals that tell it from the reference.
+nomo_scores_present_properties <- function(diagnostics, scored, n_cases) {
   nomo_present_section("Score properties (Grice, 2001)")
   shown <- diagnostics
   shown$scored <- scored
@@ -58,10 +58,10 @@ nomo_scores_present_properties <- function(diagnostics, scored, n_cases, digits 
   nomo_present_table(
     shown, columns,
     formats = list(
-      validity = function(v) nomo_present_stat(v, "r", digits, reference = 0.90),
-      univocality = function(v) nomo_present_stat(v, "r", digits),
+      validity = function(v) nomo_present_stat(v, "r", reference = 0.90),
+      univocality = function(v) nomo_present_stat(v, "r"),
       correlational_accuracy = function(v) {
-        nomo_present_stat(v, "r", digits, reference = sign(v) * reference, signed = TRUE)
+        nomo_present_stat(v, "r", reference = sign(v) * reference, signed = TRUE)
       }
     ),
     more = "nomo_table(x, \"diagnostics\")"
@@ -182,14 +182,16 @@ nomo_scores_caveat <- function() {
 }
 
 
+#' @rdname printing
 #' @export
 print.nomo_scores <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   nomo_present_header("nomo_scores", "Scores from a measurement model")
   n_cases <- nrow(x$scores)
   nomo_scores_present_facts(x$method, x$weighting, nrow(x$diagnostics), n_cases)
 
   scored <- nomo_scores_scored(x$scores, x$diagnostics$factor)
-  nomo_scores_present_properties(x$diagnostics, scored, n_cases, digits)
+  nomo_scores_present_properties(x$diagnostics, scored, n_cases)
   nomo_scores_present_ordered(x$ordered)
   nomo_scores_key(nrow(x$diagnostics) > 1L, scored, n_cases)
   nomo_scores_present_parallel(x$parallel_test)
@@ -228,12 +230,14 @@ summary.nomo_scores <- function(object, ...) {
 }
 
 
+#' @rdname printing
 #' @export
 print.summary_nomo_scores <- function(x, digits = NULL, ...) {
+  nomo_present_local_digits(digits)
   nomo_present_header("nomo_scores", "Scores from a measurement model", summary = TRUE)
   nomo_scores_present_facts(x$method, x$weighting, nrow(x$diagnostics), x$n_scored)
 
-  nomo_scores_present_properties(x$diagnostics, x$scored, x$n_scored, digits)
+  nomo_scores_present_properties(x$diagnostics, x$scored, x$n_scored)
   nomo_scores_present_ordered(x$ordered)
 
   spread <- x$unit_weighting
@@ -242,7 +246,7 @@ print.summary_nomo_scores <- function(x, digits = NULL, ...) {
   spread$loading_ratio[is.finite(spread$min_loading) & is.finite(spread$max_loading) &
                          sign(spread$min_loading) != sign(spread$max_loading)] <- NA_real_
   nomo_present_section("Standardized loading spread")
-  loading <- function(v) nomo_present_stat(v, "loading", digits)
+  loading <- function(v) nomo_present_stat(v, "loading")
   nomo_present_table(
     spread,
     c("Factor" = "factor", "Lowest" = "min_loading", "Highest" = "max_loading",
@@ -250,7 +254,7 @@ print.summary_nomo_scores <- function(x, digits = NULL, ...) {
     formats = list(
       min_loading = loading,
       max_loading = loading,
-      loading_ratio = function(v) nomo_present_stat(v, "estimate", digits)
+      loading_ratio = function(v) nomo_present_stat(v, "estimate")
     ),
     more = "nomo_table(x, \"unit_weighting\")"
   )
@@ -285,9 +289,37 @@ nomo_table.nomo_scores <- function(x,
 }
 
 
-# Each score's validity against Gorsuch's (1983) recommendations, which are
-# drawn as references and never applied as rules. A validity below .90 is
-# marked for review, as its note is.
+# Each score's validity against the .80 of Gorsuch (1983) and the .90 of Grice
+# (2001), which are drawn as references and never applied as rules. A validity
+# below .90 is marked for review, as its note is.
+#' Plot the validity of scores
+#'
+#' @param x A `nomo_scores` object.
+#' @param type Plot type. `"validity"`, the only one, draws each score's
+#'   validity, its correlation with its own factor (Grice, 2001).
+#' @param ... Unused.
+#'
+#' @return A `ggplot2` object. Dashed lines mark .80 and .90. Gorsuch (1983,
+#'   p. 260) judged a validity of about .80 adequate for most scientific
+#'   purposes, and Grice (2001) gives above .90 for scores that stand in for the
+#'   factors. [nomo_scores()] describes them. A validity below .90 is drawn with
+#'   the review shape, as its note in `notes` is a review. The references are
+#'   reported, not applied as rules.
+#'
+#' @references
+#' Gorsuch, R. L. (1983). *Factor analysis* (2nd ed.). Lawrence Erlbaum.
+#'
+#' Grice, J. W. (2001). Computing and evaluating factor scores.
+#' *Psychological Methods, 6*(4), 430-450.
+#' \doi{10.1037/1082-989X.6.4.430}
+#'
+#' @examples
+#' fit <- nomo_cfa(
+#'   "Agency =~ ag1 + ag2 + ag3 + ag4\nPersistence =~ pe1 + pe2 + pe3 + pe4",
+#'   data = nomo_demo_network, modification_indices = FALSE
+#' )
+#' scores <- nomo_scores(fit, method = "regression")
+#' p <- plot(scores, type = "validity")
 #' @export
 plot.nomo_scores <- function(x, type = c("validity"), ...) {
   type <- nomo_match_arg(type)
@@ -309,8 +341,9 @@ plot.nomo_scores <- function(x, type = c("validity"), ...) {
       ),
       x = "Validity", y = NULL,
       caption = paste(
-        "Dashed lines: Gorsuch's (1983) .80, and .90 for scores that stand in",
-        "for the factors, reported as his recommendations, not applied as rules."
+        "Dashed lines: .80, which Gorsuch (1983, p. 260) judged adequate for",
+        "most scientific purposes, and .90 for scores that stand in for the",
+        "factors (Grice, 2001). Reported as context, not applied as rules."
       )
     ) +
     ggplot2::theme_minimal()

@@ -26,8 +26,9 @@
 #' span.
 #'
 #' **The sequence.** The levels, the ordered-item identification, partial
-#' releases, and score diagnostics are those of [nomo_invariance()], applied
-#' across occasions instead of groups. A partial release names the item as in
+#' releases, score diagnostics, and the checks of the configural model's fit
+#' and of improper solutions are those of [nomo_invariance()], applied across
+#' occasions instead of groups. A partial release names the item as in
 #' `model`, and frees that parameter across all occasions: `"w3 ~ 1"` releases
 #' the intercept of `w3`. A release naming a column, such as `"w3_t2 ~ 1"`, is
 #' an error, as is any release that frees no parameter. Ordered items follow
@@ -69,8 +70,10 @@
 #'   `nomo_invariance` object, so [nomo_table()], [nomo_apa_table()], and
 #'   `plot()` work as they do for groups, and `print()` and `summary()` show
 #'   what they show for groups. The fields to read are those of
-#'   [nomo_invariance()], with `occasions` in place of `groups` and without
-#'   `group_n`, since every occasion has the same people, and:
+#'   [nomo_invariance()], without `group_n`, since every occasion has the same
+#'   people, and with `occasions`, the occasion labels. `groups` repeats the
+#'   occasion labels, and `group`, which names a grouping column in
+#'   [nomo_invariance()], is `NA`. Also:
 #'
 #'   * `latent_means`: at each level that holds intercepts equal, each later
 #'     occasion's latent mean relative to the first, in the first occasion's
@@ -87,6 +90,9 @@
 #' (2017). Testing measurement invariance in longitudinal data with
 #' ordered-categorical measures. *Psychological Methods, 22*(3), 486-506.
 #' \doi{10.1037/met0000075}
+#'
+#' Meredith, W. (1993). Measurement invariance, factor analysis and factorial
+#' invariance. *Psychometrika, 58*(4), 525-543. \doi{10.1007/BF02294825}
 #'
 #' Widaman, K. F., Ferrer, E., & Conger, R. D. (2010). Factorial invariance
 #' within longitudinal structural equation models: Measuring the same construct
@@ -136,6 +142,7 @@
 #' )
 #' nomo_table(long_partial, "latent_means")
 #' }
+#' @family measurement invariance
 #' @export
 nomo_invariance_longitudinal <- function(model,
                                          data,
@@ -247,6 +254,7 @@ nomo_invariance_longitudinal <- function(model,
   )]
   ordered <- c(ordered, ordered_detected)
 
+  guidance <- nomo_guidance_complete(guidance)
   prepared <- nomo_invariance_prepare(
     data = data,
     ordered = if (length(ordered)) unname(unlist(long_items[ordered])),
@@ -327,7 +335,11 @@ nomo_invariance_longitudinal <- function(model,
     partial_declared = prepared$partial_declared,
     cases = cases,
     engine_warnings = run$engine_warnings,
-    comparison_warnings = run$comparison_warnings
+    comparison_warnings = run$comparison_warnings,
+    configural_flags = nomo_invariance_configural_flags(
+      fit_evidence, run$fit_measures, run$fit_variants, guidance$fit_reference
+    ),
+    improper = run$improper
   )
   means <- nomo_invariance_longitudinal_means(
     fits = run$fits,

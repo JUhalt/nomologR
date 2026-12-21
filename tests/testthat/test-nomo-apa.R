@@ -28,9 +28,12 @@ test_that("missing values become an em dash, as APA marks empty cells", {
 
 test_that("p values lose the leading zero and small ones become a bound", {
   expect_identical(nomologR:::nomo_apa_p(0.0421), ".042")
-  expect_identical(nomologR:::nomo_apa_p(0.00042), "< .001")
   expect_identical(nomologR:::nomo_apa_p(0.001), ".001")
   expect_identical(nomologR:::nomo_apa_p(NA_real_), "\u2014")
+  # In a table cell the bounds have no space, as APA's Numbers and Statistics
+  # Guide writes them for tables (#145); notes keep "p < .001".
+  expect_identical(nomologR:::nomo_apa_p(c(0.00042, 0, 0.9996, 1)),
+                   c("<.001", "<.001", ">.999", ">.999"))
 })
 
 
@@ -69,16 +72,24 @@ test_that("the loadings table lays out one column per factor", {
   expect_identical(names(tab$body), c("Item", "Agency", "Persistence"))
   expect_identical(tab$stub, "Item")
 
-  # Standardized loadings keep the leading zero: in an improper solution they
-  # can exceed 1, so under the rule as written they are not bounded.
+  # Standardized loadings drop the leading zero, as APA's sample
+  # factor-analysis table prints them (#145).
   sl <- apa_cfa()$standardized_loadings
   ag1 <- sl$loading[sl$item == "ag1"]
-  expect_identical(tab$body$Agency[[1L]], formatC(round(ag1, 2), format = "f", digits = 2))
-  expect_match(tab$body$Agency[[1L]], "^0\\.")
+  expect_identical(tab$body$Agency[[1L]],
+                   sub("^0", "", formatC(round(ag1, 2), format = "f", digits = 2)))
+  expect_true(all(grepl("^\\.[0-9]{2}$", tab$body$Agency[1:4])))
 
   # Items that do not load on a factor are blank, and the note says why.
   expect_identical(tab$body$Persistence[tab$body$Item == "ag1"], "")
   expect_match(tab$notes$general, "fixed to zero", fixed = TRUE)
+
+  # A loading of 1 or more, as in an improper solution, keeps its integer
+  # digit; a negative one keeps its sign, a true minus (apa-13).
+  improper <- apa_cfa()
+  improper$standardized_loadings$loading[1:2] <- c(1.04, -0.3)
+  body <- nomo_apa_table(improper, "loadings")$body
+  expect_identical(body$Agency[1:2], c("1.04", "\u2212.30"))
 })
 
 
@@ -116,7 +127,7 @@ test_that("the invariance table reports changes without a signed zero", {
   tab <- nomo_apa_table(inv)
 
   expect_identical(tab$body$Model[[1L]], "Configural")
-  expect_false(any(grepl("^-\\.0+$|^-0\\.0+$", unlist(tab$body))))
+  expect_false(any(grepl("^(-|\u2212)0?\\.0+$", unlist(tab$body))))
   expect_match(tab$notes$general, "Grouping variable: group, with", fixed = TRUE)
   expect_match(tab$notes$general,
                "standardized root mean square residual; \u0394 = change from the model above.",
@@ -161,10 +172,15 @@ test_that("the hypotheses table reports evidence, not whether it was prespecifie
   expect_identical(tab$body$Evidence, nomologR:::nomo_apa_concordance(he$concordance))
   expect_false(any(tab$body$Evidence %in% c("A priori", "a priori")))
 
-  # A directed path can exceed 1 and keeps its zero; a correlation cannot.
+  # Every standardized estimate drops its zero, a directed path as well as a
+  # correlation, as APA's sample regression table prints standardized
+  # coefficients (#145).
   directed <- he$relation_type == "directed"
-  expect_match(tab$body[[3L]][directed], "^0\\.")
-  expect_match(tab$body[[3L]][!directed], "^\\.")
+  expect_true(any(directed) && any(!directed))
+  expect_match(tab$body[[3L]][directed], "^\\.")
+  expect_match(tab$body[[3L]][!directed], "^\u2212?\\.")
+  # The region beside it is written the same way.
+  expect_identical(tab$body$Prediction[directed], "Positive, \u2265 .20")
 })
 
 
@@ -332,8 +348,150 @@ test_that("knitting a table emits its markdown", {
   expect_s3_class(out, "knit_asis")
   expect_identical(
     as.character(out),
-    paste(nomologR:::nomo_apa_markdown(tab), collapse = "\n")
+    paste(c("", nomologR:::nomo_apa_markdown(tab), ""), collapse = "\n")
   )
+})
+
+
+test_that("tables knitted in one chunk are kept apart by a blank line (#145)", {
+  skip_if_not_installed("knitr")
+  first <- nomologR:::nomo_apa_new(
+    body = data.frame(Item = "ag1", Agency = ".82", stringsAsFactors = FALSE),
+    title = "Loadings", stub = "Item", general = "Estimated with ML; *N* = 800.",
+    number = 1
+  )
+  second <- first
+  second$number <- 2L
+  second$title <- "More Loadings"
+
+  # knitr joins the outputs of a chunk with nothing between them, as pasted
+  # here; the number of the second table starts its own paragraph.
+  joined <- paste0(as.character(knitr::knit_print(first)),
+                   as.character(knitr::knit_print(second)))
+  expect_match(joined, "*N* = 800.\n\n**Table 2**\n", fixed = TRUE)
+
+  # The same, knitted as a document is: the note of the first table, a
+  # blank line, and the number of the second.
+  dir <- withr::local_tempdir()
+  rmd <- file.path(dir, "two.Rmd")
+  md <- file.path(dir, "two.md")
+  writeLines(c("```{r, echo = FALSE}", "first", "second", "```", "", "Text after."), rmd)
+  env <- new.env()
+  env$first <- first
+  env$second <- second
+  knitr::knit(rmd, md, envir = env, quiet = TRUE)
+  out <- readLines(md, warn = FALSE, encoding = "UTF-8")
+  at <- which(out == "**Table 2**")
+  expect_length(at, 1L)
+  expect_identical(out[[at - 1L]], "")
+  expect_identical(out[[at - 2L]], "*Note.* Estimated with ML; *N* = 800.")
+  # The last note is a paragraph of its own, apart from the text after it.
+  last <- which(startsWith(out, "*Note.*"))[[2L]]
+  expect_identical(out[[last + 1L]], "")
+})
+
+
+# Knitted for HTML with the target set as rmarkdown sets it, and put back.
+apa_knit_for <- function(tab, to) {
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  on.exit(knitr::opts_knit$set(rmarkdown.pandoc.to = old), add = TRUE)
+  knitr::opts_knit$set(rmarkdown.pandoc.to = to)
+  as.character(knitr::knit_print(tab))
+}
+
+
+test_that("knitted for HTML, a table is HTML with the APA rules of its own (#145)", {
+  skip_if_not_installed("knitr")
+  tab <- nomologR:::nomo_apa_new(
+    body = data.frame(Factor = c("A with B", "A with C"), r = c(".46 [.39, .53]", ".05^a^"),
+                      p = c("<.001", ">.999"), stringsAsFactors = FALSE),
+    title = "Factor Correlations", stub = "Factor",
+    general = "*r* = latent correlation; CI = confidence interval. lavaan's estimate.",
+    specific = "Fixed.", number = 2
+  )
+  names(tab$body) <- c("Factor", "*r* [95% CI]", "*p*")
+  html <- apa_knit_for(tab, "html")
+  lines <- strsplit(html, "\n", fixed = TRUE)[[1L]]
+
+  # A raw block, which pandoc passes through as written, with the style
+  # sheet first, so the table needs nothing from the document's theme.
+  expect_identical(lines[[2L]], "```{=html}")
+  expect_identical(lines[[length(lines)]], "```")
+  expect_identical(lines[[3L]], "<style>")
+  expect_match(html, ".nomo-apa thead th {\n  border-bottom: 1px solid currentColor !important;",
+               fixed = TRUE)
+  expect_match(html, "border: none !important;", fixed = TRUE)
+  expect_match(html, "background: transparent !important; box-shadow: none !important;",
+               fixed = TRUE)
+
+  # Number in bold and title in italics above the table, the notes below it.
+  expect_match(html, paste0(
+    '<div class="nomo-apa">\n<p class="nomo-apa-number"><strong>Table 2</strong></p>\n',
+    '<p class="nomo-apa-title"><em>Factor Correlations</em></p>\n',
+    '<table data-quarto-disable-processing="true">\n<thead>\n',
+    '<tr><th scope="col">Factor</th><th scope="col"><em>r</em> [95% CI]</th>',
+    '<th scope="col"><em>p</em></th></tr>\n</thead>\n<tbody>\n',
+    "<tr><td>A with B</td><td>.46 [.39, .53]</td><td>&lt;.001</td></tr>\n",
+    "<tr><td>A with C</td><td>.05<sup>a</sup></td><td>&gt;.999</td></tr>\n",
+    "</tbody>\n</table>\n",
+    '<p class="nomo-apa-note"><em>Note.</em> <em>r</em> = latent correlation; ',
+    "CI = confidence interval. lavaan\u2019s estimate.</p>\n",
+    '<p class="nomo-apa-note"><sup>a</sup>&#160;Fixed.</p>\n</div>'
+  ), fixed = TRUE)
+  # No Markdown is left for pandoc to read.
+  expect_false(grepl("*", html, fixed = TRUE))
+  expect_false(grepl("^", html, fixed = TRUE))
+
+  # Without a number, there is no number line; the report sends the style
+  # sheet once, with its first table.
+  tab$number <- NULL
+  bare <- nomologR:::nomo_apa_knitted(tab, html = TRUE, css = FALSE)
+  expect_false(grepl("<style>", bare, fixed = TRUE))
+  expect_false(grepl("nomo-apa-number", bare, fixed = TRUE))
+
+  # Markdown and EPUB targets, which knitr counts as HTML, keep the Markdown
+  # table, as Word and PDF do; the setting is put back.
+  for (to in c("gfm", "markdown_strict", "epub3", "docx", "latex")) {
+    expect_false(grepl("```{=html}", apa_knit_for(tab, to), fixed = TRUE), label = to)
+  }
+  expect_null(knitr::opts_knit$get("rmarkdown.pandoc.to"))
+
+  # A cell changed to a number after the table was made is written as
+  # print() and the Markdown table write it.
+  tab$body$Extra <- c(1.5, 2)
+  expect_match(nomologR:::nomo_apa_knitted(tab, html = TRUE, css = FALSE),
+               "<td>&gt;.999</td><td>2</td></tr>", fixed = TRUE)
+})
+
+
+test_that("an HTML document renders a knitted table with the APA rules (#145)", {
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available())
+  dir <- withr::local_tempdir()
+  rmd <- file.path(dir, "apa.Rmd")
+  writeLines(c(
+    "---", "title: APA", "output: html_document", "---", "",
+    "```{r, echo = FALSE}",
+    "cfa <- nomologR::nomo_cfa(",
+    "  'Agency =~ ag1 + ag2 + ag3 + ag4\\nPersistence =~ pe1 + pe2 + pe3 + pe4',",
+    "  nomologR::nomo_demo_network)",
+    "nomologR::nomo_apa_table(cfa, 'factor_correlations', number = 1)",
+    "```"
+  ), rmd)
+  out <- rmarkdown::render(rmd, quiet = TRUE, envir = new.env())
+  html <- paste(readLines(out, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+
+  expect_true(grepl('<div class="nomo-apa">', html, fixed = TRUE))
+  expect_true(grepl("border-bottom: 2px solid currentColor !important;", html, fixed = TRUE))
+  expect_true(grepl('<th scope="col">Factor</th>', html, fixed = TRUE))
+  expect_true(grepl("<td>&lt;.001</td>", html, fixed = TRUE))
+  expect_true(grepl('<p class="nomo-apa-note"><em>Note.</em> <em>r</em> = latent', html,
+                    fixed = TRUE))
+  # The table is not one of pandoc's, whose rows the page script gives
+  # Bootstrap's rule under each row: pandoc passed it through as written.
+  expect_true(grepl('<table data-quarto-disable-processing="true">', html, fixed = TRUE))
+  expect_false(grepl('<tr class="odd">', html, fixed = TRUE))
 })
 
 
@@ -358,8 +516,8 @@ test_that("the discriminant table gives each pair its correlation and ratios", {
   tab <- nomo_apa_table(v)
   expect_identical(tab$source, "nomo_validity")
   expect_identical(tab$title, "Construct Correlations and Heterotrait-Monotrait Ratios")
-  expect_identical(names(tab$body), c("Constructs", "*r* [95% CI]", "HTMT2", "HTMT"))
-  expect_identical(tab$body$Constructs[[1L]], "Agency with Persistence")
+  expect_identical(names(tab$body), c("Construct", "*r* [95% CI]", "HTMT2", "HTMT"))
+  expect_identical(tab$body$Construct[[1L]], "Agency with Persistence")
 
   lc <- v$latent_correlations[v$latent_correlations$construct_1 == "Agency" &
                                 v$latent_correlations$construct_2 == "Persistence", ]
@@ -384,13 +542,13 @@ test_that("the discriminant table leaves out ratios that were not computed", {
   skip_on_cran()
   none <- nomo_validity(apa_validity()$fit, htmt = "none")
   tab <- nomo_apa_table(none, "discriminant")
-  expect_identical(names(tab$body), c("Constructs", "*r* [95% CI]"))
+  expect_identical(names(tab$body), c("Construct", "*r* [95% CI]"))
   expect_match(paste(tab$notes$general, collapse = " "),
                "Heterotrait-monotrait ratios were not computed", fixed = TRUE)
 
   only2 <- nomo_validity(apa_validity()$fit, htmt = "htmt2")
   expect_identical(names(nomo_apa_table(only2)$body),
-                   c("Constructs", "*r* [95% CI]", "HTMT2"))
+                   c("Construct", "*r* [95% CI]", "HTMT2"))
 })
 
 
@@ -476,7 +634,7 @@ test_that("a multi-group model's tables name the groups the same way", {
   v <- nomo_validity(fit)
   pairs <- nomo_apa_table(v)
   convergent <- nomo_apa_table(v, "convergent")
-  expect_identical(names(pairs$body), c("Constructs", "Group", "*r* [95% CI]"))
+  expect_identical(names(pairs$body), c("Construct", "Group", "*r* [95% CI]"))
   expect_setequal(pairs$body$Group, c("Pasteur", "Grant-White"))
   expect_setequal(convergent$body$Group, pairs$body$Group)
   # Each loading is listed once per group; the indicators are counted once.
@@ -486,6 +644,9 @@ test_that("a multi-group model's tables name the groups the same way", {
 
 test_that("the validity tables are stable", {
   skip_on_cran()
+  # The pair table's body holds the minus sign (U+2212), which a console
+  # shows only in a UTF-8 locale (apa-13).
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]))
   # The pair table's note cites Ronkko with its diacritics, so only its body is
   # snapshotted; the convergent table is ASCII throughout.
   expect_snapshot(print(nomo_apa_table(apa_validity(), number = 4)$body))
@@ -621,6 +782,7 @@ test_that("releases read as parameters in words", {
     c("ag3 ~ 1", "F =~ x2", "x3 ~~ x3", "F ~~ F", "x1 ~~ x2", "G ~~ H", "u1 | t2", "a == b"),
     observed = c("x1", "x2", "x3", "u1")
   )
+  words <- nomologR:::nomo_apa_render(words)
   expect_identical(words, c(
     "the intercept of ag3", "the loading of x2 on F", "the residual variance of x3",
     "the variance of F", "the residual covariance of x1 and x2", "the covariance of G and H",
@@ -773,7 +935,7 @@ test_that("a ratio the validity table could not compute is marked as not compute
   expect_identical(sum(missing_pair), 1L)
   val$htmt2$estimate[missing_pair] <- NA_real_
   tab <- nomo_apa_table(val)
-  expect_identical(tab$body$HTMT2[tab$body$Constructs == "textual with speed"], "\u2014")
+  expect_identical(tab$body$HTMT2[tab$body$Construct == "textual with speed"], "\u2014")
   general <- paste(tab$notes$general, collapse = " ")
   expect_match(general, "\u2014 = not computed.", fixed = TRUE)
   expect_false(grepl("fixed by the model", general, fixed = TRUE))
@@ -799,7 +961,7 @@ test_that("correlations a model fixes are not tabled as estimates (#145)", {
     hs, modification_indices = FALSE
   )
   tab <- nomo_apa_table(orth, "factor_correlations")
-  expect_identical(tab$body$Factors, c("visual with speed", "textual with speed"))
+  expect_identical(tab$body$Factor, c("visual with speed", "textual with speed"))
   expect_match(tab$notes$general,
                "Correlations the model fixes are not shown: visual with textual.", fixed = TRUE)
   # Every abbreviation in the headings is defined, r among them.
@@ -832,15 +994,17 @@ test_that("the hypotheses table shows the interval each concordance was judged o
   tab <- nomo_apa_table(net)
   # The region beside the prediction; a direction alone needs none.
   expect_identical(tab$body$Prediction,
-                   c("Positive, \u2265 0.20", "Negligible, [-.15, .088]", "Positive"))
+                   c("Positive, \u2265 .20", "Negligible, [\u2212.15, .088]", "Positive"))
   # The negligible prediction shows its 90% equivalence interval, marked, and
   # the unstandardized estimate is marked too.
   h2 <- he[he$id == "H2", ]
   expect_identical(
     tab$body[["Estimate [95% CI]"]][[2L]],
-    sprintf("%s [%s, %s]^a^", nomologR:::nomo_apa_number(h2$estimate, 2, TRUE),
-            nomologR:::nomo_apa_number(h2$equivalence_ci_lower, 2, TRUE),
-            nomologR:::nomo_apa_number(h2$equivalence_ci_upper, 2, TRUE))
+    nomologR:::nomo_apa_minus(sprintf(
+      "%s [%s, %s]^a^", nomologR:::nomo_apa_number(h2$estimate, 2, TRUE),
+      nomologR:::nomo_apa_number(h2$equivalence_ci_lower, 2, TRUE),
+      nomologR:::nomo_apa_number(h2$equivalence_ci_upper, 2, TRUE)
+    ))
   )
   expect_match(tab$body[["Estimate [95% CI]"]][[3L]], "^b^", fixed = TRUE)
   expect_identical(tab$notes$specific, c(
@@ -936,7 +1100,7 @@ test_that("the console fits an APA table to its width and names what it leaves o
   expect_true(any(grepl("Persistence (a)", out, fixed = TRUE)))
   expect_true(any(startsWith(out, "(a) Specified after the data were seen")))
   expect_match(paste(utils::tail(out, 2L), collapse = " "),
-               "knitr::knit_print(x) for the Markdown a knitted document renders.",
+               "knitr::knit_print(x) for the table a knitted document renders.",
                fixed = TRUE)
   # The retest table's long headings wrap, so it fits 80 columns.
   retest <- capture.output(print(tables[[2L]]))
@@ -988,20 +1152,22 @@ test_that("a console too narrow drops columns from the right, a p value among th
   # when that column goes: the correlation stays, and its p value is named.
   tab <- nomologR:::nomo_apa_new(
     body = data.frame(
-      Factors = c("Agency with Persistence", "Persistence with SocialDesirability"),
-      r = c(".46 [.39, .53]", ".00 [-.09, .09]^a^"), p = c("< .001", ".963"),
+      Factor = c("Agency with Persistence", "Persistence with SocialDesirability"),
+      r = c(".46 [.39, .53]", ".00 [-.09, .09]^a^"), p = c("<.001", ".963"),
       stringsAsFactors = FALSE
     ),
-    title = "Factor Correlations", stub = "Factors",
+    title = "Factor Correlations", stub = "Factor",
     specific = c("First.", "Second.")
   )
-  names(tab$body) <- c("Factors", "*r* [95% CI]", "*p*")
+  names(tab$body) <- c("Factor", "*r* [95% CI]", "*p*")
   local_reproducible_output(width = 40)
   out <- capture.output(print(tab))
   expect_true(all(nchar(out, type = "width") <= 40L))
-  expect_true(any(grepl("^Factors +r \\[95% CI\\]$", out)))
+  expect_true(any(grepl("^Factor +r \\[95% CI\\]$", out)))
   expect_true(any(grepl("Not shown for width: p. See x$body.", out, fixed = TRUE)))
-  expect_true(any(grepl(".00 [-.09, .09] (a)", out, fixed = TRUE)))
+  # The minus sign as this session's console shows it (apa-13).
+  minus <- if (isTRUE(l10n_info()[["UTF-8"]])) "\u2212" else "-"
+  expect_true(any(grepl(paste0(".00 [", minus, ".09, .09] (a)"), out, fixed = TRUE)))
   # In the console each specific note has its line; knitted, they run on in
   # one paragraph, as APA sets them.
   expect_true(all(c("(a) First.", "(b) Second.") %in% out))
@@ -1109,6 +1275,14 @@ test_that("a PDF knitted with pdflatex gets TeX math, not Greek letters (#145)",
   rt_tex <- paste(nomologR:::nomo_apa_markdown(tables[[4L]], latex = TRUE), collapse = "\n")
   expect_match(rt_tex, "1.96 $\\times$ $\\sqrt{2}$ $\\times$ *SEM*", fixed = TRUE)
   expect_identical(nomologR:::nomo_apa_tex("\u2264 \u2212 \u00b2"), "$\\leq$ $-$ $^2$")
+  # A minus that starts a number goes into the math with it: pandoc does not
+  # read "$-$0.12" as math, a closing dollar sign before a digit (apa-13).
+  expect_identical(
+    nomologR:::nomo_apa_tex(c("\u2212.12", "\u22120.12 [\u22121.04, 0.30]^a^",
+                              "(1 \u2212 reliability)", "is \u22120.20.", "(\u22121 to 1)")),
+    c("$-.12$", "$-0.12$ [$-1.04$, 0.30]^a^", "(1 $-$ reliability)", "is $-0.20$.",
+      "($-1$ to 1)")
+  )
 })
 
 
@@ -1136,4 +1310,390 @@ test_that("specific-note markers follow reading order and share a cell (#145)", 
   expect_identical(marked$specific, c("First.", "Second.", "Third."))
   expect_identical(marked$body$A, c("x", "y^b^"))
   expect_identical(marked$body$B, c("1^a^", "2^a,c^"))
+})
+
+
+# Minus signs (#145, apa-13) ------------------------------------------------------
+
+# A small table with a negative number, a name with a hyphen in its stub and
+# in a column of labels, and a range in its note.
+apa_minus_table <- function() {
+  nomologR:::nomo_apa_new(
+    body = data.frame(
+      Item = c("item -1", "ag2"), Group = c("-1", "1"), Agency = c("-.30", ".82"),
+      stringsAsFactors = FALSE
+    ),
+    title = "Loadings", stub = "Item", general = "Scores range (-1 to 1); Tucker-Lewis.",
+    specific = "Pages 6-47.", labels = "Group"
+  )
+}
+
+
+test_that("a hyphen becomes the minus sign only where it starts a number", {
+  minus <- nomologR:::nomo_apa_minus
+  expect_identical(
+    minus(c("-.12", "-0.12", "[-0.12, 0.30]", "(-1 to 1)", "\u2265 -0.20",
+            ".00 [-.09, .09]^a^")),
+    c("\u2212.12", "\u22120.12", "[\u22120.12, 0.30]", "(\u22121 to 1)", "\u2265 \u22120.20",
+      ".00 [\u2212.09, .09]^a^")
+  )
+  # A hyphen after a letter, a digit, an underscore, a point, or a hyphen, or
+  # one before anything but a number, is left as written.
+  kept <- c("--", "Hinkin-Tracey", "A-1", "1-2", "pp. 6-47", "- a bullet", "x_-1", "x.-1",
+            "-x", "Tucker-Lewis", "14-21 days", "\u2014", "", NA)
+  expect_identical(minus(kept), kept)
+})
+
+
+test_that("a table holds the minus sign in its numbers and notes, not in its names", {
+  tab <- apa_minus_table()
+  expect_identical(tab$body$Agency, c("\u2212.30", ".82"))
+  # The stub and a column of labels keep their names as written.
+  expect_identical(tab$body$Item, c("item -1", "ag2"))
+  expect_identical(tab$body$Group, c("-1", "1"))
+  # A note's range takes the minus; a hyphenated word and a page range do not.
+  expect_identical(tab$notes$general, "Scores range (\u22121 to 1); Tucker-Lewis.")
+  expect_identical(tab$notes$specific, "Pages 6-47.")
+
+  # A mean change and its interval, and the notes nomologR writes, whose
+  # hyphenated words keep their hyphens.
+  rt <- nomo_retest(data.frame(a = c(1, 2, 3, 4, 5, 6), b = c(1.2, 2.1, 2.8, 4.3, 5.1, 5.7)),
+                    scores = c("a", "b"), interval = "14 -21 days")
+  rt$icc$mean_change <- -0.05
+  rt$icc$change_ci_lower <- -0.21
+  retest <- nomo_apa_table(rt)
+  expect_identical(retest$body[["Mean change [95% CI]"]],
+                   sprintf("\u22120.05 [\u22120.21, %s]",
+                           nomologR:::nomo_apa_number(rt$icc$change_ci_upper, 2L)))
+  expect_match(retest$notes$general, "two-way mixed-effects model", fixed = TRUE)
+  expect_match(retest$notes$general, "Interval between occasions: 14 -21 days.", fixed = TRUE)
+  expect_match(nomo_apa_table(apa_cfa(), "fit")$notes$general, "TLI = Tucker-Lewis index",
+               fixed = TRUE)
+})
+
+
+test_that("loadings, correlation bounds, and changes in fit take the minus sign", {
+  skip_on_cran()
+  cfa <- apa_cfa()
+  cfa$standardized_loadings$loading[[2L]] <- -0.3
+  cfa$factor_correlations$ci_lower[[1L]] <- -0.12
+  loadings <- nomo_apa_table(cfa, "loadings")
+  expect_identical(loadings$body$Agency[[2L]], "\u2212.30")
+  expect_false(any(grepl("-", unlist(loadings$body), fixed = TRUE)))
+  expect_match(nomo_apa_table(cfa, "factor_correlations")$body[["*r* [95% CI]"]],
+               "^\\.[0-9]{2} \\[\u2212\\.12, \\.[0-9]{2}\\]$")
+
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"))
+  inv$fit_evidence$delta_cfi[[2L]] <- -0.012
+  inv$fit_evidence$delta_rmsea[[2L]] <- -0.004
+  changes <- nomo_apa_table(inv)$body
+  expect_identical(changes[["\u0394CFI"]][[2L]], "\u2212.012")
+  expect_identical(changes[["\u0394RMSEA"]][[2L]], "\u22120.004")
+
+  # The notes of the network and validity tables keep their hyphenated words.
+  expect_match(paste(nomo_apa_table(apa_net())$notes$specific, collapse = " "),
+               "two one-sided tests", fixed = TRUE)
+  expect_match(paste(nomo_apa_table(apa_validity())$notes$general, collapse = " "),
+               "heterotrait-monotrait ratio", fixed = TRUE)
+})
+
+
+test_that("a group's name in a validity table is kept as written", {
+  skip_on_cran()
+  data <- lavaan::HolzingerSwineford1939
+  data$sign <- ifelse(data$school == "Pasteur", "-1", "1")
+  fit <- lavaan::cfa("visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6",
+                     data = data, group = "sign")
+  v <- nomo_validity(fit)
+  expect_setequal(nomo_apa_table(v)$body$Group, c("-1", "1"))
+  expect_setequal(nomo_apa_table(v, "convergent")$body$Group, c("-1", "1"))
+})
+
+
+test_that("a group's name in a note is kept as written (#145, apa-13)", {
+  skip_on_cran()
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"), localize = FALSE)
+  inv$group_n$group <- c("-1", "Site -2")
+  note <- paste(nomo_apa_table(inv)$notes$general, collapse = " ")
+  expect_match(note, "(-1)", fixed = TRUE)
+  expect_match(note, "(Site -2)", fixed = TRUE)
+  expect_false(grepl("\001", note, fixed = TRUE))
+
+  # A number in the same note still takes the minus.
+  expect_identical(
+    nomologR:::nomo_apa_render(nomologR:::nomo_apa_marked_minus(
+      paste0("From -1 (", nomologR:::nomo_apa_keep("-1"), ")")
+    )),
+    "From \u22121 (-1)"
+  )
+  # A hyphen after a letter of any script, or closing a range, is not a sign.
+  kept <- c("Caf\u00e9-1", "\u5b66\u6821-3", "(A)-1", "50%-60%", "1/-1")
+  expect_identical(nomologR:::nomo_apa_minus(kept), kept)
+  expect_identical(nomologR:::nomo_apa_minus(c("-1", "[-.15, -2]", "\u2264 -.20")),
+                   c("\u22121", "[\u2212.15, \u22122]", "\u2264 \u2212.20"))
+})
+
+
+test_that("print() shows the minus sign only where the console can show it", {
+  skip_if_not_installed("knitr")
+  tab <- apa_minus_table()
+  shown <- function() capture.output(print(tab))
+  # Right-aligned as numbers, with or without a sign: the cells end in one
+  # column.
+  aligned <- function(out) {
+    rows <- out[grepl("^(item|ag2) ", out)]
+    length(rows) == 2L && length(unique(nchar(rows, type = "width"))) == 1L
+  }
+
+  # A session whose locale is not UTF-8 shows the hyphen; the table keeps the
+  # minus sign.
+  testthat::local_mocked_bindings(nomo_apa_utf8 = function() FALSE)
+  out <- shown()
+  expect_false(any(grepl("\u2212", out, fixed = TRUE)))
+  expect_true(any(grepl("-1 +-\\.30$", out)))
+  expect_true(any(grepl("(-1 to 1)", out, fixed = TRUE)))
+  expect_true(aligned(out))
+  expect_identical(tab$body$Agency[[1L]], "\u2212.30")
+
+  # Knitted to PDF, print() writes the hyphen in any locale, since what it
+  # writes reaches pdflatex.
+  testthat::local_mocked_bindings(nomo_apa_utf8 = function() TRUE)
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  withr::with_options(list(knitr.in.progress = TRUE), {
+    expect_false(any(grepl("\u2212", shown(), fixed = TRUE)))
+  })
+  # Outside a knit, a LaTeX target left set does not count.
+  expect_false(nomologR:::nomo_apa_latex_knit())
+
+  # A UTF-8 console shows the minus sign, still right-aligned.
+  knitr::opts_knit$set(rmarkdown.pandoc.to = old)
+  skip_if_not(isTRUE(l10n_info()[["UTF-8"]]))
+  out <- shown()
+  expect_true(any(grepl("-1 +\u2212\\.30$", out)))
+  expect_true(any(grepl("(\u22121 to 1)", out, fixed = TRUE)))
+  expect_true(any(grepl("Tucker-Lewis", out, fixed = TRUE)))
+  expect_true(aligned(out))
+})
+
+
+test_that("a knitted table keeps the minus sign, as TeX math for a PDF", {
+  skip_if_not_installed("knitr")
+  tab <- apa_minus_table()
+  # HTML and Word keep the character.
+  html <- apa_knit_for(tab, "html")
+  expect_match(html, "<td>\u2212.30</td>", fixed = TRUE)
+  expect_false(grepl("<td>-.", html, fixed = TRUE))
+  expect_match(html, "<td>item -1</td><td>-1</td>", fixed = TRUE)
+  expect_match(html, "(\u22121 to 1)", fixed = TRUE)
+  word <- apa_knit_for(tab, "docx")
+  expect_match(word, "| item -1 | -1 | \u2212.30 |", fixed = TRUE)
+  # For a PDF, a minus that starts a number is TeX math with its number, and
+  # pdflatex never meets the character.
+  tex <- apa_knit_for(tab, "latex")
+  expect_match(tex, "| item -1 | -1 | $-.30$ |", fixed = TRUE)
+  expect_match(tex, "($-1$ to 1)", fixed = TRUE)
+  expect_false(grepl("\u2212", tex, fixed = TRUE))
+  # The column of numbers is centered as every column but the stub is.
+  expect_match(nomologR:::nomo_apa_markdown(tab, latex = FALSE)[[4L]],
+               "^\\| :-+ \\| :-+: \\| :-+: \\|$")
+})
+
+
+test_that("knitted for a PDF, a table writes TeX minus signs in any chunk, and print() hyphens", {
+  skip_if_not_installed("knitr")
+  dir <- withr::local_tempdir()
+  rmd <- file.path(dir, "minus.Rmd")
+  md <- file.path(dir, "minus.md")
+  writeLines(c(
+    "```{r, echo = FALSE, results = 'asis'}", "tab", "```", "",
+    "```{r, echo = FALSE}", "tab", "```", "",
+    "```{r, echo = FALSE}", "print(tab)", "```"
+  ), rmd)
+  env <- new.env()
+  env$tab <- apa_minus_table()
+  old <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  withr::defer(knitr::opts_knit$set(rmarkdown.pandoc.to = old))
+  knitr::opts_knit$set(rmarkdown.pandoc.to = "latex")
+  knitr::knit(rmd, md, envir = env, quiet = TRUE)
+  out <- readLines(md, warn = FALSE, encoding = "UTF-8")
+  # knitr writes a knitted table into the document as Markdown, in a chunk
+  # with results = "asis" and in one without, so both have the TeX minus.
+  expect_identical(sum(grepl("| item -1 | -1 | $-.30$ |", out, fixed = TRUE)), 2L)
+  # print() is console output, which the document shows as written, so it has
+  # the hyphen.
+  expect_true(any(grepl("^## item -1 +-1 +-\\.30$", out)))
+  expect_false(any(grepl("\u2212", out, fixed = TRUE)))
+})
+
+
+# Names that hold Markdown, HTML, or TeX characters (#187).
+apa_odd_names <- c("*star*", "<b>tag</b>", "A--3", "a|b", "x^2^", "$x$", "_u_ v", "[a](b)",
+                   "R&amp;D", "it's \"q\"", "a...b", "~~s~~", "`k`", "back\\slash", "@ref",
+                   "Caf\u00e9-1", "a_b_c", "-1")
+
+apa_odd_table <- function() {
+  keep <- nomologR:::nomo_apa_keep
+  body <- data.frame(Item = keep(apa_odd_names), r = "-.12", stringsAsFactors = FALSE)
+  body[[keep("*F*")]] <- c("-.50^a^", rep(".50", length(apa_odd_names) - 1L))
+  names(body)[[2L]] <- "*r*"
+  nomologR:::nomo_apa_new(
+    body, title = "Odd names", stub = "Item",
+    general = sprintf("*n* = 3 (%s).", keep(apa_odd_names)),
+    specific = sprintf("The loading of %s.", keep("^b^")), source = "nomo_cfa"
+  )
+}
+
+test_that("a table's fields hold the names a user gave as plain text (#187)", {
+  tab <- apa_odd_table()
+  expect_identical(tab$body$Item, apa_odd_names)
+  expect_identical(names(tab$body), c("Item", "*r*", "*F*"))
+  expect_identical(tab$body[["*r*"]][[1L]], "\u2212.12")
+  expect_identical(tab$notes$general, sprintf("*n* = 3 (%s).", apa_odd_names))
+  expect_false(any(grepl("[\001\002]", unlist(c(tab$body, tab$notes, names(tab$body))))))
+  out <- c(nomologR:::nomo_apa_markdown(tab, latex = FALSE),
+           nomologR:::nomo_apa_markdown(tab, latex = TRUE), nomologR:::nomo_apa_html(tab))
+  expect_false(any(grepl("[\001\002]", out)))
+
+  # An ordinary name is written as it is.
+  plain <- c("a_b_c", "x1", "Site 2", "Tucker-Lewis", "p.1", "A & B")
+  expect_identical(nomologR:::nomo_apa_markdown_name(plain), plain)
+
+  # Text changed after the table was built is shown as it now stands.
+  tab$body$Item[[1L]] <- "changed"
+  tab$notes$general <- "One note."
+  tab$body[["New"]] <- "n"
+  html <- paste(nomologR:::nomo_apa_html(tab), collapse = "\n")
+  expect_match(html, "<td>changed</td>", fixed = TRUE)
+  expect_match(html, "One note.", fixed = TRUE)
+  expect_match(html, "<td>&lt;b&gt;tag&lt;/b&gt;</td>", fixed = TRUE)
+  expect_match(html, "<td>n</td>", fixed = TRUE)
+  attr(tab, "marked") <- NULL
+  expect_match(paste(nomologR:::nomo_apa_html(tab), collapse = "\n"), "<td>changed</td>",
+               fixed = TRUE)
+})
+
+
+test_that("the console prints a user's names as they are (#187)", {
+  tab <- apa_odd_table()
+  out <- paste(capture.output(print(tab)), collapse = "\n")
+  for (name in c("*star*", "x^2^", "<b>tag</b>", "*F*", "^b^")) {
+    expect_match(out, name, fixed = TRUE)
+  }
+  expect_false(grepl("*n*", out, fixed = TRUE))
+})
+
+
+test_that("pandoc renders a user's names as they are, in every output (#187)", {
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  tab <- apa_odd_table()
+  dir <- withr::local_tempdir()
+  text_of <- function(lines, to) {
+    input <- file.path(dir, "t.md")
+    writeLines(enc2utf8(lines), input, useBytes = TRUE)
+    middle <- file.path(dir, paste0("t.", to))
+    rmarkdown::pandoc_convert(input, to = to, from = "markdown", output = middle)
+    rmarkdown::pandoc_convert(middle, to = "json", from = to, output = file.path(dir, "t.json"))
+    rmarkdown::pandoc_convert(middle, to = "plain", from = to, output = file.path(dir, "t.txt"),
+                              options = "--wrap=none")
+    paste(readLines(file.path(dir, "t.txt"), encoding = "UTF-8"), collapse = "\n")
+  }
+  # The plain writer shows italics as "_n_", so a name's own underscores and
+  # asterisks are told from markup by the names themselves.
+  for (to in c("html", "docx")) {
+    text <- text_of(nomologR:::nomo_apa_markdown(tab, latex = FALSE), to)
+    for (name in c(apa_odd_names, "*F*", "^b^")) {
+      expect_true(grepl(name, text, fixed = TRUE), info = paste(to, name))
+    }
+  }
+  input <- file.path(dir, "raw.html")
+  writeLines(enc2utf8(nomologR:::nomo_apa_html(tab, css = FALSE)), input, useBytes = TRUE)
+  rmarkdown::pandoc_convert(input, to = "plain", from = "html", output = file.path(dir, "raw.txt"),
+                            options = "--wrap=none")
+  text <- paste(readLines(file.path(dir, "raw.txt"), encoding = "UTF-8"), collapse = "\n")
+  for (name in c(apa_odd_names, "*F*", "^b^")) {
+    expect_true(grepl(name, text, fixed = TRUE), info = paste("raw html", name))
+  }
+})
+
+
+test_that("each table marks the names it takes from the analysis (#187)", {
+  data <- lavaan::HolzingerSwineford1939
+  data$school <- ifelse(data$school == "Pasteur", "*star*", "A--3")
+  model <- "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6"
+  fit <- nomo_cfa(model, data = data)
+  inv <- nomo_invariance(model, data = data, group = "school",
+                         levels = c("configural", "metric"), localize = FALSE)
+  v <- suppressWarnings(nomo_validity(inv$fits[[1L]]))
+  marked <- function(tab) {
+    held <- unlist(attr(tab, "marked"))
+    unique(substring(unlist(regmatches(held, gregexpr("\001[^\002]*", held))), 2L))
+  }
+  expect_setequal(marked(nomo_apa_table(fit)), c("visual", "textual", paste0("x", 1:6)))
+  expect_setequal(marked(nomo_apa_table(fit, "factor_correlations")), c("visual", "textual"))
+  expect_setequal(marked(nomo_apa_table(inv)), c("school", "*star*", "A--3"))
+  expect_setequal(marked(nomo_apa_table(v, "convergent")),
+                  c("visual", "textual", "*star*", "A--3"))
+  expect_match(paste(nomologR:::nomo_apa_markdown(nomo_apa_table(inv), latex = FALSE),
+                     collapse = "\n"), "(\\*star\\*)", fixed = TRUE)
+})
+
+
+test_that("numeric group and occasion names stay beside their own values (#187)", {
+  inv <- nomo_invariance(apa_model, data = nomo_demo_network, group = "group",
+                         levels = c("configural", "metric"), localize = FALSE)
+  for (codes in list(c("3", "4", "5"), c("3", "1", "2"), c("2", "1", "0"), c("10", "2", "1"))) {
+    inv$group_n <- data.frame(group = codes, n = c(120L, 100L, 81L))
+    expect_match(
+      nomo_apa_table(inv)$notes$general,
+      sprintf("*n* = 120 (%s), *n* = 100 (%s), and *n* = 81 (%s)", codes[[1L]], codes[[2L]],
+              codes[[3L]]), fixed = TRUE
+    )
+  }
+  inv$design <- "occasions"
+  inv$occasions <- c("2", "3", "1")
+  expect_match(nomo_apa_table(inv)$notes$general, "Occasions: 2, 3, 1.", fixed = TRUE)
+
+  # Any order of many numeric names comes back as it went in.
+  names <- as.character(c(12:1, 3, 3, 0, 20))
+  text <- paste("-1 of", paste(nomologR:::nomo_apa_keep(names), collapse = " "))
+  expect_identical(nomologR:::nomo_apa_render(nomologR:::nomo_apa_marked_minus(text)),
+                   paste("\u22121 of", paste(names, collapse = " ")))
+})
+
+
+test_that("a table keeps its names marked when rows are moved or a column renamed (#187)", {
+  tab <- apa_odd_table()
+  tab$body <- tab$body[c(2L, 1L), ]
+  names(tab$body)[[1L]] <- "Indicator"
+  md <- nomologR:::nomo_apa_markdown(tab, latex = FALSE)
+  expect_match(md[[3L]], "| Indicator | *r* | \\*F\\* |", fixed = TRUE)
+  expect_match(md[[5L]], "| \\<b\\>tag\\</b\\> | \u2212.12 |", fixed = TRUE)
+  expect_match(md[[6L]], "| \\*star\\* | \u2212.12 | \u2212.50^a^ |", fixed = TRUE)
+})
+
+
+test_that("a symbol in a name is LaTeX math whatever follows it (#187)", {
+  expect_identical(nomologR:::nomo_apa_tex_name(c("\u03b11", "x")), c("\\ensuremath{\\alpha}1", "x"))
+  skip_on_cran()
+  skip_if_not_installed("rmarkdown")
+  skip_if_not(rmarkdown::pandoc_available("2.0"))
+  tab <- nomologR:::nomo_apa_new(
+    data.frame(Item = nomologR:::nomo_apa_keep(c("\u03b11", "$x$", "\u03b1_2")), b = "1"),
+    title = "T", stub = "Item"
+  )
+  dir <- withr::local_tempdir()
+  writeLines(enc2utf8(nomologR:::nomo_apa_markdown(tab, latex = TRUE)), file.path(dir, "t.md"),
+             useBytes = TRUE)
+  rmarkdown::pandoc_convert(file.path(dir, "t.md"), to = "latex", from = "markdown",
+                            output = file.path(dir, "t.tex"))
+  tex <- paste(readLines(file.path(dir, "t.tex"), encoding = "UTF-8"), collapse = "\n")
+  expect_match(tex, "\\ensuremath{\\alpha}1 &", fixed = TRUE)
+  expect_match(tex, "\\$x\\$ &", fixed = TRUE)
+  expect_match(tex, "\\ensuremath{\\alpha}\\_2 &", fixed = TRUE)
 })

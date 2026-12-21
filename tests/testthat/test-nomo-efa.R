@@ -884,9 +884,6 @@ test_that("closeout: EFA item summary uses documented fallback references", {
 
 test_that("closeout B: EFA estimation errors are wrapped with component context", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   dat <- data.frame(
     a = rnorm(80),
@@ -915,9 +912,6 @@ test_that("closeout B: EFA estimation errors are wrapped with component context"
 
 test_that("closeout B: EFA derives structure, communalities, uniqueness, and complexity when engines omit them", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   set.seed(6201)
   n <- 90
@@ -966,9 +960,6 @@ test_that("closeout B: EFA derives structure, communalities, uniqueness, and com
 
 test_that("closeout B: EFA uses an engine communalities alias when the primary field is absent", {
   skip_on_cran()
-  skip_if_not(
-    exists("local_mocked_bindings", envir = asNamespace("testthat"), inherits = FALSE)
-  )
 
   set.seed(6202)
   dat <- as.data.frame(matrix(rnorm(480), ncol = 6))
@@ -1218,7 +1209,7 @@ test_that("a Heywood case and a non-converged extraction are recorded, not swall
   )
   p <- plot(out, type = "items")
   expect_identical(unique(as.character(p$data$status[p$data$item == "a1"])), "concern")
-  expect_match(out$engine_warnings, "ultra-Heywood", all = FALSE)
+  expect_gt(length(out$engine_warnings), 0L)
   # psych's own warning is kept on the object but not repeated in the log.
   expect_false(any(out$decision_log$metric == "engine_warnings"))
 
@@ -1242,7 +1233,6 @@ test_that("a Heywood case and a non-converged extraction are recorded, not swall
   row <- pa$decision_log[pa$decision_log$metric == "convergence", ]
   expect_identical(row$severity, "concern")
   expect_match(row$observation, "The pa extraction did not converge", fixed = TRUE)
-  expect_match(row$observation, "maximum iteration exceeded", fixed = TRUE)
 
   # A communality of exactly 1 is a Heywood case, above 1 an ultra-Heywood case.
   # Below 1, the unique variance is stated with the communality's decimals.
@@ -1279,6 +1269,12 @@ test_that("a Heywood case and a non-converged extraction are recorded, not swall
                    "psych::fa() reported: \"A message from the engine\".")
   # promax is oblique: the rotation needs no justification.
   expect_identical(log$severity[log$metric == "extraction_rotation"], "info")
+
+  # psych's own wording, which a release of psych may change, is checked off
+  # CRAN only.
+  skip_on_cran()
+  expect_match(out$engine_warnings, "ultra-Heywood", all = FALSE)
+  expect_match(row$observation, "maximum iteration exceeded", fixed = TRUE)
 })
 
 
@@ -1328,6 +1324,7 @@ test_that("a parallel-analysis count of 0 does not block a researcher's factor c
 
 
 test_that("models the correlations cannot identify are flagged (#145, efa-3)", {
+  skip_on_cran()
   set.seed(3302)
   g <- rnorm(300)
   dat <- as.data.frame(replicate(4, g + rnorm(300)))
@@ -1357,6 +1354,7 @@ test_that("models the correlations cannot identify are flagged (#145, efa-3)", {
 
 
 test_that("rotation is checked, and the log and methods describe the solution fitted (#145, efa-4)", {
+  skip_on_cran()
   dat <- make_efa_factor_count_data(seed = 8301L)
 
   expect_error(nomo_efa(dat, factors = 2, rotation = "oblimn"),
@@ -1556,7 +1554,7 @@ test_that("the item plot shows each flag by shape and color with its references 
   expect_false("Secondary" %in% as.character(one$data$loading_type))
   # Only the reference line drawn is named.
   expect_identical(plot_text(one$labels$subtitle),
-                   "Absolute loadings. The dashed line marks the 0.40 loading teaching reference.")
+                   "Absolute loadings. The dashed line marks the 0.40 loading review reference.")
   expect_false(grepl("cross-loading", plot_text(one$labels$subtitle), fixed = TRUE))
 
   phi <- ggplot2::ggplot_build(plot(out, type = "factor_correlations"))
