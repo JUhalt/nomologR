@@ -1449,6 +1449,8 @@ nomo_invariance_fit_levels <- function(levels,
   ID.fac_used <- NULL
 
   previous_level <- NULL
+  # A level can take minutes, so the bar is drawn before the first one ends.
+  bar <- nomo_progress_start(length(levels), "Measurement invariance: levels", show_now = TRUE)
 
   for (level in levels) {
     equality <- constraints[[level]]
@@ -1470,6 +1472,7 @@ nomo_invariance_fit_levels <- function(levels,
           if (grepl("ID.fac set to \"ul\"", conditionMessage(m), fixed = TRUE)) {
             ID.fac_used <<- "ul"
           }
+          nomo_progress_clear(bar, m)
         }
       ),
       error = function(e) {
@@ -1578,8 +1581,10 @@ nomo_invariance_fit_levels <- function(levels,
       break
     }
 
+    nomo_progress_tick(bar)
     previous_level <- level
   }
+  nomo_progress_done(bar)
 
   variants <- nomo_invariance_fit_variants(fit_measures)
   list(
@@ -1778,6 +1783,10 @@ nomo_invariance_engine_args <- function(syntax_base,
 #' where a level has no robust value. One version is used at every level, so a
 #' change in fit never compares two versions; `fit_variants` names it, and
 #' `print()` and `summary()` say which is shown.
+#'
+#' A long run shows a progress bar counting the levels fitted.
+#' `options(nomologR.progress = FALSE)` turns bars off; **Progress bars** in
+#' [nomologR-package] says when a bar is shown.
 #'
 #' lavaan deletes incomplete cases listwise unless `missing` says otherwise.
 #' `n_used` gives the cases the models used, and the decision log flags any

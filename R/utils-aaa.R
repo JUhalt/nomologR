@@ -109,6 +109,42 @@
 #' agreed with `contentvalidR`. nomologR refuses a schema version it does not
 #' read, naming both package versions.
 #'
+#' @section Progress bars:
+#' A few analyses repeat a slow step many times and can run for minutes on
+#' real data. While they run, they show a progress bar with the steps done and
+#' an estimate of the time left: the null data sets of the parallel analysis
+#' in [nomo_factors()], the replications of [nomo_power_simulate()], the
+#' bootstrap resamples of [nomo_reliability()] when they are drawn in this
+#' session rather than on workers, the levels fitted by [nomo_invariance()]
+#' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the
+#' models of [nomo_method_variance()], and the sensitivity refits of a
+#' [nomo_network()] with single indicators. The guided workflow, [nomo_run()],
+#' shows the same bars when it reaches those analyses.
+#'
+#' The bars are drawn by the `cli` package, and only in a console that can
+#' redraw a line in place, as [cli::is_dynamic_tty()] reports, such as the
+#' RStudio console or a terminal. They are not drawn while `knitr` renders a
+#' document, such as a vignette or the report from [nomo_report()], or when
+#' output goes to a file, as under `R CMD check`, so they do not appear in
+#' rendered documents, check logs, or test snapshots. A bar moves on when a
+#' step ends. Over steps that can each take minutes, such as the levels of an
+#' invariance sequence or the null data sets of a parallel analysis with
+#' polychoric correlations, it is drawn as soon as the analysis starts. Over
+#' many short steps, such as the replications of a simulation, it appears only
+#' once the analysis has run for a second or two, so a quick run shows none.
+#' The bar is cleared when the analysis ends.
+#'
+#' A bar is a message, so [suppressMessages()] hides it. Code that handles
+#' messages itself, with [withCallingHandlers()] or [tryCatch()], sees each
+#' redraw of a bar as a message; set `options(nomologR.progress = FALSE)`
+#' there.
+#'
+#' A bar changes nothing that an analysis computes or returns, and it draws no
+#' random numbers, so a seeded analysis gives the same result with a bar or
+#' without one. `options(nomologR.progress = FALSE)` turns every bar off.
+#' `cli`'s own options, such as `cli.progress_show_after`, set how soon a bar
+#' appears.
+#'
 #' @section Conventions in returned tables:
 #' A few names and values differ from one table to another. They are part of
 #' the interface described above and are kept as they are, so they are set

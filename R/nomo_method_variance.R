@@ -78,6 +78,10 @@
 #' estimates, and other sources of method variance may remain (Podsakoff,
 #' MacKenzie, & Podsakoff, 2012).
 #'
+#' **Progress.** A long run shows a progress bar counting the models fitted.
+#' `options(nomologR.progress = FALSE)` turns bars off; **Progress bars** in
+#' [nomologR-package] says when a bar is shown.
+#'
 #' @param model A lavaan measurement model for the substantive factors, as a
 #'   string or a [nomo_model()] object. Indicators load on one factor each.
 #' @param data A data frame holding the substantive and marker indicators.
@@ -215,9 +219,14 @@ nomo_method_variance <- function(model,
 
   # Each model's lavaan warnings are kept, by model (#145).
   engine_warnings <- list()
+  # Seven models are fitted, or six with one substantive factor, which leaves
+  # no correlation for Method-R to fix. The bar is drawn before the first ends.
+  bar <- nomo_progress_start(6L + (length(structure$factors) > 1L),
+                             "Marker-based method variance: models", show_now = TRUE)
   fit <- function(lines, label) {
     out <- nomo_method_variance_fit(lines, data, estimator, missing, label)
     engine_warnings[[label]] <<- out$warnings
+    nomo_progress_tick(bar)
     out$fit
   }
 

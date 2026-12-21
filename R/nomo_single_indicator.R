@@ -504,7 +504,8 @@ nomo_network_single_name <- function(v, taken) {
 # computed (Oberski & Satorra, 2013).
 nomo_network_single_sensitivity <- function(spec, base, refit,
                                             shifts = c(-0.10, -0.05, 0.05, 0.10),
-                                            perturb = seq_len(nrow(spec))) {
+                                            perturb = seq_len(nrow(spec)),
+                                            label = "Single-indicator sensitivity: refits") {
   ids <- base$hypothesis_evidence$id
   table <- tibble::tibble(
     variable = character(),
@@ -521,6 +522,12 @@ nomo_network_single_sensitivity <- function(spec, base, refit,
 
   keep <- c("id", "estimate", "ci_lower", "ci_upper", "concordance")
   rows <- list()
+  # The progress bar counts the refits, one for each shifted reliability that
+  # stays between 0 and 1. `label` names the sample's refits when there are
+  # two samples, so the second bar does not read as the first starting again.
+  steps <- round(outer(spec$reliability[perturb], shifts, "+"), 10)
+  bar <- nomo_progress_start(sum(steps > 0 & steps < 1), label, show_now = TRUE)
+  refit <- nomo_progress_counting(bar, refit)
   for (k in perturb) {
     rho <- spec$reliability[[k]]
     evidence <- list(base$hypothesis_evidence[, keep, drop = FALSE])
@@ -567,6 +574,7 @@ nomo_network_single_sensitivity <- function(spec, base, refit,
       extra[[id]] <- extra[[id]] + slope^2 * se^2
     }
   }
+  nomo_progress_done(bar)
 
   table <- dplyr::bind_rows(table, rows)
   table <- table[order(

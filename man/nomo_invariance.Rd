@@ -159,6 +159,10 @@ where a level has no robust value. One version is used at every level, so a
 change in fit never compares two versions; \code{fit_variants} names it, and
 \code{print()} and \code{summary()} say which is shown.
 
+A long run shows a progress bar counting the levels fitted.
+\code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress bars} in
+\link{nomologR-package} says when a bar is shown.
+
 lavaan deletes incomplete cases listwise unless \code{missing} says otherwise.
 \code{n_used} gives the cases the models used, and the decision log flags any
 left out for review.

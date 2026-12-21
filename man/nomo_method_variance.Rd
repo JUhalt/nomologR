@@ -154,6 +154,10 @@ accurately (Richardson, Simmering, & Sturman, 2009). The results are evidence
 about the method variance the chosen marker captures, not corrected
 estimates, and other sources of method variance may remain (Podsakoff,
 MacKenzie, & Podsakoff, 2012).
+
+\strong{Progress.} A long run shows a progress bar counting the models fitted.
+\code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress bars} in
+\link{nomologR-package} says when a bar is shown.
 }
 \examples{
 # Social desirability as the marker for the Agency and Persistence items of

@@ -45,6 +45,10 @@
 #' every intercept of a factor's items released, its later means are fixed at
 #' 0 rather than estimated; the decision log says so, and they are left out.
 #'
+#' **Progress.** A long run shows a progress bar counting the levels fitted, as
+#' in [nomo_invariance()]. `options(nomologR.progress = FALSE)` turns bars off;
+#' **Progress bars** in [nomologR-package] says when a bar is shown.
+#'
 #' @inheritParams nomo_invariance
 #' @param model A measurement model for one occasion, in the items' own names:
 #'   a lavaan model string or a [nomo_model()] object. Loadings are free; the

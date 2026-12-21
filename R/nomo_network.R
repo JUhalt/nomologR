@@ -2541,7 +2541,10 @@ nomo_network_validate_data <- function(data, label) {
 #' hypothesis is refitted with each composite's reliability .05 and .10 lower
 #' and higher, one composite at a time, and `single_indicator_sensitivity`
 #' records the estimates, intervals, and concordance at each. The decision log
-#' flags any hypothesis whose concordance changes across that range.
+#' flags any hypothesis whose concordance changes across that range. A long
+#' run shows a progress bar counting these refits.
+#' `options(nomologR.progress = FALSE)` turns bars off; **Progress bars** in
+#' [nomologR-package] says when a bar is shown.
 #'
 #' When a reliability's standard error is supplied, the standard errors,
 #' intervals, and concordance of the hypotheses add its uncertainty, following
@@ -2997,7 +3000,8 @@ nomo_network <- function(model,
         base = validation,
         refit = function(spec) fit_sample(spec, validation_data, "validation")$result,
         shifts = c(-0.05, 0.05),
-        perturb = uncertain
+        perturb = uncertain,
+        label = "Single-indicator sensitivity: validation refits"
       )$extra
       validation <- nomo_network_single_reevaluate(
         validation, hypotheses, validation_sample$data, validation_extra,

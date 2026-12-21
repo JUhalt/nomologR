@@ -157,7 +157,7 @@ nomo_reliability_bootstrap_ci <- function(fit_info,
       fit_info$fit,
       R = R,
       type = "ordinary",
-      FUN = nomo_reliability_boot_stat,
+      FUN = statistic,
       # snow rather than multicore, because forking is unavailable on Windows
       # and one backend everywhere keeps results comparable across platforms.
       parallel = if (ncpus > 1L) "snow" else "no",
@@ -180,6 +180,14 @@ nomo_reliability_bootstrap_ci <- function(fit_info,
   # parallel::clusterSetRNGStream(), which lavaan calls for snow workers,
   # leaves the session on the L'Ecuyer-CMRG generator. Without a seed, the
   # draws use the session's stream as it stands.
+  #
+  # lavaan calls FUN on the fitted model once before the resamples and then on
+  # each resample whose model converges. The first call is not counted, so a
+  # serial bootstrap counts the R resamples, one fewer for each that fails.
+  # Workers in other processes cannot update this console's bar, so a
+  # bootstrap on workers shows none and FUN is passed as it is.
+  bar <- if (ncpus <= 1L) nomo_progress_start(R, "Reliability bootstrap: resamples")
+  statistic <- nomo_progress_counting(bar, nomo_reliability_boot_stat, skip = 1L)
   draws <- tryCatch(
     if (is.null(seed)) {
       bootstrap()
@@ -188,6 +196,7 @@ nomo_reliability_bootstrap_ci <- function(fit_info,
     },
     error = function(e) e
   )
+  nomo_progress_done(bar)
 
   if (inherits(draws, "error")) {
     return(list(
