@@ -4,7 +4,7 @@
 [![R-CMD-check](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml)
 [![test-coverage](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml)
 
-**Current stable release: `1.0.0`.**
+**Current stable release: `1.0.1`.**
 
 `nomologR` is a guided, evidence-based workflow for **empirical scale
 development and construct validation**. It coordinates established R
@@ -45,11 +45,11 @@ pak::pak("JUhalt/nomologR")
 `nomologR` is distributed through R-universe, which builds each GitHub
 release, usually within a few hours. It is not on CRAN yet: CRAN
 returned `v0.3.0` with two requests, both since met
-([\#39](https://github.com/JUhalt/nomologR/issues/39)), and the CRAN
-submission follows the 1.0.0 release. Until CRAN accepts it, install
-from R-universe or GitHub.
+([\#39](https://github.com/JUhalt/nomologR/issues/39)), and `1.0.1` is
+the version prepared for CRAN. Until CRAN accepts it, install from
+R-universe or GitHub.
 
-The R-universe build is the current stable release, `1.0.0`. This README
+The R-universe build is the current stable release, `1.0.1`. This README
 and the [website](https://juhalt.github.io/nomologR/) describe the
 GitHub version. A change made after a release reaches GitHub first, and
 `NEWS.md` lists it under the version that will contain it.
@@ -1239,7 +1239,19 @@ that draws them; `?nomo_apa_table` shows how to use it.
 The detailed release plan lives in
 [`ROADMAP.md`](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md).
 
-### Current release: `v1.0.0`
+### Current release: `v1.0.1`
+
+`v1.0.1` is a patch release and the first version prepared for CRAN. It
+fixes the findings of two audits
+([\#145](https://github.com/JUhalt/nomologR/issues/145),
+[\#183](https://github.com/JUhalt/nomologR/issues/183)): the analyses
+say more about problems in the data and the model, APA tables follow APA
+7 more closely, and the help pages and articles are clearer. No estimate
+changes. It requires R 4.5.0 or later. The [release
+notes](https://juhalt.github.io/nomologR/news/index.html) list every
+change.
+
+### The stable release: `v1.0.0`
 
 `v1.0.0` is the joint stable release with
 [`contentvalidR`](https://github.com/JUhalt/contentvalidR), the
@@ -1367,8 +1379,9 @@ error: the 0.6.0 handoffs have no `note`, `keying`, `response_min`, or
 `response_max`. A schema version nomologR does not read is refused, with
 both packages’ versions named. The reader is tested against handoffs
 from `contentvalidR` 0.6.0 through 1.0.0, `contentvalidR`’s own output
-stored with the commit each was made from and its checksum. Neither
-package depends on the other.
+stored with the commit each was made from and its checksum.
+`contentvalidR` 1.0.1 writes the same handoffs as 1.0.0, apart from the
+version they record. Neither package depends on the other.
 
 | nomologR          | Handoff it reads                                   |
 |-------------------|----------------------------------------------------|

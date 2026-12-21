@@ -267,7 +267,9 @@ nothing before. No estimate changes.
 
 ## Tests and checks
 
-- `Suggests` asks for testthat 3.1.7 or later, the version the tests need
+- The slowest `\donttest{}` examples use fewer replications, so the check is
+  shorter.
+- `Suggests` asks for `testthat` 3.1.7 or later, the version the tests need
   (#183). A test that ran on CRAN asserted `psych`'s own message wording; it
   now asserts it only off CRAN.
 

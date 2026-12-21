@@ -8,8 +8,12 @@
 >
 > **Core principle:** Flag, explain, and document. Never silently delete.
 
-**Current stable release:** [1.0.0](https://github.com/JUhalt/nomologR/releases/tag/v1.0.0)
-(November 21, 2026), GPL-3.0-only — the joint stable release with
+**Current stable release:** [1.0.1](https://github.com/JUhalt/nomologR/releases/tag/v1.0.1)
+(December 21, 2026), GPL-3.0-only — a patch release that fixes the findings of
+two audits, and the first version prepared for CRAN; see
+[v1.0.1](#v101--patch-release-and-first-cran-version) below. It follows
+[1.0.0](https://github.com/JUhalt/nomologR/releases/tag/v1.0.0)
+(November 21, 2026), the joint stable release with
 `contentvalidR` ([#53](https://github.com/JUhalt/nomologR/issues/53)), released
 the same day as `contentvalidR` 1.0.0, and the first release under the
 stability policy in `?nomologR`. It adds the methods of the gap review
@@ -313,24 +317,24 @@ can wait for 1.x.
 
 # v1.0.1 — Patch Release and First CRAN Version
 
-**Status:** In progress on the branch `v1.0.1/integration`
+**Status:** Released 2026-12-21
 ([#184](https://github.com/JUhalt/nomologR/pull/184)). 1.0.1 is the version
 submitted to CRAN ([#175](https://github.com/JUhalt/nomologR/issues/175)), on
 the maintainer's go-ahead. Every change fits a 1.0.x patch under the stability
 policy in `?nomologR`: no estimate changes, and an analysis that said nothing
 about a problem now says so. 1.0.0 stays on GitHub for R 4.2 to 4.4.
 
-- [ ] [#145](https://github.com/JUhalt/nomologR/issues/145) The findings of
+- [x] [#145](https://github.com/JUhalt/nomologR/issues/145) The findings of
   the audit before the freeze that 1.0.0 left open: APA table formatting,
   with the minus sign `contentvalidR` uses; cases in printouts; one plot
   design for global fit; citations, with each factor-score reference
   credited to the work that states it.
-- [ ] [#183](https://github.com/JUhalt/nomologR/issues/183) The fresh audit of
+- [x] [#183](https://github.com/JUhalt/nomologR/issues/183) The fresh audit of
   1.0.0: help pages, articles and README, and use on real data.
-- [ ] [#185](https://github.com/JUhalt/nomologR/issues/185) R 4.5.0 or later,
+- [x] [#185](https://github.com/JUhalt/nomologR/issues/185) R 4.5.0 or later,
   the minimum for every R package by the same maintainer (decided
   2026-12-20), with a CI job on R 4.5.0.
-- [ ] Release on GitHub and R-universe, then the submission under
+- [x] Release on GitHub and R-universe. The submission is tracked in
   [#175](https://github.com/JUhalt/nomologR/issues/175).
 
 Progress bars for long runs were prepared for 1.0.1 and moved to the 1.x

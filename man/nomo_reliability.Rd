@@ -137,7 +137,7 @@ rel$decision_log
 \donttest{
 # Bootstrap intervals refit the same CFA repeatedly; use more resamples
 # (for example 1000) for final reporting.
-rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 100, ci_seed = 2026)
+rel_ci <- nomo_reliability(cfa, ci = "bootstrap", ci_boot = 50, ci_seed = 2026)
 summary(rel_ci)
 }
 }

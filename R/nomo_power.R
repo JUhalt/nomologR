@@ -427,7 +427,8 @@ nomo_power_small_n <- function(x) {
 #' nomo_table(quick, "summary")
 #'
 #' \donttest{
-#' pw <- nomo_power_simulate(population, n = c(100, 200), reps = 100,
+#' # Use many more replications (500 or more) for a planned study.
+#' pw <- nomo_power_simulate(population, n = c(100, 200), reps = 20,
 #'                           focus = "A~~B", seed = 2026)
 #' pw
 #' }
