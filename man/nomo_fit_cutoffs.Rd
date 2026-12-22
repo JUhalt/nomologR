@@ -92,7 +92,8 @@ mark. When the indices disagree, look at where the model misfits, with the
 residuals and modification indices of \code{\link[=nomo_cfa]{nomo_cfa()}}, before changing it.
 
 \strong{What it covers.} Models for continuous items, fitted by maximum
-likelihood (\code{"ML"}) to one group with complete data, in which every factor
+likelihood (\code{"ML"}, with lavaan's default normal likelihood) to one group
+with complete data, in which every factor
 has at least one item that loads on no other factor. Samples are drawn from
 a multivariate normal distribution, so skewed items or items with few
 categories are not represented. Other models are refused with the reason.
