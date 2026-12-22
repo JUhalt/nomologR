@@ -70,7 +70,8 @@ nomo_fit_cutoffs_least <- 20L
 #' residuals and modification indices of [nomo_cfa()], before changing it.
 #'
 #' **What it covers.** Models for continuous items, fitted by maximum
-#' likelihood (`"ML"`) to one group with complete data, in which every factor
+#' likelihood (`"ML"`, with lavaan's default normal likelihood) to one group
+#' with complete data, in which every factor
 #' has at least one item that loads on no other factor. Samples are drawn from
 #' a multivariate normal distribution, so skewed items or items with few
 #' categories are not represented. Other models are refused with the reason.
@@ -245,6 +246,15 @@ nomo_fit_cutoffs_source <- function(fit) {
     nomo_fit_cutoffs_refuse(
       "it was not fitted by plain maximum likelihood. The cutoffs are for the",
       "uncorrected fit indices, so refit it with `estimator = \"ML\"` to use them."
+    )
+  }
+  # The Wishart likelihood (also set by mimic = "EQS") computes the indices
+  # from N - 1 and the unbiased covariance matrix; the samples are fitted with
+  # the normal likelihood, so the observed values would be on another footing.
+  if (!identical(options$likelihood, "normal")) {
+    nomo_fit_cutoffs_refuse(
+      "it was fitted with the Wishart likelihood, and the samples are fitted with the",
+      "normal one. Refit it with `likelihood = \"normal\"` to use the cutoffs."
     )
   }
   if (isTRUE(options$meanstructure)) {

@@ -280,6 +280,7 @@ test_that("models the method does not cover are refused with the reason", {
           "ordered categories")
   refused(nomo_cfa(one, complete, estimator = "MLR"), "plain maximum likelihood")
   refused(lavaan::cfa(one, complete, estimator = "GLS"), "plain maximum likelihood")
+  refused(lavaan::cfa(one, complete, likelihood = "wishart"), "the Wishart likelihood")
   refused(lavaan::cfa(one, complete, missing = "fiml"), "it estimates means")
   refused(lavaan::sem(paste0(one, "\nA ~~ b1"), complete), "not items of a factor")
   refused(nomo_cfa("A =~ a1 + a2 + a3", complete), "no degrees of freedom")
