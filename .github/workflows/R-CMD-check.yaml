@@ -71,7 +71,10 @@ jobs:
       # reported as "Problems with news in 'NEWS.md'" (#145).
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::commonmark, any::xml2
+          # blavaan 0.6-1 does not compile against RcppEigen 0.5 (December
+          # 2026), and on Linux it is built from source. Until blavaan is
+          # updated, the Linux jobs use the previous RcppEigen.
+          extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 
       # The same reading of NEWS.md, as a step of its own, so that a file R

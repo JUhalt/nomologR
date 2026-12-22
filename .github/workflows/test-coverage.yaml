@@ -35,7 +35,10 @@ jobs:
       # covr the repository has, and the step below stops if it is older.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::covr
+          # blavaan 0.6-1 does not compile against RcppEigen 0.5 (December
+          # 2026), and on Linux it is built from source. Until blavaan is
+          # updated, the Linux jobs use the previous RcppEigen.
+          extra-packages: any::covr${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: coverage
 
       # The merge rule is 100% line coverage in every file of R/ (#53), and
