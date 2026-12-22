@@ -339,6 +339,26 @@ test_that("two flagged estimates are counted in the plural", {
 })
 
 
+test_that("standardized draws use fixed values and treat a missing covariance as zero", {
+  skip_if_not_installed("blavaan")
+  # c1 loads on two factors whose covariance the model leaves out, and the
+  # loading of b1 is fixed at .5. Every item has a model-implied variance of 1.
+  draws <- cbind("A=~a1" = c(.6, .8), "a1~~a1" = c(.64, .36), "b1~~b1" = .75,
+                 "A=~c1" = .4, "B=~c1" = .3, "c1~~c1" = .75)
+  table <- data.frame(lhs = c("A", "B", "A", "B", "a1", "b1", "c1", "A", "B"),
+                      op = c("=~", "=~", "=~", "=~", "~~", "~~", "~~", "~~", "~~"),
+                      rhs = c("a1", "b1", "c1", "c1", "a1", "b1", "c1", "A", "B"),
+                      free = c(1, 0, 2, 3, 4, 5, 6, 0, 0),
+                      est = c(.7, .5, .4, .3, .5, .75, .75, 1, 1))
+  local_mocked_bindings(blavInspect = function(object, what, ...) list(draws), .package = "blavaan")
+  local_mocked_bindings(parTable = function(object) table, .package = "lavaan")
+  out <- nomologR:::nomo_bayes_cfa_draws(NULL, c("A=~a1", "B=~b1", "A=~c1", "B=~c1"))
+  expect_equal(unname(out[1L, ]), c(.6, .5, .4, .3))
+  expect_equal(unname(out[2L, ]), c(.8, .5, .4, .3))
+  expect_identical(colnames(out), c("A=~a1", "B=~b1", "A=~c1", "B=~c1"))
+})
+
+
 # blavaan itself ---------------------------------------------------------------------
 
 # One small real fit, shared by the tests that need blavaan's own objects.
@@ -400,6 +420,20 @@ test_that("the fit asks blavaan for the test only with ppp, and a missing draw i
   expect_identical(args$seed, 7L)
   expect_error(nomologR:::nomo_bayes_cfa_draws(real$fitted, c("A=~a1", "C=~c1")),
                "blavaan returned no draws for C=~c1.", fixed = TRUE)
+  # The direct standardization gives blavaan's own standardized draws.
+  ours <- nomologR:::nomo_bayes_cfa_draws(real$fitted, real$source$ml$parameter)
+  theirs <- as.matrix(blavaan::standardizedPosterior(real$fitted))
+  colnames(theirs) <- gsub(" ", "", colnames(theirs), fixed = TRUE)
+  expect_equal(unname(ours), unname(theirs[, colnames(ours)]), tolerance = 1e-10)
+  # A free parameter without draws is an error.
+  inspect <- blavaan::blavInspect
+  local_mocked_bindings(blavInspect = function(object, what, ...) {
+    out <- inspect(object, what)
+    if (identical(what, "mcmc")) out <- lapply(out, function(m) m[, -1L, drop = FALSE])
+    out
+  }, .package = "blavaan")
+  expect_error(nomologR:::nomo_bayes_cfa_draws(real$fitted, real$source$ml$parameter),
+               "blavaan returned no draws for A=~a1.", fixed = TRUE)
 })
 
 
