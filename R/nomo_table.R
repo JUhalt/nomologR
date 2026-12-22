@@ -34,6 +34,9 @@
 #' * `nomo_fit_cutoffs`: `"cutoffs"` (default), `"observed"`,
 #'   `"misspecifications"`, `"convergence"`, `"replications"`,
 #'   `"decision_log"`; see [nomo_fit_cutoffs()].
+#' * `nomo_bayes_cfa`: `"estimates"` (default), `"sensitivity"`,
+#'   `"diagnostics"`, `"priors"`, `"hypotheses"`, `"decision_log"`; see
+#'   [nomo_bayes_cfa()].
 #' * `nomo_hypotheses`: the machine-readable hypothesis table (no `type`;
 #'   any `type` given is an error).
 #' * `nomo_network`: `"hypotheses"` (default), `"fit"`, `"measurement"`,

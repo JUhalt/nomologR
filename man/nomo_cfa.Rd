@@ -234,6 +234,7 @@ of the art. \emph{Psychological Methods, 7}(2), 147-177.
 }
 \seealso{
 Other confirmatory measurement model:
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},
 \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}},

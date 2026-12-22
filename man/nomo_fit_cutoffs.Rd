@@ -134,6 +134,7 @@ models. \emph{Behavior Research Methods, 55}(3), 1157-1174.
 \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}} for the power of the RMSEA tests.
 
 Other confirmatory measurement model:
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}},
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},

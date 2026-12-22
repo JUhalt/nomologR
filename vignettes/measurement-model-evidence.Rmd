@@ -303,6 +303,28 @@ The simulation assumes continuous, normally distributed items and complete data.
 Models for ordered categories are refused, because their fit indices behave
 differently.
 
+# A Bayesian fit beside maximum likelihood
+
+`nomo_bayes_cfa()` refits the model with `blavaan` under three sets of priors:
+blavaan's defaults, a wider set, and a narrower set scaled to the items. It
+shows the posterior medians beside the ML estimates. An estimate that moves by
+more than .10 between the sets is flagged, because then the data do not settle
+it. A fit takes minutes and needs `blavaan`, so this article does not run it:
+
+```{r bayes-cfa, eval = FALSE}
+h <- nomo_hypotheses("F1 <-> F2" = positive(min = .30))
+bayes <- nomo_bayes_cfa(cfa, hypotheses = h, seed = 2026)
+bayes            # estimates, convergence, and the probability of each region
+summary(bayes)   # adds the intervals and every prior with its reason
+```
+
+Read the convergence table first: a fit with an R-hat above 1.05 or a divergent
+transition is not used. With a sample this large, the Bayesian and ML estimates
+should agree closely; that agreement is expected, not added evidence. The
+posterior probability that a factor correlation lies in its predicted region is
+shown beside the ML estimate and never replaces it, and the probability you
+require is yours to state before you look.
+
 # Comparing models with a recorded rationale
 
 `nomo_compare()` evaluates competing measurement models side by side. It
@@ -788,6 +810,9 @@ supporting information.
 
 Fit cutoffs simulated for one model follow McNeish and Wolf (2023), who
 generalize the design of Hu and Bentler (1999).
+
+The Bayesian refit uses `blavaan` (Merkle et al., 2021), with the comparison of
+default priors that van Erp et al. (2018) recommend.
 
 ESEM follows Asparouhov and Muthén (2009), with the target rotation Marsh et
 al. (2014) recommend for an a priori structure (Browne, 2001).

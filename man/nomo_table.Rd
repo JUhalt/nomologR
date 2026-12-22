@@ -55,6 +55,9 @@ and \code{"parameters"} from \code{\link[=nomo_power_simulate]{nomo_power_simula
 \item \code{nomo_fit_cutoffs}: \code{"cutoffs"} (default), \code{"observed"},
 \code{"misspecifications"}, \code{"convergence"}, \code{"replications"},
 \code{"decision_log"}; see \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}.
+\item \code{nomo_bayes_cfa}: \code{"estimates"} (default), \code{"sensitivity"},
+\code{"diagnostics"}, \code{"priors"}, \code{"hypotheses"}, \code{"decision_log"}; see
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}.
 \item \code{nomo_hypotheses}: the machine-readable hypothesis table (no \code{type};
 any \code{type} given is an error).
 \item \code{nomo_network}: \code{"hypotheses"} (default), \code{"fit"}, \code{"measurement"},

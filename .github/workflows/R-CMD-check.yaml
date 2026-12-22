@@ -181,6 +181,10 @@ jobs:
           # Packages that ship with R, such as parallel, are not on CRAN, so pak
           # cannot resolve them as any::<pkg>. They are always installed anyway.
           suggests <- setdiff(suggests, rownames(installed.packages(priority = "base")))
+          # blavaan needs lavaan 0.7-1 or later, so it cannot be installed beside
+          # the declared minimum lavaan. nomo_bayes_cfa() asks for both when it
+          # is called, and its tests skip without them.
+          suggests <- setdiff(suggests, c("blavaan", "rstan"))
           suggests <- paste0("any::", suggests)
           cat("suggests=", paste(suggests, collapse = ", "), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
 

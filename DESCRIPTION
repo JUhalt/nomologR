@@ -44,9 +44,11 @@ Imports:
     tibble,
     withr (>= 3.0.2)
 Suggests:
+    blavaan (>= 0.5-1),
     knitr,
     parallel,
     rmarkdown,
+    rstan,
     testthat (>= 3.1.7)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

@@ -82,6 +82,7 @@ capitalization on chance. \emph{Psychological Bulletin, 111}(3), 490-504.
 }
 \seealso{
 Other confirmatory measurement model:
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}},
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},
