@@ -71,9 +71,11 @@ jobs:
       # reported as "Problems with news in 'NEWS.md'" (#145).
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # blavaan 0.6-1 does not compile against RcppEigen 0.5 (December
-          # 2026), and on Linux it is built from source. Until blavaan is
-          # updated, the Linux jobs use the previous RcppEigen.
+          # On the Ubuntu runners, blavaan 0.6-1 is built from source and does
+          # not compile with RcppEigen 0.5 (December 2026): Eigen rejects Stan
+          # Math's types. CRAN's machines build it, so the cause may be the
+          # runners' compiler. The Linux jobs use the previous RcppEigen until
+          # a build with the current one succeeds.
           extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 

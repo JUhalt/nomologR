@@ -39,12 +39,7 @@ bc_made <- function(converged = c(TRUE, TRUE, TRUE), n = 473L, shift = 0) {
   diagnostics <- tibble::tibble(prior = names(runs), max_rhat = ifelse(converged, 1.002, 1.2),
                                 min_ess = 900, divergent = 0L, converged = converged,
                                 seconds = 30, ppp = NA_real_, error = NA_character_)
-  estimates <- dplyr::bind_rows(
-    tibble::add_column(source$ml, source = "ML", .before = 1L),
-    dplyr::bind_rows(lapply(names(runs), function(set) {
-      tibble::add_column(runs[[set]]$estimates, source = set, .before = 1L)
-    }))
-  )
+  estimates <- nomologR:::nomo_bayes_cfa_estimates(source$ml, runs)
   # One pair of variables carries one hypothesis, so the four are made
   # separately and put in one table.
   parts <- list(nomo_hypotheses("A <-> B" = positive(min = .40)),
@@ -305,6 +300,24 @@ test_that("print() and summary() show estimates, diagnostics, and probabilities"
 })
 
 
+test_that("every row of the estimates names its parameter, and a failed set has none", {
+  e <- bc_made()$estimates
+  expect_identical(unique(e$source), c("ML", "default", "wider", "narrower"))
+  expect_false(anyNA(e[c("lhs", "op", "rhs", "kind", "fixed")]))
+  ml <- e[e$source == "ML", -1L]
+  for (set in c("default", "wider", "narrower")) {
+    expect_identical(e[e$source == set, names(ml)[1:6]], ml[1:6], label = set)
+  }
+  posterior <- function(set) e[e$source == set, c("parameter", "estimate", "lower", "upper")]
+  runs <- list(default = list(estimates = posterior("default")),
+               wider = list(estimates = posterior("wider")[0L, ]),
+               narrower = list(estimates = posterior("narrower")))
+  partial <- nomologR:::nomo_bayes_cfa_estimates(ml, runs)
+  expect_identical(unique(partial$source), c("ML", "default", "narrower"))
+  expect_identical(nrow(partial), 3L * nrow(ml))
+})
+
+
 test_that("nomo_table() returns each table and says when there are no hypotheses", {
   x <- bc_made()
   expect_identical(nomo_table(x), x$estimates)
@@ -508,6 +521,7 @@ test_that("a real fit agrees with ML, converges, and leaves the session's stream
   ml <- x$estimates[x$estimates$source == "ML", ]
   expect_lt(max(abs(s$default - ml$estimate[match(s$parameter, ml$parameter)])), .03)
   expect_false(any(s$flagged))
+  expect_false(anyNA(x$estimates$kind))
   expect_gt(x$hypotheses$p_default, .99)
   expect_identical(nomologR:::nomo_methods_used(x), "bayesian_cfa")
   # Nothing is written where the session works.

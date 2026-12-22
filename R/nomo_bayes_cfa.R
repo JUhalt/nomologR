@@ -113,9 +113,10 @@ nomo_bayes_cfa_sets <- c("default", "wider", "narrower")
 #' @return A `nomo_bayes_cfa` object. The fields to read are:
 #'
 #' * `estimates`: one row per standardized loading and factor correlation and
-#'   per estimate: `"ML"`, then each prior set. `estimate` is the ML estimate
-#'   or the posterior median, with `lower` and `upper` the 95% confidence or
-#'   equal-tailed credible interval.
+#'   per estimate: `"ML"`, then each prior set. Every row names its parameter
+#'   (`lhs`, `op`, `rhs`, `kind`, and `fixed`, whether the model fixes it).
+#'   `estimate` is the ML estimate or the posterior median, with `lower` and
+#'   `upper` the 95% confidence or equal-tailed credible interval.
 #' * `sensitivity`: each parameter's posterior median under each prior set,
 #'   `shift`, the range of the medians across the sets that converged
 #'   (missing when fewer than two did), and `flagged` when it is over .10.
@@ -222,12 +223,7 @@ nomo_bayes_cfa <- function(fit, hypotheses = NULL, chains = 3L, burnin = 1000L,
   diagnostics <- dplyr::bind_rows(lapply(nomo_bayes_cfa_sets, function(set) {
     tibble::add_column(runs[[set]]$diagnostics, prior = set, .before = 1L)
   }))
-  estimates <- dplyr::bind_rows(
-    tibble::add_column(source$ml, source = "ML", .before = 1L),
-    dplyr::bind_rows(lapply(nomo_bayes_cfa_sets, function(set) {
-      tibble::add_column(runs[[set]]$estimates, source = set, .before = 1L)
-    }))
-  )
+  estimates <- nomo_bayes_cfa_estimates(source$ml, runs)
 
   out <- list(
     call = match.call(),
@@ -448,6 +444,21 @@ nomo_bayes_cfa_summarize <- function(fitted, source, settings) {
       ppp = if (isTRUE(settings$ppp)) unname(lavaan::fitMeasures(fitted, "ppp")) else NA_real_,
       error = NA_character_
     )
+  )
+}
+
+
+# The ML rows, then each prior set's, every row with its parameter's lhs, op,
+# rhs, kind, and fixed from the ML table, so that a filter on any of them keeps
+# the posterior rows. A set that failed has no rows.
+nomo_bayes_cfa_estimates <- function(ml, runs) {
+  described <- ml[setdiff(names(ml), c("estimate", "lower", "upper"))]
+  dplyr::bind_rows(
+    tibble::add_column(ml, source = "ML", .before = 1L),
+    lapply(nomo_bayes_cfa_sets, function(set) {
+      rows <- dplyr::inner_join(described, runs[[set]]$estimates, by = "parameter")
+      tibble::add_column(rows, source = set, .before = 1L)
+    })
   )
 }
 

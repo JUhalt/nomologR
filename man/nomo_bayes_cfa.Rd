@@ -37,9 +37,10 @@ because it takes much longer than the fit.}
 A \code{nomo_bayes_cfa} object. The fields to read are:
 \itemize{
 \item \code{estimates}: one row per standardized loading and factor correlation and
-per estimate: \code{"ML"}, then each prior set. \code{estimate} is the ML estimate
-or the posterior median, with \code{lower} and \code{upper} the 95\% confidence or
-equal-tailed credible interval.
+per estimate: \code{"ML"}, then each prior set. Every row names its parameter
+(\code{lhs}, \code{op}, \code{rhs}, \code{kind}, and \code{fixed}, whether the model fixes it).
+\code{estimate} is the ML estimate or the posterior median, with \code{lower} and
+\code{upper} the 95\% confidence or equal-tailed credible interval.
 \item \code{sensitivity}: each parameter's posterior median under each prior set,
 \code{shift}, the range of the medians across the sets that converged
 (missing when fewer than two did), and \code{flagged} when it is over .10.
