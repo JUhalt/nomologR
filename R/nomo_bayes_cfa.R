@@ -56,8 +56,16 @@ nomo_bayes_cfa_sets <- c("default", "wider", "narrower")
 #'   loading. It uses the item standard deviations, not the estimates.
 #'
 #' Normal priors are given by their standard deviation, as `blavaan` takes
-#' them. The model is refitted with factor variances fixed at 1, whatever
-#' identification the fit used; the standardized solution is the same.
+#' them.
+#'
+#' **The model refitted.** The model is refitted with every factor variance
+#' fixed at 1. A fit that set a factor's scale another way, with one fixed
+#' loading, is refitted with that loading free, which gives the same
+#' standardized solution. Loadings and factor covariances fixed at 0, as
+#' `orthogonal = TRUE` fixes them, are kept. A model the refit could not carry
+#' is refused with the reason: one with parameter labels or constraints, with
+#' a factor covariance fixed at another value, or with a factor whose scale is
+#' set more than once, for example by two fixed loadings.
 #'
 #' **Convergence.** Each set runs `chains` chains. A fit with any R-hat above
 #' 1.05 or any divergent transition is marked as not converged, and its
@@ -109,8 +117,8 @@ nomo_bayes_cfa_sets <- c("default", "wider", "narrower")
 #'   or the posterior median, with `lower` and `upper` the 95% confidence or
 #'   equal-tailed credible interval.
 #' * `sensitivity`: each parameter's posterior median under each prior set,
-#'   `shift`, the largest difference from the default, and `flagged` when it
-#'   is over .10.
+#'   `shift`, the range of the medians across the sets that converged
+#'   (missing when fewer than two did), and `flagged` when it is over .10.
 #' * `diagnostics`: for each prior set, the largest R-hat, the smallest
 #'   effective sample size, the divergent transitions, `converged`, the
 #'   seconds the fit took, and the posterior predictive p-value with `ppp`.
@@ -289,41 +297,74 @@ nomo_bayes_cfa_source <- function(fit) {
   if (anyNA(data)) {
     nomo_bayes_cfa_refuse("its data have missing values. Fit it to complete data.")
   }
+  if (any(nzchar(table$label)) || any(table$op %in% c("==", "<", ">", ":="))) {
+    nomo_bayes_cfa_refuse("it has parameter labels or constraints, which it does not carry yet.")
+  }
+  latent <- lavaan::lavNames(x, "lv")
+  scale_loading <- nomo_bayes_cfa_scale(table, latent)
 
   standardized <- tibble::as_tibble(lavaan::standardizedSolution(x, type = "std.all"))
-  latent <- lavaan::lavNames(x, "lv")
   keep <- standardized$op == "=~" |
     (standardized$op == "~~" & standardized$lhs %in% latent & standardized$rhs %in% latent &
        standardized$lhs != standardized$rhs)
   ml <- standardized[keep, , drop = FALSE]
+  fixed <- paste0(table$lhs, table$op, table$rhs)[table$free == 0L & !scale_loading]
   list(
-    syntax = nomo_bayes_cfa_syntax(table, isTRUE(lavaan::lavInspect(x, "options")$auto.fix.first)),
+    syntax = nomo_bayes_cfa_syntax(table, scale_loading, latent),
     data = data, n = nrow(data), latent = latent,
     scale = max(sqrt(diag(stats::cov(data)))),
     ml = tibble::tibble(
       parameter = paste0(ml$lhs, ml$op, ml$rhs), lhs = ml$lhs, op = ml$op, rhs = ml$rhs,
       kind = ifelse(ml$op == "=~", "loading", "correlation"),
+      fixed = paste0(ml$lhs, ml$op, ml$rhs) %in% fixed,
       estimate = ml$est.std, lower = ml$ci.lower, upper = ml$ci.upper
     )
   )
 }
 
 
-# The model as lavaan syntax, from the rows the researcher wrote. A first
-# loading that lavaan fixed at 1 to set a factor's metric is freed, because the
-# refit fixes the factor's variance at 1 instead.
-nomo_bayes_cfa_syntax <- function(table, fixed_first) {
-  rows <- table[table$user == 1L, , drop = FALSE]
-  marker <- rows$op == "=~" & !duplicated(paste(rows$lhs, rows$op)) & rows$free == 0L &
-    fixed_first
-  label <- if (is.null(rows$label)) rep("", nrow(rows)) else rows$label
-  modifier <- ifelse(marker, "NA*",
-                     ifelse(rows$free == 0L & !is.na(rows$ustart), paste0(rows$ustart, "*"),
-                            ifelse(nzchar(label), paste0(label, "*"), "")))
-  paste(ifelse(rows$op %in% c("=~", "~~", "~"),
-               paste(rows$lhs, rows$op, paste0(modifier, rows$rhs)),
-               paste(rows$lhs, rows$op, rows$rhs)),
-        collapse = "\n")
+# Which fixed loadings only set a factor's scale. Each factor's scale must be
+# set exactly once: by one loading fixed at a value other than 0, with the
+# factor's variance free, or by its variance fixed, with no such loading. The
+# refit fixes every factor variance at 1, so such a loading is freed and the
+# standardized solution is unchanged. Anything else would mean something else
+# in the refit, and the model is refused.
+nomo_bayes_cfa_scale <- function(table, latent) {
+  fixed <- table$free == 0L
+  loading <- table$op == "=~" & fixed & table$est != 0
+  variance <- table$op == "~~" & table$lhs == table$rhs & table$lhs %in% latent & fixed
+  covariance <- table$op == "~~" & table$lhs != table$rhs & table$lhs %in% latent &
+    table$rhs %in% latent & fixed & table$est != 0
+  if (any(covariance)) {
+    nomo_bayes_cfa_refuse("a factor covariance is fixed at a value other than 0.")
+  }
+  set <- vapply(latent, function(f) sum((loading | variance) & table$lhs == f), integer(1))
+  if (any(set != 1L)) {
+    nomo_bayes_cfa_refuse(paste0(
+      "the scale of ", paste(latent[set != 1L], collapse = ", "), " is set more than once, ",
+      "for example by two fixed loadings. The refit fixes each factor variance at 1, so ",
+      "it would be a different model."
+    ))
+  }
+  loading
+}
+
+
+# The model as lavaan syntax: the rows the researcher wrote, and factor
+# covariances fixed at 0 that lavaan added (orthogonal = TRUE). A loading that
+# only set a factor's scale is freed, and a factor variance fixed for the same
+# purpose is left to the refit, which fixes it at 1. Every other fixed value
+# is kept.
+nomo_bayes_cfa_syntax <- function(table, scale_loading, latent) {
+  factor_pair <- table$op == "~~" & table$lhs %in% latent & table$rhs %in% latent &
+    table$free == 0L
+  orthogonal <- table$user == 0L & factor_pair & table$lhs != table$rhs
+  scale_variance <- factor_pair & table$lhs == table$rhs
+  keep <- (table$user == 1L | orthogonal) & !scale_variance
+  rows <- table[keep, , drop = FALSE]
+  modifier <- ifelse(scale_loading[keep], "NA*",
+                     ifelse(rows$free == 0L, paste0(rows$est, "*"), ""))
+  paste(rows$lhs, rows$op, paste0(modifier, rows$rhs), collapse = "\n")
 }
 
 
@@ -366,22 +407,30 @@ nomo_bayes_cfa_priors <- function(s) {
 # error is kept, not raised, so that the other sets still run.
 nomo_bayes_cfa_run <- function(source, dp, settings) {
   started <- Sys.time()
-  fitted <- tryCatch(
-    nomo_bayes_cfa_fit(source, dp, settings),
-    error = function(e) structure(conditionMessage(e), class = "nomo_bayes_cfa_error")
-  )
-  seconds <- as.numeric(difftime(Sys.time(), started, units = "secs"))
-  if (inherits(fitted, "nomo_bayes_cfa_error")) {
-    return(list(
-      error = unclass(fitted), draws = NULL,
+  failed <- function(e) {
+    list(
+      error = conditionMessage(e), draws = NULL,
       estimates = tibble::tibble(parameter = character(), estimate = numeric(),
                                  lower = numeric(), upper = numeric()),
       diagnostics = tibble::tibble(max_rhat = NA_real_, min_ess = NA_real_,
                                    divergent = NA_integer_, converged = FALSE,
-                                   seconds = seconds, ppp = NA_real_,
-                                   error = unclass(fitted))
-    ))
+                                   seconds = NA_real_, ppp = NA_real_,
+                                   error = conditionMessage(e))
+    )
   }
+  # Reading the draws and diagnostics is inside the same handler as the fit,
+  # so a failure there also gives a failed set, not a lost run.
+  out <- tryCatch(
+    nomo_bayes_cfa_summarize(nomo_bayes_cfa_fit(source, dp, settings), source, settings),
+    error = failed
+  )
+  out$diagnostics$seconds <- as.numeric(difftime(Sys.time(), started, units = "secs"))
+  out
+}
+
+
+# The draws and diagnostics of one fit.
+nomo_bayes_cfa_summarize <- function(fitted, source, settings) {
   draws <- nomo_bayes_cfa_draws(fitted, source$ml$parameter)
   summary <- t(apply(draws, 2L, stats::quantile, probs = c(0.5, 0.025, 0.975), names = FALSE))
   rhat <- blavaan::blavInspect(fitted, "rhat")
@@ -395,7 +444,7 @@ nomo_bayes_cfa_run <- function(source, dp, settings) {
     diagnostics = tibble::tibble(
       max_rhat = max_rhat, min_ess = min(ess, na.rm = TRUE), divergent = divergent,
       converged = max_rhat <= nomo_bayes_cfa_rhat && divergent == 0L,
-      seconds = seconds,
+      seconds = NA_real_,
       ppp = if (isTRUE(settings$ppp)) unname(lavaan::fitMeasures(fitted, "ppp")) else NA_real_,
       error = NA_character_
     )
@@ -499,9 +548,10 @@ nomo_bayes_cfa_sensitivity <- function(estimates, diagnostics) {
     rows <- medians[medians$source == set, , drop = FALSE]
     wide[[set]] <- rows$estimate[match(wide$parameter, rows$parameter)]
   }
-  others <- setdiff(intersect(usable, nomo_bayes_cfa_sets), "default")
-  wide$shift <- if ("default" %in% usable && length(others)) {
-    apply(abs(as.matrix(wide[others]) - wide$default), 1L, max)
+  compared <- intersect(nomo_bayes_cfa_sets, usable)
+  wide$shift <- if (length(compared) >= 2L) {
+    medians <- as.matrix(wide[compared])
+    apply(medians, 1L, max) - apply(medians, 1L, min)
   } else {
     NA_real_
   }
@@ -531,6 +581,8 @@ nomo_bayes_cfa_hypotheses <- function(hypotheses, source, runs, diagnostics) {
       "A directed path needs the structural model of nomo_network()."
     } else if (!length(parameter)) {
       "Not a correlation between two factors of this model."
+    } else if (isTRUE(source$ml$fixed[source$ml$parameter == parameter[[1L]]])) {
+      "The model fixes this correlation."
     } else if (row$scale != "standardized") {
       "Only standardized factor correlations are evaluated."
     } else if (!isTRUE(row$confirmable)) {
@@ -721,8 +773,13 @@ nomo_bayes_cfa_present <- function(x, detail = FALSE) {
     more = "nomo_table(x)"
   )
   nomo_present_text("Posterior medians under each prior set. ",
-                    if (any(s$flagged)) "* Moves by more than .10 between prior sets." else
-                      "No estimate moves by more than .10 between prior sets.",
+                    if (all(is.na(s$shift))) {
+                      "Fewer than two prior sets converged, so the estimates were not compared."
+                    } else if (any(s$flagged)) {
+                      "* Moves by more than .10 between prior sets."
+                    } else {
+                      "No estimate moves by more than .10 between prior sets."
+                    },
                     indent = 2L)
 
   if (!is.null(x$hypotheses)) nomo_bayes_cfa_present_hypotheses(x$hypotheses)

@@ -18,7 +18,7 @@ bc_made <- function(converged = c(TRUE, TRUE, TRUE), n = 473L, shift = 0) {
     n = n, latent = c("A", "B"),
     ml = tibble::tibble(parameter = c("A=~a1", "B=~b1", "A~~B"), lhs = c("A", "B", "A"),
                         op = c("=~", "=~", "~~"), rhs = c("a1", "b1", "B"),
-                        kind = c("loading", "loading", "correlation"),
+                        kind = c("loading", "loading", "correlation"), fixed = FALSE,
                         estimate = c(.76, .77, .45), lower = c(.68, .69, .36),
                         upper = c(.84, .85, .54))
   )
@@ -72,23 +72,32 @@ bc_made <- function(converged = c(TRUE, TRUE, TRUE), n = 473L, shift = 0) {
 
 # The model, the engine, and the priors ----------------------------------------------
 
-test_that("the model is rewritten with free first loadings and kept constraints", {
-  fit <- lavaan::cfa(paste(bc_ab, "a1 ~~ a2", "B =~ 0.5*a4", sep = "\n"),
-                     stats::na.omit(nomo_demo_continuous))
-  table <- as.data.frame(lavaan::parTable(fit))
-  syntax <- nomologR:::nomo_bayes_cfa_syntax(table, fixed_first = TRUE)
-  lines <- strsplit(syntax, "\n", fixed = TRUE)[[1L]]
-  expect_true(all(c("A =~ NA*a1", "B =~ NA*b1", "A =~ a2", "a1 ~~ a2", "B =~ 0.5*a4") %in% lines))
-  # Under std.lv the first loading is free already and nothing is changed.
-  free <- as.data.frame(lavaan::parTable(lavaan::cfa(bc_ab, stats::na.omit(nomo_demo_continuous),
-                                                     std.lv = TRUE)))
-  expect_false(grepl("NA*", nomologR:::nomo_bayes_cfa_syntax(free, fixed_first = FALSE),
-                     fixed = TRUE))
-  labelled <- data.frame(lhs = "A", op = "=~", rhs = "a2", user = 1L, free = 1L, ustart = NA,
-                         label = "l2")
-  expect_identical(nomologR:::nomo_bayes_cfa_syntax(labelled, FALSE), "A =~ l2*a2")
-  constraint <- data.frame(lhs = "l2", op = ">", rhs = "0", user = 1L, free = 0L, ustart = NA)
-  expect_identical(nomologR:::nomo_bayes_cfa_syntax(constraint, FALSE), "l2 > 0")
+test_that("the model is rewritten with each factor's scale set by its variance", {
+  complete <- stats::na.omit(nomo_demo_continuous)
+  rewrite <- function(fit) {
+    table <- as.data.frame(lavaan::parTable(fit))
+    latent <- lavaan::lavNames(fit, "lv")
+    scale <- nomologR:::nomo_bayes_cfa_scale(table, latent)
+    strsplit(nomologR:::nomo_bayes_cfa_syntax(table, scale, latent), "\n", fixed = TRUE)[[1L]]
+  }
+  # A marker loading is freed; a residual covariance, a loading fixed at 0, and
+  # a residual variance fixed by the researcher are kept.
+  lines <- rewrite(lavaan::cfa(paste(bc_ab, "a1 ~~ a2", "B =~ 0*a4", "b4 ~~ 0.2*b4", sep = "\n"),
+                               complete))
+  expect_true(all(c("A =~ NA*a1", "B =~ NA*b1", "A =~ a2", "a1 ~~ a2", "B =~ 0*a4",
+                    "b4 ~~ 0.2*b4") %in% lines))
+  # A marker the researcher chose, on a3, is freed in the same way.
+  lines <- rewrite(lavaan::cfa("A =~ NA*a1 + a2 + 1*a3 + a4", complete))
+  expect_true(all(c("A =~ a1", "A =~ NA*a3") %in% lines))
+  # A factor variance fixed to set the scale, at any value, is left to the
+  # refit, which fixes it at 1.
+  lines <- rewrite(lavaan::cfa("A =~ NA*a1 + a2 + a3 + a4\nA ~~ 2*A", complete))
+  expect_false(any(grepl("A ~~", lines, fixed = TRUE)))
+  # Under std.lv nothing is freed.
+  lines <- rewrite(lavaan::cfa(bc_ab, complete, std.lv = TRUE))
+  expect_false(any(grepl("NA*", lines, fixed = TRUE)))
+  # Orthogonal factors stay orthogonal.
+  expect_true("A ~~ 0*B" %in% rewrite(lavaan::cfa(bc_ab, complete, orthogonal = TRUE)))
 })
 
 
@@ -116,6 +125,15 @@ test_that("models it does not cover are refused with the reason", {
   refused(suppressWarnings(nomo_cfa(one, cut3, ordered = paste0("a", 1:4))), "ordered categories")
   refused(lavaan::sem(paste0(one, "\nA ~~ b1"), complete), "not items of a factor")
   refused(lavaan::cfa(one, nomo_demo_continuous, missing = "fiml"), "missing values")
+  refused(lavaan::cfa("A =~ l1*a1 + l1*a2 + a3 + a4", complete), "labels or constraints")
+  # lavaan warns that its starting values imply a correlation above 1.
+  refused(suppressWarnings(lavaan::cfa(paste(bc_ab, "A ~~ 0.3*B", sep = "\n"), complete)),
+          "a factor covariance is fixed at a value other than 0.")
+  # b1 sets B's scale, and fixing a4 at .5 on B sets it again.
+  refused(lavaan::cfa(paste(bc_ab, "B =~ 0.5*a4", sep = "\n"), complete),
+          "the scale of B is set more than once")
+  refused(lavaan::cfa(paste(one, "A ~~ 1*A", sep = "\n"), complete),
+          "the scale of A is set more than once")
 })
 
 
@@ -126,6 +144,11 @@ test_that("the source holds the standardized ML loadings and factor correlations
   expect_identical(source$n, nrow(stats::na.omit(nomo_demo_continuous[c(paste0("a", 1:4),
                                                                           paste0("b", 1:4))])))
   expect_equal(source$scale, max(apply(source$data, 2L, stats::sd)))
+  expect_false(any(source$ml$fixed))
+  orthogonal <- nomologR:::nomo_bayes_cfa_source(
+    lavaan::cfa(bc_ab, stats::na.omit(nomo_demo_continuous), orthogonal = TRUE)
+  )
+  expect_identical(orthogonal$ml$fixed, c(rep(FALSE, 8L), TRUE))
 })
 
 
@@ -156,10 +179,24 @@ test_that("an estimate that moves by more than .10 between prior sets is flagged
   expect_identical(s$flagged, c(FALSE, FALSE, TRUE))
   expect_match(paste(x$decision_log$observation, collapse = " "),
                "1 estimate moves by more than .10 between prior sets: A~~B", fixed = TRUE)
-  # A set that did not converge is left out, and without the default nothing is
-  # compared.
+  # A set that did not converge is left out. The shift is the range across the
+  # sets that did, so the wider and narrower sets are compared without the
+  # default, and two moves of .08 in opposite directions are a shift of .16.
   expect_false(any(bc_made(converged = c(TRUE, FALSE, TRUE), shift = .15)$sensitivity$flagged))
-  expect_true(all(is.na(bc_made(converged = c(FALSE, TRUE, TRUE))$sensitivity$shift)))
+  expect_identical(bc_made(converged = c(FALSE, TRUE, TRUE), shift = .15)$sensitivity$flagged,
+                   c(FALSE, FALSE, TRUE))
+  estimates <- tibble::tibble(source = c("ML", "default", "wider", "narrower"),
+                              parameter = "A~~B", estimate = c(.45, .45, .53, .37))
+  diagnostics <- tibble::tibble(prior = c("default", "wider", "narrower"), converged = TRUE)
+  opposite <- nomologR:::nomo_bayes_cfa_sensitivity(estimates, diagnostics)
+  expect_equal(opposite$shift, .16)
+  expect_true(opposite$flagged)
+  # With fewer than two sets, nothing is compared, and the output says so.
+  one <- bc_made(converged = c(TRUE, FALSE, FALSE))
+  expect_true(all(is.na(one$sensitivity$shift)))
+  expect_match(gsub("\\s+", " ", paste(capture.output(print(one)), collapse = " ")),
+               "Fewer than two prior sets converged, so the estimates were not compared.",
+               fixed = TRUE)
 })
 
 
@@ -190,8 +227,13 @@ test_that("hypotheses are evaluated only for standardized factor correlations", 
 
   unstandardized <- nomo_hypotheses("A <-> B" = positive(scale = "unstandardized"))
   source <- list(ml = x$estimates[x$estimates$source == "ML", ])
+  source$ml$fixed <- FALSE
   evaluated <- nomologR:::nomo_bayes_cfa_hypotheses(unstandardized, source, list(), x$diagnostics)
   expect_identical(evaluated$not_evaluated, "Only standardized factor correlations are evaluated.")
+  source$ml$fixed <- source$ml$parameter == "A~~B"
+  fixed <- nomologR:::nomo_bayes_cfa_hypotheses(nomo_hypotheses("A <-> B" = positive()), source,
+                                                list(), x$diagnostics)
+  expect_identical(fixed$not_evaluated, "The model fixes this correlation.")
 })
 
 
@@ -303,6 +345,13 @@ test_that("a fit that fails is kept as an error, and all failing is an error", {
   expect_false(run$diagnostics$converged)
   expect_error(nomo_bayes_cfa(bc_fit(), burnin = 100, sample = 100, seed = 1),
                "The Bayesian fit failed under every prior set: no samples", fixed = TRUE)
+  # A failure while the draws are read, after sampling, is kept the same way.
+  local_mocked_bindings(nomo_bayes_cfa_fit = function(...) "fitted",
+                        nomo_bayes_cfa_summarize = function(...) stop("no draws for A=~a1"))
+  run <- nomologR:::nomo_bayes_cfa_run(source, NULL, bc_settings)
+  expect_identical(run$error, "no draws for A=~a1")
+  expect_false(run$diagnostics$converged)
+  expect_true(run$diagnostics$seconds >= 0)
 })
 
 
@@ -340,6 +389,7 @@ test_that("two flagged estimates are counted in the plural", {
 
 
 test_that("standardized draws use fixed values and treat a missing covariance as zero", {
+  skip_on_cran()
   skip_if_not_installed("blavaan")
   # c1 loads on two factors whose covariance the model leaves out, and the
   # loading of b1 is fixed at .5. Every item has a model-implied variance of 1.

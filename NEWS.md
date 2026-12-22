@@ -14,6 +14,9 @@
   predicted factor correlation lies in its region, under each prior set,
   beside the ML estimate and its interval. No probability is called high
   enough.
+- It covers continuous items in one group with complete data. A model that
+  the refit could not carry, such as one with parameter labels or
+  constraints, or with a factor's scale set twice, is refused with the reason.
 - `blavaan` and `rstan` are suggested, not required; the function asks for
   them, and for lavaan 0.7-1 or later, when it is called.
 

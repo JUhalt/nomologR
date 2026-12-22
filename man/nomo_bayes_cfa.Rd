@@ -41,8 +41,8 @@ per estimate: \code{"ML"}, then each prior set. \code{estimate} is the ML estima
 or the posterior median, with \code{lower} and \code{upper} the 95\% confidence or
 equal-tailed credible interval.
 \item \code{sensitivity}: each parameter's posterior median under each prior set,
-\code{shift}, the largest difference from the default, and \code{flagged} when it
-is over .10.
+\code{shift}, the range of the medians across the sets that converged
+(missing when fewer than two did), and \code{flagged} when it is over .10.
 \item \code{diagnostics}: for each prior set, the largest R-hat, the smallest
 effective sample size, the divergent transitions, \code{converged}, the
 seconds the fit took, and the posterior predictive p-value with \code{ppp}.
@@ -94,8 +94,16 @@ loading. It uses the item standard deviations, not the estimates.
 }
 
 Normal priors are given by their standard deviation, as \code{blavaan} takes
-them. The model is refitted with factor variances fixed at 1, whatever
-identification the fit used; the standardized solution is the same.
+them.
+
+\strong{The model refitted.} The model is refitted with every factor variance
+fixed at 1. A fit that set a factor's scale another way, with one fixed
+loading, is refitted with that loading free, which gives the same
+standardized solution. Loadings and factor covariances fixed at 0, as
+\code{orthogonal = TRUE} fixes them, are kept. A model the refit could not carry
+is refused with the reason: one with parameter labels or constraints, with
+a factor covariance fixed at another value, or with a factor whose scale is
+set more than once, for example by two fixed loadings.
 
 \strong{Convergence.} Each set runs \code{chains} chains. A fit with any R-hat above
 1.05 or any divergent transition is marked as not converged, and its
