@@ -26,6 +26,8 @@ report-ready tables, and archive evidence and decisions.
 - [`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md)
   : Manuscript-ready tables in APA style
 - [`print(`*`<nomo_apa_table>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_bayes_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_bayes_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<summary_nomo_cfa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_compare>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
@@ -130,6 +132,8 @@ Confirmatory measurement model
   : Fit cutoffs simulated for your own model
 - [`plot(`*`<nomo_fit_cutoffs>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_fit_cutoffs.md)
   : Plot simulated fit cutoffs
+- [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+  : A Bayesian CFA beside maximum likelihood
 - [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md)
   : Exploratory structural equation modeling beside its CFA
 - [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md)

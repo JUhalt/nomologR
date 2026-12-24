@@ -2,6 +2,30 @@
 
 ## nomologR (development version)
 
+### A Bayesian CFA beside maximum likelihood ([\#192](https://github.com/JUhalt/nomologR/issues/192))
+
+- [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+  (experimental) refits a confirmatory factor model with `blavaan` under
+  three sets of priors (blavaan’s defaults, a wider set, and a narrower
+  set scaled to the items) and shows the posterior estimates beside the
+  maximum likelihood ones. A standardized estimate that moves by more
+  than .10 between the sets is flagged, because then the data do not
+  settle it.
+- Each fit reports its largest R-hat, smallest effective sample size,
+  and divergent transitions. A fit with an R-hat above 1.05 or any
+  divergent transition is not used.
+- Given
+  [`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md),
+  it gives the posterior probability that each predicted factor
+  correlation lies in its region, under each prior set, beside the ML
+  estimate and its interval. No probability is called high enough.
+- It covers continuous items in one group with complete data. A model
+  that the refit could not carry, such as one with parameter labels or
+  constraints, or with a factor’s scale set twice, is refused with the
+  reason.
+- `blavaan` and `rstan` are suggested, not required; the function asks
+  for them, and for lavaan 0.7-1 or later, when it is called.
+
 ### Fit cutoffs for your own model ([\#23](https://github.com/JUhalt/nomologR/issues/23))
 
 - [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)

@@ -14,6 +14,12 @@ the object.
 # S3 method for class 'nomo_apa_table'
 print(x, digits = NULL, ...)
 
+# S3 method for class 'nomo_bayes_cfa'
+print(x, digits = NULL, ...)
+
+# S3 method for class 'summary_nomo_bayes_cfa'
+print(x, digits = NULL, ...)
+
 # S3 method for class 'nomo_cfa'
 print(x, digits = NULL, ...)
 

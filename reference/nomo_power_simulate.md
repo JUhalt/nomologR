@@ -176,6 +176,7 @@ Measurement, 73*(6), 913-934.
 for the power of the overall fit tests.
 
 Other confirmatory measurement model:
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
 [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
 [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),

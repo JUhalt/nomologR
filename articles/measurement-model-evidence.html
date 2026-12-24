@@ -612,6 +612,29 @@ complete data. Models for ordered categories are refused, because their
 fit indices behave differently.</p>
 </div>
 <div class="section level2">
+<h2 id="a-bayesian-fit-beside-maximum-likelihood">A Bayesian fit beside maximum likelihood<a class="anchor" aria-label="anchor" href="#a-bayesian-fit-beside-maximum-likelihood"></a>
+</h2>
+<p><code><a href="../reference/nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code> refits the model with
+<code>blavaan</code> under three sets of priors: blavaan’s defaults, a
+wider set, and a narrower set scaled to the items. It shows the
+posterior medians beside the ML estimates. An estimate that moves by
+more than .10 between the sets is flagged, because then the data do not
+settle it. A fit takes minutes and needs <code>blavaan</code>, so this
+article does not run it:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_hypotheses.html">nomo_hypotheses</a></span><span class="op">(</span><span class="st">"F1 &lt;-&gt; F2"</span> <span class="op">=</span> <span class="fu"><a href="../reference/nomo_expectations.html">positive</a></span><span class="op">(</span>min <span class="op">=</span> <span class="fl">.30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">bayes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_bayes_cfa.html">nomo_bayes_cfa</a></span><span class="op">(</span><span class="va">cfa</span>, hypotheses <span class="op">=</span> <span class="va">h</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
+<span><span class="va">bayes</span>            <span class="co"># estimates, convergence, and the probability of each region</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bayes</span><span class="op">)</span>   <span class="co"># adds the intervals and every prior with its reason</span></span></code></pre></div>
+<p>Read the convergence table first: a fit with an R-hat above 1.05 or a
+divergent transition is not used. With a sample this large, the Bayesian
+and ML estimates should agree closely; that agreement is expected, not
+added evidence. The posterior probability that a factor correlation lies
+in its predicted region is shown beside the ML estimate and never
+replaces it, and the probability you require is yours to state before
+you look.</p>
+</div>
+<div class="section level2">
 <h2 id="comparing-models-with-a-recorded-rationale">Comparing models with a recorded rationale<a class="anchor" aria-label="anchor" href="#comparing-models-with-a-recorded-rationale"></a>
 </h2>
 <p><code><a href="../reference/nomo_compare.html">nomo_compare()</a></code> evaluates competing measurement models
@@ -625,7 +648,7 @@ are, and never selects a model automatically.</p>
 <code>a5</code> on factor B. Because that idea came from the results
 rather than from theory stated in advance, the comparison is labeled
 post hoc:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cross_cfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
 <span>  <span class="st">"A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5 + a5"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_continuous</span></span>
@@ -675,7 +698,7 @@ retained model in independent data.</p>
 model changes the data being modeled, so a model without the column
 cannot be tested against the full model. Instead, keep <code>b5</code>
 and fix its loading to zero:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b5_zero_cfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
 <span>  <span class="st">"A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + 0*b5"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_continuous</span></span>
@@ -774,7 +797,7 @@ Its standardized loading, however, is only 0.34. With 473 cases, even a
 weak relation is detectable; statistical detectability is not the same
 as an adequate indicator. The decision still depends on whether
 <code>b5</code> covers content the construct needs.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">b5_comparison</span>, type <span class="op">=</span> <span class="st">"loadings"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="measurement-model-evidence_files/figure-html/compare-loadings-plot-1.png" class="r-plt" alt="" width="672"></p>
 <p>The summary’s measurement evidence carries a note: omega for B in the
@@ -784,7 +807,7 @@ reliability, fit the model without <code>b5</code>. Because the two
 models contain different observed variables, <code><a href="../reference/nomo_compare.html">nomo_compare()</a></code>
 reports this comparison descriptively, without a difference test or
 information criteria:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">shortened_cfa</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span></span>
 <span>  <span class="st">"A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_continuous</span></span>
@@ -827,7 +850,7 @@ al. (2014) recommend target rotation: each item loads freely on its own
 factor, and its cross-loadings are rotated towards zero without being
 fixed there. <code><a href="../reference/nomo_esem.html">nomo_esem()</a></code> fits the ESEM beside the CFA of
 the same model:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">esem</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_esem.html">nomo_esem</a></span><span class="op">(</span><span class="va">demo_model</span>, data <span class="op">=</span> <span class="va">nomo_demo_continuous</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">esem</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;nomo_esem summary&gt; ESEM beside its CFA</span></span>
@@ -912,7 +935,7 @@ analyzes only the cases observed on every item.
 strategies and reports what changes. For continuous indicators it
 compares listwise deletion with full-information maximum likelihood
 (FIML), which uses every observed response:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">demo_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_missing.html">nomo_missing</a></span><span class="op">(</span><span class="va">demo_cfa</span>, data <span class="op">=</span> <span class="va">nomo_demo_continuous</span><span class="op">)</span></span>
 <span><span class="va">demo_missing</span></span>
 <span><span class="co">#&gt; &lt;nomo_missing&gt; Missing-data sensitivity</span></span>
@@ -966,7 +989,7 @@ estimate moves by as much as half a standard error. That is the size
 Schafer and Graham (2002) treat as practically important for bias,
 because beyond it confidence intervals noticeably lose coverage.
 Reliability barely moves either:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">demo_missing</span>, <span class="st">"reliability"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 8</span></span></span>
 <span><span class="co">#&gt;   construct block   metric strategy role  estimate reference_estimate difference</span></span>
@@ -986,7 +1009,7 @@ Reliability barely moves either:</p>
 at random. In this simulation the population factor correlation is .50.
 Most cases with high scores on factor A are missing every B item, so
 whether B is missing depends on the observed A items:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">32</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">4000</span></span>
 <span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span>, <span class="va">n</span>, <span class="fl">2</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/chol.html" class="external-link">chol</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.5</span>, <span class="fl">.5</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -1022,7 +1045,7 @@ population value, within sampling error. Listwise deletion’s, .41, is
 scorers on A, and that restricted range attenuates the correlation. The
 decision log flags the difference and says what it can and cannot
 mean:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mar_log</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">mar_missing</span>, <span class="st">"decision_log"</span><span class="op">)</span></span>
 <span><span class="va">mar_log</span><span class="op">$</span><span class="va">recommendation</span><span class="op">[</span><span class="va">mar_log</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"estimate_difference"</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] "If the data are MAR and the model is correct, FIML is consistent and this difference estimates the bias listwise deletion introduces, together with sampling variability. Half a standard error is the size of bias Schafer and Graham (2002) treat as practically important; applied to a difference within one sample it is a reference for review, which sampling variability alone can exceed when data are MCAR. Listwise deletion analyzes 1789 fewer cases than the fullest strategy (44.7%), and the more cases a strategy discards, the larger the differences that sampling variability alone produces. Report which strategy the results rest on and why."</span></span></code></pre></div>
@@ -1072,7 +1095,7 @@ intraclass correlation with absolute agreement, ICC(A,1), with its
 interval. Scores that shift between occasions do not agree, however well
 they rank people. The consistency form, ICC(C,1), is reported beside
 it.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">true_agency</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">150</span><span class="op">)</span></span>
 <span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -1162,7 +1185,7 @@ ends of their intervals farther from zero.</li>
 </ul>
 <p>Here, two constructs and a three-item marker are simulated sharing a
 method factor that loads 0.30 on every item:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2010</span><span class="op">)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">600</span></span>
 <span></span>
@@ -1264,7 +1287,7 @@ variance at all.</p>
 whether the overall fit test can tell good fit from mediocre. MacCallum
 et al. (1996) answered it with power for tests of RMSEA, which depends
 mostly on the model’s degrees of freedom:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nomo_power_rmsea.html">nomo_power_rmsea</a></span><span class="op">(</span><span class="fu"><a href="../reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span>, B <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;nomo_power&gt; Power of the test of close fit</span></span>
 <span><span class="co">#&gt; MacCallum, Browne, and Sugawara (1996).</span></span>
@@ -1289,7 +1312,7 @@ will use, and see how the estimates behave at each sample size. They
 suggest the N at which parameter and standard-error biases stay within
 10%, coverage stays between .91 and .98, and power for the key parameter
 reaches .80.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">population</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
 <span><span class="st">  A =~ 0.7*a1 + 0.7*a2 + 0.6*a3 + 0.5*a4</span></span>
 <span><span class="st">  B =~ 0.7*b1 + 0.6*b2 + 0.6*b3 + 0.5*b4</span></span>
@@ -1350,6 +1373,9 @@ Fornell-Larcker output remains available only as optional historical/
 supporting information.</p>
 <p>Fit cutoffs simulated for one model follow McNeish and Wolf (2023),
 who generalize the design of Hu and Bentler (1999).</p>
+<p>The Bayesian refit uses <code>blavaan</code> (Merkle et al., 2021),
+with the comparison of default priors that van Erp et al. (2018)
+recommend.</p>
 <p>ESEM follows Asparouhov and Muthén (2009), with the target rotation
 Marsh et al. (2014) recommend for an a priori structure (Browne,
 2001).</p>

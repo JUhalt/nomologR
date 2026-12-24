@@ -178,6 +178,7 @@ test statistic for moment structure analysis. *Psychometrika, 66*(4),
 ## See also
 
 Other confirmatory measurement model:
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
 [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md),
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
 [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),

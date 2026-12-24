@@ -266,6 +266,7 @@ state of the art. *Psychological Methods, 7*(2), 147-177.
 ## See also
 
 Other confirmatory measurement model:
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
 [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
 [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),

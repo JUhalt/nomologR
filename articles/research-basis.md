@@ -54,11 +54,11 @@ computational engine, and references.
 
 methods <- nomo_methods()
 nrow(methods)
-#> [1] 103
+#> [1] 104
 table(methods$stage, methods$lineage)
 #>              
 #>               contemporary emerging historical
-#>   cfa                   15        1          3
+#>   cfa                   15        2          3
 #>   compare                6        0          0
 #>   efa                    4        0          3
 #>   factors                7        1          4
@@ -139,7 +139,7 @@ question it answered. The tables below are drawn from
 so they cannot drift from what the package computes.
 
 A method is dated only from the publication that introduced it, and only
-when the registry cites that publication. 54 of the 103 methods are not
+when the registry cites that publication. 54 of the 104 methods are not
 yet dated, because the registry cites a later review or critique instead
 of the original. Adding those originating references is ongoing work.
 
@@ -202,6 +202,7 @@ knitr::kable(
 | 2017 | Next Eigenvalue Sufficiency Test (NEST) | factors | emerging |
 | 2018 | A priori versus post hoc prediction provenance | network | contemporary |
 | 2020 | Test of the constraints unit weighting assumes | scores | contemporary |
+| 2021 | Bayesian CFA under several default priors | cfa | emerging |
 | 2021 | HTMT2 | validity | contemporary |
 | 2022 | Latent correlations with confidence intervals | validity | contemporary |
 | 2023 | Fit cutoffs simulated for the fitted model | cfa | emerging |
@@ -466,6 +467,16 @@ It is experimental, and covers continuous items fitted by maximum
 likelihood. The method is recent, and its levels of misspecification are
 conventions: they give fit indices a scale, and do not say which misfit
 is acceptable.
+
+**Bayesian estimation.**
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+refits the model in `blavaan` (Merkle et al., 2021) beside the ML fit.
+No default prior is best for every model, and in small samples the
+choice changes the estimates, so it compares three sets of priors and
+flags estimates that move between them (van Erp et al., 2018). In van
+Erp et al.’s model, ML did as well as the Bayesian estimates from N = 75
+up, so agreement in larger samples is expected rather than added
+evidence. It is experimental.
 
 ## 5. Reliability — `nomo_reliability()`
 
@@ -1089,6 +1100,11 @@ Meredith, W. (1993). Measurement invariance, factor analysis and
 factorial invariance. *Psychometrika, 58*(4), 525–543.
 <https://doi.org/10.1007/BF02294825>
 
+Merkle, E. C., Fitzsimmons, E., Uanhoro, J., & Goodrich, B. (2021).
+Efficient Bayesian structural equation modeling in Stan. *Journal of
+Statistical Software, 100*(6), 1–22.
+<https://doi.org/10.18637/jss.v100.i06>
+
 Messick, S. (1995). Validity of psychological assessment: Validation of
 inferences from persons’ responses and performances as scientific
 inquiry into score meaning. *American Psychologist, 50*(9), 741–749.
@@ -1245,6 +1261,11 @@ Vandenberg, R. J., & Lance, C. E. (2000). A review and synthesis of the
 measurement invariance literature: Suggestions, practices, and
 recommendations for organizational research. *Organizational Research
 Methods, 3*(1), 4–70. <https://doi.org/10.1177/109442810031002>
+
+van Erp, S., Mulder, J., & Oberski, D. L. (2018). Prior sensitivity
+analysis in default Bayesian structural equation modeling.
+*Psychological Methods, 23*(2), 363–388.
+<https://doi.org/10.1037/met0000162>
 
 Velicer, W. F. (1976). Determining the number of components from the
 matrix of partial correlations. *Psychometrika, 41*(3), 321–327.

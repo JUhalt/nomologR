@@ -575,6 +575,11 @@ Model-specific fit cutoffs,
 for continuous items
 ([\#23](https://github.com/JUhalt/nomologR/issues/23)).
 
+Bayesian CFA beside ML,
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
+with prior sensitivity and the posterior probability of predicted factor
+correlations ([\#192](https://github.com/JUhalt/nomologR/issues/192)).
+
 Formative (causal-indicator) measurement models. Until then, the scope
 note in Get started says why the reflective tools do not apply to them.
 

@@ -123,7 +123,7 @@ Other guided workflow and reporting:
 # The whole registry, one row per method
 methods <- nomo_methods()
 methods[, c("method", "lineage", "role")]
-#> # A tibble: 103 × 3
+#> # A tibble: 104 × 3
 #>    method                                             lineage      role      
 #>    <chr>                                              <chr>        <chr>     
 #>  1 Item and case missingness audit                    contemporary supporting
@@ -136,7 +136,7 @@ methods[, c("method", "lineage", "role")]
 #>  8 Mahalanobis distance screen                        contemporary supporting
 #>  9 Even-odd consistency                               contemporary supporting
 #> 10 Psychometric antonyms                              contemporary supporting
-#> # ℹ 93 more rows
+#> # ℹ 94 more rows
 
 # Everything the registry records about one method
 as.list(methods[methods$id == "omega", ])

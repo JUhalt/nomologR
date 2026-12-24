@@ -738,6 +738,25 @@ The levels say how large the misfit is, not what causes it, and none is
 a pass mark. The function covers continuous items fitted by maximum
 likelihood to complete data in one group. It is experimental.
 
+#### A Bayesian fit beside maximum likelihood
+
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+refits the model with `blavaan` under three sets of priors and shows the
+posterior estimates beside the maximum likelihood ones, with the
+diagnostics that say whether the sampling worked. An estimate that moves
+between the priors is flagged, and given
+[`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
+it reports the posterior probability of each predicted region.
+
+``` r
+
+bayes <- nomo_bayes_cfa(fit, hypotheses = h, seed = 2026)   # needs blavaan
+bayes
+```
+
+It is experimental, needs `blavaan` and `rstan`, and covers continuous
+items in one group with complete data.
+
 #### Planning the sample size
 
 [`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md)
@@ -1547,8 +1566,9 @@ the next.
 - **Experimental.**
   [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
   [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
   and
-  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+  [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
   are experimental and may change during 1.x without a deprecation
   period, with changes listed in NEWS.
 
