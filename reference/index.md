@@ -34,6 +34,8 @@ report-ready tables, and archive evidence and decisions.
   [`print(`*`<summary_nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_esem>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<summary_nomo_esem>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_fit_cutoffs>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_fit_cutoffs>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_hierarchical>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<summary_nomo_hierarchical>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_hypotheses>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
@@ -124,6 +126,10 @@ Confirmatory measurement model
   : Monte Carlo power and sample size for a planned model
 - [`plot(`*`<nomo_power>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_power.md)
   : Plot power by sample size
+- [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+  : Fit cutoffs simulated for your own model
+- [`plot(`*`<nomo_fit_cutoffs>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_fit_cutoffs.md)
+  : Plot simulated fit cutoffs
 - [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md)
   : Exploratory structural equation modeling beside its CFA
 - [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md)

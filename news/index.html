@@ -54,6 +54,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="nomologr-development-version">nomologR (development version)<a class="anchor" aria-label="anchor" href="#nomologr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="fit-cutoffs-for-your-own-model-development-version">Fit cutoffs for your own model (<a href="https://github.com/JUhalt/nomologR/issues/23" class="external-link">#23</a>)<a class="anchor" aria-label="anchor" href="#fit-cutoffs-for-your-own-model-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> (experimental) simulates what SRMR, RMSEA, and CFI look like for a fitted model if it is correct, and if it leaves out cross-loadings or residual correlations of a stated size, and gives the values that tell the two apart. These are the dynamic fit index cutoffs of McNeish and Wolf (2023). Fixed cutoffs come from a simulation of one kind of model and can mislead for others.</li>
+<li>It covers continuous items fitted by maximum likelihood to complete data in one group, and refuses other models with the reason. Each cutoff comes with its simulation error, and an index that cannot tell a level from a correct model at the sample size has no cutoff there.</li>
+<li>The levels are yardsticks for the size of misfit, not pass marks. <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code> lists the method as emerging.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="progress-bars-development-version">Progress bars (<a href="https://github.com/JUhalt/nomologR/issues/186" class="external-link">#186</a>)<a class="anchor" aria-label="anchor" href="#progress-bars-development-version"></a></h3>
 <ul><li>Analyses that repeat a slow step show a progress bar with the steps done and the time left: the null data sets of <code><a href="../reference/nomo_factors.html">nomo_factors()</a></code>’s parallel analysis, the replications of <code><a href="../reference/nomo_power_simulate.html">nomo_power_simulate()</a></code>, the bootstrap resamples of <code><a href="../reference/nomo_reliability.html">nomo_reliability()</a></code> (not on workers), the levels of <code><a href="../reference/nomo_invariance.html">nomo_invariance()</a></code> and <code><a href="../reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="../reference/nomo_missing.html">nomo_missing()</a></code>, the models of <code><a href="../reference/nomo_method_variance.html">nomo_method_variance()</a></code>, and the single-indicator refits of <code><a href="../reference/nomo_network.html">nomo_network()</a></code>.</li>
 <li>

@@ -524,10 +524,20 @@
 <p>No method variance was built into <code>nomo_demo_network</code>, and the comparisons find none. The results describe the method variance this marker captures; they are not corrected estimates. With a nonideal marker the technique can find method variance that is absent (Richardson, Simmering, &amp; Sturman, 2009). <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> is experimental and stays so after 1.0.0.</p>
 </div>
 <div class="section level4">
+<h4 id="fit-cutoffs-for-your-own-model">Fit cutoffs for your own model<a class="anchor" aria-label="anchor" href="#fit-cutoffs-for-your-own-model"></a>
+</h4>
+<p>Fixed cutoffs, such as an RMSEA of .06, come from a simulation of one kind of model and need not hold for yours. <code><a href="reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> simulates your fitted model twice over, as if it were correct and as if it left out something of a known size, and gives the SRMR, RMSEA, and CFI that tell the two apart (McNeish &amp; Wolf, 2023).</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cutoffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs</a></span><span class="op">(</span><span class="va">fit</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span>   <span class="co"># 500 samples per level</span></span>
+<span><span class="va">cutoffs</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cutoffs</span><span class="op">)</span></span></code></pre></div>
+<p>The levels say how large the misfit is, not what causes it, and none is a pass mark. The function covers continuous items fitted by maximum likelihood to complete data in one group. It is experimental.</p>
+</div>
+<div class="section level4">
 <h4 id="planning-the-sample-size">Planning the sample size<a class="anchor" aria-label="anchor" href="#planning-the-sample-size"></a>
 </h4>
 <p><code><a href="reference/nomo_power_rmsea.html">nomo_power_rmsea()</a></code> gives the power of MacCallum, Browne, and Sugawara’s (1996) RMSEA tests of close, not-close, and exact fit, or the smallest N that reaches a target power. It depends mostly on the model’s degrees of freedom. <code><a href="reference/nomo_power_simulate.html">nomo_power_simulate()</a></code> answers a different question, following Muthén and Muthén (2002): it generates data from a population model, fits the analysis model at each N, and reports convergence, bias, coverage, and power for the parameters that matter.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_power_rmsea.html">nomo_power_rmsea</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span>                     <span class="co"># test of close fit; N for power .80</span></span>
 <span><span class="fu"><a href="reference/nomo_power_rmsea.html">nomo_power_rmsea</a></span><span class="op">(</span><span class="va">model</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">400</span><span class="op">)</span>, test <span class="op">=</span> <span class="st">"not_close"</span><span class="op">)</span></span>
 <span></span>
@@ -545,7 +555,7 @@
 <h3 id="id_5-nomo_reliability--nomo_validity--measurement-evidence-beyond-model-fit">5. <code>nomo_reliability()</code> + <code>nomo_validity()</code> — measurement evidence beyond model fit<a class="anchor" aria-label="anchor" href="#id_5-nomo_reliability--nomo_validity--measurement-evidence-beyond-model-fit"></a>
 </h3>
 <p>Reliability and validity evidence complete the confirmatory measurement model. They keep <strong>score reliability</strong>, <strong>convergent evidence</strong>, and <strong>construct-separation evidence</strong> separate rather than collapsing them into one validity verdict.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="va">cfa</span><span class="op">)</span></span>
 <span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_validity.html">nomo_validity</a></span><span class="op">(</span><span class="va">cfa</span>, htmt <span class="op">=</span> <span class="st">"both"</span><span class="op">)</span></span>
 <span></span>
@@ -561,7 +571,7 @@
 <p><code><a href="reference/nomo_reliability.html">nomo_reliability()</a></code> uses current <code><a href="https://rdrr.io/pkg/semTools/man/compRelSEM.html" class="external-link">semTools::compRelSEM()</a></code> infrastructure. Model-based omega/composite reliability is primary for the congeneric CFA workflow. Coefficient alpha is retained as a familiar secondary statistic and is explicitly qualified by its stronger assumptions.</p>
 <p>For ordered indicators, the requested score scale remains visible. Observed ordinal-score omega is supported; observed-scale alpha is not silently replaced with a different latent-response or numeric-score estimand.</p>
 <p>Sampling uncertainty can be requested explicitly:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rel_ci</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span></span>
 <span>  <span class="va">cfa</span>,</span>
 <span>  ci <span class="op">=</span> <span class="st">"bootstrap"</span>,</span>
@@ -577,7 +587,7 @@
 <h4 id="stability-across-occasions">Stability across occasions<a class="anchor" aria-label="anchor" href="#stability-across-occasions"></a>
 </h4>
 <p>When the same people answer the measure again, <code><a href="reference/nomo_retest.html">nomo_retest()</a></code> estimates each composite’s test-retest reliability as ICC(A,1), the two-way mixed-effects, absolute-agreement form Koo and Li (2016) recommend, and describes its interval in their terms. The consistency form, ICC(C,1), and the mean change are reported beside it, because a systematic shift counts as disagreement:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Wellbeing scores on the first two occasions of nomo_demo_longitudinal</span></span>
 <span><span class="va">wellbeing</span> <span class="op">&lt;-</span> <span class="va">nomo_demo_longitudinal</span></span>
 <span><span class="va">wellbeing</span><span class="op">$</span><span class="va">wellbeing_t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">wellbeing</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"w"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="st">"_t1"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -609,7 +619,7 @@
 <li>original HTMT as a comparison;</li>
 <li>optional Fornell-Larcker output as legacy/supporting evidence.</li>
 </ul>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_validity.html">nomo_validity</a></span><span class="op">(</span></span>
 <span>  <span class="va">cfa</span>,</span>
 <span>  htmt <span class="op">=</span> <span class="st">"both"</span>,</span>
@@ -634,7 +644,7 @@
 <h4 id="total-and-subscale-scores">Total and subscale scores<a class="anchor" aria-label="anchor" href="#total-and-subscale-scores"></a>
 </h4>
 <p>When a scale reports a total score and subscale scores, <code><a href="reference/nomo_model.html">nomo_model()</a></code> writes higher-order and bifactor structures, and <code><a href="reference/nomo_hierarchical.html">nomo_hierarchical()</a></code> reports how much of each score reflects the general factor:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Simulated data: twelve items in three subscales, each item reflecting a</span></span>
 <span><span class="co"># general factor and its subscale's group factor</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2026</span><span class="op">)</span></span>
@@ -665,7 +675,7 @@
 <code>nomo_scores()</code> — scoring is a modeling decision<a class="anchor" aria-label="anchor" href="#nomo_scores--scoring-is-a-modeling-decision"></a>
 </h3>
 <p>Once a measurement model is established, <code><a href="reference/nomo_scores.html">nomo_scores()</a></code> produces sum, mean, regression, or Bartlett scores and reports what they are and are not.</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scored</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_scores.html">nomo_scores</a></span><span class="op">(</span><span class="va">cfa</span>, method <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">scored</span>, <span class="st">"diagnostics"</span><span class="op">)</span></span></code></pre></div>
 <p>Adding items is not arithmetic: it assumes a parallel model, with equal unstandardized loadings and equal residual variances, so for unit-weighted scores that constrained model is fitted and compared with the model you supplied. Every method reports Grice’s three criteria — validity, univocality, and correlational accuracy.</p>
@@ -676,7 +686,7 @@
 <h3 id="id_6-nomo_hypotheses--nomo_network--theory-specified-before-evidence">6. <code>nomo_hypotheses()</code> + <code>nomo_network()</code> — theory specified before evidence<a class="anchor" aria-label="anchor" href="#id_6-nomo_hypotheses--nomo_network--theory-specified-before-evidence"></a>
 </h3>
 <p><code><a href="reference/nomo_network.html">nomo_network()</a></code> makes the nomological network an explicit theory test rather than a post hoc collection of correlations. Predictions are machine-readable before the model is interpreted:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net_model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_model.html">nomo_model</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  Agency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ag1"</span>, <span class="st">"ag2"</span>, <span class="st">"ag3"</span>, <span class="st">"ag4"</span><span class="op">)</span>,</span>
 <span>  Persistence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pe1"</span>, <span class="st">"pe2"</span>, <span class="st">"pe3"</span>, <span class="st">"pe4"</span><span class="op">)</span>,</span>
@@ -710,7 +720,7 @@
 <h4 id="observed-composites-as-single-indicators">Observed composites as single indicators<a class="anchor" aria-label="anchor" href="#observed-composites-as-single-indicators"></a>
 </h4>
 <p>A scale mean carries the measurement error of its items, which attenuates the relations it enters. Named in <code>single_indicators</code>, a composite becomes the one indicator of a latent variable whose error variance is fixed at (1 − reliability) × its variance, the idea behind Spearman’s (1904) correction for attenuation. <code><a href="reference/nomo_single_indicator.html">nomo_single_indicator()</a></code> records the reliability, here omega from the composite’s own measurement model:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net_data</span> <span class="op">&lt;-</span> <span class="va">nomo_demo_network</span></span>
 <span><span class="va">net_data</span><span class="op">$</span><span class="va">persistence</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">net_data</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pe1"</span>, <span class="st">"pe2"</span>, <span class="st">"pe3"</span>, <span class="st">"pe4"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">pe_rel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_reliability.html">nomo_reliability</a></span><span class="op">(</span><span class="fu"><a href="reference/nomo_cfa.html">nomo_cfa</a></span><span class="op">(</span><span class="st">"Persistence =~ pe1 + pe2 + pe3 + pe4"</span>, <span class="va">net_data</span><span class="op">)</span><span class="op">)</span></span>
@@ -731,7 +741,7 @@
 <h3 id="id_7-nomo_invariance--identification-aware-generalizability-evidence">7. <code>nomo_invariance()</code> — identification-aware generalizability evidence<a class="anchor" aria-label="anchor" href="#id_7-nomo_invariance--identification-aware-generalizability-evidence"></a>
 </h3>
 <p><code><a href="reference/nomo_invariance.html">nomo_invariance()</a></code> evaluates equality constraints without treating one fit-change cutoff as a universal law. In <code>nomo_demo_network</code>, the <code>ag3</code> intercept is higher in the <code>paper</code> group, a known source of non-invariance:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">inv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_invariance.html">nomo_invariance</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
@@ -746,7 +756,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">inv</span>, type <span class="op">=</span> <span class="st">"local_strain"</span><span class="op">)</span></span></code></pre></div>
 <p>Continuous and ordered indicators use identification-appropriate sequences. For categorical models, binary, three-category, and 4+ category structures are handled differently where identification requires it.</p>
 <p>Partial invariance remains an explicit researcher decision:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">release</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_partial.html">nomo_partial</a></span><span class="op">(</span></span>
 <span>  level <span class="op">=</span> <span class="st">"scalar"</span>,</span>
 <span>  syntax <span class="op">=</span> <span class="st">"ag3 ~ 1"</span>,</span>
@@ -765,7 +775,7 @@
 <h4 id="latent-means-as-known-groups-evidence">Latent means as known-groups evidence<a class="anchor" aria-label="anchor" href="#latent-means-as-known-groups-evidence"></a>
 </h4>
 <p>At each level that holds intercepts equal, <code><a href="reference/nomo_invariance.html">nomo_invariance()</a></code> also reports each group’s latent means relative to the reference group, in the reference group’s latent standard deviations, with intervals (Hancock, 2001). A difference that theory predicts is known-groups evidence, but only once the intercepts are invariant, fully or partially:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_table.html">nomo_table</a></span><span class="op">(</span><span class="va">inv_partial</span>, <span class="st">"latent_means"</span><span class="op">)</span></span></code></pre></div>
 <p>A group difference computed before the intercepts are examined can be item bias, which is why the means are reported level by level.</p>
 </div>
@@ -773,7 +783,7 @@
 <h4 id="across-occasions">Across occasions<a class="anchor" aria-label="anchor" href="#across-occasions"></a>
 </h4>
 <p><code><a href="reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code> runs the same sequence across occasions for repeated measures, with each item’s residuals correlated over time and latent change reported once intercepts are invariant, fully or partially. The model is written for one occasion, and <code>columns</code> (default <code>"{item}_{occasion}"</code>) names each item’s column on each occasion:</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Wellbeing =~ w1 + w2 + w3 + w4"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_longitudinal</span>,</span>
@@ -783,7 +793,7 @@
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">long</span><span class="op">)</span></span></code></pre></div>
 <p>In these data the <code>w3</code> intercept drifts upward after the first occasion, and the score diagnostics in the summary point to it. Held equal, it inflates the latent change, so the change is read after releasing it, a documented decision as across groups:</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">long_partial</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Wellbeing =~ w1 + w2 + w3 + w4"</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_longitudinal</span>,</span>
@@ -805,7 +815,7 @@
 <h3 id="id_8-nomo_run--guided-orchestration-without-hidden-decisions">8. <code>nomo_run()</code> — guided orchestration without hidden decisions<a class="anchor" aria-label="anchor" href="#id_8-nomo_run--guided-orchestration-without-hidden-decisions"></a>
 </h3>
 <p><code><a href="reference/nomo_run.html">nomo_run()</a></code> connects the package components into a resumable workflow while keeping consequential choices explicit.</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">run</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span></span>
 <span>  data <span class="op">=</span> <span class="va">nomo_demo_network</span>,</span>
 <span>  scales <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Agency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ag1"</span>, <span class="st">"ag2"</span>, <span class="st">"ag3"</span>, <span class="st">"ag4"</span><span class="op">)</span><span class="op">)</span></span>
@@ -829,7 +839,7 @@
 <p>Teaching mode presents consequential pauses as <strong>Observation / Reason / Options / Consequence</strong>. Research mode provides a compact view of the same underlying analysis.</p>
 <p><code><a href="reference/nomo_run.html">nomo_run()</a></code> never silently deletes items, creates a CFA model from EFA, frees invariance constraints, respecifies a model, or declares a construct valid/invalid.</p>
 <p>If the measurement evidence prompts a change, <code><a href="reference/nomo_revise.html">nomo_revise()</a></code> creates a child workflow that keeps the parent as its documented ancestor:</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">revised</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/nomo_revise.html">nomo_revise</a></span><span class="op">(</span></span>
 <span>  <span class="va">run</span>,</span>
 <span>  cfa_model <span class="op">=</span> <span class="st">"Agency =~ ag1 + ag2 + ag3 + ag4\nag1 ~~ ag2"</span>,</span>
@@ -846,16 +856,16 @@
 </h3>
 <p><code><a href="reference/nomo_report.html">nomo_report()</a></code> creates an archival report from a guided workflow, including methods, evidence, researcher decisions, deviations, citations, and session information: a self-contained HTML file, or a Word document when <code>file</code> ends in <code>.docx</code>. See the <a href="https://juhalt.github.io/nomologR/articles/reproducible-report.html">reproducible reporting walkthrough</a> for the documented inputs and limitations.</p>
 <p><code>file</code> is required. <code><a href="reference/nomo_report.html">nomo_report()</a></code> has no default path, so a report is written only where you ask:</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_report.html">nomo_report</a></span><span class="op">(</span><span class="va">run</span>, file <span class="op">=</span> <span class="st">"construct-validation-report.html"</span><span class="op">)</span></span></code></pre></div>
 <p>The report cites the methods the workflow actually used, not every method the package offers. The same information is available directly:</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="va">run</span><span class="op">)</span>                     <span class="co"># methods this workflow used</span></span>
 <span><span class="fu"><a href="reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span>lineage <span class="op">=</span> <span class="st">"historical"</span><span class="op">)</span>  <span class="co"># shown for recognition, and why</span></span>
 <span><span class="fu"><a href="reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="va">run</span>, references <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># a reference list with DOIs</span></span></code></pre></div>
 <p>Each method records its stage, whether it is historical, contemporary, or emerging practice, how the package uses it, its estimand and assumptions, and DOI-verified references. The <a href="https://juhalt.github.io/nomologR/articles/research-basis.html">research basis</a> article explains the lineage labels.</p>
 <p>For a thesis or manuscript, <code><a href="reference/nomo_apa_table.html">nomo_apa_table()</a></code> formats a result as an APA 7 table — a bold number, an italic title, no vertical rules, and notes below — that knits directly into R Markdown or Quarto:</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">cfa</span>, <span class="st">"loadings"</span>, number <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">rel</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/nomo_apa_table.html">nomo_apa_table</a></span><span class="op">(</span><span class="va">val</span>, <span class="st">"discriminant"</span>, number <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -904,25 +914,25 @@
 <li>the declared keying and the response scale, which the keying notes and the careless-responding indices use. The data are never recoded.</li>
 </ul>
 <p>The example is the item sort from the joint walkthrough, in which items <code>EF2</code> and <code>TF2</code> are reverse-worded. <code>contentvalidR</code> makes the handoff:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/JUhalt/contentvalidR" class="external-link">contentvalidR</a></span><span class="op">)</span></span>
 <span><span class="va">sorted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"walkthrough_sort.csv"</span>, package <span class="op">=</span> <span class="st">"contentvalidR"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu">content_handoff</span><span class="op">(</span><span class="fu">sort_validity</span><span class="op">(</span><span class="va">sorted</span><span class="op">)</span>,</span>
 <span>                     reverse_keyed <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"EF2"</span>, <span class="st">"TF2"</span><span class="op">)</span>, response_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>nomologR ships that handoff, made by <code>contentvalidR</code> 1.0.0, and the walkthrough’s responses as <code>nomo_demo_walkthrough</code>, so the rest runs without <code>contentvalidR</code> installed:</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"content-handoff-walkthrough.rds"</span>, package <span class="op">=</span> <span class="st">"nomologR"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">h</span><span class="op">$</span><span class="va">items</span></span></code></pre></div>
-<div class="sourceCode" id="cb46"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" tabindex="-1"></a><span class="do">##  [1] "EF1" "EF2" "EF3" "EF4" "EF6" "TF1" "TF2" "TF3" "TF4" "TF6"</span></span></code></pre></div>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" tabindex="-1"></a><span class="do">##  [1] "EF1" "EF2" "EF3" "EF4" "EF6" "TF1" "TF2" "TF3" "TF4" "TF6"</span></span></code></pre></div>
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">h</span><span class="op">$</span><span class="va">scales</span></span></code></pre></div>
-<div class="sourceCode" id="cb48"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" tabindex="-1"></a><span class="do">## $EF</span></span>
-<span id="cb48-2"><a href="#cb48-2" tabindex="-1"></a><span class="do">## [1] "EF1" "EF2" "EF3" "EF4" "EF6"</span></span>
-<span id="cb48-3"><a href="#cb48-3" tabindex="-1"></a><span class="do">## </span></span>
-<span id="cb48-4"><a href="#cb48-4" tabindex="-1"></a><span class="do">## $TF</span></span>
-<span id="cb48-5"><a href="#cb48-5" tabindex="-1"></a><span class="do">## [1] "TF1" "TF2" "TF3" "TF4" "TF6"</span></span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre class="sourceCode R"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" tabindex="-1"></a><span class="do">## $EF</span></span>
+<span id="cb49-2"><a href="#cb49-2" tabindex="-1"></a><span class="do">## [1] "EF1" "EF2" "EF3" "EF4" "EF6"</span></span>
+<span id="cb49-3"><a href="#cb49-3" tabindex="-1"></a><span class="do">## </span></span>
+<span id="cb49-4"><a href="#cb49-4" tabindex="-1"></a><span class="do">## $TF</span></span>
+<span id="cb49-5"><a href="#cb49-5" tabindex="-1"></a><span class="do">## [1] "TF1" "TF2" "TF3" "TF4" "TF6"</span></span></code></pre></div>
 <p>Pass the handoff itself, not <code>h$items</code>, so everything it records travels with the items:</p>
-<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/nomo_screen.html">nomo_screen</a></span><span class="op">(</span><span class="va">nomo_demo_walkthrough</span>, items <span class="op">=</span> <span class="va">h</span><span class="op">)</span>  <span class="co"># screens the carried items</span></span>
 <span><span class="fu"><a href="reference/nomo_run.html">nomo_run</a></span><span class="op">(</span><span class="va">nomo_demo_walkthrough</span>, scales <span class="op">=</span> <span class="va">h</span><span class="op">)</span>    <span class="co"># runs the empirical stage on the handoff's scales</span></span></code></pre></div>
 <p><strong>How nomologR reads a handoff.</strong></p>
@@ -981,7 +991,7 @@
 <li>
 <strong>APA formatting.</strong> <code><a href="reference/nomo_apa_table.html">nomo_apa_table()</a></code>’s types and returned structure are covered; a table’s formatting may still be corrected toward APA style.</li>
 <li>
-<strong>Experimental.</strong> <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code> and <code><a href="reference/nomo_power_simulate.html">nomo_power_simulate()</a></code> remain experimental after 1.0.0 and may change during 1.x without a deprecation period, with changes listed in NEWS.</li>
+<strong>Experimental.</strong> <code><a href="reference/nomo_method_variance.html">nomo_method_variance()</a></code>, <code><a href="reference/nomo_power_simulate.html">nomo_power_simulate()</a></code>, and <code><a href="reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> are experimental and may change during 1.x without a deprecation period, with changes listed in NEWS.</li>
 </ul>
 <p>The full policy is on the package help page, <code><a href="reference/nomologR-package.html">?nomologR</a></code>. The <code>contentvalidR</code> handoff is versioned by schema. Within a version, fields are only added, and anything else is a new version agreed between the two packages (<a href="https://github.com/JUhalt/nomologR/issues/46" class="external-link">#46</a>).</p>
 </div>

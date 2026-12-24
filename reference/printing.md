@@ -38,6 +38,12 @@ print(x, digits = NULL, ...)
 # S3 method for class 'summary_nomo_esem'
 print(x, digits = NULL, ...)
 
+# S3 method for class 'nomo_fit_cutoffs'
+print(x, digits = NULL, ...)
+
+# S3 method for class 'summary_nomo_fit_cutoffs'
+print(x, digits = NULL, ...)
+
 # S3 method for class 'nomo_hierarchical'
 print(x, digits = NULL, ...)
 

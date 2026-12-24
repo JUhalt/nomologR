@@ -268,6 +268,7 @@ state of the art. *Psychological Methods, 7*(2), 147-177.
 Other confirmatory measurement model:
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md),
 [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md),
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
 [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
 [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md),

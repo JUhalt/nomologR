@@ -525,6 +525,62 @@ Three lessons carry over from the exploratory stage:
   question, taken up
   [below](#does-a-result-depend-on-how-missing-data-were-handled).
 
+## Are the usual fit cutoffs right for this model?
+
+The familiar cutoffs, such as an RMSEA of .06 or a CFI of .95, come from
+simulations of one kind of model: three factors with five items each and
+strong loadings (Hu & Bentler, 1999). Fit indices also respond to the
+number of items, the loadings, and the sample size, so a value that
+means close fit for one model can mean poor fit for another.
+
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+runs the simulation for the model you fitted, following McNeish and Wolf
+(2023). It draws samples as if the model were correct, and as if it left
+out something of a known size, and finds the values that tell the two
+apart. One hundred samples keep this article quick; use at least 500 for
+results you report.
+
+``` r
+
+nomo_fit_cutoffs(cfa, reps = 100, seed = 2026)
+#> <nomo_fit_cutoffs> Fit cutoffs simulated for this model
+#> McNeish and Wolf (2023).
+#> N: 500 | df: 19 | Samples per level: 100 | Seed: 2026
+#> 
+#> This model and the cutoffs
+#>   Model       SRMR   RMSEA  CFI
+#>   This model  0.020  0.036  .994
+#>   Level 1     0.113  0.183  .882
+#> 
+#> Size of the misfit
+#>   - SRMR: no worse than level 1.
+#>   - RMSEA: no worse than level 1.
+#>   - CFI: no worse than level 1.
+#> 
+#> What each level leaves out
+#>   - Level 1: 1 cross-loading.
+#> 
+#> Flagged
+#>   - Number of samples (Review): 100 samples per level were drawn, fewer than
+#>     500. Use at least 500 for cutoffs you report.
+#> 
+#> The levels are yardsticks for the size of misfit. They do not say what is
+#> wrong with the model, and none is a pass mark.
+#> 
+#> See summary(x) for how precise the cutoffs are and plot(x) for the simulated
+#> distributions.
+```
+
+Read the levels as yardsticks. A model “between levels 1 and 2” misfits
+about as much as one that leaves out between one and two cross-loadings.
+It need not leave out those cross-loadings, and no level is a pass mark:
+where the model misfits, and whether that matters for how the scale is
+used, is still for you to judge from the residuals and the theory.
+
+The simulation assumes continuous, normally distributed items and
+complete data. Models for ordered categories are refused, because their
+fit indices behave differently.
+
 ## Comparing models with a recorded rationale
 
 [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md)
@@ -1303,6 +1359,9 @@ research shows that older criteria can miss overlap (Henseler et al.,
 the original HTMT tau-equivalence assumption (Roemer et al., 2021).
 Fornell-Larcker output remains available only as optional historical/
 supporting information.
+
+Fit cutoffs simulated for one model follow McNeish and Wolf (2023), who
+generalize the design of Hu and Bentler (1999).
 
 ESEM follows Asparouhov and Muthén (2009), with the target rotation
 Marsh et al. (2014) recommend for an a priori structure (Browne, 2001).

@@ -76,6 +76,11 @@ default.
   `"summary"` (default) and `"parameters"` from
   [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md).
 
+- `nomo_fit_cutoffs`: `"cutoffs"` (default), `"observed"`,
+  `"misspecifications"`, `"convergence"`, `"replications"`,
+  `"decision_log"`; see
+  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md).
+
 - `nomo_hypotheses`: the machine-readable hypothesis table (no `type`;
   any `type` given is an error).
 

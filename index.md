@@ -718,6 +718,26 @@ marker the technique can find method variance that is absent
 [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md)
 is experimental and stays so after 1.0.0.
 
+#### Fit cutoffs for your own model
+
+Fixed cutoffs, such as an RMSEA of .06, come from a simulation of one
+kind of model and need not hold for yours.
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+simulates your fitted model twice over, as if it were correct and as if
+it left out something of a known size, and gives the SRMR, RMSEA, and
+CFI that tell the two apart (McNeish & Wolf, 2023).
+
+``` r
+
+cutoffs <- nomo_fit_cutoffs(fit, seed = 2026)   # 500 samples per level
+cutoffs
+plot(cutoffs)
+```
+
+The levels say how large the misfit is, not what causes it, and none is
+a pass mark. The function covers continuous items fitted by maximum
+likelihood to complete data in one group. It is experimental.
+
 #### Planning the sample size
 
 [`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md)
@@ -1525,11 +1545,12 @@ the next.
   types and returned structure are covered; a table’s formatting may
   still be corrected toward APA style.
 - **Experimental.**
-  [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md)
+  [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+  [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
   and
-  [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
-  remain experimental after 1.0.0 and may change during 1.x without a
-  deprecation period, with changes listed in NEWS.
+  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+  are experimental and may change during 1.x without a deprecation
+  period, with changes listed in NEWS.
 
 The full policy is on the package help page,
 [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md).

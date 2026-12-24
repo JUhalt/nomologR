@@ -136,11 +136,11 @@ computational engine, and references.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">methods</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 102</span></span>
+<span><span class="co">#&gt; [1] 103</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">methods</span><span class="op">$</span><span class="va">stage</span>, <span class="va">methods</span><span class="op">$</span><span class="va">lineage</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              </span></span>
 <span><span class="co">#&gt;               contemporary emerging historical</span></span>
-<span><span class="co">#&gt;   cfa                   15        0          3</span></span>
+<span><span class="co">#&gt;   cfa                   15        1          3</span></span>
 <span><span class="co">#&gt;   compare                6        0          0</span></span>
 <span><span class="co">#&gt;   efa                    4        0          3</span></span>
 <span><span class="co">#&gt;   factors                7        1          4</span></span>
@@ -212,7 +212,7 @@ question it answered. The tables below are drawn from
 <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code>, so they cannot drift from what the package
 computes.</p>
 <p>A method is dated only from the publication that introduced it, and
-only when the registry cites that publication. 54 of the 102 methods are
+only when the registry cites that publication. 54 of the 103 methods are
 not yet dated, because the registry cites a later review or critique
 instead of the original. Adding those originating references is ongoing
 work.</p>
@@ -532,6 +532,12 @@ indicators</td>
 <td align="left">validity</td>
 <td align="left">contemporary</td>
 </tr>
+<tr class="odd">
+<td align="right">2023</td>
+<td align="left">Fit cutoffs simulated for the fitted model</td>
+<td align="left">cfa</td>
+<td align="left">emerging</td>
+</tr>
 </tbody>
 </table>
 <p>Read by era, the timeline tells a story of methods shaped by the
@@ -794,7 +800,8 @@ al., 2012). Data-driven respecification is recognized as capitalization
 on chance (MacCallum et al., 1992). Improper solutions such as Heywood
 cases are treated as possible signs of misspecification (Kolenikov &amp;
 Bollen, 2012). Model-specific (“dynamic”) fit-index cutoffs are an
-emerging alternative to fixed thresholds (McNeish &amp; Wolf, 2023).</p>
+emerging alternative to fixed thresholds (McNeish &amp; Wolf, 2023a,
+2023b).</p>
 <p><strong>What nomologR does.</strong> Retains the unchanged
 <code>lavaan</code> fit (Rosseel, 2012) and reports chi-square, CFI
 (Bentler, 1990), TLI, RMSEA with its interval, and SRMR against review
@@ -863,8 +870,13 @@ and exact fit from the model’s degrees of freedom (MacCallum et al.,
 a population model, checking bias, coverage, and power together (Muthén
 &amp; Muthén, 2002). <code><a href="../reference/nomo_power_rmsea.html">nomo_power_rmsea()</a></code> and
 <code><a href="../reference/nomo_power_simulate.html">nomo_power_simulate()</a></code> implement both.</p>
-<p><strong>Candidate (1.x).</strong> Model-specific fit cutoffs remain a
-research proposal (<a href="https://github.com/JUhalt/nomologR/issues/23" class="external-link">#23</a>).</p>
+<p><strong>Model-specific cutoffs.</strong>
+<code><a href="../reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> simulates cutoffs for the fitted model,
+by the published rules for one factor (McNeish &amp; Wolf, 2023b) and
+for several (McNeish &amp; Wolf, 2023a). It is experimental, and covers
+continuous items fitted by maximum likelihood. The method is recent, and
+its levels of misspecification are conventions: they give fit indices a
+scale, and do not say which misfit is acceptable.</p>
 </div>
 <div class="section level2">
 <h2 id="reliability-nomo_reliability">5. Reliability — <code>nomo_reliability()</code><a class="anchor" aria-label="anchor" href="#reliability-nomo_reliability"></a>
@@ -1341,9 +1353,12 @@ some intraclass correlation coefficients. <em>Psychological Methods,
 here. <em>Psychological Methods, 23</em>(3), 412–433. <a href="https://doi.org/10.1037/met0000144" class="external-link uri">https://doi.org/10.1037/met0000144</a></p>
 <p>McNeish, D., &amp; Wolf, M. G. (2020). Thinking twice about sum
 scores. <em>Behavior Research Methods, 52</em>(6), 2287–2305. <a href="https://doi.org/10.3758/s13428-020-01398-0" class="external-link uri">https://doi.org/10.3758/s13428-020-01398-0</a></p>
-<p>McNeish, D., &amp; Wolf, M. G. (2023). Dynamic fit index cutoffs for
+<p>McNeish, D., &amp; Wolf, M. G. (2023a). Dynamic fit index cutoffs for
 confirmatory factor analysis models. <em>Psychological Methods,
 28</em>(1), 61–88. <a href="https://doi.org/10.1037/met0000425" class="external-link uri">https://doi.org/10.1037/met0000425</a></p>
+<p>McNeish, D., &amp; Wolf, M. G. (2023b). Dynamic fit index cutoffs for
+one-factor models. <em>Behavior Research Methods, 55</em>(3), 1157–1174.
+<a href="https://doi.org/10.3758/s13428-022-01847-y" class="external-link uri">https://doi.org/10.3758/s13428-022-01847-y</a></p>
 <p>Meade, A. W., &amp; Craig, S. B. (2012). Identifying careless
 responses in survey data. <em>Psychological Methods, 17</em>(3),
 437–455. <a href="https://doi.org/10.1037/a0028085" class="external-link uri">https://doi.org/10.1037/a0028085</a></p>

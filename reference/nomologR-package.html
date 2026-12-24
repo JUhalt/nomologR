@@ -90,7 +90,8 @@ on its own:</p><ol><li><p>Item and data audit: <code><a href="nomo_screen.html">
 <code><a href="nomo_compare.html">nomo_compare()</a></code> compares rival models. <code><a href="nomo_esem.html">nomo_esem()</a></code> checks the model
 against cross-loadings, <code><a href="nomo_missing.html">nomo_missing()</a></code> against the missing-data
 strategy, and <code><a href="nomo_method_variance.html">nomo_method_variance()</a></code> against a method marker.
-<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code> and <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> plan the sample size.
+<code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code> and <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code> plan the sample size,
+and <code><a href="nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> simulates fit cutoffs for the fitted model.
 Article: <code><a href="../articles/measurement-model-evidence.html">vignette("measurement-model-evidence")</a></code>.</p></li>
 <li><p>Reliability and construct-validity evidence: <code><a href="nomo_reliability.html">nomo_reliability()</a></code>,
 <code><a href="nomo_validity.html">nomo_validity()</a></code>, <code><a href="nomo_hierarchical.html">nomo_hierarchical()</a></code> for bifactor and higher-order
@@ -148,10 +149,12 @@ new decision-log rows. Address fields by name, not position.</p>
 of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.</p>
-<p><strong>Experimental.</strong> Two functions remain experimental after 1.0.0. They may
+<p><strong>Experimental.</strong> Three functions are experimental. They may
 change during 1.x without a deprecation period, with each change described in
 NEWS:</p><ul><li><p><code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.</p></li>
+<li><p><code><a href="nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code>. Its arguments and output may change as it is
+extended beyond continuous items.</p></li>
 <li><p><code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>. The metric of its estimates and its summaries may
 be refined as it is extended beyond complete continuous data.</p></li>
 </ul><p><strong>The contentvalidR handoff.</strong> The exchange object is versioned by its
@@ -168,6 +171,7 @@ read, naming both package versions.</p>
 real data. While they run, they show a progress bar with the steps done and
 an estimate of the time left: the null data sets of the parallel analysis
 in <code><a href="nomo_factors.html">nomo_factors()</a></code>, the replications of <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>, the
+samples of <code><a href="nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code>, the
 bootstrap resamples of <code><a href="nomo_reliability.html">nomo_reliability()</a></code> when they are drawn in this
 session rather than on workers, the levels fitted by <code><a href="nomo_invariance.html">nomo_invariance()</a></code>
 and <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="nomo_missing.html">nomo_missing()</a></code>, the

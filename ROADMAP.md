@@ -570,7 +570,9 @@ Additional equivalence/SESOI functionality beyond v0.1’s
 researcher-specified negligible regions. No SESOI is invented by the
 package.
 
-Model-specific fit diagnostics
+Model-specific fit cutoffs,
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
+for continuous items
 ([\#23](https://github.com/JUhalt/nomologR/issues/23)).
 
 Formative (causal-indicator) measurement models. Until then, the scope

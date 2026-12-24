@@ -36,6 +36,7 @@
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_esem.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_expectations.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_factors.html</loc></url>
+<url><loc>https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_hierarchical.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_hypotheses.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/nomo_invariance.html</loc></url>
@@ -64,6 +65,7 @@
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_compare.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_efa.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_factors.html</loc></url>
+<url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_fit_cutoffs.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_hierarchical.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_invariance.html</loc></url>
 <url><loc>https://juhalt.github.io/nomologR/reference/plot.nomo_missing.html</loc></url>

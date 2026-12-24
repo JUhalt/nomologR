@@ -56,7 +56,9 @@ choice. Each stage can also be run on its own:
     [`nomo_power_rmsea()`](https://juhalt.github.io/nomologR/reference/nomo_power_rmsea.md)
     and
     [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
-    plan the sample size. Article:
+    plan the sample size, and
+    [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+    simulates fit cutoffs for the fitted model. Article:
     [`vignette("measurement-model-evidence")`](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md).
 
 4.  Reliability and construct-validity evidence:
@@ -171,13 +173,17 @@ of a table, meaning its headings, number formats, and notes, may still
 be corrected where it departs from APA style, with the correction
 described in NEWS.
 
-**Experimental.** Two functions remain experimental after 1.0.0. They
-may change during 1.x without a deprecation period, with each change
-described in NEWS:
+**Experimental.** Three functions are experimental. They may change
+during 1.x without a deprecation period, with each change described in
+NEWS:
 
 - [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md).
   Its output may be reorganized as the marker technique is extended
   beyond continuous indicators.
+
+- [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md).
+  Its arguments and output may change as it is extended beyond
+  continuous items.
 
 - [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md).
   The metric of its estimates and its summaries may be refined as it is
@@ -198,6 +204,8 @@ analysis in
 [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
 the replications of
 [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+the samples of
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
 the bootstrap resamples of
 [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
 when they are drawn in this session rather than on workers, the levels

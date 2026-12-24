@@ -54,11 +54,11 @@ computational engine, and references.
 
 methods <- nomo_methods()
 nrow(methods)
-#> [1] 102
+#> [1] 103
 table(methods$stage, methods$lineage)
 #>              
 #>               contemporary emerging historical
-#>   cfa                   15        0          3
+#>   cfa                   15        1          3
 #>   compare                6        0          0
 #>   efa                    4        0          3
 #>   factors                7        1          4
@@ -139,7 +139,7 @@ question it answered. The tables below are drawn from
 so they cannot drift from what the package computes.
 
 A method is dated only from the publication that introduced it, and only
-when the registry cites that publication. 54 of the 102 methods are not
+when the registry cites that publication. 54 of the 103 methods are not
 yet dated, because the registry cites a later review or critique instead
 of the original. Adding those originating references is ongoing work.
 
@@ -204,6 +204,7 @@ knitr::kable(
 | 2020 | Test of the constraints unit weighting assumes | scores | contemporary |
 | 2021 | HTMT2 | validity | contemporary |
 | 2022 | Latent correlations with confidence intervals | validity | contemporary |
+| 2023 | Fit cutoffs simulated for the fitted model | cfa | emerging |
 
 Read by era, the timeline tells a story of methods shaped by the
 computing of their time and then revisited.
@@ -377,7 +378,7 @@ Data-driven respecification is recognized as capitalization on chance
 (MacCallum et al., 1992). Improper solutions such as Heywood cases are
 treated as possible signs of misspecification (Kolenikov & Bollen,
 2012). Model-specific (“dynamic”) fit-index cutoffs are an emerging
-alternative to fixed thresholds (McNeish & Wolf, 2023).
+alternative to fixed thresholds (McNeish & Wolf, 2023a, 2023b).
 
 **What nomologR does.** Retains the unchanged `lavaan` fit (Rosseel,
 2012) and reports chi-square, CFI (Bentler, 1990), TLI, RMSEA with its
@@ -457,8 +458,14 @@ and
 [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md)
 implement both.
 
-**Candidate (1.x).** Model-specific fit cutoffs remain a research
-proposal ([\#23](https://github.com/JUhalt/nomologR/issues/23)).
+**Model-specific cutoffs.**
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+simulates cutoffs for the fitted model, by the published rules for one
+factor (McNeish & Wolf, 2023b) and for several (McNeish & Wolf, 2023a).
+It is experimental, and covers continuous items fitted by maximum
+likelihood. The method is recent, and its levels of misspecification are
+conventions: they give fit indices a scale, and do not say which misfit
+is acceptable.
 
 ## 5. Reliability — `nomo_reliability()`
 
@@ -1066,9 +1073,13 @@ McNeish, D., & Wolf, M. G. (2020). Thinking twice about sum scores.
 *Behavior Research Methods, 52*(6), 2287–2305.
 <https://doi.org/10.3758/s13428-020-01398-0>
 
-McNeish, D., & Wolf, M. G. (2023). Dynamic fit index cutoffs for
+McNeish, D., & Wolf, M. G. (2023a). Dynamic fit index cutoffs for
 confirmatory factor analysis models. *Psychological Methods, 28*(1),
 61–88. <https://doi.org/10.1037/met0000425>
+
+McNeish, D., & Wolf, M. G. (2023b). Dynamic fit index cutoffs for
+one-factor models. *Behavior Research Methods, 55*(3), 1157–1174.
+<https://doi.org/10.3758/s13428-022-01847-y>
 
 Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in
 survey data. *Psychological Methods, 17*(3), 437–455.

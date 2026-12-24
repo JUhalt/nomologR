@@ -2,6 +2,23 @@
 
 ## nomologR (development version)
 
+### Fit cutoffs for your own model ([\#23](https://github.com/JUhalt/nomologR/issues/23))
+
+- [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+  (experimental) simulates what SRMR, RMSEA, and CFI look like for a
+  fitted model if it is correct, and if it leaves out cross-loadings or
+  residual correlations of a stated size, and gives the values that tell
+  the two apart. These are the dynamic fit index cutoffs of McNeish and
+  Wolf (2023). Fixed cutoffs come from a simulation of one kind of model
+  and can mislead for others.
+- It covers continuous items fitted by maximum likelihood to complete
+  data in one group, and refuses other models with the reason. Each
+  cutoff comes with its simulation error, and an index that cannot tell
+  a level from a correct model at the sample size has no cutoff there.
+- The levels are yardsticks for the size of misfit, not pass marks.
+  [`nomo_methods()`](https://juhalt.github.io/nomologR/reference/nomo_methods.md)
+  lists the method as emerging.
+
 ### Progress bars ([\#186](https://github.com/JUhalt/nomologR/issues/186))
 
 - Analyses that repeat a slow step show a progress bar with the steps
