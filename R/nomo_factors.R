@@ -44,6 +44,10 @@
 #' sensitivity, the criteria that did not run and why, the concordance across
 #' criterion families, and the supporting adequacy evidence.
 #'
+#' A long run shows a progress bar counting the null data sets of the parallel
+#' analysis. `options(nomologR.progress = FALSE)` turns bars off; **Progress
+#' bars** in [nomologR-package] says when a bar is shown.
+#'
 #' @param data A data frame containing candidate items.
 #' @param items Optional character vector identifying item columns. If `NULL`,
 #'   all columns are treated as candidate items, the print says so, and a
@@ -1165,6 +1169,10 @@ nomo_factors_parallel_null <- function(x,
   attempts <- 0L
   accepted <- 0L
   max_attempts <- max(2L * n_iter, n_iter + 10L)
+  # A polychoric, tetrachoric, or mixed matrix can take many seconds, so then
+  # the bar is drawn before the first null data set is done.
+  bar <- nomo_progress_start(n_iter, "Parallel analysis: null data sets",
+                             show_now = method != "pearson")
 
   while (accepted < n_iter && attempts < max_attempts) {
     attempts <- attempts + 1L
@@ -1222,7 +1230,9 @@ nomo_factors_parallel_null <- function(x,
 
     accepted <- accepted + 1L
     random_values[accepted, ] <- values
+    nomo_progress_tick(bar, set = accepted)
   }
+  nomo_progress_done(bar)
 
   if (accepted < n_iter && accepted > 0L) {
     random_values <- random_values[seq_len(accepted), , drop = FALSE]

@@ -364,6 +364,10 @@ nomo_power_small_n <- function(x) {
 #' substitute. They also counted improper solutions, which are reported here.
 #' Summaries use the replications that converged.
 #'
+#' A long run shows a progress bar counting the replications, over every
+#' sample size. `options(nomologR.progress = FALSE)` turns bars off; **Progress
+#' bars** in [nomologR-package] says when a bar is shown.
+#'
 #' @param population A lavaan model with population values for its parameters.
 #' @param n Sample sizes to simulate, whole numbers of at least 10.
 #' @param reps Replications per sample size, at least 2. Default 500; Muthén
@@ -478,9 +482,10 @@ nomo_power_simulate <- function(population,
 
   sizes <- as.integer(sort(unique(n)))
   simulate <- function() {
+    bar <- nomo_progress_start(length(sizes) * reps, "Power simulation: replications")
     lapply(sizes, function(size) {
       nomo_power_replicate(population, analysis, truth, size, as.integer(reps),
-                           standardized)
+                           standardized, bar)
     })
   }
   # Only the replications draw random numbers. With a seed, withr sets it for
@@ -609,8 +614,10 @@ nomo_power_focus <- function(focus, truth) {
 
 
 # One sample size: each replication's estimates, standard errors, intervals,
-# and p-values for the parameters with population values.
-nomo_power_replicate <- function(population, analysis, truth, size, reps, standardized) {
+# and p-values for the parameters with population values. `bar` is the
+# simulation's progress bar, across every sample size (see nomo_progress.R).
+nomo_power_replicate <- function(population, analysis, truth, size, reps, standardized,
+                                 bar = NULL) {
   k <- nrow(truth)
   blank <- matrix(NA_real_, reps, k)
   out <- list(estimate = blank, se = blank, lower = blank, upper = blank,
@@ -622,6 +629,7 @@ nomo_power_replicate <- function(population, analysis, truth, size, reps, standa
       suppressWarnings(lavaan::sem(analysis, data = data, std.lv = TRUE)),
       error = function(e) NULL
     )
+    nomo_progress_tick(bar)
     if (is.null(fit) || !isTRUE(lavaan::lavInspect(fit, "converged"))) next
     out$converged[[r]] <- TRUE
     out$proper[[r]] <- isTRUE(suppressWarnings(lavaan::lavInspect(fit, "post.check")))

@@ -118,6 +118,10 @@ that the sample size a model needs varies widely with its structure, so
 rules of thumb such as a fixed N or a ratio of cases to parameters are no
 substitute. They also counted improper solutions, which are reported here.
 Summaries use the replications that converged.
+
+A long run shows a progress bar counting the replications, over every
+sample size. \code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress
+bars} in \link{nomologR-package} says when a bar is shown.
 }
 \examples{
 population <- "

@@ -189,6 +189,10 @@ settings used are recorded in the decision log.
 \code{summary()} adds the evidence by method, the parallel-analysis rule
 sensitivity, the criteria that did not run and why, the concordance across
 criterion families, and the supporting adequacy evidence.
+
+A long run shows a progress bar counting the null data sets of the parallel
+analysis. \code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress
+bars} in \link{nomologR-package} says when a bar is shown.
 }
 \examples{
 fac <- nomo_factors(nomo_demo_continuous, n_iter = 20, seed = 2026)

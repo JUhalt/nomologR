@@ -142,6 +142,10 @@ variances and distorts covariances. Schafer and Graham (2002) show that even
 under MCAR it narrows confidence intervals below their nominal coverage.
 Multiple imputation and models for data missing not at random are outside
 this function.
+
+\strong{Progress.} A long run shows a progress bar counting the refits.
+\code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress bars} in
+\link{nomologR-package} says when a bar is shown.
 }
 \examples{
 model <- "A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5"

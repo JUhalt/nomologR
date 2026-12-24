@@ -1,3 +1,19 @@
+# nomologR (development version)
+
+## Progress bars (#186)
+
+- Analyses that repeat a slow step show a progress bar with the steps done and
+  the time left: the null data sets of `nomo_factors()`'s parallel analysis,
+  the replications of `nomo_power_simulate()`, the bootstrap resamples of
+  `nomo_reliability()` (not on workers), the levels of `nomo_invariance()` and
+  `nomo_invariance_longitudinal()`, the refits of `nomo_missing()`, the models
+  of `nomo_method_variance()`, and the single-indicator refits of
+  `nomo_network()`.
+- `options(nomologR.progress = FALSE)` turns the bars off. None is drawn while
+  knitr renders a document, or when output goes to a file. Results and the
+  random-number stream are the same with a bar or without one.
+- `cli` (3.6.6 or later) is a new import. `?nomologR` describes the bars.
+
 # nomologR 1.0.1
 
 Changes since 1.0.0, made before the first CRAN submission (#175). They fix

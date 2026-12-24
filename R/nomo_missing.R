@@ -99,6 +99,10 @@ nomo_missing_half_se_reference <- paste(
 #' Multiple imputation and models for data missing not at random are outside
 #' this function.
 #'
+#' **Progress.** A long run shows a progress bar counting the refits.
+#' `options(nomologR.progress = FALSE)` turns bars off; **Progress bars** in
+#' [nomologR-package] says when a bar is shown.
+#'
 #' @param fit A `nomo_cfa` or `nomo_network` object.
 #' @param data The data the model was fitted to, including any cases listwise
 #'   deletion removed. For a network fitted to a `nomo_split`, supply the same
@@ -299,6 +303,15 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
 
   # The original strategy is refitted first. It must reproduce the fitted model
   # exactly, which confirms that `data` is the data the model was fitted to.
+  # The progress bar counts the refits: that one, and with values missing, one
+  # for each other strategy. A refit can take minutes, so the bar is drawn
+  # before the first one ends.
+  bar <- nomo_progress_start(
+    1L + (pattern$summary$n_incomplete > 0L) * sum(plan$strategies != fitted_as),
+    "Missing-data sensitivity: refits",
+    show_now = TRUE
+  )
+  refit <- nomo_progress_counting(bar, refit)
   original <- refit(fitted_as)
   nomo_missing_verify(original, fit_of, lavaan_fit)
 
@@ -315,6 +328,7 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
       NULL
     })
   }
+  nomo_progress_done(bar)
 
   strategy_table <- nomo_missing_strategy_table(
     plan, fits, fit_of, fitted_as, pattern, any_missing

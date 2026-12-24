@@ -144,6 +144,10 @@ construct's mean can be compared across occasions. Under the default
 the first occasion's latent standard deviations, with its interval. With
 every intercept of a factor's items released, its later means are fixed at
 0 rather than estimated; the decision log says so, and they are left out.
+
+\strong{Progress.} A long run shows a progress bar counting the levels fitted, as
+in \code{\link[=nomo_invariance]{nomo_invariance()}}. \code{options(nomologR.progress = FALSE)} turns bars off;
+\strong{Progress bars} in \link{nomologR-package} says when a bar is shown.
 }
 \examples{
 # The first two occasions, which fit quickly.
