@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,6 +51,17 @@
       <small>Source: <a href="https://github.com/JUhalt/nomologR/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="nomologr-development-version">nomologR (development version)<a class="anchor" aria-label="anchor" href="#nomologr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="progress-bars-development-version">Progress bars (<a href="https://github.com/JUhalt/nomologR/issues/186" class="external-link">#186</a>)<a class="anchor" aria-label="anchor" href="#progress-bars-development-version"></a></h3>
+<ul><li>Analyses that repeat a slow step show a progress bar with the steps done and the time left: the null data sets of <code><a href="../reference/nomo_factors.html">nomo_factors()</a></code>’s parallel analysis, the replications of <code><a href="../reference/nomo_power_simulate.html">nomo_power_simulate()</a></code>, the bootstrap resamples of <code><a href="../reference/nomo_reliability.html">nomo_reliability()</a></code> (not on workers), the levels of <code><a href="../reference/nomo_invariance.html">nomo_invariance()</a></code> and <code><a href="../reference/nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="../reference/nomo_missing.html">nomo_missing()</a></code>, the models of <code><a href="../reference/nomo_method_variance.html">nomo_method_variance()</a></code>, and the single-indicator refits of <code><a href="../reference/nomo_network.html">nomo_network()</a></code>.</li>
+<li>
+<code>options(nomologR.progress = FALSE)</code> turns the bars off. None is drawn while knitr renders a document, or when output goes to a file. Results and the random-number stream are the same with a bar or without one.</li>
+<li>
+<code>cli</code> (3.6.6 or later) is a new import. <code><a href="../reference/nomologR-package.html">?nomologR</a></code> describes the bars.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.1" id="nomologr-101">nomologR 1.0.1<a class="anchor" aria-label="anchor" href="#nomologr-101"></a></h2>
 <p>Changes since 1.0.0, made before the first CRAN submission (<a href="https://github.com/JUhalt/nomologR/issues/175" class="external-link">#175</a>). They fix the findings of the audit before the interface freeze (<a href="https://github.com/JUhalt/nomologR/issues/145" class="external-link">#145</a>) that 1.0.0 left open and those of a fresh audit of 1.0.0 (<a href="https://github.com/JUhalt/nomologR/issues/183" class="external-link">#183</a>), and one raises the minimum version of R (<a href="https://github.com/JUhalt/nomologR/issues/185" class="external-link">#185</a>). Every change fits a 1.0.x patch under the stability policy in <code><a href="../reference/nomologR-package.html">?nomologR</a></code>. No estimate changes. The analyses flag more than they did, and a few changes correct APA formatting, as the policy allows; they are described here.</p>

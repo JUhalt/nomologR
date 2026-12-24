@@ -198,6 +198,14 @@ interval. With every intercept of a factor's items released, its later
 means are fixed at 0 rather than estimated; the decision log says so,
 and they are left out.
 
+**Progress.** A long run shows a progress bar counting the levels
+fitted, as in
+[`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md).
+`options(nomologR.progress = FALSE)` turns bars off; **Progress bars**
+in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 ## References
 
 Liu, Y., Millsap, R. E., West, S. G., Tein, J.-Y., Tanaka, R., & Grimm,

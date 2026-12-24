@@ -171,6 +171,12 @@ even under MCAR it narrows confidence intervals below their nominal
 coverage. Multiple imputation and models for data missing not at random
 are outside this function.
 
+**Progress.** A long run shows a progress bar counting the refits.
+`options(nomologR.progress = FALSE)` turns bars off; **Progress bars**
+in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 ## References
 
 Enders, C. K., & Bandalos, D. L. (2001). The relative performance of

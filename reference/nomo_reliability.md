@@ -160,7 +160,12 @@ theta-parameterized fit the decision log says so.
 
 Bootstrap intervals refit the model to resampled cases, so they need the
 raw data: a model fitted from a covariance matrix has none, and its
-`ci_status` says so.
+`ci_status` says so. A long bootstrap shows a progress bar counting the
+resamples, except on workers (`ci_ncpus` above 1).
+`options(nomologR.progress = FALSE)` turns bars off; **Progress bars**
+in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
 
 Average variance extracted (AVE) is not a reliability coefficient and is
 intentionally handled by

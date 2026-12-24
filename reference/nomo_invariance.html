@@ -11,7 +11,7 @@ fitted lavaan model."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -236,6 +236,9 @@ difference tests. CFI and RMSEA are the robust versions, or the scaled ones
 where a level has no robust value. One version is used at every level, so a
 change in fit never compares two versions; <code>fit_variants</code> names it, and
 <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> say which is shown.</p>
+<p>A long run shows a progress bar counting the levels fitted.
+<code>options(nomologR.progress = FALSE)</code> turns bars off; <strong>Progress bars</strong> in
+<a href="nomologR-package.html">nomologR-package</a> says when a bar is shown.</p>
 <p>lavaan deletes incomplete cases listwise unless <code>missing</code> says otherwise.
 <code>n_used</code> gives the cases the models used, and the decision log flags any
 left out for review.</p>

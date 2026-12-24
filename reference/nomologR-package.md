@@ -189,6 +189,62 @@ ignores fields it does not know. Anything else is a new schema version,
 agreed with `contentvalidR`. nomologR refuses a schema version it does
 not read, naming both package versions.
 
+## Progress bars
+
+A few analyses repeat a slow step many times and can run for minutes on
+real data. While they run, they show a progress bar with the steps done
+and an estimate of the time left: the null data sets of the parallel
+analysis in
+[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
+the replications of
+[`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+the bootstrap resamples of
+[`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
+when they are drawn in this session rather than on workers, the levels
+fitted by
+[`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
+and
+[`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md),
+the refits of
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+the models of
+[`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+and the sensitivity refits of a
+[`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md)
+with single indicators. The guided workflow,
+[`nomo_run()`](https://juhalt.github.io/nomologR/reference/nomo_run.md),
+shows the same bars when it reaches those analyses.
+
+The bars are drawn by the `cli` package, and only in a console that can
+redraw a line in place, as
+[`cli::is_dynamic_tty()`](https://cli.r-lib.org/reference/is_dynamic_tty.html)
+reports, such as the RStudio console or a terminal. They are not drawn
+while `knitr` renders a document, such as a vignette or the report from
+[`nomo_report()`](https://juhalt.github.io/nomologR/reference/nomo_report.md),
+or when output goes to a file, as under `R CMD check`, so they do not
+appear in rendered documents, check logs, or test snapshots. A bar moves
+on when a step ends. Over steps that can each take minutes, such as the
+levels of an invariance sequence or the null data sets of a parallel
+analysis with polychoric correlations, it is drawn as soon as the
+analysis starts. Over many short steps, such as the replications of a
+simulation, it appears only once the analysis has run for a second or
+two, so a quick run shows none. The bar is cleared when the analysis
+ends.
+
+A bar is a message, so
+[`suppressMessages()`](https://rdrr.io/r/base/message.html) hides it.
+Code that handles messages itself sees a bar too:
+[`withCallingHandlers()`](https://rdrr.io/r/base/conditions.html) sees
+each redraw as a message, and with
+[`tryCatch()`](https://rdrr.io/r/base/conditions.html) the first draw
+ends the analysis. Set `options(nomologR.progress = FALSE)` there.
+
+A bar changes nothing that an analysis computes or returns, and it draws
+no random numbers, so a seeded analysis gives the same result with a bar
+or without one. `options(nomologR.progress = FALSE)` turns every bar
+off. `cli`'s own options, such as `cli.progress_show_after`, set how
+soon a bar appears.
+
 ## Conventions in returned tables
 
 A few names and values differ from one table to another. They are part

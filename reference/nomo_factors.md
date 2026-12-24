@@ -248,6 +248,12 @@ method, the parallel-analysis rule sensitivity, the criteria that did
 not run and why, the concordance across criterion families, and the
 supporting adequacy evidence.
 
+A long run shows a progress bar counting the null data sets of the
+parallel analysis. `options(nomologR.progress = FALSE)` turns bars off;
+**Progress bars** in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 ## References
 
 Historical retention rules shown as context:

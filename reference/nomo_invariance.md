@@ -212,6 +212,12 @@ level, so a change in fit never compares two versions; `fit_variants`
 names it, and [`print()`](https://rdrr.io/r/base/print.html) and
 [`summary()`](https://rdrr.io/r/base/summary.html) say which is shown.
 
+A long run shows a progress bar counting the levels fitted.
+`options(nomologR.progress = FALSE)` turns bars off; **Progress bars**
+in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 lavaan deletes incomplete cases listwise unless `missing` says
 otherwise. `n_used` gives the cases the models used, and the decision
 log flags any left out for review.

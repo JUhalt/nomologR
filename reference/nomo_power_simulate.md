@@ -151,6 +151,12 @@ a fixed N or a ratio of cases to parameters are no substitute. They also
 counted improper solutions, which are reported here. Summaries use the
 replications that converged.
 
+A long run shows a progress bar counting the replications, over every
+sample size. `options(nomologR.progress = FALSE)` turns bars off;
+**Progress bars** in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 ## References
 
 Muthén, L. K., & Muthén, B. O. (2002). How to use a Monte Carlo study to

@@ -1,5 +1,33 @@
 # Changelog
 
+## nomologR (development version)
+
+### Progress bars ([\#186](https://github.com/JUhalt/nomologR/issues/186))
+
+- Analyses that repeat a slow step show a progress bar with the steps
+  done and the time left: the null data sets of
+  [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)’s
+  parallel analysis, the replications of
+  [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+  the bootstrap resamples of
+  [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
+  (not on workers), the levels of
+  [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
+  and
+  [`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md),
+  the refits of
+  [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
+  the models of
+  [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
+  and the single-indicator refits of
+  [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md).
+- `options(nomologR.progress = FALSE)` turns the bars off. None is drawn
+  while knitr renders a document, or when output goes to a file. Results
+  and the random-number stream are the same with a bar or without one.
+- `cli` (3.6.6 or later) is a new import.
+  [`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+  describes the bars.
+
 ## nomologR 1.0.1
 
 Changes since 1.0.0, made before the first CRAN submission

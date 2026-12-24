@@ -15,7 +15,7 @@ its stronger assumptions."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -195,7 +195,10 @@ parameterization. The latent-response coefficients (<code>ordinal_scale = FALSE<
 the two; with a theta-parameterized fit the decision log says so.</p>
 <p>Bootstrap intervals refit the model to resampled cases, so they need the
 raw data: a model fitted from a covariance matrix has none, and its
-<code>ci_status</code> says so.</p>
+<code>ci_status</code> says so. A long bootstrap shows a progress bar counting the
+resamples, except on workers (<code>ci_ncpus</code> above 1).
+<code>options(nomologR.progress = FALSE)</code> turns bars off; <strong>Progress bars</strong> in
+<a href="nomologR-package.html">nomologR-package</a> says when a bar is shown.</p>
 <p>Average variance extracted (AVE) is not a reliability coefficient and is
 intentionally handled by <code><a href="nomo_validity.html">nomo_validity()</a></code> instead.</p>
     </div>

@@ -499,7 +499,11 @@ each hypothesis is refitted with each composite's reliability .05 and
 .10 lower and higher, one composite at a time, and
 `single_indicator_sensitivity` records the estimates, intervals, and
 concordance at each. The decision log flags any hypothesis whose
-concordance changes across that range.
+concordance changes across that range. A long run shows a progress bar
+counting these refits. `options(nomologR.progress = FALSE)` turns bars
+off; **Progress bars** in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
 
 When a reliability's standard error is supplied, the standard errors,
 intervals, and concordance of the hypotheses add its uncertainty,

@@ -15,7 +15,7 @@ addition, and each relation the additions change, is recorded."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -481,7 +481,10 @@ that misestimating it by more than about .05 costs accuracy. So each
 hypothesis is refitted with each composite's reliability .05 and .10 lower
 and higher, one composite at a time, and <code>single_indicator_sensitivity</code>
 records the estimates, intervals, and concordance at each. The decision log
-flags any hypothesis whose concordance changes across that range.</p>
+flags any hypothesis whose concordance changes across that range. A long
+run shows a progress bar counting these refits.
+<code>options(nomologR.progress = FALSE)</code> turns bars off; <strong>Progress bars</strong> in
+<a href="nomologR-package.html">nomologR-package</a> says when a bar is shown.</p>
 <p>When a reliability's standard error is supplied, the standard errors,
 intervals, and concordance of the hypotheses add its uncertainty, following
 Oberski and Satorra (2013): the variance of an estimate gains its squared

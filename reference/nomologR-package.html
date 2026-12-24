@@ -11,7 +11,7 @@ decision logging, and teaching-oriented interpretation."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -159,6 +159,42 @@ producer. Within a schema version, fields are only added, and nomologR
 ignores fields it does not know. Anything else is a new schema version,
 agreed with <code>contentvalidR</code>. nomologR refuses a schema version it does not
 read, naming both package versions.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="progress-bars">Progress bars<a class="anchor" aria-label="anchor" href="#progress-bars"></a></h2>
+
+
+<p>A few analyses repeat a slow step many times and can run for minutes on
+real data. While they run, they show a progress bar with the steps done and
+an estimate of the time left: the null data sets of the parallel analysis
+in <code><a href="nomo_factors.html">nomo_factors()</a></code>, the replications of <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>, the
+bootstrap resamples of <code><a href="nomo_reliability.html">nomo_reliability()</a></code> when they are drawn in this
+session rather than on workers, the levels fitted by <code><a href="nomo_invariance.html">nomo_invariance()</a></code>
+and <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="nomo_missing.html">nomo_missing()</a></code>, the
+models of <code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>, and the sensitivity refits of a
+<code><a href="nomo_network.html">nomo_network()</a></code> with single indicators. The guided workflow, <code><a href="nomo_run.html">nomo_run()</a></code>,
+shows the same bars when it reaches those analyses.</p>
+<p>The bars are drawn by the <code>cli</code> package, and only in a console that can
+redraw a line in place, as <code><a href="https://cli.r-lib.org/reference/is_dynamic_tty.html" class="external-link">cli::is_dynamic_tty()</a></code> reports, such as the
+RStudio console or a terminal. They are not drawn while <code>knitr</code> renders a
+document, such as a vignette or the report from <code><a href="nomo_report.html">nomo_report()</a></code>, or when
+output goes to a file, as under <code>R CMD check</code>, so they do not appear in
+rendered documents, check logs, or test snapshots. A bar moves on when a
+step ends. Over steps that can each take minutes, such as the levels of an
+invariance sequence or the null data sets of a parallel analysis with
+polychoric correlations, it is drawn as soon as the analysis starts. Over
+many short steps, such as the replications of a simulation, it appears only
+once the analysis has run for a second or two, so a quick run shows none.
+The bar is cleared when the analysis ends.</p>
+<p>A bar is a message, so <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code> hides it. Code that handles
+messages itself sees a bar too: <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers()</a></code> sees each redraw as
+a message, and with <code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch()</a></code> the first draw ends the analysis. Set
+<code>options(nomologR.progress = FALSE)</code> there.</p>
+<p>A bar changes nothing that an analysis computes or returns, and it draws no
+random numbers, so a seeded analysis gives the same result with a bar or
+without one. <code>options(nomologR.progress = FALSE)</code> turns every bar off.
+<code>cli</code>'s own options, such as <code>cli.progress_show_after</code>, set how soon a bar
+appears.</p>
     </div>
     <div class="section level2">
     <h2 id="conventions-in-returned-tables">Conventions in returned tables<a class="anchor" aria-label="anchor" href="#conventions-in-returned-tables"></a></h2>

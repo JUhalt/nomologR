@@ -190,6 +190,12 @@ substantive correlations accurately (Richardson, Simmering, & Sturman,
 marker captures, not corrected estimates, and other sources of method
 variance may remain (Podsakoff, MacKenzie, & Podsakoff, 2012).
 
+**Progress.** A long run shows a progress bar counting the models
+fitted. `options(nomologR.progress = FALSE)` turns bars off; **Progress
+bars** in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
+
 ## References
 
 Lindell, M. K., & Whitney, D. J. (2001). Accounting for common method
