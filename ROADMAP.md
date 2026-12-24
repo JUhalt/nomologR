@@ -548,18 +548,21 @@ the gap review ([\#129](https://github.com/JUhalt/nomologR/issues/129)),
 which also added formative models, measurement invariance by alignment,
 latent interactions, and multitrait-multimethod models to this list.
 
-Multiple-imputation integration.
+Multiple-imputation integration
+([\#195](https://github.com/JUhalt/nomologR/issues/195)).
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
 covers listwise, FIML, and pairwise sensitivity meanwhile.
 
-Bootstrap stability summaries.
+Bootstrap stability summaries
+([\#196](https://github.com/JUhalt/nomologR/issues/196)).
 
 Criterion/predictive evidence beyond network outcomes.
 
 IRT as a complementary item-level framework, and DIF.
 
 Bayesian CFA/SEM (`blavaan`) robustness module, posterior predictive
-checking, and frequentist/Bayesian concordance summaries; with it,
+checking, and frequentist/Bayesian concordance summaries, scoped for
+v1.3 in [\#192](https://github.com/JUhalt/nomologR/issues/192); with it,
 content-validity evidence as informative priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)).
 
