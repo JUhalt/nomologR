@@ -156,6 +156,7 @@ bias, and solution propriety. \emph{Educational and Psychological Measurement,
 \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}} for the power of the overall fit tests.
 
 Other confirmatory measurement model:
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}},
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},

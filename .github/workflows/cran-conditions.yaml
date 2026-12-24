@@ -78,7 +78,12 @@ jobs:
       # R-CMD-check.yaml).
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::commonmark, any::xml2
+          # On the Ubuntu runners, blavaan 0.6-1 is built from source and does
+          # not compile with RcppEigen 0.5 (December 2026): Eigen rejects Stan
+          # Math's types. CRAN's machines build it, so the cause may be the
+          # runners' compiler. The Linux jobs use the previous RcppEigen until
+          # a build with the current one succeeds.
+          extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 
       # The tarball is built as the maintainer builds the one submitted, and

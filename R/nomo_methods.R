@@ -704,6 +704,24 @@ nomo_bibliography <- function() {
       "10.3758/s13428-022-01847-y"
     ),
     nomo_bib_entry(
+      "vanerp_2018", "van Erp et al. (2018)",
+      paste(
+        "van Erp, S., Mulder, J., & Oberski, D. L. (2018). Prior sensitivity",
+        "analysis in default Bayesian structural equation modeling.",
+        "Psychological Methods, 23(2), 363-388."
+      ),
+      "10.1037/met0000162"
+    ),
+    nomo_bib_entry(
+      "merkle_2021", "Merkle et al. (2021)",
+      paste(
+        "Merkle, E. C., Fitzsimmons, E., Uanhoro, J., & Goodrich, B. (2021).",
+        "Efficient Bayesian structural equation modeling in Stan. Journal of",
+        "Statistical Software, 100(6), 1-22."
+      ),
+      "10.18637/jss.v100.i06"
+    ),
+    nomo_bib_entry(
       "meade_craig_2012", "Meade & Craig (2012)",
       paste(
         "Meade, A. W., & Craig, S. B. (2012). Identifying careless responses in",
@@ -1633,6 +1651,22 @@ nomo_methods_registry <- function() {
       c("hu_bentler_1999", "marsh_2004")
     ),
     nomo_method_entry(
+      "bayesian_cfa", "cfa",
+      "Bayesian CFA under several default priors",
+      "emerging", "supporting",
+      paste(
+        "Posterior medians and credible intervals of the standardized loadings",
+        "and factor correlations under three prior sets, beside the ML",
+        "estimates, and the posterior probability of a predicted region."
+      ),
+      paste(
+        "Results depend on the priors, most in small samples, so they are",
+        "compared across sets; a posterior probability is not a test."
+      ),
+      "nomo_bayes_cfa()", "blavaan",
+      c("merkle_2021", "vanerp_2018")
+    ),
+    nomo_method_entry(
       "model_specific_cutoffs", "cfa",
       "Fit cutoffs simulated for the fitted model",
       "emerging", "supporting",
@@ -2545,6 +2579,7 @@ nomo_methods_history <- function() {
     c("rmsea_interval", "browne_cudeck_1992", NA),
     c("fit_cutoffs", "hu_bentler_1999", "local_strain"),
     c("model_specific_cutoffs", "mcneish_wolf_2023a", NA),
+    c("bayesian_cfa", "merkle_2021", NA),
     c("modification_indices", NA, "local_strain; revision_lineage"),
     c("bifactor_model", "holzinger_swineford_1937", NA),
     c("lrt_scaled", "satorra_bentler_2001", NA),

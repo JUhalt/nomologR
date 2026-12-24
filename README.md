@@ -700,6 +700,23 @@ The levels say how large the misfit is, not what causes it, and none is
 a pass mark. The function covers continuous items fitted by maximum
 likelihood to complete data in one group. It is experimental.
 
+#### A Bayesian fit beside maximum likelihood
+
+`nomo_bayes_cfa()` refits the model with `blavaan` under three sets of
+priors and shows the posterior estimates beside the maximum likelihood
+ones, with the diagnostics that say whether the sampling worked. An
+estimate that moves between the priors is flagged, and given
+`nomo_hypotheses()` it reports the posterior probability of each
+predicted region.
+
+``` r
+bayes <- nomo_bayes_cfa(fit, hypotheses = h, seed = 2026)   # needs blavaan
+bayes
+```
+
+It is experimental, needs `blavaan` and `rstan`, and covers continuous
+items in one group with complete data.
+
 #### Planning the sample size
 
 `nomo_power_rmsea()` gives the power of MacCallum, Browne, and
@@ -1441,8 +1458,9 @@ the next.
   are covered; a table’s formatting may still be corrected toward APA
   style.
 - **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
-  and `nomo_fit_cutoffs()` are experimental and may change during 1.x
-  without a deprecation period, with changes listed in NEWS.
+  `nomo_fit_cutoffs()`, and `nomo_bayes_cfa()` are experimental and may
+  change during 1.x without a deprecation period, with changes listed in
+  NEWS.
 
 The full policy is on the package help page, `?nomologR`. The
 `contentvalidR` handoff is versioned by schema. Within a version, fields

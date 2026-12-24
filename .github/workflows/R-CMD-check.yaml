@@ -71,7 +71,12 @@ jobs:
       # reported as "Problems with news in 'NEWS.md'" (#145).
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck, any::commonmark, any::xml2
+          # On the Ubuntu runners, blavaan 0.6-1 is built from source and does
+          # not compile with RcppEigen 0.5 (December 2026): Eigen rejects Stan
+          # Math's types. CRAN's machines build it, so the cause may be the
+          # runners' compiler. The Linux jobs use the previous RcppEigen until
+          # a build with the current one succeeds.
+          extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 
       # The same reading of NEWS.md, as a step of its own, so that a file R
@@ -181,6 +186,10 @@ jobs:
           # Packages that ship with R, such as parallel, are not on CRAN, so pak
           # cannot resolve them as any::<pkg>. They are always installed anyway.
           suggests <- setdiff(suggests, rownames(installed.packages(priority = "base")))
+          # blavaan needs lavaan 0.7-1 or later, so it cannot be installed beside
+          # the declared minimum lavaan. nomo_bayes_cfa() asks for both when it
+          # is called, and its tests skip without them.
+          suggests <- setdiff(suggests, c("blavaan", "rstan"))
           suggests <- paste0("any::", suggests)
           cat("suggests=", paste(suggests, collapse = ", "), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
 

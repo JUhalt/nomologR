@@ -30,7 +30,8 @@
 #'    against cross-loadings, [nomo_missing()] against the missing-data
 #'    strategy, and [nomo_method_variance()] against a method marker.
 #'    [nomo_power_rmsea()] and [nomo_power_simulate()] plan the sample size,
-#'    and [nomo_fit_cutoffs()] simulates fit cutoffs for the fitted model.
+#'    [nomo_fit_cutoffs()] simulates fit cutoffs for the fitted model, and
+#'    [nomo_bayes_cfa()] refits it as a Bayesian model under several priors.
 #'    Article: `vignette("measurement-model-evidence")`.
 #' 4. Reliability and construct-validity evidence: [nomo_reliability()],
 #'    [nomo_validity()], [nomo_hierarchical()] for bifactor and higher-order
@@ -95,12 +96,14 @@
 #' headings, number formats, and notes, may still be corrected where it departs
 #' from APA style, with the correction described in NEWS.
 #'
-#' **Experimental.** Three functions are experimental. They may
+#' **Experimental.** Four functions are experimental. They may
 #' change during 1.x without a deprecation period, with each change described in
 #' NEWS:
 #'
 #' * [nomo_method_variance()]. Its output may be reorganized as the marker
 #'   technique is extended beyond continuous indicators.
+#' * [nomo_bayes_cfa()]. Its priors and output may change as it is tested on
+#'   small samples and extended to structural models.
 #' * [nomo_fit_cutoffs()]. Its arguments and output may change as it is
 #'   extended beyond continuous items.
 #' * [nomo_power_simulate()]. The metric of its estimates and its summaries may
@@ -117,7 +120,7 @@
 #' real data. While they run, they show a progress bar with the steps done and
 #' an estimate of the time left: the null data sets of the parallel analysis
 #' in [nomo_factors()], the replications of [nomo_power_simulate()], the
-#' samples of [nomo_fit_cutoffs()], the
+#' samples of [nomo_fit_cutoffs()], the prior sets of [nomo_bayes_cfa()], the
 #' bootstrap resamples of [nomo_reliability()] when they are drawn in this
 #' session rather than on workers, the levels fitted by [nomo_invariance()]
 #' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the

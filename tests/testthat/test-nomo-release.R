@@ -90,8 +90,9 @@ test_that("cran-comments.md answers the review as the code and tests stand (#39)
   # The NEWS.md NOTE of the 0.9.0 check is gone.
   expect_false(grepl("Problems with news", comments, fixed = TRUE))
   # "The four functions that take a seed", as 1.0.1 was submitted: the help
-  # pages document a seed argument for these and for nomo_fit_cutoffs(), added
-  # after it (#23), which uses withr::with_seed() as they do.
+  # pages document a seed argument for these and for nomo_fit_cutoffs() and
+  # nomo_bayes_cfa(), added after it (#23, #192), which use withr::with_seed()
+  # as they do.
   seeded <- character()
   for (rd in list.files(release_source_file("man"), pattern = "[.]Rd$", full.names = TRUE)) {
     text <- paste(readLines(rd, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
@@ -100,7 +101,7 @@ test_that("cran-comments.md answers the review as the code and tests stand (#39)
     }
   }
   expect_setequal(seeded, c("nomo_factors", "nomo_split", "nomo_power_simulate", "nomo_reliability",
-                            "nomo_fit_cutoffs"))
+                            "nomo_fit_cutoffs", "nomo_bayes_cfa"))
   expect_match(comments, "The four functions that take a seed now set it with `withr::with_seed()`",
                fixed = TRUE)
 })

@@ -524,6 +524,14 @@ nomo_methods_used.nomo_power <- function(x, ...) {
 }
 
 
+# Bayesian CFA -------------------------------------------------------------------
+
+#' @export
+nomo_methods_used.nomo_bayes_cfa <- function(x, ...) {
+  "bayesian_cfa"
+}
+
+
 # Fit cutoffs --------------------------------------------------------------------
 
 #' @export

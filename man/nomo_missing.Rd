@@ -170,6 +170,7 @@ of the art. \emph{Psychological Methods, 7}(2), 147-177.
 missingness before a model is fitted.
 
 Other confirmatory measurement model:
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}},
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},

@@ -38,7 +38,8 @@ on its own:
 against cross-loadings, \code{\link[=nomo_missing]{nomo_missing()}} against the missing-data
 strategy, and \code{\link[=nomo_method_variance]{nomo_method_variance()}} against a method marker.
 \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}} and \code{\link[=nomo_power_simulate]{nomo_power_simulate()}} plan the sample size,
-and \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}} simulates fit cutoffs for the fitted model.
+\code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}} simulates fit cutoffs for the fitted model, and
+\code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}} refits it as a Bayesian model under several priors.
 Article: \code{vignette("measurement-model-evidence")}.
 \item Reliability and construct-validity evidence: \code{\link[=nomo_reliability]{nomo_reliability()}},
 \code{\link[=nomo_validity]{nomo_validity()}}, \code{\link[=nomo_hierarchical]{nomo_hierarchical()}} for bifactor and higher-order
@@ -107,12 +108,14 @@ of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.
 
-\strong{Experimental.} Three functions are experimental. They may
+\strong{Experimental.} Four functions are experimental. They may
 change during 1.x without a deprecation period, with each change described in
 NEWS:
 \itemize{
 \item \code{\link[=nomo_method_variance]{nomo_method_variance()}}. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.
+\item \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}. Its priors and output may change as it is tested on
+small samples and extended to structural models.
 \item \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}. Its arguments and output may change as it is
 extended beyond continuous items.
 \item \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}. The metric of its estimates and its summaries may
@@ -132,7 +135,7 @@ A few analyses repeat a slow step many times and can run for minutes on
 real data. While they run, they show a progress bar with the steps done and
 an estimate of the time left: the null data sets of the parallel analysis
 in \code{\link[=nomo_factors]{nomo_factors()}}, the replications of \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}, the
-samples of \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, the
+samples of \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, the prior sets of \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}, the
 bootstrap resamples of \code{\link[=nomo_reliability]{nomo_reliability()}} when they are drawn in this
 session rather than on workers, the levels fitted by \code{\link[=nomo_invariance]{nomo_invariance()}}
 and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}}, the
