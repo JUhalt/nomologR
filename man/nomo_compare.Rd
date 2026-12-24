@@ -216,6 +216,7 @@ Statistics, 6}(2), 461-464. \doi{10.1214/aos/1176344136}
 Other confirmatory measurement model:
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}},
 \code{\link[=nomo_method_variance]{nomo_method_variance()}},
 \code{\link[=nomo_missing]{nomo_missing()}},
 \code{\link[=nomo_model]{nomo_model()}},

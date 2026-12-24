@@ -524,6 +524,14 @@ nomo_methods_used.nomo_power <- function(x, ...) {
 }
 
 
+# Fit cutoffs --------------------------------------------------------------------
+
+#' @export
+nomo_methods_used.nomo_fit_cutoffs <- function(x, ...) {
+  "model_specific_cutoffs"
+}
+
+
 # ESEM --------------------------------------------------------------------------
 
 # Credited as nomo_cfa() is: by the estimator that ran, and FIML only when it

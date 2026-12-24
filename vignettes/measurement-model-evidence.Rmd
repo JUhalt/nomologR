@@ -275,6 +275,34 @@ Three lessons carry over from the exploratory stage:
   depend on that choice is a separate question, taken up
   [below](#does-a-result-depend-on-how-missing-data-were-handled).
 
+# Are the usual fit cutoffs right for this model?
+
+The familiar cutoffs, such as an RMSEA of .06 or a CFI of .95, come from
+simulations of one kind of model: three factors with five items each and strong
+loadings (Hu & Bentler, 1999). Fit indices also respond to the number of items,
+the loadings, and the sample size, so a value that means close fit for one model
+can mean poor fit for another.
+
+`nomo_fit_cutoffs()` runs the simulation for the model you fitted, following
+McNeish and Wolf (2023). It draws samples as if the model were correct, and as
+if it left out something of a known size, and finds the values that tell the
+two apart. One hundred samples keep this article quick; use at least 500 for
+results you report.
+
+```{r fit-cutoffs}
+nomo_fit_cutoffs(cfa, reps = 100, seed = 2026)
+```
+
+Read the levels as yardsticks. A model "between levels 1 and 2" misfits about as
+much as one that leaves out between one and two cross-loadings. It need not
+leave out those cross-loadings, and no level is a pass mark: where the model
+misfits, and whether that matters for how the scale is used, is still for you to
+judge from the residuals and the theory.
+
+The simulation assumes continuous, normally distributed items and complete data.
+Models for ordered categories are refused, because their fit indices behave
+differently.
+
 # Comparing models with a recorded rationale
 
 `nomo_compare()` evaluates competing measurement models side by side. It
@@ -757,6 +785,9 @@ is prioritized because simulation research shows that older criteria can miss ov
 (Henseler et al., 2015). HTMT2 is emphasized for congeneric measurement because it
 relaxes the original HTMT tau-equivalence assumption (Roemer et al., 2021). Fornell-Larcker output remains available only as optional historical/
 supporting information.
+
+Fit cutoffs simulated for one model follow McNeish and Wolf (2023), who
+generalize the design of Hu and Bentler (1999).
 
 ESEM follows Asparouhov and Muthén (2009), with the target rotation Marsh et
 al. (2014) recommend for an a priori structure (Browne, 2001).

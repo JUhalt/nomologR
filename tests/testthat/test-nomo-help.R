@@ -110,7 +110,7 @@ test_that("every exported function's page names the others of its stage", {
   topics <- c(
     "nomo_screen", "nomo_factors", "nomo_efa", "nomo_model", "nomo_split", "nomo_cfa",
     "nomo_compare", "nomo_esem", "nomo_missing", "nomo_method_variance",
-    "nomo_power_rmsea", "nomo_power_simulate", "nomo_reliability", "nomo_validity",
+    "nomo_power_rmsea", "nomo_power_simulate", "nomo_fit_cutoffs", "nomo_reliability", "nomo_validity",
     "nomo_hierarchical", "nomo_retest", "nomo_scores", "nomo_invariance",
     "nomo_invariance_longitudinal", "nomo_partial", "nomo_hypotheses", "nomo_expectations",
     "nomo_network", "nomo_single_indicator", "nomo_run", "nomo_revise", "nomo_report",

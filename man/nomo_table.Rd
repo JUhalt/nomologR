@@ -52,6 +52,9 @@ the latent correlation and the HTMT-family values together; see
 \code{"notes"}; see \code{\link[=nomo_scores]{nomo_scores()}}.
 \item \code{nomo_power}: \code{"power"} from \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}}; \code{"summary"} (default)
 and \code{"parameters"} from \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}.
+\item \code{nomo_fit_cutoffs}: \code{"cutoffs"} (default), \code{"observed"},
+\code{"misspecifications"}, \code{"convergence"}, \code{"replications"},
+\code{"decision_log"}; see \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}.
 \item \code{nomo_hypotheses}: the machine-readable hypothesis table (no \code{type};
 any \code{type} given is an error).
 \item \code{nomo_network}: \code{"hypotheses"} (default), \code{"fit"}, \code{"measurement"},

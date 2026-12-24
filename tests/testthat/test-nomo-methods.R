@@ -704,7 +704,7 @@ test_that("the history dates methods only from their originating references", {
 
   # `introduced` is the origin reference's year, and NA without an origin.
   origin <- history$origin[match(registry$id, history$id)]
-  year <- as.integer(sub(".*\\((\\d{4})\\).*", "\\1", bib$short[match(origin, bib$key)]))
+  year <- as.integer(sub(".*\\((\\d{4})[a-z]?\\).*", "\\1", bib$short[match(origin, bib$key)]))
   expect_identical(registry$introduced, year)
   expect_identical(is.na(registry$introduced), is.na(origin))
 
@@ -948,12 +948,12 @@ test_that("methods are dated from the work that introduced them (#145, lit-3, li
 
 test_that("short citations follow one APA 7 rule (#145, lit-10)", {
   bib <- nomo_bibliography()
-  authors <- sub(" \\(\\d{4}\\)\\..*$", "", bib$citation)
+  authors <- sub(" \\(\\d{4}[a-z]?\\)\\..*$", "", bib$citation)
   n_authors <- lengths(regmatches(authors, gregexpr("\\., (& )?\\S", authors))) + 1L
 
-  expect_true(all(grepl("^[^,&]+ \\(\\d{4}\\)$", bib$short[n_authors == 1L])))
-  expect_true(all(grepl("^[^,&]+ & [^,&]+ \\(\\d{4}\\)$", bib$short[n_authors == 2L])))
-  expect_true(all(grepl("^[^,&]+ et al\\. \\(\\d{4}\\)$", bib$short[n_authors >= 3L])))
+  expect_true(all(grepl("^[^,&]+ \\(\\d{4}[a-z]?\\)$", bib$short[n_authors == 1L])))
+  expect_true(all(grepl("^[^,&]+ & [^,&]+ \\(\\d{4}[a-z]?\\)$", bib$short[n_authors == 2L])))
+  expect_true(all(grepl("^[^,&]+ et al\\. \\(\\d{4}[a-z]?\\)$", bib$short[n_authors >= 3L])))
   expect_gt(sum(n_authors >= 3L), 20L)
   # "et al." never makes two works read alike.
   expect_false(anyDuplicated(bib$short) > 0L)

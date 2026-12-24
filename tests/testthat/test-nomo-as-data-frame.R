@@ -13,7 +13,7 @@ refused_classes <- c(
   "nomo_split", "nomo_reliability", "nomo_retest", "nomo_validity",
   "nomo_method_variance", "nomo_hierarchical", "nomo_scores", "nomo_missing",
   "nomo_invariance", "nomo_hypotheses", "nomo_network", "nomo_power", "nomo_run",
-  "summary_nomo_scores", "summary_nomo_power"
+  "nomo_fit_cutoffs", "summary_nomo_scores", "summary_nomo_power", "summary_nomo_fit_cutoffs"
 )
 
 

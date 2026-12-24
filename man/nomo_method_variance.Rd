@@ -202,6 +202,7 @@ Other confirmatory measurement model:
 \code{\link[=nomo_cfa]{nomo_cfa()}},
 \code{\link[=nomo_compare]{nomo_compare()}},
 \code{\link[=nomo_esem]{nomo_esem()}},
+\code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}},
 \code{\link[=nomo_missing]{nomo_missing()}},
 \code{\link[=nomo_model]{nomo_model()}},
 \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}},

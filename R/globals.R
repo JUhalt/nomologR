@@ -8,6 +8,11 @@
 # objects or alter the values stored in result objects.
 
 utils::globalVariables(c(
+  "low",
+  "middle",
+  "high",
+  "cutoff",
+  "observed",
   "level",
   "score_x2",
   "constraint",
