@@ -99,8 +99,8 @@ required copyright and third-party notices.
 `nomologR` is distributed through [R-universe](https://juhalt.r-universe.dev),
 which builds each GitHub release, usually within a few hours. It is not on CRAN
 yet: CRAN returned `v0.3.0` with two requests, both since met
-([#39](https://github.com/JUhalt/nomologR/issues/39)), and the CRAN submission
-follows the 1.0.0 release. CRAN-readiness checks have been part of release
+([#39](https://github.com/JUhalt/nomologR/issues/39)), and 1.0.1
+was submitted on 2026-12-21. CRAN-readiness checks have been part of release
 certification since `v0.2.0`
 ([#37](https://github.com/JUhalt/nomologR/issues/37)).
 

@@ -52,8 +52,8 @@ pak::pak("JUhalt/nomologR")
 `nomologR` is distributed through R-universe, which builds each GitHub release,
 usually within a few hours. It is not on CRAN yet: CRAN returned `v0.3.0` with
 two requests, both since met
-([#39](https://github.com/JUhalt/nomologR/issues/39)), and `1.0.1` is
-the version prepared for CRAN. Until CRAN accepts it, install from R-universe
+([#39](https://github.com/JUhalt/nomologR/issues/39)), and `1.0.1`
+was submitted on 2026-12-21. Until CRAN accepts it, install from R-universe
 or GitHub.
 
 The R-universe build is the current stable release, `1.0.1`. This README and the
@@ -1228,7 +1228,7 @@ The detailed release plan lives in [`ROADMAP.md`](https://github.com/JUhalt/nomo
 
 ### Current release: `v1.0.1`
 
-`v1.0.1` is a patch release and the first version prepared for CRAN. It fixes
+`v1.0.1` is a patch release, submitted to CRAN on 2026-12-21. It fixes
 the findings of two audits
 ([#145](https://github.com/JUhalt/nomologR/issues/145),
 [#183](https://github.com/JUhalt/nomologR/issues/183)): the analyses say more
@@ -1267,7 +1267,7 @@ experimental after 1.0.0; the rest fall under the stability promise.
 The release candidate, `v1.0.0-rc.1`, was planned for 2026-11-24 together with
 `contentvalidR`'s, or earlier if both packages were ready. Both packages tagged
 it on 2026-11-21, and its tag was the interface freeze. `v1.0.0` is released on
-GitHub and R-universe first; the CRAN submission follows it.
+GitHub and R-universe first; the version submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 

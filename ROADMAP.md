@@ -10,7 +10,7 @@
 
 **Current stable release:** [1.0.1](https://github.com/JUhalt/nomologR/releases/tag/v1.0.1)
 (December 21, 2026), GPL-3.0-only — a patch release that fixes the findings of
-two audits, and the first version prepared for CRAN; see
+two audits, submitted to CRAN the same day; see
 [v1.0.1](#v101--patch-release-and-first-cran-version) below. It follows
 [1.0.0](https://github.com/JUhalt/nomologR/releases/tag/v1.0.0)
 (November 21, 2026), the joint stable release with
@@ -33,14 +33,16 @@ with two requests, both since met; [0.2.1](https://github.com/JUhalt/nomologR/re
 2026). The earlier [0.1.0](https://github.com/JUhalt/nomologR/releases/tag/v0.1.0)
 release (September 9, 2026) keeps its original MIT license.
 **Next release:** a 1.x release. Its candidates, all additive, are under
-[1.x](#1x--modern-extensions) below; none is selected yet.
+[1.x](#1x--modern-extensions) below. Progress bars
+([#186](https://github.com/JUhalt/nomologR/issues/186)) are ready in
+[#188](https://github.com/JUhalt/nomologR/pull/188) and merge once CRAN has
+accepted 1.0.1, so that `master` stays at the version submitted until then.
 **Distribution:** [R-universe](https://juhalt.r-universe.dev), which builds each
 GitHub release. The package is not on CRAN yet: CRAN returned `v0.3.0` with
 two requests, both since met
-([#39](https://github.com/JUhalt/nomologR/issues/39)), and the CRAN submission
-follows the 1.0.0 release
-([#175](https://github.com/JUhalt/nomologR/issues/175)). The version submitted
-is 1.0.1; see [v1.0.1](#v101--patch-release-and-first-cran-version) below.
+([#39](https://github.com/JUhalt/nomologR/issues/39)), and 1.0.1
+was submitted on 2026-12-21
+([#175](https://github.com/JUhalt/nomologR/issues/175)); see [v1.0.1](#v101--patch-release-and-first-cran-version) below.
 
 The complete v0.1 milestone specifications, exit gates, and certification
 records are preserved verbatim in
@@ -293,7 +295,7 @@ can wait for 1.x.
   resubmission. CRAN returned 0.3.0 on 2026-10-08 with two requests
   ([#39](https://github.com/JUhalt/nomologR/issues/39), now closed): no
   default write paths, and no changes to the global environment. Both are met.
-  The version submitted is 1.0.1 (see
+  The version submitted, on 2026-12-21, is 1.0.1 (see
   [v1.0.1](#v101--patch-release-and-first-cran-version)).
   The resubmission is 1.0.0 or later, after its release on GitHub and
   R-universe, on the maintainer's go-ahead. It waits until every finding of
@@ -319,8 +321,8 @@ can wait for 1.x.
 
 **Status:** Released 2026-12-21
 ([#184](https://github.com/JUhalt/nomologR/pull/184)). 1.0.1 is the version
-submitted to CRAN ([#175](https://github.com/JUhalt/nomologR/issues/175)), on
-the maintainer's go-ahead. Every change fits a 1.0.x patch under the stability
+submitted to CRAN, on 2026-12-21, on the maintainer's go-ahead
+([#175](https://github.com/JUhalt/nomologR/issues/175)). Every change fits a 1.0.x patch under the stability
 policy in `?nomologR`: no estimate changes, and an analysis that said nothing
 about a problem now says so. 1.0.0 stays on GitHub for R 4.2 to 4.4.
 
@@ -353,11 +355,11 @@ review ([#129](https://github.com/JUhalt/nomologR/issues/129)), which also
 added formative models, measurement invariance by alignment, latent
 interactions, and multitrait-multimethod models to this list.
 
-- [ ] Multiple-imputation integration. `nomo_missing()` covers listwise, FIML, and pairwise sensitivity meanwhile.
-- [ ] Bootstrap stability summaries.
+- [ ] Multiple-imputation integration ([#195](https://github.com/JUhalt/nomologR/issues/195)). `nomo_missing()` covers listwise, FIML, and pairwise sensitivity meanwhile.
+- [ ] Bootstrap stability summaries ([#196](https://github.com/JUhalt/nomologR/issues/196)).
 - [ ] Criterion/predictive evidence beyond network outcomes.
 - [ ] IRT as a complementary item-level framework, and DIF.
-- [ ] Bayesian CFA/SEM (`blavaan`) robustness module, posterior predictive checking, and frequentist/Bayesian concordance summaries; with it, content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)).
+- [ ] Bayesian CFA/SEM (`blavaan`) robustness module, posterior predictive checking, and frequentist/Bayesian concordance summaries, scoped for v1.3 in [#192](https://github.com/JUhalt/nomologR/issues/192); with it, content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)).
 - [ ] Additional equivalence/SESOI functionality beyond v0.1's researcher-specified negligible regions. No SESOI is invented by the package.
 - [x] Model-specific fit cutoffs, `nomo_fit_cutoffs()`, for continuous items ([#23](https://github.com/JUhalt/nomologR/issues/23)).
 - [x] Bayesian CFA beside ML, `nomo_bayes_cfa()`, with prior sensitivity and the posterior probability of predicted factor correlations ([#192](https://github.com/JUhalt/nomologR/issues/192)).
@@ -374,7 +376,7 @@ interactions, and multitrait-multimethod models to this list.
 - Stable releases are published as GitHub releases. [R-universe](https://juhalt.r-universe.dev) builds each release, usually within a few hours.
 - `v0.2.0` certification ([#37](https://github.com/JUhalt/nomologR/issues/37)) includes a CRAN-readiness gate: `R CMD check --as-cran` clean on win-builder, the macOS builder, and R-hub; long-running tests skipped on CRAN; fast examples and vignettes.
 - [x] First CRAN submission with `v0.3.0` ([#39](https://github.com/JUhalt/nomologR/issues/39), closed 2026-11-20). Decision recorded September 15, 2026: submitting after the v0.2 functions have been used on R-universe avoids repeated CRAN resubmissions while the API is still growing. CRAN returned 0.3.0 on 2026-10-08 with two requests: no default write paths, and no changes to the global environment. Both are met.
-- [ ] CRAN resubmission with 1.0.0 or later ([#175](https://github.com/JUhalt/nomologR/issues/175)); the version submitted is 1.0.1. Decision recorded 2026-11-16: 1.0.0 is released on GitHub and R-universe first, and the CRAN submission follows it, on the maintainer's go-ahead. On 2026-11-21 the maintainer added that it waits until every open finding of the audit before the freeze ([#145](https://github.com/JUhalt/nomologR/issues/145)) is fixed. The cran-conditions workflow checks each pull request and each push to `master` as CRAN does, with `NOT_CRAN` unset, and reports how long the check takes; `cran-comments.md` takes its figures from it.
+- [ ] CRAN resubmission with 1.0.0 or later ([#175](https://github.com/JUhalt/nomologR/issues/175)); 1.0.1 was submitted on 2026-12-21, and the box is ticked when CRAN accepts it. Decision recorded 2026-11-16: 1.0.0 is released on GitHub and R-universe first, and the CRAN submission follows it, on the maintainer's go-ahead. On 2026-11-21 the maintainer added that it waits until every open finding of the audit before the freeze ([#145](https://github.com/JUhalt/nomologR/issues/145)) is fixed. The cran-conditions workflow checks each pull request and each push to `master` as CRAN does, with `NOT_CRAN` unset, and reports how long the check takes; `cran-comments.md` takes its figures from it.
 
 ***
 # Long-Term Research Program
