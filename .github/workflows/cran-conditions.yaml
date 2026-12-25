@@ -13,8 +13,9 @@
 # in the job summary, and a slow check is a reason to read them, not a red
 # build. It fails on an ERROR or a WARNING, because a test or an example that
 # fails under CRAN conditions would fail on CRAN. A NOTE does not fail it:
-# --as-cran gives the new-submission NOTE to a package that is not on CRAN,
-# and the NOTE on slow examples is one of the figures this workflow is here to
+# --as-cran gives a NOTE to a package that is not on CRAN ("New submission") or
+# was updated there lately ("Days since last update"), and the NOTE on slow
+# examples is one of the figures this workflow is here to
 # report. The R-CMD-check workflow fails on every other NOTE.
 
 on:
