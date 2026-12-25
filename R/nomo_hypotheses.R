@@ -556,7 +556,8 @@ nomo_hypotheses_present_table <- function(hypotheses) {
     show,
     c("ID" = "id", "Relation" = "relation", "Prediction" = "prediction",
       "Region" = "region_shown", "Origin" = "origin_shown"),
-    more = "nomo_table(x)"
+    more = "nomo_table(x)",
+    keep = c(nomo_present_keep, "Prediction", "Region")
   )
   notes <- c(
     nomo_hypotheses_scale_note(show),

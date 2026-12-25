@@ -1360,7 +1360,7 @@ test_that("reliability output follows the shared style (#144)", {
   s$ci_status$level <- .9
   s$table$omega_ci_lower <- s$table$omega - .05
   s$table$omega_ci_upper <- s$table$omega + .05
-  expect_match(capture.output(print(s)), "Omega  90% CI", fixed = TRUE, all = FALSE)
+  expect_match(capture.output(print(s)), "Omega +90% CI", all = FALSE)
 
   # The plot: the shape carries the flag, with a legend while anything is flagged.
   p <- plot(rel)

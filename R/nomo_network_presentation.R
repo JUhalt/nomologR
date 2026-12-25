@@ -355,7 +355,8 @@ nomo_network_present_single <- function(single, sensitivity, detail = FALSE) {
       variance = function(v) nomo_present_stat(v, "estimate"),
       error_variance = function(v) nomo_present_stat(v, "estimate")
     ),
-    more = "nomo_table(x, \"single_indicators\")"
+    more = "nomo_table(x, \"single_indicators\")",
+    keep = c(nomo_present_keep, "Reliability")
   )
 
   wide <- nomo_network_sensitivity_wide(sensitivity)
@@ -368,7 +369,8 @@ nomo_network_present_single <- function(single, sensitivity, detail = FALSE) {
       "+.10" = "plus_10", "Concordance" = "concordance"),
     formats = list(minus_10 = estimate, minus_05 = estimate, given = estimate,
                    plus_05 = estimate, plus_10 = estimate),
-    more = "nomo_table(x, \"sensitivity\")"
+    more = "nomo_table(x, \"sensitivity\")",
+    keep = c(nomo_present_keep, "ID")
   )
   nomo_present_text(
     "Estimates with each composite's reliability shifted by the amount shown, ",
@@ -808,7 +810,8 @@ print.summary_nomo_network <- function(x, digits = NULL, ...) {
         "Scale" = "scale", "Evidence scope" = "scope_shown", "Origin" = "origin_shown"),
       "Scale", context$scale
     ),
-    more = "nomo_table(x, \"hypotheses\")"
+    more = "nomo_table(x, \"hypotheses\")",
+    keep = c(nomo_present_keep, "Prediction", "Region")
   )
 
   nomo_present_section("Concordance")

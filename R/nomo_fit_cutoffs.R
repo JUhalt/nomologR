@@ -697,7 +697,8 @@ nomo_fit_cutoffs_detail <- function(x, one) {
     c("From level" = "level", if (one) c("Item" = "lhs", "With item" = "rhs") else
       c("Factor" = "lhs", "Item" = "rhs"), "Size" = "size"),
     formats = list(size = function(v) nomo_present_stat(v, if (one) "r" else "loading")),
-    more = "nomo_table(x, \"misspecifications\")"
+    more = "nomo_table(x, \"misspecifications\")",
+    keep = c(nomo_present_keep, "Item", "With item", "Size")
   )
 
   placed <- x$cutoffs[x$cutoffs$criterion != "none", , drop = FALSE]
@@ -717,7 +718,8 @@ nomo_fit_cutoffs_detail <- function(x, one) {
     c("Level" = "level", "Index" = "label", "Cutoff" = "shown", "Simulation error" = "error",
       "Misspecified" = "misspecified_flagged", "Correct" = "correct_flagged"),
     formats = list(misspecified_flagged = share, correct_flagged = share),
-    more = "nomo_table(x)"
+    more = "nomo_table(x)",
+    keep = c(nomo_present_keep, "Index", "Cutoff", "Misspecified", "Correct")
   )
   nomo_present_key(c(
     "Simulation error" = paste(

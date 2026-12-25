@@ -509,7 +509,8 @@ print.summary_nomo_retest <- function(x, digits = NULL, ...) {
       icc_consistency = function(v) nomo_present_stat(v, "reliability"),
       mean_change = function(v) nomo_present_stat(v, "estimate", signed = TRUE)
     ),
-    more = "nomo_table(x, \"icc\")"
+    more = "nomo_table(x, \"icc\")",
+    keep = c(nomo_present_keep, "ICC(C,1)")
   )
 
   nomo_retest_present_change(x$reliable_change)
@@ -561,7 +562,8 @@ nomo_retest_present_table <- function(icc) {
       "SEM" = "sem", "SDC" = "sdc"),
     formats = list(icc_agreement = function(v) nomo_present_stat(v, "reliability"),
                    sd = score, sem = score, sdc = score),
-    more = "nomo_table(x, \"icc\")"
+    more = "nomo_table(x, \"icc\")",
+    keep = c(nomo_present_keep, "ICC(A,1)", "Koo and Li")
   )
 }
 
