@@ -275,7 +275,7 @@ test_that("a narrow table keeps its status and p columns and tightens before dro
   expect_identical(out[[1L]], "  Item   Value  Long one      Long two      Flag         p")
   expect_identical(out[[3L]], "  a2    -0.250  qqqqqqqqqqqq  wwwwwwwwwwww  Review  < .001")
   expect_identical(out[4:5], c("  Not shown for width: Long three. See",
-                               "  nomo_table(x, \"items\")."))
+                               "  nomo_table(x, \"items\") for every column."))
 
   # A table that fits with one-space gaps loses nothing.
   local_reproducible_output(width = 66)
@@ -326,7 +326,7 @@ test_that("a narrow table keeps its status and p columns and tightens before dro
   expect_identical(hidden, c("Ninechars", "Max SE bias"))
   # Unbound, the first line of the note would end on "Max".
   expect_identical(out, c("  Item", "  a1", "  Not shown for width: Ninechars,",
-                          "  Max SE bias. See x$table."))
+                          "  Max SE bias. See x$table for every", "  column."))
   shown <- NULL
   invisible(utils::capture.output(shown <- nomologR:::nomo_present_table(d, c("Item" = "item"),
                                                                         more = "x")))
@@ -336,14 +336,109 @@ test_that("a narrow table keeps its status and p columns and tightens before dro
 })
 
 
+test_that("tables follow the narrow-console rule shared with contentvalidR (#198)", {
+  table <- function(...) utils::capture.output(nomologR:::nomo_present_table(...))
+  d <- data.frame(item = c("a1", "a2"), r = c(0.512, -0.25),
+                  ci = c("[.40, .62]", "[-.51, .75]"), n = c("18/20", "9/20"),
+                  share = c("90%", "45%"), p = c("< .001", ".020"), word = c("yes", "no"),
+                  stringsAsFactors = FALSE)
+  columns <- c(Item = "item", r = "r", "95% CI" = "ci", Count = "n", Share = "share",
+               p = "p", Word = "word")
+
+  # (i) Text that reads as numbers is right-aligned: intervals, counts,
+  # percentages, and "< .001". Words stay left-aligned.
+  local_reproducible_output(width = 80)
+  expect_identical(table(d, columns, more = "x"), c(
+    "  Item       r       95% CI  Count  Share       p  Word",
+    "  a1     0.512   [.40, .62]  18/20    90%  < .001  yes",
+    "  a2    -0.250  [-.51, .75]   9/20    45%    .020  no"
+  ))
+  expect_false(nomologR:::nomo_present_looks_numeric(c("--", "", "none")))
+  expect_true(nomologR:::nomo_present_looks_numeric(c("+0.012", "-1.5", "Inf", "12.5%", "<.001", "[1, 2]")))
+  expect_false(nomologR:::nomo_present_looks_numeric(c("1", "x")))
+
+  # (e) No floor: a 30-column console gets a 30-column table, which drops
+  # columns and stays aligned. (f) The note ends by pointing to a call that
+  # shows every column.
+  local_reproducible_output(width = 30)
+  expect_identical(nomologR:::nomo_present_width(), 30L)
+  hidden <- NULL
+  out <- utils::capture.output(hidden <- nomologR:::nomo_present_table(
+    d, columns[names(columns) != "p"], more = "nomo_table(x, \"items\")"
+  ))
+  expect_identical(out[1:3], c("  Item       r       95% CI",
+                               "  a1     0.512   [.40, .62]",
+                               "  a2    -0.250  [-.51, .75]"))
+  expect_identical(hidden, c("Count", "Share", "Word"))
+  expect_identical(trimws(gsub("\\s+", " ", paste(out[-(1:3)], collapse = " "))),
+                   "Not shown for width: Count, Share, Word. See nomo_table(x, \"items\") for every column.")
+
+  # (b) A dropped column that shares its label is named after the column it
+  # follows; the caller still gets the label itself.
+  two <- data.frame(item = c("a1", "a2"), est = c(.5, .6), ci = c("[.4, .6]", "[.5, .7]"),
+                    est2 = c(1.2, -0.3), ci2 = c("[1.0, 1.4]", "[-0.5, -0.1]"))
+  local_reproducible_output(width = 24)
+  out <- utils::capture.output(hidden <- nomologR:::nomo_present_table(
+    two, c(Item = "item", ICC = "est", "95% CI" = "ci", Change = "est2", "95% CI" = "ci2"),
+    more = "nomo_table(x, \"icc\")"
+  ))
+  expect_identical(hidden, c("Change", "95% CI"))
+  expect_match(gsub("\\s+", " ", paste(out, collapse = " ")),
+               "Not shown for width: Change, 95% CI for Change. See", fixed = TRUE)
+
+  # (d) Nothing left to drop and still too wide: the stub's names are
+  # shortened in the middle, keeping their start and end, and a line says so.
+  long <- data.frame(name = c("satisfaction_with_work_hours", "satisfaction_with_pay_level"),
+                     r = c(.51, .63))
+  out <- table(long, c(Item = "name", r = "r"), more = "nomo_table(x, \"items\")", keep = "r")
+  expect_identical(out[1:3], c("  Item                 r",
+                               "  satisfa..._hours 0.510",
+                               "  satisfa..._level 0.630"))
+  expect_identical(trimws(gsub("\\s+", " ", paste(out[-(1:3)], collapse = " "))),
+                   "Long names are shortened in the middle to fit. See nomo_table(x, \"items\") for them in full.")
+  out <- table(long, c(Item = "name", r = "r"), keep = "r")
+  expect_identical(trimws(gsub("\\s+", " ", paste(out[-(1:3)], collapse = " "))),
+                   "Long names are shortened in the middle to fit.")
+  # Names that would no longer be distinct print in full.
+  alike <- data.frame(name = c("satisfaction_with_a_long_ending", "satisfaction_with_b_long_ending"),
+                      r = c(.51, .63))
+  local_reproducible_output(width = 20)
+  out <- table(alike, c(Item = "name", r = "r"), more = "x", keep = "r")
+  expect_identical(out[2:3], c("  satisfaction_with_a_long_ending 0.510",
+                               "  satisfaction_with_b_long_ending 0.630"))
+  expect_false(any(grepl("shortened", out, fixed = TRUE)))
+  expect_identical(nomologR:::nomo_present_shorten_middle(c("abcdefghijklmnopqrstuvwxyz", "short", NA), 12),
+                   c("abcde...wxyz", "short", NA))
+  # Display columns, not characters: each of these characters takes two.
+  wide_name <- strrep("\u9805\u76ee", 10L)
+  expect_lte(nchar(nomologR:::nomo_present_shorten_middle(wide_name, 12L), type = "width"), 12L)
+
+  # A call or a label too wide for one line is left free to wrap.
+  local_reproducible_output(width = 40)
+  out <- table(data.frame(a = "x", b = strrep("y", 60)), c(A = "a", B = "b"),
+               more = "nomo_table(x, \"a_rather_long_table_type_name_here\")")
+  expect_identical(out[4:5], c("  nomo_table(x,", "  \"a_rather_long_table_type_name_here\")"))
+  local_reproducible_output(width = 30)
+  out <- table(data.frame(a = "x", b = "y"),
+               stats::setNames(c("a", "b"), c("A", "Long label long label long label")), more = "x")
+  expect_identical(out[[3L]], "  Not shown for width: Long")
+
+  # (g) A p is never left without its test: the statistic and df stay.
+  expect_true(all(c("Chi-square", "Delta chi-square", "Score chi-square", "df") %in%
+                    nomologR:::nomo_present_keep))
+})
+
+
 test_that("tables that drop a column for width point to the call that shows it (#145)", {
   skip_on_cran()
   local_reproducible_output(width = 50)
   pointed <- function(lines) {
     text <- gsub("\\s+", " ", paste(lines, collapse = " "))
-    notes <- regmatches(text, gregexpr("Not shown for width: [^.]+\\.( See [^.]+\\.)?", text))[[1L]]
+    notes <- regmatches(text, gregexpr("Not shown for width: [^.]+\\.( See [^.]+ for every column\\.)?",
+                                       text))[[1L]]
     expect_gt(length(notes), 0L)
-    expect_true(all(grepl("See nomo_table\\(x, \"[a-z_]+\"\\)\\.$", notes)), label = paste(notes))
+    expect_true(all(grepl("See nomo_table\\(x, \"[a-z_]+\"\\) for every column\\.$", notes)),
+                label = paste(notes))
   }
 
   set.seed(2026)
@@ -497,9 +592,11 @@ test_that("every printed table names the call that shows a column it drops (#145
   fac <- nomo_factors(dat, criterion_set = "minimal", n_iter = 10, seed = 78)
   local_reproducible_output(width = 40)
   text <- gsub("\\s+", " ", paste(utils::capture.output(print(summary(fac))), collapse = " "))
-  notes <- regmatches(text, gregexpr("Not shown for width: [^.]+\\.( See [^ ]+ [^ ]+)?", text))[[1L]]
+  notes <- regmatches(text, gregexpr("Not shown for width: [^.]+\\.( See [^ ]+ [^ ]+ for every column\\.)?",
+                                     text))[[1L]]
   expect_gt(length(notes), 0L)
-  expect_true(all(grepl("See nomo_table\\(x, \"[a-z_]+\"\\)\\.$", notes)), label = paste(notes))
+  expect_true(all(grepl("See nomo_table\\(x, \"[a-z_]+\"\\) for every column\\.$", notes)),
+              label = paste(notes))
 })
 
 

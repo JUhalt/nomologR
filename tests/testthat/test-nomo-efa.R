@@ -1535,7 +1535,7 @@ test_that("EFA output follows the shared style at 80 and 40 columns (#144)", {
   summarized <- capture.output(print(summary(out)))
   # The status column is kept for width; dropped columns name nomo_table().
   expect_match(summarized[grepl("^  Item +Factor", summarized)], "Flag$")
-  expect_match(paste(summarized, collapse = " "), "Not shown for width: .* See\\s+nomo_table\\(x,\\s+\"items\"\\)\\.")
+  expect_match(paste(summarized, collapse = " "), "Not shown for width: .* See\\s+nomo_table\\(x,\\s+\"items\"\\)\\s+for\\s+every\\s+column\\.")
 })
 
 

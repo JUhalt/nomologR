@@ -56,15 +56,27 @@
 #       an observation ended with a full stop, then its recommendation.
 #   nomo_present_table(x, columns, formats = list(), more = NULL, indent = 2L,
 #                      keep = nomo_present_keep, keep_empty = character())
-#       an aligned table; `columns` maps display labels to columns of `x`,
-#       `formats` maps a column to a function returning text. Columns are
-#       indented 2 and separated by 2 spaces, tightened to 1 before any column
-#       is dropped for width. Columns whose label is in `keep` (the status and
-#       decisive p columns) and the first (stub) column are never dropped; the
-#       others go from the right, and the line "Not shown for width: X, Y. See
-#       <more>." names them, where `more` is the call that shows them, such as
-#       nomo_table(x, "fit"). Every call passes `more`, even for a table too
-#       narrow to lose a column; a test reads the sources to check it. Missing
+#       an aligned table, under the narrow-console rule shared with
+#       contentvalidR (#198; contentvalidR#111). `columns` maps display labels
+#       to columns of `x`, `formats` maps a column to a function returning
+#       text. Text is left-aligned and numbers right-aligned; intervals
+#       ("[.12, .34]"), counts ("18/20"), percentages and "< .001" count as
+#       numbers. Columns are indented 2 and separated by 2 spaces, tightened to
+#       1 before any column is dropped for width. Columns whose label is in
+#       `keep` and the first (stub) column are never dropped; `keep` holds
+#       what a reader needs to check the decision: the decision or status and
+#       what it is read from (its test, with the statistic and df beside a p,
+#       or its count and the criterion), and in a table that makes no decision,
+#       the statistic it reports. The others go from the right, and the line
+#       "Not shown for width: X, Y. See <more> for every column." names them,
+#       where `more` is a call that shows every column, such as
+#       nomo_table(x, "fit"); a column that shares its label is named after
+#       the column it follows ("95% CI for ICC(C,1)"). Every call passes
+#       `more`, even for a table too narrow to lose a column; a test reads the
+#       sources to check it. Still too wide with nothing left to drop, the
+#       stub's names are shortened in the middle to no fewer than 12 columns,
+#       keeping their start and end, when the table then fits and the names
+#       stay distinct, and a line says so; otherwise they print in full. Missing
 #       cells are "--"; a column that is "--" everywhere is dropped unless its
 #       label is in `keep_empty`. After a drop the gaps widen back to 2 spaces
 #       when they fit. Returns the labels dropped for width, invisibly, so a
@@ -142,7 +154,7 @@
 #                                     a message that `digits` changes nothing.
 #
 # Widths and markers
-#   nomo_present_width()              the console width (at least 40), for tables.
+#   nomo_present_width()              the console width, as it is, for tables.
 #   nomo_present_prose_width()        min(nomo_present_width(), 80) - 1, the
 #                                     width prose is wrapped to.
 #   nomo_present_missing              "--", the missing marker. APA tables keep
@@ -204,9 +216,13 @@ nomo_present_missing <- "--"
 nomo_present_nbsp <- "\u00a0"
 
 # Status and decisive-test columns, by display label, that a table never drops
-# for width (guide point 5). Matched in any case.
+# for width (guide point 5), with the statistic and df a p is read from. Matched
+# in any case. A call adds what its own decision is read from, or, in a table
+# that makes no decision, the statistic it reports (#198).
 nomo_present_keep <- c("Flag", "Status", "Concordance", "Replication", "Meets",
-                       "p", "LRT p", "Method p")
+                       "p", "LRT p", "Method p",
+                       # A p is never shown without its test (#198).
+                       "Chi-square", "Delta chi-square", "Score chi-square", "df")
 
 nomo_present_kinds <- list(
   p = list(digits = 3L, bounded = TRUE),
@@ -332,8 +348,11 @@ NULL
 # Widths ------------------------------------------------------------------------
 
 # options() only accepts a width from 10 to 10000, so it is always usable.
+# There is no floor: below 40 columns, a table laid out for 40 would wrap
+# every long row and lose its alignment, while one laid out for the console
+# drops columns and stays aligned (the rule shared with contentvalidR, #198).
 nomo_present_width <- function() {
-  max(40L, as.integer(getOption("width", 80L)))
+  as.integer(getOption("width", 80L))
 }
 
 # Prose is capped at 80 columns, less one, however wide the console (guide
@@ -863,14 +882,66 @@ nomo_present_drop_constant <- function(columns, label, values) {
 }
 
 
-# An aligned text table. `columns` maps each display label to a column of `x`;
-# `formats` maps a column name to a function returning character values. A
-# column that is empty or missing in every row is dropped, unless its label is
-# in `keep_empty`, as for a decisive test column whose "--" a note explains. A
-# table wider than the console tightens its column gaps from 2 spaces to 1,
-# then drops columns from the right, never the first (the stub) or one whose
-# label is in `keep`, names them alongside `more`, the call that shows them,
-# and widens its gaps again when they fit. It returns the labels it dropped for
+# Whether a column of formatted text holds numbers, to be right-aligned:
+# estimates, signed changes, intervals ("[.12, .34]"), counts ("18/20"),
+# percentages and "< .001". The missing marker and "none" do not decide it, and
+# a column with nothing else is not taken for numbers. As contentvalidR's
+# .looks_numeric() (#198).
+nomo_present_looks_numeric <- function(v) {
+  v <- v[!(v %in% c("", nomo_present_missing, "-", "none", "NA"))]
+  if (!length(v)) return(FALSE)
+  num <- "^([<>] ?)?[-+]?([0-9]+([.][0-9]+)?|[.][0-9]+)%?$"
+  all(grepl(num, v) | grepl("^\\[.*\\]$", v) | grepl("^[0-9]+/[0-9]+$", v) |
+        v %in% c("Inf", "-Inf"))
+}
+
+
+# Text no wider than `w` console columns: a longer string keeps its start and
+# end, joined by "...", so that names sharing an opening stay apart. Widths are
+# display columns, so a wide (CJK) character counts as two. As contentvalidR's
+# .shorten_middle() (#198).
+nomo_present_shorten_middle <- function(x, w) {
+  x <- as.character(x)
+  long <- !is.na(x) & nchar(x, type = "width") > w
+  room <- max(2L, w - 3L)
+  head <- ceiling(room / 2)
+  tail <- room - head
+  x[long] <- vapply(x[long], function(s) {
+    ch <- strsplit(s, "", fixed = TRUE)[[1L]]
+    cw <- nchar(ch, type = "width")
+    n_head <- sum(cumsum(cw) <= head)
+    n_tail <- sum(cumsum(rev(cw)) <= tail)
+    paste0(paste(ch[seq_len(n_head)], collapse = ""), "...",
+           paste(ch[length(ch) - rev(seq_len(n_tail)) + 1L], collapse = ""))
+  }, character(1), USE.NAMES = FALSE)
+  x
+}
+
+
+# A call such as nomo_table(x, "fit") with its spaces made no-break, so that a
+# note never wraps inside it, unless it is wider than the line it is on.
+nomo_present_bind_call <- function(call, indent) {
+  if (nchar(call, type = "width") > nomo_present_prose_width() - indent) return(call)
+  gsub(" ", nomo_present_nbsp, call, fixed = TRUE)
+}
+
+
+# An aligned text table, under the narrow-console rule shared with
+# contentvalidR (#198; contentvalidR#111, the rule written above its
+# .print_table()). `columns` maps each display label to a column of `x`;
+# `formats` maps a column name to a function returning character values.
+# Numbers are right-aligned, and so is formatted text that reads as numbers,
+# such as an interval. A column that is empty or missing in every row is
+# dropped, unless its label is in `keep_empty`, as for a decisive test column
+# whose "--" a note explains. A table wider than the console tightens its
+# column gaps from 2 spaces to 1, then drops columns from the right, never the
+# first (the stub) or one whose label is in `keep`, names them alongside
+# `more`, a call that shows every column, and widens its gaps again when they
+# fit. A column that shares its label with another is named after the column it
+# follows ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
+# drop, the stub's names are shortened in the middle, to no fewer than 12
+# columns, when that makes the table fit and the names stay distinct; otherwise
+# they print in full and the lines wrap. It returns the labels it dropped for
 # width, invisibly, so a caller can leave out notes on columns not shown.
 nomo_present_table <- function(x, columns, formats = list(), more = NULL,
                                indent = 2L, keep = nomo_present_keep,
@@ -896,8 +967,11 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
     out
   })
   names(cells) <- names(columns)
-  # Numbers, including formatted p values, are right-aligned.
-  numeric_col <- vapply(unname(columns), function(col) is.numeric(x[[col]]), logical(1))
+  # Numbers, including formatted p values, are right-aligned, and so is text
+  # that reads as numbers, such as an interval or a count (#198).
+  numeric_col <- vapply(seq_along(cells), function(i) {
+    is.numeric(x[[unname(columns)[[i]]]]) || nomo_present_looks_numeric(cells[[i]])
+  }, logical(1))
 
   # A lone "-" from an older formatter counts as missing too.
   shown <- vapply(cells, function(v) any(nzchar(v) & !(v %in% c(missing_mark, "-"))),
@@ -905,6 +979,13 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
   cells <- cells[shown]
   numeric_col <- numeric_col[shown]
   if (!length(cells)) return(invisible(character()))
+
+  # A column that shares its label with another is named, in the note, after
+  # the column it follows: "95% CI for ICC(C,1)" (#198).
+  labels <- names(cells)
+  named <- labels
+  shared <- which(labels %in% labels[duplicated(labels)] & seq_along(labels) > 1L)
+  named[shared] <- paste(labels[shared], "for", labels[shared - 1L])
 
   # By position, so two columns may share a label.
   widths <- vapply(seq_along(cells), function(i) {
@@ -915,16 +996,37 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
   total <- function(gap) indent + sum(widths) + gap * (length(widths) - 1L)
   gap <- if (total(2L) > room) 1L else 2L
   hidden <- character()
+  hidden_named <- character()
   while (total(gap) > room && any(!kept)) {
     drop <- max(which(!kept))
     hidden <- c(names(cells)[[drop]], hidden)
+    hidden_named <- c(named[[drop]], hidden_named)
     cells <- cells[-drop]
     widths <- widths[-drop]
     numeric_col <- numeric_col[-drop]
     kept <- kept[-drop]
+    named <- named[-drop]
   }
   # The columns left may fit with the usual gaps again.
   if (length(hidden) && total(2L) <= room) gap <- 2L
+
+  # Nothing left to drop and still too wide: the stub's names are shortened in
+  # the middle, keeping their start and end, to no fewer than 12 columns, but
+  # only when the table then fits and the names stay distinct; otherwise they
+  # print in full, since a line still too wide wraps on the console all the
+  # same (#198).
+  shortened <- FALSE
+  if (total(gap) > room && widths[[1L]] > 12L) {
+    stub <- cells[[1L]]
+    short <- nomo_present_shorten_middle(stub, max(12L, widths[[1L]] - (total(gap) - room)))
+    short_width <- max(nchar(c(names(cells)[[1L]], short), type = "width"))
+    fits <- total(gap) - widths[[1L]] + short_width <= room
+    if (fits && !anyDuplicated(short) && !identical(short, stub)) {
+      cells[[1L]] <- short
+      widths[[1L]] <- short_width
+      shortened <- TRUE
+    }
+  }
 
   align <- function(v, w, right) {
     space <- strrep(" ", pmax(0L, w - nchar(v, type = "width")))
@@ -941,13 +1043,20 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
       align(cells[[i]][[r]], widths[[i]], numeric_col[[i]])
     }, character(1)))
   }
+  call <- if (!is.null(more)) nomo_present_bind_call(more, indent)
   if (length(hidden)) {
-    # A label of several words, such as "Max SE bias", is never broken.
-    labels <- gsub(" ", nomo_present_nbsp, hidden, fixed = TRUE)
+    # A label of several words, such as "Max SE bias" or "95% CI for V", is
+    # never broken when it fits on a line.
+    fits <- nchar(hidden_named, type = "width") <= nomo_present_prose_width() - indent
+    labels <- hidden_named
+    labels[fits] <- gsub(" ", nomo_present_nbsp, labels[fits], fixed = TRUE)
     note <- paste0("Not shown for width: ", paste(labels, collapse = ", "), ".")
-    if (!is.null(more)) {
-      note <- paste0(note, " See ", gsub(" ", nomo_present_nbsp, more, fixed = TRUE), ".")
-    }
+    if (!is.null(more)) note <- paste0(note, " See ", call, " for every column.")
+    nomo_present_text(note, indent = indent)
+  }
+  if (shortened) {
+    note <- "Long names are shortened in the middle to fit."
+    if (!is.null(more)) note <- paste0(note, " See ", call, " for them in full.")
     nomo_present_text(note, indent = indent)
   }
   invisible(hidden)

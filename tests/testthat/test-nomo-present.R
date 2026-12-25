@@ -140,8 +140,8 @@ test_that("tables align, drop empty columns, and name what does not fit", {
     wide, c("A" = "a", "B" = "b", "C" = "c"), more = "nomo_table(x)"
   ))
   expect_false(any(grepl("zzz", narrow)))
-  expect_match(narrow[[length(narrow)]], "Not shown for width: C. See nomo_table(x).",
-               fixed = TRUE)
+  expect_match(paste(trimws(narrow), collapse = " "),
+               "Not shown for width: C. See nomo_table(x) for every column.", fixed = TRUE)
   bare <- utils::capture.output(nomologR:::nomo_present_table(
     wide, c("A" = "a", "B" = "b", "C" = "c")
   ))

@@ -597,7 +597,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
         min_abs_loading = function(v) nomo_present_stat(v, "loading"),
         median_abs_loading = function(v) nomo_present_stat(v, "loading")
       ),
-      more = "nomo_table(x, \"convergent\")"
+      more = "nomo_table(x, \"convergent\")",
+      keep = c(nomo_present_keep, "AVE", "Loadings flagged")
     )
     if (x$ngroups > 1L || x$nlevels > 1L) {
       nomo_present_text(
@@ -624,7 +625,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
       ), "Block", show$block),
       formats = list(latent_r = function(v) nomo_present_stat(v, "r"), HTMT2 = htmt,
                      HTMT = htmt),
-      more = "nomo_table(x, \"discriminant\")"
+      more = "nomo_table(x, \"discriminant\")",
+      keep = c(nomo_present_keep, "Construct 2", "Latent r", "HTMT2")
     )
     beyond <- pmax(abs(show$latent_r_ci_lower), abs(show$latent_r_ci_upper)) > 1
     if (any(beyond, na.rm = TRUE)) {
@@ -687,7 +689,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
           abs_latent_correlation = function(v) nomo_present_stat(v, "r"),
           min_sqrt_ave = function(v) nomo_present_stat(v, "r")
         ),
-        more = "summary(x)$fornell_larcker_pairs"
+        more = "summary(x)$fornell_larcker_pairs",
+        keep = c(nomo_present_keep, "Construct 2", "|Latent r|", "Smaller root AVE")
       )
     } else {
       nomo_present_text(x$fornell_larcker_reason, indent = 2L)

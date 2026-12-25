@@ -222,7 +222,8 @@ print.summary_nomo_factors <- function(x, digits = NULL, ...) {
   nomo_present_table(
     evidence,
     c("Method" = "method", "Factors" = "n_factors", "Role" = "role_shown"),
-    more = "nomo_table(x, \"evidence\")"
+    more = "nomo_table(x, \"evidence\")",
+    keep = c(nomo_present_keep, "Factors")
   )
 
   sensitivity <- x$parallel_sensitivity
@@ -233,7 +234,8 @@ print.summary_nomo_factors <- function(x, digits = NULL, ...) {
     nomo_present_table(
       sensitivity,
       c("Rule" = "rule_shown", "Factors" = "n_factors", "Used" = "chosen"),
-      more = "x$parallel$sensitivity"
+      more = "x$parallel$sensitivity",
+      keep = c(nomo_present_keep, "Factors", "Used")
     )
   }
 
@@ -255,7 +257,8 @@ print.summary_nomo_factors <- function(x, digits = NULL, ...) {
     nomo_present_table(
       x$concordance,
       c("Factors" = "n_factors", "Families" = "n_families", "Which" = "families"),
-      more = "nomo_table(x, \"concordance\")"
+      more = "nomo_table(x, \"concordance\")",
+      keep = c(nomo_present_keep, "Families")
     )
   }
 
