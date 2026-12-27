@@ -158,8 +158,9 @@
 #
 #   kind         digits     leading zero  quantities
 #   p            3          no            p values: "< .001", ".043", "> .999"
-#   fit_bounded  3          no            CFI
-#   fit          3          kept          TLI (can exceed 1), RMSEA, SRMR
+#   fit_bounded  2          no            CFI; 3 digits for a change
+#   fit          2          kept          TLI (can exceed 1), RMSEA, SRMR, RMSR;
+#                                         3 digits for a change
 #   r            2          no            correlations, kappa
 #   reliability  2          no            omega, alpha, ICC, AVE, determinacy, H
 #   loading      2          kept          standardized loadings (a Heywood value
@@ -178,8 +179,10 @@
 #                                         when fractional
 #   count        0          kept          counts: N, n, k
 #
-# A change (signed = TRUE) follows its quantity's rule: a CFI change prints
-# "+.002", an RMSEA change "-0.004".
+# A change (signed = TRUE) follows its quantity's leading-zero rule, and a
+# change in fit has three decimals: a CFI change prints "+.002", an RMSEA
+# change "-0.004". A fit reference, or a fit value the researcher gave, prints
+# with the decimals it was written with, from two to four.
 #
 # `digits` in print() (#145) ----------------------------------------------------
 #
@@ -278,9 +281,9 @@ nomo_present_digits_unused <- function(digits, why) {
 #' **Decimals.** Each statistic prints with the decimals of its kind: three
 #' for a *p* value, and two for most others, such as a correlation, a
 #' reliability, a loading, or a fit index such as CFI or RMSEA. A few
-#' quantities have three because values often agree to two: a change in a fit
-#' index, a cutoff from [nomo_fit_cutoffs()], and residual correlations. A
-#' number given as `digits` replaces these decimals
+#' quantities have three because values often agree to two, such as a change
+#' in a fit index, a cutoff from [nomo_fit_cutoffs()], or a residual
+#' correlation. A number given as `digits` replaces these decimals
 #' for every statistic shown, interval bounds included. It leaves alone:
 #'
 #' * *p* values, degrees of freedom, significance levels, power targets,
@@ -786,9 +789,13 @@ nomo_present_stat <- function(x, kind, digits = NULL, reference = NULL,
   reference <- rep_len(suppressWarnings(as.numeric(reference)), length(x))
   shown_digits <- rep(as.integer(digits), length(x))
   shown_digits[is.finite(x) & is.finite(reference) & x == reference] <- as.integer(kept)
-  for (extra in 1:3) {
+  # A fit index starts from two decimals, so it may need one more step. One that
+  # already prints in full, such as an RMSEA of .03 beside .025, needs none.
+  full <- function(v, d) is_fit & is.finite(v) & abs(v - nomo_present_round(v, d)) < 1e-9
+  for (extra in seq_len(if (is_fit) 4L else 3L)) {
     same <- is.finite(x) & is.finite(reference) & x != reference &
-      nomo_present_round(x, shown_digits) == nomo_present_round(reference, shown_digits)
+      nomo_present_round(x, shown_digits) == nomo_present_round(reference, shown_digits) &
+      !(full(x, shown_digits) & full(reference, 4L))
     if (!any(same)) break
     shown_digits[same] <- shown_digits[same] + 1L
   }

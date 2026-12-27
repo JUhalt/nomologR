@@ -490,12 +490,11 @@ nomo_esem_log <- function(loadings, factor_correlations, models, comparisons, ro
     severity = if (favoured) "review" else "info",
     observation = sprintf(
       paste(
-        "ESEM: TLI %s, RMSEA %s. CFA: TLI %s, RMSEA %s. Fixing the",
+        "%s Fixing the",
         "cross-loadings at zero: %s%s. The largest change in a factor",
         "correlation, ESEM minus CFA, is %s."
       ),
-      nomo_present_stat(esem$tli, "fit"), nomo_present_stat(esem$rmsea, "fit"),
-      nomo_present_stat(cfa$tli, "fit"), nomo_present_stat(cfa$rmsea, "fit"),
+      nomo_esem_fit_text(esem, cfa),
       nomo_present_chisq(comparisons$chisq_diff, comparisons$df_diff,
                          comparisons$p_value, delta = TRUE),
       nomo_compare_method_note(method),
@@ -703,5 +702,17 @@ nomo_esem_present_correlations <- function(correlations) {
     formats = list(esem = r, cfa = r,
                    difference = function(v) nomo_present_stat(v, "r", signed = TRUE)),
     more = "nomo_table(x, \"factor_correlations\")"
+  )
+}
+
+
+# The TLI and RMSEA of both models as the decision log gives them. The sentence
+# compares the two models, so each index has the decimals that tell them apart.
+nomo_esem_fit_text <- function(esem, cfa) {
+  fit <- function(value, other) nomo_present_stat(value, "fit", reference = other)
+  sprintf(
+    "ESEM: TLI %s, RMSEA %s. CFA: TLI %s, RMSEA %s.",
+    fit(esem$tli, cfa$tli), fit(esem$rmsea, cfa$rmsea),
+    fit(cfa$tli, esem$tli), fit(cfa$rmsea, esem$rmsea)
   )
 }

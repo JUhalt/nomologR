@@ -279,6 +279,21 @@ nomo_report_format_numbers <- function(value, name, metric = NULL, reference = N
     out[[i]] <- nomo_report_format_kind(value[[i]], kinds[[i]], digits, signed,
                                         reference[[i]])
   }
+
+  # A fit reference is a number the researcher can set, so it prints as it was
+  # written: .025 is not "0.03".
+  if (identical(name, "reference")) {
+    for (i in which(finite & kinds %in% c("fit", "fit_bounded"))) {
+      out[[i]] <- nomo_present_stat(value[[i]], kinds[[i]], digits = digits, given = TRUE)
+    }
+  }
+  # The bounds of an RMSEA's interval have the decimals the RMSEA itself took.
+  bounds <- finite & metric %in% c("RMSEA_CI_lower", "RMSEA_CI_upper")
+  if (any(bounds)) {
+    out[bounds] <- nomo_report_format_kind(
+      value[bounds], "fit", nomo_cfa_interval_digits(out[metric %in% "RMSEA"])
+    )
+  }
   out
 }
 
@@ -1284,9 +1299,31 @@ nomo_report_component_table <- function(obj,
   if (identical(stage, "network") && identical(type, "replication")) {
     result <- nomo_report_network_replication(result, obj)
   }
+  if (identical(stage, "network") && identical(type, "fit")) {
+    result <- nomo_report_fit_references(result, obj$guidance$fit_reference)
+  }
+  if (identical(stage, "invariance") && identical(type, "primary")) {
+    result <- nomo_report_fit_references(result, obj$guidance$fit_reference,
+                                         result$level %in% "configural")
+  }
   levels <- nomo_report_ci_levels(obj, stage, type)
   if (length(levels)) attr(result, "nomo_report_ci_levels") <- levels
   result
+}
+
+
+# A table with one column per fit index, given the review references its flags
+# use, so an index prints as the decision log below it does (guide point 9).
+# `rows` are the models read against them: every one of a network's, and the
+# configural model of an invariance sequence.
+nomo_report_fit_references <- function(tab, refs, rows = rep(TRUE, nrow(tab))) {
+  refs <- nomo_network_fit_values(refs)
+  names(refs) <- tolower(names(refs))
+  shown <- intersect(names(refs)[is.finite(refs)], names(tab))
+  attr(tab, "nomo_report_references") <- stats::setNames(lapply(shown, function(index) {
+    lapply(rows, function(read) if (read) refs[[index]] else numeric())
+  }), shown)
+  tab
 }
 
 

@@ -9,8 +9,10 @@
   -.012 would both read "-.01". So do the cutoffs from `nomo_fit_cutoffs()`.
 - An index that would print as its review reference still takes the decimals
   that tell them apart (a CFI of .948 beside .95), and a reference or an RMSEA
-  you give prints as you wrote it. `print(x, digits = 3)` shows three decimals
-  in the console. Returned values are not rounded.
+  you give prints as you wrote it, up to four decimals. `print(x, digits = 3)`
+  shows three decimals in the console. Returned values are not rounded.
+- The fit line of `print()` for a CFA, and the fit tables of an invariance or
+  network result, now follow the first of these rules too, as their flags did.
 
 ## A Bayesian CFA beside maximum likelihood (#192)
 

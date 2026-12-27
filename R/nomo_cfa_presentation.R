@@ -96,6 +96,13 @@ nomo_cfa_fit_number <- function(metric, value, reference = NULL, given = FALSE) 
 }
 
 
+# The decimals of an RMSEA as printed, for the bounds of its interval: at least
+# two, and more when the RMSEA took more to differ from its reference.
+nomo_cfa_interval_digits <- function(shown) {
+  max(2L, nchar(sub("^[^.]*\\.?", "", shown)))
+}
+
+
 # Formats for a fit table in the column names of lavaan::fitMeasures(), as the
 # nomo_compare() and nomo_esem() model tables use them.
 nomo_cfa_fit_formats <- function() {
@@ -254,8 +261,9 @@ nomo_cfa_versions_note <- function(variants, test = "") {
 }
 
 
-# The fit indices as facts, "CFI .973", "TLI 0.965", named by index. With
-# `tag = TRUE` a robust or scaled value carries its version: "CFI .930 (robust)".
+# The fit indices as facts, "CFI .97", "TLI 0.96", named by index, each with the
+# decimals that tell it from its reference (guide point 9). With
+# `tag = TRUE` a robust or scaled value carries its version: "CFI .93 (robust)".
 nomo_cfa_fit_parts <- function(fit_evidence, metrics = c("CFI", "TLI", "RMSEA", "SRMR"),
                                tag = FALSE) {
   fit <- fit_evidence[fit_evidence$metric %in% metrics & is.finite(fit_evidence$value), ,
@@ -545,9 +553,13 @@ nomo_cfa_present_fit <- function(x) {
   }
   note <- nomo_cfa_versions_note(nomo_cfa_variants(fe), x$test)
   if (nzchar(note)) nomo_present_text(note, indent = 2L)
+  # The interval has the decimals its RMSEA takes beside the reference, so that
+  # 0.0597 never sits in "[0.06, 0.06]".
+  estimate <- nomo_cfa_fit_number(indices$metric, indices$value, indices$reference)
   indices$interval <- ifelse(
     indices$metric == "RMSEA",
-    nomo_present_ci(value("RMSEA_CI_lower"), value("RMSEA_CI_upper"), kind = "fit"),
+    nomo_present_ci(value("RMSEA_CI_lower"), value("RMSEA_CI_upper"), kind = "fit",
+                    digits = nomo_cfa_interval_digits(estimate[indices$metric == "RMSEA"])),
     ""
   )
   indices$flag <- nomo_present_status(indices$attention)
