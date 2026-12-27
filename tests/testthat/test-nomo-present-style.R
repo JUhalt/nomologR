@@ -44,8 +44,8 @@ test_that("bounded statistics drop the leading zero, and each kind has one rule 
   stat <- nomologR:::nomo_present_stat
   x <- c(0.4567, NA)
   expect_identical(stat(x, "p"), c(".457", "--"))
-  expect_identical(stat(x, "fit_bounded"), c(".457", "--"))
-  expect_identical(stat(x, "fit"), c("0.457", "--"))
+  expect_identical(stat(x, "fit_bounded"), c(".46", "--"))
+  expect_identical(stat(x, "fit"), c("0.46", "--"))
   for (kind in c("r", "reliability", "proportion", "power")) {
     expect_identical(stat(x, kind), c(".46", "--"), label = kind)
   }
@@ -564,13 +564,13 @@ test_that("`digits` reaches every statistic, and never rounds a given value furt
       stat(0.95, "fit_bounded", given = TRUE), stat(0.85, "reliability", digits = 3L, given = TRUE),
       stat(0.35, "proportion", reference = 0.35))
   }
-  expect_identical(shown(NULL), c(".46", "0.457", "1.235", ".046", "33.47", ".05", "473",
-                                  "50%", "[.10, .20]", "0.398", ".950", ".850", ".35"))
+  expect_identical(shown(NULL), c(".46", "0.46", "1.235", ".046", "33.47", ".05", "473",
+                                  "50%", "[.10, .20]", "0.398", ".95", ".850", ".35"))
   expect_identical(shown(4), c(".4567", "0.4567", "1.2346", ".046", "33.47", ".05", "473",
                                "50%", "[.1000, .2000]", "0.3980", ".9500", ".8500", ".3500"))
   expect_identical(shown(1), c(".5", "0.5", "1.2", ".046", "33.47", ".05", "473",
-                               "50%", "[.1, .2]", "0.398", ".950", ".850", ".35"))
-  expect_identical(shown(0)[11:13], c(".950", ".850", ".35"))
+                               "50%", "[.1, .2]", "0.398", ".95", ".850", ".35"))
+  expect_identical(shown(0)[11:13], c(".95", ".850", ".35"))
 
   # Only for the call that set it, however that call ends.
   expect_null(nomologR:::nomo_present_digits())

@@ -320,7 +320,7 @@ test_that("a null RMSEA must be the one the test is named for (#145)", {
   expect_error(nomo_power_rmsea(df = 20, test = "not_close", rmsea_null = 0, rmsea_alt = .05),
                "The test of not-close fit needs a null RMSEA above 0", fixed = TRUE)
   expect_error(nomo_power_rmsea(df = 20, test = "exact", rmsea_null = .03),
-               "The test of exact fit has a null RMSEA of 0, not 0.030", fixed = TRUE)
+               "The test of exact fit has a null RMSEA of 0, not 0.03;", fixed = TRUE)
   expect_identical(nomo_power_rmsea(df = 20, test = "close", rmsea_null = .03,
                                     rmsea_alt = .08)$rmsea_null, .03)
 })
@@ -331,7 +331,7 @@ test_that("the RMSEA print formats its values as the style gives them (#144)", {
   local_reproducible_output(width = 80)
   printed <- capture.output(print(never))
   # An alternative just off the null shows the digits that tell them apart.
-  expect_identical(printed[[3L]], "df: 1 | RMSEA: null 0.050, alternative 0.05001 | alpha = .05")
+  expect_identical(printed[[3L]], "df: 1 | RMSEA: null 0.05, alternative 0.05001 | alpha = .05")
   expect_true(any(grepl("RMSEA = root mean square error of approximation; df = degrees of",
                         printed, fixed = TRUE)))
   expect_identical(printed[[length(printed)]],

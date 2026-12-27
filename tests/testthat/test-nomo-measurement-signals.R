@@ -67,23 +67,23 @@ test_that("each fit index's explanation names the index, its value, and its revi
   explanation <- stats::setNames(tab$explanation, tab$metric)
   expect_identical(
     explanation[["CFI"]],
-    "CFI .900 is below the review reference .950; inspect global and localized model strain."
+    "CFI .90 is below the review reference .95; inspect global and localized model strain."
   )
   expect_identical(
     explanation[["TLI"]],
-    "TLI 0.970 is at or above the review reference 0.950; this does not establish model correctness."
+    "TLI 0.97 is at or above the review reference 0.95; this does not establish model correctness."
   )
   expect_identical(
     explanation[["RMSEA"]],
-    "RMSEA 0.090 is above the review reference 0.060; inspect global and localized model strain."
+    "RMSEA 0.09 is above the review reference 0.06; inspect global and localized model strain."
   )
   expect_identical(
     explanation[["SRMR"]],
-    "SRMR 0.040 is at or below the review reference 0.080; this does not establish model correctness."
+    "SRMR 0.04 is at or below the review reference 0.08; this does not establish model correctness."
   )
   # A value that would print as its reference shows the decimals that differ.
   close <- nomo_cfa_fit_evidence(replace(measures, "cfi", .9496), nomo_defaults())
-  expect_match(close$explanation[close$metric == "CFI"], "^CFI \\.9496 is below the review reference \\.950;")
+  expect_match(close$explanation[close$metric == "CFI"], "^CFI \\.9496 is below the review reference \\.95;")
   unavailable <- nomo_cfa_fit_evidence(measures[names(measures) != "srmr"], nomo_defaults())
   expect_identical(unavailable$explanation[unavailable$metric == "SRMR"], "SRMR is unavailable.")
 })
@@ -95,9 +95,9 @@ test_that("a fitted CFA's log rows name each flagged index, as a guided run list
                   lavaan::HolzingerSwineford1939, modification_indices = FALSE)
   log <- out$decision_log
   expect_match(log$observation[log$metric == "fit_cfi"],
-               "^CFI \\.9[0-9]{2} is below the review reference \\.950; inspect global")
+               "^CFI \\.9[0-9]+ is below the review reference \\.95; inspect global")
   expect_match(log$observation[log$metric == "fit_rmsea"],
-               "^RMSEA 0\\.0[0-9]{2} is above the review reference 0\\.060; inspect global")
+               "^RMSEA 0\\.0[0-9]+ is above the review reference 0\\.06; inspect global")
   expect_false(any(grepl("teaching reference", log$observation, fixed = TRUE)))
 })
 

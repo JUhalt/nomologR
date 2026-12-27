@@ -5,7 +5,7 @@
     Output
       <nomo_cfa> Confirmatory factor analysis
       Cases: 473 of 500 used | Estimator: ML | Converged: yes
-      Fit: CFI .973 | TLI 0.965 | RMSEA 0.051 | SRMR 0.052
+      Fit: CFI .97 | TLI 0.96 | RMSEA 0.05 | SRMR 0.05
       Loadings: 10 | Flags: 0 concern, 2 review
       No parameter was freed and no model was refit automatically.
       
@@ -27,10 +27,10 @@
       Global fit
         chi-square(34) = 75.83, p < .001
         Index  Value  Reference  90% CI
-        CFI     .973       .950
-        TLI    0.965      0.950
-        RMSEA  0.051      0.060  [0.036, 0.066]
-        SRMR   0.052      0.080
+        CFI      .97        .95
+        TLI     0.96       0.95
+        RMSEA   0.05       0.06  [0.04, 0.07]
+        SRMR    0.05       0.08
         References are review values, not cutoffs.
       
       Standardized loadings
@@ -235,7 +235,7 @@
       Cases: 500 (minimum pairwise N: 473) | Items: 10
       Factors: 2 (from nomo_factors())
       Correlation: Pearson | Extraction: minres | Rotation: oblimin (oblique)
-      RMSR: 0.018 | Item flags: 1 concern, 2 review
+      RMSR: 0.02 | Item flags: 1 concern, 2 review
       RMSR = root mean square of the off-diagonal residual correlations. No item was
       deleted and no model was refit automatically.
       
@@ -278,7 +278,7 @@
         F1        F2        .44
       
       Largest residual correlations
-        RMSR: 0.018
+        RMSR: 0.02
         Item 1  Item 2  Residual
         b4      b5          .042
         a5      b5         -.039
@@ -761,9 +761,9 @@
       Reference: full | Estimator: ML | Cases: 473 of 500 used | Origin: a priori
       
       Model fit
-        Model  Chi-square  df       p   CFI    TLI  RMSEA   SRMR  Parameters
-        full        75.83  34  < .001  .973  0.965  0.051  0.052          21
-        no_b5      122.75  35  < .001  .944  0.928  0.073  0.093          20
+        Model  Chi-square  df       p  CFI   TLI  RMSEA  SRMR  Parameters
+        full        75.83  34  < .001  .97  0.96   0.05  0.05          21
+        no_b5      122.75  35  < .001  .94  0.93   0.07  0.09          20
       
       Information criteria
         Model       AIC       BIC  Loadings fixed to zero
@@ -846,10 +846,10 @@
       Completed: configural -> metric -> scalar
       
       Fit by level
-        Level         CFI  RMSEA   SRMR  CFI change  RMSEA change   LRT p
-        configural  1.000  0.000  0.002          --            --      --
-        metric      1.000  0.000  0.028        .000         0.000    .146
-        scalar       .954  0.121  0.065       -.046        +0.121  < .001
+        Level        CFI  RMSEA  SRMR  CFI change  RMSEA change   LRT p
+        configural  1.00   0.00  0.00          --            --      --
+        metric      1.00   0.00  0.03        .000         0.000    .146
+        scalar       .95   0.12  0.06       -.046        +0.121  < .001
       
       CFI = comparative fit index; RMSEA = root mean square error of approximation;
       SRMR = standardized root mean square residual; LRT = likelihood-ratio test of
@@ -876,10 +876,10 @@
         strict sequence.
       
       Fit by level
-        Level       Chi-square  df       p    CFI  RMSEA   SRMR
-        configural        0.33   4    .988  1.000  0.000  0.002
-        metric            5.71   7    .575  1.000  0.000  0.028
-        scalar           68.93  10  < .001   .954  0.121  0.065
+        Level       Chi-square  df       p   CFI  RMSEA  SRMR
+        configural        0.33   4    .988  1.00   0.00  0.00
+        metric            5.71   7    .575  1.00   0.00  0.03
+        scalar           68.93  10  < .001   .95   0.12  0.06
         Held equal: loadings from metric; intercepts from scalar.
       
       Changes from the preceding level
@@ -1032,11 +1032,11 @@
       
       Model fit
         Network model: chi-square(51) = 61.62, p = .147
-          CFI .997 | TLI 0.996 | RMSEA 0.016 | SRMR 0.020
+          CFI 1.00 | TLI 1.00 | RMSEA 0.02 | SRMR 0.02
         Measurement model alone: chi-square(49) = 61.60, p = .107
-          CFI .996 | TLI 0.994 | RMSEA 0.018 | SRMR 0.020
+          CFI 1.00 | TLI 0.99 | RMSEA 0.02 | SRMR 0.02
         Structural restrictions: Delta chi-square(2) = 0.02, p = .991
-        References: CFI .950 | TLI 0.950 | RMSEA 0.060 | SRMR 0.080
+        References: CFI .95 | TLI 0.95 | RMSEA 0.06 | SRMR 0.08
         References are review values, not cutoffs.
       
       Relations the hypothesized paths changed
@@ -1165,7 +1165,7 @@
         - Item audit: 11 items; flags: none
         - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
         - EFA item flags: none
-        - CFA: CFI .996, RMSEA 0.020, SRMR 0.021; loading flags: none
+        - CFA: CFI 1.00, RMSEA 0.02, SRMR 0.02; loading flags: none
         - Reliability: omega .73 to .85
         - Validity: convergent flags 0 concern, 1 review; separation flags none
         - Invariance: completed configural -> metric

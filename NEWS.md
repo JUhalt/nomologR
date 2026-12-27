@@ -1,5 +1,17 @@
 # nomologR (development version)
 
+## Fit indices have two decimals
+
+- CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in
+  the console, plots, reports, and `nomo_apa_table()`, as most other
+  statistics do. A *p* value keeps three, in line with APA style.
+- A change in a fit index keeps three decimals, because changes of -.008 and
+  -.012 would both read "-.01". So do the cutoffs from `nomo_fit_cutoffs()`.
+- An index that would print as its review reference still takes the decimals
+  that tell them apart (a CFI of .948 beside .95), and a reference or an RMSEA
+  you give prints as you wrote it. `print(x, digits = 3)` shows three decimals
+  in the console. Returned values are not rounded.
+
 ## A Bayesian CFA beside maximum likelihood (#192)
 
 - `nomo_bayes_cfa()` (experimental) refits a confirmatory factor model with

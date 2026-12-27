@@ -134,7 +134,7 @@ nomo_power_rmsea <- function(model = NULL,
             "The test of exact fit has a null RMSEA of 0, not %s; for a",
             "positive null, use `test = \"close\"`."
           ),
-          nomo_present_stat(rmsea_null, "fit")
+          nomo_present_stat(rmsea_null, "fit", given = TRUE)
         )
       } else {
         sprintf(
@@ -986,8 +986,9 @@ nomo_power_plot_rmsea <- function(x) {
       title = sprintf("Power of the test of %s", labels[[x$test]]),
       subtitle = sprintf(
         "df = %s, RMSEA null %s vs. alternative %s, alpha = %s.",
-        nomo_present_stat(x$df, "df"), nomo_present_stat(x$rmsea_null, "fit"),
-        nomo_present_stat(x$rmsea_alt, "fit", reference = x$rmsea_null),
+        nomo_present_stat(x$df, "df"),
+        nomo_present_stat(x$rmsea_null, "fit", given = TRUE),
+        nomo_present_stat(x$rmsea_alt, "fit", reference = x$rmsea_null, given = TRUE),
         nomo_present_stat(x$alpha, "level")
       ),
       x = "Sample size (N)", y = "Power",

@@ -99,8 +99,8 @@ test_that("the fit table applies each index's bound", {
   value <- function(m) fe$value[fe$metric == m][[1L]]
 
   expect_identical(tab$stub, "Model")
-  expect_identical(tab$body$CFI, nomologR:::nomo_apa_number(value("CFI"), 3, bounded = TRUE))
-  expect_identical(tab$body$TLI, nomologR:::nomo_apa_number(value("TLI"), 3, bounded = FALSE))
+  expect_identical(tab$body$CFI, nomologR:::nomo_apa_number(value("CFI"), 2, bounded = TRUE))
+  expect_identical(tab$body$TLI, nomologR:::nomo_apa_number(value("TLI"), 2, bounded = FALSE))
   expect_match(tab$body$SRMR, "^0\\.")
 
   # Reference-value language: no verdicts.
@@ -321,7 +321,7 @@ test_that("the network fit table reports the RMSEA with its interval", {
   measures <- lavaan::fitMeasures(net$fit)
   expect_identical(body[["RMSEA [90% CI]"]], nomologR:::nomo_apa_interval(
     net$fit_evidence$rmsea, measures[["rmsea.ci.lower"]], measures[["rmsea.ci.upper"]],
-    digits = 3L, bounded = FALSE
+    digits = 2L, bounded = FALSE
   ))
   expect_match(body[["RMSEA [90% CI]"]], "[", fixed = TRUE)
   expect_match(paste(tab$notes$general, collapse = " "), "N* = 800", fixed = TRUE)
@@ -920,7 +920,7 @@ test_that("the network fit table names each index version, and an interval it ca
   net$fit <- NULL
   tab <- nomo_apa_table(net, "fit")
   expect_identical(tab$body[["RMSEA [90% CI]"]],
-                   nomologR:::nomo_apa_number(net$fit_evidence$rmsea, 3L, bounded = FALSE))
+                   nomologR:::nomo_apa_number(net$fit_evidence$rmsea, 2L, bounded = FALSE))
   expect_false(grepl("[", tab$body[["RMSEA [90% CI]"]], fixed = TRUE))
 })
 

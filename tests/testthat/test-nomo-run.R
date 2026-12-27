@@ -2156,7 +2156,7 @@ test_that("key evidence follows the number rules and names the fit version (#144
   cfa <- nomo_cfa("A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5",
                   data = nomo_demo_continuous, estimator = "MLR")
   evidence <- nomologR:::nomo_run_key_evidence(list(results = list(cfa = cfa)))
-  expect_match(evidence, "^CFA: CFI \\.[0-9]{3} \\(robust\\), RMSEA 0\\.[0-9]{3} \\(robust\\), SRMR 0\\.[0-9]{3};")
+  expect_match(evidence, "^CFA: CFI \\.[0-9]{2} \\(robust\\), RMSEA 0\\.[0-9]{2} \\(robust\\), SRMR 0\\.[0-9]{2};")
   # A model its fit cannot test says so instead of quoting perfect fit.
   just <- nomo_cfa("A =~ a1 + a2 + a3", data = nomo_demo_continuous)
   expect_match(nomologR:::nomo_run_key_evidence(list(results = list(cfa = just))),
@@ -2171,7 +2171,7 @@ test_that("key evidence follows the number rules and names the fit version (#144
   evidence <- nomologR:::nomo_run_key_evidence(complete)
   # Omega is a reliability: two decimals, no leading zero.
   expect_true(any(grepl("^Reliability: omega \\.[0-9]{2}$", evidence)))
-  expect_match(evidence[startsWith(evidence, "CFA:")], "CFI (1\\.000|\\.[0-9]{3}), RMSEA 0\\.")
+  expect_match(evidence[startsWith(evidence, "CFA:")], "CFI (1\\.00|\\.[0-9]{2}), RMSEA 0\\.")
 
   # Each value stays on one line with what it measures.
   bound <- nomologR:::nomo_run_bind_evidence(c(

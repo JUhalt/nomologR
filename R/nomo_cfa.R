@@ -697,7 +697,7 @@ nomo_cfa_fit_evidence <- function(measures, guidance) {
         } else {
           paste0(" is at or ", if (higher) "above" else "below", " the review reference ")
         },
-        nomo_cfa_fit_number(metric, reference[[idx]]),
+        nomo_cfa_fit_number(metric, reference[[idx]], given = TRUE),
         if (attention[[idx]] == "review") {
           "; inspect global and localized model strain."
         } else {

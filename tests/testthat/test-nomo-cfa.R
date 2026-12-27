@@ -1568,8 +1568,8 @@ test_that("references are written as the values they are compared with (#144)", 
   # The sentence nomo_validity() uses, so a guided run groups the two (#145).
   expect_match(weak, "^Standardized loading 0\\.[0-9]{2} is below the review reference 0\\.50 in absolute value; ")
   log <- out$decision_log
-  expect_identical(log$reference[log$metric == "fit_cfi"], "Configured review reference: .950")
-  expect_identical(log$reference[log$metric == "fit_rmsea"], "Configured review reference: 0.060")
+  expect_identical(log$reference[log$metric == "fit_cfi"], "Configured review reference: .95")
+  expect_identical(log$reference[log$metric == "fit_rmsea"], "Configured review reference: 0.06")
   expect_match(log$observation[log$metric == "largest_residual_correlation"],
                "^Largest absolute residual correlation: 0\\.[0-9]{2}\\.$")
 })
@@ -1581,15 +1581,15 @@ test_that("the CFA says which chi-square and which index versions it shows (#145
   hs <- lavaan::HolzingerSwineford1939
   mlr <- nomo_cfa(hs_three, hs, estimator = "MLR", modification_indices = FALSE)
   printed <- capture.output(print(mlr))
-  expect_true("Fit: CFI .930 | TLI 0.895 | RMSEA 0.092 | SRMR 0.065" %in% printed)
+  expect_true("Fit: CFI .93 | TLI 0.89 | RMSEA 0.09 | SRMR 0.07" %in% printed)
   expect_true("CFI, TLI, and RMSEA are robust values." %in% printed)
   summarized <- paste(capture.output(print(summary(mlr))), collapse = " ")
   expect_match(summarized, "chi-square(24) = 87.13, p < .001   The chi-square is the Yuan-Bentler",
                fixed = TRUE)
   # A flagged value is shown beside its reference, in the same format.
-  expect_match(summarized, "CFI (Review): The value, .930, is below the review reference .950",
+  expect_match(summarized, "CFI (Review): The value, .93, is below the review reference .95",
                fixed = TRUE)
-  expect_match(summarized, "RMSEA (Review): The value, 0.092, is above", fixed = TRUE)
+  expect_match(summarized, "RMSEA (Review): The value, 0.09, is above", fixed = TRUE)
 
   # A fractional df prints with two decimals (#145).
   mlmvs <- nomo_cfa(hs_three, hs, estimator = "MLMVS", modification_indices = FALSE)
@@ -1600,7 +1600,7 @@ test_that("the CFA says which chi-square and which index versions it shows (#145
   # For the guided run's key evidence, a value can carry its version.
   expect_identical(
     unname(nomologR:::nomo_cfa_fit_parts(mlr$fit_evidence, c("CFI", "SRMR"), tag = TRUE)),
-    c("CFI .930 (robust)", "SRMR 0.065")
+    c("CFI .93 (robust)", "SRMR 0.07")
   )
 })
 
@@ -1739,7 +1739,7 @@ test_that("CFA plots draw flags with the shared status shapes and name the refer
   expect_identical(fit$layers[[which(geoms == "GeomVline")]]$aes_params$linetype, 2)
   expect_false(any(vapply(fit$layers, function(l) identical(l$aes_params$shape, 4), logical(1))))
   expect_match(plot_text(fit$labels$caption),
-               "Dashed lines are review references: CFI .950, TLI 0.950, RMSEA 0.060, SRMR 0.080.",
+               "Dashed lines are review references: CFI .95, TLI 0.95, RMSEA 0.06, SRMR 0.08.",
                fixed = TRUE)
   expect_false(grepl("teaching", fit$labels$subtitle, fixed = TRUE))
   # A standard ML fit names no version; robust indices are named, as the

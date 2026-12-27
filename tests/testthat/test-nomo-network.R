@@ -2654,7 +2654,7 @@ test_that("misfit of the structural restrictions is not attributed to measuremen
   expect_identical(test$method, "standard")
   fit_row <- dropped$decision_log[dropped$decision_log$metric == "model_fit", ]
   expect_identical(fit_row$severity, "review")
-  expect_match(fit_row$observation, "TLI 0.939 is below 0.950", fixed = TRUE)
+  expect_match(fit_row$observation, "TLI 0.94 is below 0.95", fixed = TRUE)
   expect_match(fit_row$observation, "so the misfit is in the structural part of the network",
                fixed = TRUE)
   expect_match(fit_row$observation, "Delta chi-square(1) = 126.67, p < .001", fixed = TRUE)
@@ -2836,7 +2836,7 @@ test_that("the model-fit stream attributes misfit only when it can (#145)", {
   expect_identical(nomologR:::nomo_network_fit_flags(poor, NULL), character())
   # A value just past its reference shows the decimals that tell them apart.
   expect_identical(nomologR:::nomo_network_fit_flags(tibble::tibble(cfi = .9496), list(cfi = .95)),
-                   "CFI .9496 is below .950")
+                   "CFI .9496 is below .95")
 
   # A measurement context computed for a refit judges no fit, and one whose
   # measurement model could not be fitted says so.
@@ -3313,9 +3313,9 @@ test_that("replication plots label points by ID and name the relations (#145)", 
 test_that("the fit plot marks each index against a dashed reference (#145)", {
   p <- plot(rg_dropped(), "fit")
   expect_identical(as.character(p$data$status), c("none", "review", "review", "review"))
-  expect_identical(p$data$value_label, c(".953", "0.939", "0.064", "0.126"))
+  expect_identical(p$data$value_label, c(".953", "0.94", "0.064", "0.13"))
   expect_identical(p$data$reference_label,
-                   c("reference .950", "reference 0.950", "reference 0.060", "reference 0.080"))
+                   c("reference .95", "reference 0.95", "reference 0.06", "reference 0.08"))
   geoms <- vapply(p$layers, function(l) class(l$geom)[[1L]], character(1))
   vline <- which(geoms == "GeomVline")
   expect_identical(ggplot2::layer_data(p, vline)$linetype[[1L]], 2)
@@ -3324,7 +3324,7 @@ test_that("the fit plot marks each index against a dashed reference (#145)", {
   expect_identical(levels(droplevels(p$data$panel))[c(1L, 3L)],
                    c("CFI: higher values favor fit", "RMSEA: lower values favor fit"))
   expect_match(plot_text(p$labels$caption),
-               "Dashed lines are review references: CFI .950, TLI 0.950, RMSEA 0.060, SRMR 0.080.",
+               "Dashed lines are review references: CFI .95, TLI 0.95, RMSEA 0.06, SRMR 0.08.",
                fixed = TRUE)
   expect_false(grepl("teaching", plot_text(p$labels$subtitle), fixed = TRUE))
   expect_identical(plot_text(p$labels$subtitle),
@@ -3340,7 +3340,7 @@ test_that("the fit plot marks each index against a dashed reference (#145)", {
   missing <- plot(net, "fit")
   expect_identical(missing$data$reference_label[[4L]], "")
   expect_identical(nrow(ggplot2::layer_data(missing, vline)), 3L)
-  expect_match(plot_text(missing$labels$caption), "RMSEA 0.060. They are not cutoffs.", fixed = TRUE)
+  expect_match(plot_text(missing$labels$caption), "RMSEA 0.06. They are not cutoffs.", fixed = TRUE)
 })
 
 
@@ -3351,15 +3351,15 @@ test_that("the network summary states the fit references once (#145, clarity-13)
   fit <- text[(which(text == "Model fit") + 1L):length(text)]
   expect_identical(
     fit[grep("^  References:", fit)],
-    "  References: CFI .950 | TLI 0.950 | RMSEA 0.060 | SRMR 0.080"
+    "  References: CFI .95 | TLI 0.95 | RMSEA 0.06 | SRMR 0.08"
   )
   expect_identical(sum(grepl("References are review values, not cutoffs.", text, fixed = TRUE)), 1L)
-  expect_match(fit, "^    CFI \\.953 \\| TLI 0\\.939 \\| RMSEA 0\\.064 \\| SRMR 0\\.126$", all = FALSE)
+  expect_match(fit, "^    CFI \\.953 \\| TLI 0\\.94 \\| RMSEA 0\\.064 \\| SRMR 0\\.13$", all = FALSE)
   # An index without a reference is left out, and with none the line is not
   # printed.
   net$guidance$fit_reference$srmr <- NULL
   expect_match(capture.output(print(summary(net))),
-               "^  References: CFI \\.950 \\| TLI 0\\.950 \\| RMSEA 0\\.060$", all = FALSE)
+               "^  References: CFI \\.95 \\| TLI 0\\.95 \\| RMSEA 0\\.06$", all = FALSE)
   net$guidance$fit_reference <- NULL
   text <- capture.output(print(summary(net)))
   expect_false(any(grepl("^  References", text)))

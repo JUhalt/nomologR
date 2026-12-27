@@ -707,17 +707,17 @@ nomo_apa_fit_table <- function(fe, estimator, n, title, number, source,
   }
   rmsea <- nomo_apa_interval(
     value("RMSEA"), value("RMSEA_CI_lower"), value("RMSEA_CI_upper"),
-    digits = 3L, bounded = FALSE
+    digits = 2L, bounded = FALSE
   )
   body <- data.frame(
     Model = model_label,
     chisq = nomo_apa_number(value("chi_square"), 2L),
     df = nomo_apa_df(value("df")),
     p = nomo_apa_p(value("p_value")),
-    CFI = nomo_apa_number(value("CFI"), 3L, bounded = TRUE),
-    TLI = nomo_apa_number(value("TLI"), 3L, bounded = FALSE),
+    CFI = nomo_apa_number(value("CFI"), 2L, bounded = TRUE),
+    TLI = nomo_apa_number(value("TLI"), 2L, bounded = FALSE),
     RMSEA = rmsea,
-    SRMR = nomo_apa_number(value("SRMR"), 3L, bounded = FALSE),
+    SRMR = nomo_apa_number(value("SRMR"), 2L, bounded = FALSE),
     stringsAsFactors = FALSE
   )
   names(body) <- c(
@@ -906,9 +906,9 @@ nomo_apa_table.nomo_invariance <- function(x, type = NULL, number = NULL,
     Model = model,
     chisq = nomo_apa_number(fe$chisq, 2L),
     df = nomo_apa_df(fe$df),
-    CFI = nomo_apa_number(fe$cfi, 3L, bounded = TRUE),
-    RMSEA = nomo_apa_number(fe$rmsea, 3L, bounded = FALSE),
-    SRMR = nomo_apa_number(fe$srmr, 3L, bounded = FALSE),
+    CFI = nomo_apa_number(fe$cfi, 2L, bounded = TRUE),
+    RMSEA = nomo_apa_number(fe$rmsea, 2L, bounded = FALSE),
+    SRMR = nomo_apa_number(fe$srmr, 2L, bounded = FALSE),
     dCFI = blank_first(nomo_apa_number(fe$delta_cfi, 3L, bounded = TRUE)),
     dRMSEA = blank_first(nomo_apa_number(fe$delta_rmsea, 3L, bounded = FALSE)),
     lrt = blank_first(lrt),

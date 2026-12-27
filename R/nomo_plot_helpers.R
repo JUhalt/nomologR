@@ -211,7 +211,7 @@ nomo_plot_fit_indices <- function(dat, title, values, versions = NULL, extra = N
   dat$value_label <- nomo_cfa_fit_number(dat$metric, dat$value, dat$reference)
   dat$reference_label <- ifelse(
     is.finite(dat$reference),
-    paste("reference", nomo_cfa_fit_number(dat$metric, dat$reference)),
+    paste("reference", nomo_cfa_fit_number(dat$metric, dat$reference, given = TRUE)),
     ""
   )
 
@@ -235,7 +235,8 @@ nomo_plot_fit_indices <- function(dat, title, values, versions = NULL, extra = N
     paste0(
       nomo_present_noun(nrow(refs), "The dashed line is a review reference: ",
                         "Dashed lines are review references: "),
-      paste(refs$metric, nomo_cfa_fit_number(refs$metric, refs$reference), collapse = ", "),
+      paste(refs$metric, nomo_cfa_fit_number(refs$metric, refs$reference, given = TRUE),
+            collapse = ", "),
       nomo_present_noun(nrow(refs), ". It is not a cutoff.", ". They are not cutoffs.")
     )
   }

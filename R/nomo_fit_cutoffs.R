@@ -574,9 +574,11 @@ nomo_fit_cutoffs_label <- function(level) {
 }
 
 
-# A fit index as the package prints it: only CFI cannot exceed 1.
+# A fit index as the package prints it: only CFI cannot exceed 1. A simulated
+# cutoff, and the index read against it, has three decimals, since a cutoff's
+# simulation error is often smaller than .01.
 nomo_fit_cutoffs_value <- function(value, index) {
-  nomo_present_stat(value, if (index == "cfi") "fit_bounded" else "fit")
+  nomo_present_stat(value, if (index == "cfi") "fit_bounded" else "fit", digits = 3L)
 }
 
 

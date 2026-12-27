@@ -1196,7 +1196,7 @@ test_that("compare plots name their references and keep status shapes for status
   # model, a panel per index, the references in the shared caption, and a value
   # beyond its reference flagged as nomo_cfa() flags it.
   expect_match(plot_text(fit$labels$caption),
-               "Dashed lines are review references: CFI .950, TLI 0.950, RMSEA 0.060, SRMR 0.080.",
+               "Dashed lines are review references: CFI .95, TLI 0.95, RMSEA 0.06, SRMR 0.08.",
                fixed = TRUE)
   expect_match(plot_text(fit$labels$caption), "No model is selected automatically.", fixed = TRUE)
   expect_match(plot_text(fit$labels$subtitle), "Points are each model's values.", fixed = TRUE)

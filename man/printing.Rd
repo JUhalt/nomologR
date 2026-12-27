@@ -156,10 +156,11 @@ for every flag. Printing changes nothing in the object.
 }
 \details{
 \strong{Decimals.} Each statistic prints with the decimals of its kind: three
-for a \emph{p} value and for a fit index such as CFI or RMSEA, and two for most
-others, such as a correlation, a reliability, or a loading. A few tables
-give a quantity three decimals where values often agree to two, such as
-residual correlations. A number given as \code{digits} replaces these decimals
+for a \emph{p} value, and two for most others, such as a correlation, a
+reliability, a loading, or a fit index such as CFI or RMSEA. A few
+quantities have three because values often agree to two: a change in a fit
+index, a cutoff from \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, and residual correlations. A
+number given as \code{digits} replaces these decimals
 for every statistic shown, interval bounds included. It leaves alone:
 \itemize{
 \item \emph{p} values, degrees of freedom, significance levels, power targets,

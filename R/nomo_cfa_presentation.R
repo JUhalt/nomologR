@@ -260,7 +260,7 @@ nomo_cfa_fit_parts <- function(fit_evidence, metrics = c("CFI", "TLI", "RMSEA", 
                                tag = FALSE) {
   fit <- fit_evidence[fit_evidence$metric %in% metrics & is.finite(fit_evidence$value), ,
                       drop = FALSE]
-  out <- paste(fit$metric, nomo_cfa_fit_number(fit$metric, fit$value))
+  out <- paste(fit$metric, nomo_cfa_fit_number(fit$metric, fit$value, fit$reference))
   if (isTRUE(tag)) {
     version <- nomo_cfa_fit_version(fit$variant)
     out <- ifelse(nzchar(version), paste0(out, " (", version, ")"), out)

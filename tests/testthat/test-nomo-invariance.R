@@ -2640,7 +2640,7 @@ test_that("invariance output follows the shared style (#144)", {
                                    "Cases: 800 (online n = 400, paper n = 400) | Estimator: ML"))
   expect_match(printed, "^Fit by level$", all = FALSE)
   # CFI and its change lose the leading zero; RMSEA keeps it.
-  expect_match(printed, "^  scalar +\\.9[0-9]{2} +0\\.[0-9]{3} +0\\.[0-9]{3} +-\\.[0-9]{3} +\\+0\\.[0-9]{3} +< \\.001$",
+  expect_match(printed, "^  scalar +\\.9[0-9] +0\\.[0-9]{2} +0\\.[0-9]{2} +-\\.[0-9]{3} +\\+0\\.[0-9]{3} +< \\.001$",
                all = FALSE)
   text <- gsub("\\s+", " ", paste(printed, collapse = " "))
   expect_match(text, "CFI = comparative fit index; RMSEA = root mean square error of approximation;",
@@ -2755,8 +2755,8 @@ test_that("a configural model beyond the fit references is flagged for review (u
   expect_identical(row$severity, "review")
   expect_identical(row$value, 3)
   expect_identical(row$observation, paste(
-    "The configural model's fit is beyond the review references: CFI .923 is",
-    "below .950, TLI 0.885 is below 0.950, and RMSEA 0.097 is above 0.060. The",
+    "The configural model's fit is beyond the review references: CFI .92 is",
+    "below .95, TLI 0.89 is below 0.95, and RMSEA 0.10 is above 0.06. The",
     "changes in fit compare models that may all be misspecified; inspect the",
     "configural model first."
   ))
@@ -2783,7 +2783,7 @@ test_that("a configural model beyond the fit references is flagged for review (u
   )
   row <- loose$decision_log[loose$decision_log$metric == "configural_fit", , drop = FALSE]
   expect_identical(row$value, 1)
-  expect_match(row$observation, "beyond the review reference: RMSEA 0.097 is above 0.060.",
+  expect_match(row$observation, "beyond the review reference: RMSEA 0.10 is above 0.06.",
                fixed = TRUE)
 })
 

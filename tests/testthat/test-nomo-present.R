@@ -254,8 +254,8 @@ test_that("the CFA print and summary read as designed (#89)", {
   # Fewer decimals round the fit values but never the references: a CFI
   # reference of .95 had read "1.0" (#145, clarity-22).
   fewer <- utils::capture.output(print(summary(cfa), digits = 1))
-  expect_true("  CFI      .97       .950" %in% fewer)
-  expect_true("  RMSEA   0.05      0.060  [0.0, 0.1]" %in% fewer)
+  expect_true("  CFI      .97        .95" %in% fewer)
+  expect_true("  RMSEA   0.05       0.06  [0.0, 0.1]" %in% fewer)
 })
 
 
@@ -391,7 +391,7 @@ test_that("the other printouts take `digits` too (#145, clarity-22)", {
   # Values the researcher gave never print with fewer decimals than by
   # default, and the references of a power analysis keep theirs, as its target
   # does (#145, clarity-22).
-  expect_true("df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05" %in%
+  expect_true("df: 19 | RMSEA: null 0.05, alternative 0.08 | alpha = .05" %in%
                 utils::capture.output(print(rmsea, digits = 1)))
   expect_true("Reliability: .850 (omega)" %in% utils::capture.output(print(single, digits = 1)))
   fewer <- utils::capture.output(print(summary(simulated), digits = 1))
@@ -500,4 +500,20 @@ test_that("factor-retention summaries without rule sensitivity leave that sectio
   txt <- utils::capture.output(print(s))
   expect_false(any(grepl("rule sensitivity", txt, fixed = TRUE)))
   expect_true(any(grepl("Retention evidence", txt, fixed = TRUE)))
+})
+
+
+test_that("fit indices have two decimals, and changes in fit three", {
+  stat <- nomologR:::nomo_present_stat
+  expect_identical(stat(c(.9312, .0583), "fit"), c("0.93", "0.06"))
+  expect_identical(stat(.9312, "fit_bounded"), ".93")
+  expect_identical(stat(c(-.0083, -.0121), "fit_bounded", signed = TRUE), c("-.008", "-.012"))
+  # A value just off its reference takes the decimals that tell them apart.
+  expect_identical(stat(c(.9483, .9312), "fit_bounded", reference = .95), c(".948", ".93"))
+  # A reference or a value the researcher gave prints as it was written, and
+  # so does a value equal to it.
+  expect_identical(stat(.025, "fit", given = TRUE), "0.025")
+  expect_identical(stat(.05, "fit", given = TRUE), "0.05")
+  expect_identical(stat(.025, "fit", reference = .025), "0.025")
+  expect_identical(stat(1 / 30, "fit", given = TRUE), "0.0333")
 })
