@@ -2920,7 +2920,8 @@ test_that("a negligible prediction shows the interval its concordance is judged 
   # to tell its bound from the region's.
   expect_gt(evidence$ci_upper, .085)
   printed <- rg_text(net)
-  expect_match(printed, "Estimate  90% CI", fixed = TRUE)
+  # Intervals are right-aligned (#198).
+  expect_match(printed, "Estimate +90% CI")
   expect_match(printed, "[-.065, .08]", fixed = TRUE)
   expect_match(rg_flat(net), "CI = confidence interval: the 90% equivalence interval the negligible() prediction is judged on.",
                fixed = TRUE)
@@ -2933,7 +2934,7 @@ test_that("a negligible prediction shows the interval its concordance is judged 
   # Beside directional predictions, the note names the rows judged that way.
   expect_match(rg_flat(rg_default()), "CI = confidence interval (95%); for H2, a negligible() prediction, it is the 90% equivalence interval",
                fixed = TRUE)
-  expect_match(rg_text(rg_default()), "Estimate  CI\n", fixed = TRUE)
+  expect_match(rg_text(rg_default()), "Estimate +CI\n")
 })
 
 

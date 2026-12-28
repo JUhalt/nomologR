@@ -761,7 +761,8 @@ nomo_bayes_cfa_present <- function(x, detail = FALSE) {
     formats = list(max_rhat = function(v) nomo_present_number(v, 3L),
                    min_ess = function(v) nomo_present_number(v, 0L),
                    ppp = function(v) nomo_present_stat(v, "p")),
-    more = "nomo_table(x, \"diagnostics\")"
+    more = "nomo_table(x, \"diagnostics\")",
+    keep = c(nomo_present_keep, "Converged", "Largest R-hat", "Divergent")
   )
 
   s <- x$sensitivity
@@ -781,7 +782,8 @@ nomo_bayes_cfa_present <- function(x, detail = FALSE) {
   nomo_present_table(
     shown, c("Parameter" = "parameter", "ML" = "ML", "Default" = "default",
              "Wider" = "wider", "Narrower" = "narrower"),
-    more = "nomo_table(x)"
+    more = "nomo_table(x)",
+    keep = c(nomo_present_keep, "ML", "Default")
   )
   nomo_present_text("Posterior medians under each prior set. ",
                     if (all(is.na(s$shift))) {
@@ -828,7 +830,8 @@ nomo_bayes_cfa_present_hypotheses <- function(h) {
     h, c("ID" = "id", "Relation" = "relation", "Region" = "region", "ML [95% CI]" = "ml",
          "Default" = "p_default", "Wider" = "p_wider", "Narrower" = "p_narrower"),
     formats = list(p_default = probability, p_wider = probability, p_narrower = probability),
-    more = "nomo_table(x, \"hypotheses\")"
+    more = "nomo_table(x, \"hypotheses\")",
+    keep = c(nomo_present_keep, "Default")
   )
   skipped <- h[!is.na(h$not_evaluated), , drop = FALSE]
   if (nrow(skipped)) {
@@ -847,7 +850,8 @@ nomo_bayes_cfa_detail <- function(x) {
     e, c("Parameter" = "parameter", "Estimate from" = "label", "Estimate" = "estimate",
          "95% interval" = "interval"),
     formats = list(estimate = function(v) nomo_present_number(v, 2L)),
-    more = "nomo_table(x)"
+    more = "nomo_table(x)",
+    keep = c(nomo_present_keep, "Estimate from", "Estimate")
   )
   nomo_present_text("ML: estimate and confidence interval. Prior sets: posterior median ",
                     "and equal-tailed credible interval.", indent = 2L)
@@ -857,7 +861,8 @@ nomo_bayes_cfa_detail <- function(x) {
   nomo_present_table(
     p, c("Set" = "label", "Parameter" = "parameter", "Prior" = "distribution",
          "Reason" = "reason"),
-    more = "nomo_table(x, \"priors\")"
+    more = "nomo_table(x, \"priors\")",
+    keep = c(nomo_present_keep, "Parameter", "Prior")
   )
   nomo_present_text("Normal priors are given by their standard deviation; [sd] puts a ",
                     "prior on a standard deviation. Software: ",

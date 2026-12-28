@@ -1081,7 +1081,8 @@ print.summary_nomo_method_variance <- function(x, digits = NULL, ...) {
       "Method variance" = "method_variance"),
     formats = list(substantive_loading = loading, method_loading = loading,
                    p_value = nomo_present_p, method_variance = nomo_present_percent),
-    more = "nomo_table(x, \"loadings\")"
+    more = "nomo_table(x, \"loadings\")",
+    keep = c(nomo_present_keep, "Item", "Method")
   )
   nomo_method_variance_present_reliability(x$reliability)
   nomo_method_variance_present_correlations(x$correlations, x$retained)
@@ -1141,7 +1142,8 @@ nomo_method_variance_present_reliability <- function(reliability) {
       "Method share" = "method_share"),
     formats = list(reliability_total = part, reliability_substantive = part,
                    reliability_method = part, method_share = nomo_present_percent),
-    more = "nomo_table(x, \"reliability\")"
+    more = "nomo_table(x, \"reliability\")",
+    keep = c(nomo_present_keep, "Method share")
   )
 }
 

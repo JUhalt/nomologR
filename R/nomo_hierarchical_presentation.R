@@ -72,14 +72,16 @@ nomo_hierarchical_present_tables <- function(x, formats, indices = TRUE) {
       idx[!idx$index %in% nomo_hierarchical_item_set, , drop = FALSE],
       c("Index" = "label", "Estimate" = "estimate"),
       formats = formats,
-      more = "nomo_table(x, \"indices\")"
+      more = "nomo_table(x, \"indices\")",
+      keep = c(nomo_present_keep, "Estimate")
     )
     nomo_present_section("Item set")
     nomo_present_table(
       idx[idx$index %in% nomo_hierarchical_item_set, , drop = FALSE],
       c("Index" = "label", "Estimate" = "share"),
       formats = formats,
-      more = "nomo_table(x, \"indices\")"
+      more = "nomo_table(x, \"indices\")",
+      keep = c(nomo_present_keep, "Estimate")
     )
   }
 

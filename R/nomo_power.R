@@ -784,7 +784,8 @@ nomo_power_present <- function(x, detail = FALSE) {
         formats = list(power = function(v) {
           nomo_present_stat(v, "power", reference = x$target_power)
         }),
-        more = "nomo_table(x, \"power\")"
+        more = "nomo_table(x, \"power\")",
+        keep = c(nomo_present_keep, "Power")
       )
     }
     small_n <- nomo_power_small_n(x)
@@ -857,7 +858,8 @@ nomo_power_present <- function(x, detail = FALSE) {
                      relative_bias = nomo_present_percent,
                      se_bias = nomo_present_percent,
                      coverage = power, power = power),
-      more = "nomo_table(x, \"parameters\")"
+      more = "nomo_table(x, \"parameters\")",
+      keep = c(nomo_present_keep, "Parameter")
     )
   }
   nomo_present_key(c(
