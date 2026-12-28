@@ -216,10 +216,11 @@ shown. See <strong>Decimals</strong>.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><strong>Decimals.</strong> Each statistic prints with the decimals of its kind: three
-for a <em>p</em> value and for a fit index such as CFI or RMSEA, and two for most
-others, such as a correlation, a reliability, or a loading. A few tables
-give a quantity three decimals where values often agree to two, such as
-residual correlations. A number given as <code>digits</code> replaces these decimals
+for a <em>p</em> value, and two for most others, such as a correlation, a
+reliability, a loading, or a fit index such as CFI or RMSEA. A few
+quantities have three because values often agree to two, such as a change
+in a fit index, a cutoff from <code><a href="nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code>, or a residual
+correlation. A number given as <code>digits</code> replaces these decimals
 for every statistic shown, interval bounds included. It leaves alone:</p><ul><li><p><em>p</em> values, degrees of freedom, significance levels, power targets,
 counts, and percentages, which keep their own format;</p></li>
 <li><p>references and values you gave, such as a review reference, a requested
@@ -255,7 +256,7 @@ of their own: <code><a href="print.nomo_screen.html">print.nomo_screen()</a></co
 <span class="r-in"><span><span class="va">cfa</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;nomo_cfa&gt; Confirmatory factor analysis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cases: 301 | Estimator: ML | Converged: yes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Fit: CFI .931 | TLI 0.896 | RMSEA 0.092 | SRMR 0.065</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Fit: CFI .93 | TLI 0.90 | RMSEA 0.09 | SRMR 0.07</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Loadings: 9 | Flags: 0 concern, 4 review</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> No parameter was freed and no model was refit automatically.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

@@ -307,9 +307,9 @@ summary(cmp_evidence)
 #> Reference: full | Estimator: ML | Cases: 473 of 500 used | Origin: a priori
 #> 
 #> Model fit
-#>   Model  Chi-square  df       p   CFI    TLI  RMSEA   SRMR  Parameters
-#>   full        75.83  34  < .001  .973  0.965  0.051  0.052          21
-#>   no_b5      122.75  35  < .001  .944  0.928  0.073  0.093          20
+#>   Model  Chi-square  df       p  CFI   TLI  RMSEA  SRMR  Parameters
+#>   full        75.83  34  < .001  .97  0.96   0.05  0.05          21
+#>   no_b5      122.75  35  < .001  .94  0.93   0.07  0.09          20
 #> 
 #> Information criteria
 #>   Model       AIC       BIC  Loadings fixed to zero

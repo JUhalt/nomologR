@@ -71,11 +71,11 @@ inv
 #> Completed: configural -> metric -> scalar -> strict
 #> 
 #> Fit by level
-#>   Level         CFI  RMSEA   SRMR  CFI change  RMSEA change   LRT p
-#>   configural  1.000  0.000  0.002          --            --      --
-#>   metric      1.000  0.000  0.028        .000         0.000    .146
-#>   scalar       .954  0.121  0.065       -.046        +0.121  < .001
-#>   strict       .954  0.102  0.066        .000        -0.019    .483
+#>   Level        CFI  RMSEA  SRMR  CFI change  RMSEA change   LRT p
+#>   configural  1.00   0.00  0.00          --            --      --
+#>   metric      1.00   0.00  0.03        .000         0.000    .146
+#>   scalar       .95   0.12  0.06       -.046        +0.121  < .001
+#>   strict       .95   0.10  0.07        .000        -0.019    .483
 #> 
 #> CFI = comparative fit index; RMSEA = root mean square error of approximation;
 #> SRMR = standardized root mean square residual; LRT = likelihood-ratio test of
@@ -347,10 +347,10 @@ summary(long)
 #>   strict sequence.
 #> 
 #> Fit by level
-#>   Level       Chi-square  df       p    CFI  RMSEA   SRMR
-#>   configural       32.78  39    .748  1.000  0.000  0.020
-#>   metric           48.13  45    .347   .999  0.012  0.030
-#>   scalar          137.20  51  < .001   .963  0.058  0.045
+#>   Level       Chi-square  df       p   CFI  RMSEA  SRMR
+#>   configural       32.78  39    .748  1.00   0.00  0.02
+#>   metric           48.13  45    .347  1.00   0.01  0.03
+#>   scalar          137.20  51  < .001   .96   0.06  0.05
 #>   Held equal: loadings from metric; intercepts from scalar.
 #> 
 #> Changes from the preceding level

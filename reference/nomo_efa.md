@@ -271,7 +271,7 @@ efa
 #> Cases: 500 (minimum pairwise N: 473) | Items: 10
 #> Factors: 2 (researcher specified)
 #> Correlation: Pearson | Extraction: minres | Rotation: oblimin (oblique)
-#> RMSR: 0.018 | Item flags: 1 concern, 2 review
+#> RMSR: 0.02 | Item flags: 1 concern, 2 review
 #> RMSR = root mean square of the off-diagonal residual correlations. No item was
 #> deleted and no model was refit automatically.
 #> 
@@ -327,7 +327,7 @@ summary(efa_from_evidence)
 #>   F1        F2        .44
 #> 
 #> Largest residual correlations
-#>   RMSR: 0.018
+#>   RMSR: 0.02
 #>   Item 1  Item 2  Residual
 #>   b4      b5          .042
 #>   a5      b5         -.039

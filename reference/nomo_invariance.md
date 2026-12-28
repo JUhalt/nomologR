@@ -348,10 +348,10 @@ inv
 #> Completed: configural -> metric -> scalar
 #> 
 #> Fit by level
-#>   Level         CFI  RMSEA   SRMR  CFI change  RMSEA change   LRT p
-#>   configural  1.000  0.000  0.002          --            --      --
-#>   metric      1.000  0.000  0.028        .000         0.000    .146
-#>   scalar       .954  0.121  0.065       -.046        +0.121  < .001
+#>   Level        CFI  RMSEA  SRMR  CFI change  RMSEA change   LRT p
+#>   configural  1.00   0.00  0.00          --            --      --
+#>   metric      1.00   0.00  0.03        .000         0.000    .146
+#>   scalar       .95   0.12  0.06       -.046        +0.121  < .001
 #> 
 #> CFI = comparative fit index; RMSEA = root mean square error of approximation;
 #> SRMR = standardized root mean square residual; LRT = likelihood-ratio test of

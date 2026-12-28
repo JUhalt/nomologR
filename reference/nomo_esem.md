@@ -203,9 +203,9 @@ es
 #> Rotation: target | Cases: 800 | Factors: 2
 #> 
 #> Fit
-#>   Model  Chi-square  df     p    CFI    TLI  RMSEA   SRMR
-#>   ESEM        14.93  13  .312   .999  0.998  0.014  0.010
-#>   CFA         18.52  19  .488  1.000  1.000  0.000  0.015
+#>   Model  Chi-square  df     p   CFI   TLI  RMSEA  SRMR
+#>   ESEM        14.93  13  .312  1.00  1.00   0.01  0.01
+#>   CFA         18.52  19  .488  1.00  1.00   0.00  0.01
 #>   CFA vs. ESEM: Delta chi-square(6) = 3.58, p = .733.
 #> 
 #> Factor correlations

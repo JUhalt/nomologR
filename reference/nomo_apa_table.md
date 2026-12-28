@@ -263,11 +263,11 @@ nomo_apa_table(cfa, "fit", number = 2)
 #> 
 #> Table 2
 #> Model Fit
-#> -----------------------------------------------------------------------------
-#> Model                 χ²  df      p   CFI    TLI        RMSEA [90% CI]   SRMR
-#> -----------------------------------------------------------------------------
-#> Measurement model  85.31  24  <.001  .931  0.896  0.092 [0.071, 0.114]  0.065
-#> -----------------------------------------------------------------------------
+#> -----------------------------------------------------------------------
+#> Model                 χ²  df      p  CFI   TLI     RMSEA [90% CI]  SRMR
+#> -----------------------------------------------------------------------
+#> Measurement model  85.31  24  <.001  .93  0.90  0.09 [0.07, 0.11]  0.07
+#> -----------------------------------------------------------------------
 #> Note. CFI = comparative fit index; TLI = Tucker-Lewis index; RMSEA = root mean
 #> square error of approximation; CI = confidence interval; SRMR = standardized
 #> root mean square residual. Estimated with maximum likelihood (ML); N = 301.

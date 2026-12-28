@@ -310,7 +310,7 @@ summary(efa)
 #>   F1        F2        .44
 #> 
 #> Largest residual correlations
-#>   RMSR: 0.021
+#>   RMSR: 0.02
 #>   Item 1  Item 2  Residual
 #>   EF4     TF6        -.063
 #>   EF2     TF2        -.046
@@ -353,7 +353,7 @@ cfa <- nomo_cfa(nomo_model(handoff$scales), data = walk)
 cfa
 #> <nomo_cfa> Confirmatory factor analysis
 #> Cases: 400 | Estimator: ML | Converged: yes
-#> Fit: CFI .941 | TLI 0.922 | RMSEA 0.058 | SRMR 0.056
+#> Fit: CFI .94 | TLI 0.92 | RMSEA 0.058 | SRMR 0.06
 #> Loadings: 10 | Flags: 0 concern, 4 review
 #> No parameter was freed and no model was refit automatically.
 #> 
@@ -401,10 +401,10 @@ summary(inv)
 #>   strict sequence.
 #> 
 #> Fit by level
-#>   Level       Chi-square  df       p   CFI  RMSEA   SRMR
-#>   configural      114.09  68  < .001  .941  0.058  0.057
-#>   metric          121.68  76  < .001  .941  0.055  0.064
-#>   scalar          153.60  84  < .001  .911  0.064  0.071
+#>   Level       Chi-square  df       p  CFI  RMSEA  SRMR
+#>   configural      114.09  68  < .001  .94  0.058  0.06
+#>   metric          121.68  76  < .001  .94   0.05  0.06
+#>   scalar          153.60  84  < .001  .91   0.06  0.07
 #>   Held equal: loadings from metric; intercepts from scalar.
 #> 
 #> Changes from the preceding level
@@ -433,10 +433,10 @@ summary(inv)
 #> 
 #> Flagged
 #>   - configural (Review): The configural model's fit is beyond the review
-#>     references: CFI .941 is below .950 and TLI 0.922 is below 0.950. The
-#>     changes in fit compare models that may all be misspecified; inspect the
-#>     configural model first. Fit the model in each group with nomo_cfa() to see
-#>     where it misfits, before reading the changes in fit at later levels.
+#>     references: CFI .94 is below .95 and TLI 0.92 is below 0.95. The changes
+#>     in fit compare models that may all be misspecified; inspect the configural
+#>     model first. Fit the model in each group with nomo_cfa() to see where it
+#>     misfits, before reading the changes in fit at later levels.
 #> 
 #> What these columns mean
 #>   CFI -- Comparative fit index.

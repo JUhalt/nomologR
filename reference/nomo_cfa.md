@@ -292,11 +292,11 @@ summary(out)
 #> 
 #> Global fit
 #>   chi-square(24) = 85.31, p < .001
-#>   Index  Value  Reference          90% CI  Flag
-#>   CFI     .931       .950                  Review
-#>   TLI    0.896      0.950                  Review
-#>   RMSEA  0.092      0.060  [0.071, 0.114]  Review
-#>   SRMR   0.065      0.080
+#>   Index  Value  Reference        90% CI  Flag
+#>   CFI      .93        .95                Review
+#>   TLI     0.90       0.95                Review
+#>   RMSEA   0.09       0.06  [0.07, 0.11]  Review
+#>   SRMR    0.07       0.08
 #>   References are review values, not cutoffs.
 #> 
 #> Standardized loadings
@@ -340,11 +340,11 @@ summary(out)
 #>   parameter, and nomologR never does so automatically.
 #> 
 #> Flagged
-#>   - CFI (Review): The value, .931, is below the review reference .950; inspect
+#>   - CFI (Review): The value, .93, is below the review reference .95; inspect
 #>     global and localized model strain.
-#>   - TLI (Review): The value, 0.896, is below the review reference 0.950;
-#>     inspect global and localized model strain.
-#>   - RMSEA (Review): The value, 0.092, is above the review reference 0.060;
+#>   - TLI (Review): The value, 0.90, is below the review reference 0.95; inspect
+#>     global and localized model strain.
+#>   - RMSEA (Review): The value, 0.09, is above the review reference 0.06;
 #>     inspect global and localized model strain.
 #>   - x2 on visual (Review): Standardized loading 0.42 is below the review
 #>     reference 0.50 in absolute value; inspect item content, precision, and
@@ -387,11 +387,11 @@ out_ord$fit_evidence
 #> 1 chi_square     93.5         chisq.s…     NA    informat… info      Descriptiv…
 #> 2 df             34           df.scal…     NA    informat… info      Descriptiv…
 #> 3 p_value         0.000000188 pvalue.…     NA    informat… info      Descriptiv…
-#> 4 CFI             0.971       cfi.rob…      0.95 higher    info      CFI .971 i…
-#> 5 TLI             0.961       tli.rob…      0.95 higher    info      TLI 0.961 …
+#> 4 CFI             0.971       cfi.rob…      0.95 higher    info      CFI .97 is…
+#> 5 TLI             0.961       tli.rob…      0.95 higher    info      TLI 0.96 i…
 #> 6 RMSEA           0.0535      rmsea.r…      0.06 lower     info      RMSEA 0.05…
 #> 7 RMSEA_CI_lower  0.0348      rmsea.c…     NA    informat… info      Descriptiv…
 #> 8 RMSEA_CI_upper  0.0719      rmsea.c…     NA    informat… info      Descriptiv…
-#> 9 SRMR            0.0475      srmr          0.08 lower     info      SRMR 0.047…
+#> 9 SRMR            0.0475      srmr          0.08 lower     info      SRMR 0.05 …
 # }
 ```

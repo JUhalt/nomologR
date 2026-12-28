@@ -164,7 +164,7 @@ nomo_power_rmsea(model)
 #>    explicitly.
 #> <nomo_power> Power of the test of close fit
 #> MacCallum, Browne, and Sugawara (1996).
-#> df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05
+#> df: 19 | RMSEA: null 0.05, alternative 0.08 | alpha = .05
 #> Smallest N for power .80: 453
 #> 
 #> Power by sample size
@@ -187,7 +187,7 @@ nomo_power_rmsea(model, n = c(100, 200, 400), test = "not_close")
 #>    explicitly.
 #> <nomo_power> Power of the test of not-close fit
 #> MacCallum, Browne, and Sugawara (1996).
-#> df: 19 | RMSEA: null 0.050, alternative 0.010 | alpha = .05
+#> df: 19 | RMSEA: null 0.05, alternative 0.01 | alpha = .05
 #> Smallest N for power .80: 490
 #> 
 #> Power by sample size

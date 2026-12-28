@@ -199,12 +199,12 @@ weak_cfa$fit_evidence
 #> 1 chi_square     2.79   chisq              NA    informat… info      Descriptiv…
 #> 2 df             5      df                 NA    informat… info      Descriptiv…
 #> 3 p_value        0.733  pvalue             NA    informat… info      Descriptiv…
-#> 4 CFI            1      cfi                 0.95 higher    info      CFI 1.000 …
-#> 5 TLI            1.08   tli                 0.95 higher    info      TLI 1.075 …
+#> 4 CFI            1      cfi                 0.95 higher    info      CFI 1.00 i…
+#> 5 TLI            1.08   tli                 0.95 higher    info      TLI 1.08 i…
 #> 6 RMSEA          0      rmsea               0.06 lower     info      RMSEA 0.00…
 #> 7 RMSEA_CI_lower 0      rmsea.ci.lower     NA    informat… info      Descriptiv…
 #> 8 RMSEA_CI_upper 0.0393 rmsea.ci.upper     NA    informat… info      Descriptiv…
-#> 9 SRMR           0.0152 srmr                0.08 lower     info      SRMR 0.015…
+#> 9 SRMR           0.0152 srmr                0.08 lower     info      SRMR 0.02 …
 ```
 
 Because the one-factor structure is the correct covariance model, global
@@ -489,12 +489,12 @@ demo_cfa$fit_evidence
 #> 1 chi_square     75.8       chisq          NA    informat… info      Descriptiv…
 #> 2 df             34         df             NA    informat… info      Descriptiv…
 #> 3 p_value         0.0000500 pvalue         NA    informat… info      Descriptiv…
-#> 4 CFI             0.973     cfi             0.95 higher    info      CFI .973 i…
-#> 5 TLI             0.965     tli             0.95 higher    info      TLI 0.965 …
+#> 4 CFI             0.973     cfi             0.95 higher    info      CFI .97 is…
+#> 5 TLI             0.965     tli             0.95 higher    info      TLI 0.96 i…
 #> 6 RMSEA           0.0510    rmsea           0.06 lower     info      RMSEA 0.05…
 #> 7 RMSEA_CI_lower  0.0356    rmsea.ci.…     NA    informat… info      Descriptiv…
 #> 8 RMSEA_CI_upper  0.0665    rmsea.ci.…     NA    informat… info      Descriptiv…
-#> 9 SRMR            0.0519    srmr            0.08 lower     info      SRMR 0.052…
+#> 9 SRMR            0.0519    srmr            0.08 lower     info      SRMR 0.05 …
 head(demo_cfa$top_modification_indices, 5)
 #> # A tibble: 5 × 8
 #>   lhs   op    rhs      mi     epc sepc.lv sepc.all sepc.nox
@@ -695,9 +695,9 @@ summary(b5_comparison)
 #> Reference: full | Estimator: ML | Cases: 473 of 500 used | Origin: a priori
 #> 
 #> Model fit
-#>   Model            Chi-square  df       p   CFI    TLI  RMSEA   SRMR  Parameters
-#>   full                  75.83  34  < .001  .973  0.965  0.051  0.052          21
-#>   b5_loading_zero      122.75  35  < .001  .944  0.928  0.073  0.093          20
+#>   Model            Chi-square  df       p  CFI   TLI  RMSEA  SRMR  Parameters
+#>   full                  75.83  34  < .001  .97  0.96   0.05  0.05          21
+#>   b5_loading_zero      122.75  35  < .001  .94  0.93   0.07  0.09          20
 #> 
 #> Information criteria
 #>   Model                 AIC       BIC  Loadings fixed to zero
@@ -847,9 +847,9 @@ summary(esem)
 #> Rotation: target | Cases: 473 of 500 used | Factors: 2
 #> 
 #> Fit
-#>   Model  Chi-square  df       p    CFI    TLI  RMSEA   SRMR
-#>   ESEM        20.60  26    .762  1.000  1.006  0.000  0.015
-#>   CFA         75.83  34  < .001   .973  0.965  0.051  0.052
+#>   Model  Chi-square  df       p   CFI   TLI  RMSEA  SRMR
+#>   ESEM        20.60  26    .762  1.00  1.01   0.00  0.02
+#>   CFA         75.83  34  < .001   .97  0.96   0.05  0.05
 #>   CFA vs. ESEM: Delta chi-square(8) = 55.24, p < .001.
 #> 
 #> ESEM loadings (standardized), with the CFA's main loading
@@ -874,8 +874,8 @@ summary(esem)
 #>     by the fitted models. Confirm that case loss follows the intended
 #>     missing-data strategy; `missing = "fiml"` uses incomplete cases with
 #>     continuous indicators.
-#>   - ESEM vs. CFA (Review): ESEM: TLI 1.006, RMSEA 0.000. CFA: TLI 0.965, RMSEA
-#>     0.051. Fixing the cross-loadings at zero: Delta chi-square(8) = 55.24,
+#>   - ESEM vs. CFA (Review): ESEM: TLI 1.01, RMSEA 0.00. CFA: TLI 0.96, RMSEA
+#>     0.05. Fixing the cross-loadings at zero: Delta chi-square(8) = 55.24,
 #>     p < .001. The largest change in a factor correlation, ESEM minus CFA, is
 #>     -.02. ESEM fits better even on indices that penalize its extra parameters.
 #>     Where its factor correlations are lower, the CFA's zero cross-loadings are
@@ -904,11 +904,11 @@ summary(esem)
 ```
 
 The ESEM fits better even on TLI and RMSEA, which penalize its extra
-parameters (TLI 1.006 vs. 0.965, RMSEA 0.000 vs. 0.051). Without being
-told where to look, its loadings show both features built into these
-data: `a5` cross-loads on B, and `b5` is weak. The factor correlation
-barely moves (.48 vs. .50), so here the zero cross-loadings cost the CFA
-fit without distorting the relation between the factors. When items of
+parameters (TLI 1.01 vs. 0.96, RMSEA 0.00 vs. 0.05). Without being told
+where to look, its loadings show both features built into these data:
+`a5` cross-loads on B, and `b5` is weak. The factor correlation barely
+moves (.48 vs. .50), so here the zero cross-loadings cost the CFA fit
+without distorting the relation between the factors. When items of
 related constructs share many small cross-loadings, the CFA pushes them
 into the factor correlations instead, and a lower ESEM correlation is
 the evidence Marsh et al. (2014) weigh in preferring it. The solution
@@ -1300,7 +1300,7 @@ mostly on the model’s degrees of freedom:
 nomo_power_rmsea(nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4))))
 #> <nomo_power> Power of the test of close fit
 #> MacCallum, Browne, and Sugawara (1996).
-#> df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05
+#> df: 19 | RMSEA: null 0.05, alternative 0.08 | alpha = .05
 #> Smallest N for power .80: 453
 #> 
 #> Power by sample size

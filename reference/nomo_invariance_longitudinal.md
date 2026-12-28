@@ -255,11 +255,11 @@ two
 #> Completed: configural -> metric -> scalar -> strict
 #> 
 #> Fit by level
-#>   Level         CFI  RMSEA   SRMR  CFI change  RMSEA change   LRT p
-#>   configural  1.000  0.000  0.014          --            --      --
-#>   metric      1.000  0.000  0.028        .000         0.000    .057
-#>   scalar       .965  0.067  0.046       -.035        +0.067  < .001
-#>   strict       .966  0.061  0.048       +.001        -0.007    .655
+#>   Level        CFI  RMSEA  SRMR  CFI change  RMSEA change   LRT p
+#>   configural  1.00   0.00  0.01          --            --      --
+#>   metric      1.00   0.00  0.03        .000         0.000    .057
+#>   scalar       .97   0.07  0.05       -.035        +0.067  < .001
+#>   strict       .97   0.06  0.05       +.001        -0.007    .655
 #> 
 #> CFI = comparative fit index; RMSEA = root mean square error of approximation;
 #> SRMR = standardized root mean square residual; LRT = likelihood-ratio test of
@@ -286,11 +286,11 @@ long
 #> Completed: configural -> metric -> scalar -> strict
 #> 
 #> Fit by level
-#>   Level         CFI  RMSEA   SRMR  CFI change  RMSEA change   LRT p
-#>   configural  1.000  0.000  0.020          --            --      --
-#>   metric       .999  0.012  0.030       -.001        +0.012    .018
-#>   scalar       .963  0.058  0.045       -.036        +0.046  < .001
-#>   strict       .964  0.053  0.047       +.001        -0.005    .669
+#>   Level        CFI  RMSEA  SRMR  CFI change  RMSEA change   LRT p
+#>   configural  1.00   0.00  0.02          --            --      --
+#>   metric      1.00   0.01  0.03       -.001        +0.012    .018
+#>   scalar       .96   0.06  0.05       -.036        +0.046  < .001
+#>   strict       .96   0.05  0.05       +.001        -0.005    .669
 #> 
 #> CFI = comparative fit index; RMSEA = root mean square error of approximation;
 #> SRMR = standardized root mean square residual; LRT = likelihood-ratio test of

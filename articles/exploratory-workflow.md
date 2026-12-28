@@ -372,7 +372,7 @@ summary(efa)
 #>   F1        F2        .44
 #> 
 #> Largest residual correlations
-#>   RMSR: 0.018
+#>   RMSR: 0.02
 #>   Item 1  Item 2  Residual
 #>   b4      b5          .042
 #>   a5      b5         -.039

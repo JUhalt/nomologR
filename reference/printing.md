@@ -158,10 +158,12 @@ print(x, digits = NULL, ...)
 ## Details
 
 **Decimals.** Each statistic prints with the decimals of its kind: three
-for a *p* value and for a fit index such as CFI or RMSEA, and two for
-most others, such as a correlation, a reliability, or a loading. A few
-tables give a quantity three decimals where values often agree to two,
-such as residual correlations. A number given as `digits` replaces these
+for a *p* value, and two for most others, such as a correlation, a
+reliability, a loading, or a fit index such as CFI or RMSEA. A few
+quantities have three because values often agree to two, such as a
+change in a fit index, a cutoff from
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
+or a residual correlation. A number given as `digits` replaces these
 decimals for every statistic shown, interval bounds included. It leaves
 alone:
 
@@ -216,7 +218,7 @@ cfa <- nomo_cfa(model, data = lavaan::HolzingerSwineford1939)
 cfa
 #> <nomo_cfa> Confirmatory factor analysis
 #> Cases: 301 | Estimator: ML | Converged: yes
-#> Fit: CFI .931 | TLI 0.896 | RMSEA 0.092 | SRMR 0.065
+#> Fit: CFI .93 | TLI 0.90 | RMSEA 0.09 | SRMR 0.07
 #> Loadings: 9 | Flags: 0 concern, 4 review
 #> No parameter was freed and no model was refit automatically.
 #> 

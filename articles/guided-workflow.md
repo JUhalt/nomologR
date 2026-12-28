@@ -173,7 +173,7 @@ run
 #>   - Item audit: 11 items; flags: none
 #>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
 #>   - EFA item flags: none
-#>   - CFA: CFI .996, RMSEA 0.020, SRMR 0.021; loading flags: none
+#>   - CFA: CFI 1.00, RMSEA 0.02, SRMR 0.02; loading flags: none
 #>   - Reliability: omega .73 to .85
 #>   - Validity: convergent flags 0 concern, 1 review; separation flags none
 #> 
@@ -302,7 +302,7 @@ run
 #>   - Item audit: 11 items; flags: none
 #>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
 #>   - EFA item flags: none
-#>   - CFA: CFI .996, RMSEA 0.020, SRMR 0.021; loading flags: none
+#>   - CFA: CFI 1.00, RMSEA 0.02, SRMR 0.02; loading flags: none
 #>   - Reliability: omega .73 to .85
 #>   - Validity: convergent flags 0 concern, 1 review; separation flags none
 #>   - Invariance: completed configural -> metric -> scalar
@@ -396,7 +396,7 @@ run_prespecified
 #>   - Item audit: 11 items; flags: none
 #>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
 #>   - EFA item flags: none
-#>   - CFA: CFI .996, RMSEA 0.020, SRMR 0.021; loading flags: none
+#>   - CFA: CFI 1.00, RMSEA 0.02, SRMR 0.02; loading flags: none
 #>   - Reliability: omega .73 to .85
 #>   - Validity: convergent flags 0 concern, 1 review; separation flags none
 #>   - Network: 3 hypotheses; 3 concordant
@@ -462,8 +462,7 @@ run_split
 #>   - Item audit: 11 items; flags: none
 #>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
 #>   - EFA item flags: 0 concern, 1 review
-#>   - CFA: CFI .994 (robust), RMSEA 0.023 (robust), SRMR 0.025; loading flags:
-#>     none
+#>   - CFA: CFI .99 (robust), RMSEA 0.02 (robust), SRMR 0.02; loading flags: none
 #>   - Reliability: omega .72 to .84
 #>   - Validity: convergent flags 0 concern, 1 review; separation flags none
 #>   - Scores: sum method
@@ -557,7 +556,7 @@ revised
 #>   - Item audit: 11 items; flags: none
 #>   - Parallel analysis suggests: Agency 1, Persistence 1, SocialDesirability 1
 #>   - EFA item flags: none
-#>   - CFA: CFI .995, RMSEA 0.021, SRMR 0.021; loading flags: none
+#>   - CFA: CFI 1.00, RMSEA 0.02, SRMR 0.02; loading flags: none
 #>   - Reliability: omega .73 to .85
 #>   - Validity: convergent flags 0 concern, 1 review; separation flags none
 #> 

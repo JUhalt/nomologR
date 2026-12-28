@@ -54,6 +54,13 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="nomologr-development-version">nomologR (development version)<a class="anchor" aria-label="anchor" href="#nomologr-development-version"></a></h2>
 <div class="section level3">
+<h3 id="fit-indices-have-two-decimals-development-version">Fit indices have two decimals<a class="anchor" aria-label="anchor" href="#fit-indices-have-two-decimals-development-version"></a></h3>
+<ul><li>CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in the console, plots, reports, and <code><a href="../reference/nomo_apa_table.html">nomo_apa_table()</a></code>, as most other statistics do. A <em>p</em> value keeps three, in line with APA style.</li>
+<li>A change in a fit index keeps three decimals, because changes of -.008 and -.012 would both read “-.01”. So do the cutoffs from <code><a href="../reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code>.</li>
+<li>An index that would print as its review reference still takes the decimals that tell them apart (a CFI of .948 beside .95), and a reference or an RMSEA you give prints as you wrote it, up to four decimals. <code>print(x, digits = 3)</code> shows three decimals in the console. Returned values are not rounded.</li>
+<li>The fit line of <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for a CFA, and the fit tables of an invariance or network result, now follow the first of these rules too, as their flags did.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="a-bayesian-cfa-beside-maximum-likelihood-development-version">A Bayesian CFA beside maximum likelihood (<a href="https://github.com/JUhalt/nomologR/issues/192" class="external-link">#192</a>)<a class="anchor" aria-label="anchor" href="#a-bayesian-cfa-beside-maximum-likelihood-development-version"></a></h3>
 <ul><li>
 <code><a href="../reference/nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code> (experimental) refits a confirmatory factor model with <code>blavaan</code> under three sets of priors (blavaan’s defaults, a wider set, and a narrower set scaled to the items) and shows the posterior estimates beside the maximum likelihood ones. A standardized estimate that moves by more than .10 between the sets is flagged, because then the data do not settle it.</li>

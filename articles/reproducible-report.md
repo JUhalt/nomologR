@@ -174,9 +174,9 @@ nomo_apa_table(run$results$cfa, "fit", number = 2)
 
 *Model Fit*
 
-| Model             | χ²    | *df* | *p*  | CFI   | TLI   | RMSEA \[90% CI\]       | SRMR  |
-|-------------------|-------|------|------|-------|-------|------------------------|-------|
-| Measurement model | 18.52 | 19   | .488 | 1.000 | 1.000 | 0.000 \[0.000, 0.030\] | 0.015 |
+| Model             | χ²    | *df* | *p*  | CFI  | TLI  | RMSEA \[90% CI\]    | SRMR |
+|-------------------|-------|------|------|------|------|---------------------|------|
+| Measurement model | 18.52 | 19   | .488 | 1.00 | 1.00 | 0.00 \[0.00, 0.03\] | 0.01 |
 
 *Note.* CFI = comparative fit index; TLI = Tucker-Lewis index; RMSEA =
 root mean square error of approximation; CI = confidence interval; SRMR
@@ -257,11 +257,11 @@ nomo_apa_table(run$results$invariance, number = 6)
 
 *Measurement Invariance Across Groups*
 
-| Model      | χ²     | *df* | CFI   | RMSEA | SRMR  | ΔCFI  | ΔRMSEA | Δχ² (Δ*df*) | *p*    |
-|------------|--------|------|-------|-------|-------|-------|--------|-------------|--------|
-| Configural | 32.75  | 38   | 1.000 | 0.000 | 0.017 |       |        |             |        |
-| Metric     | 41.15  | 44   | 1.000 | 0.000 | 0.027 | .000  | 0.000  | 8.40 (6)    | .210   |
-| Scalar     | 106.08 | 50   | .977  | 0.053 | 0.044 | −.023 | 0.053  | 64.92 (6)   | \<.001 |
+| Model      | χ²     | *df* | CFI  | RMSEA | SRMR | ΔCFI  | ΔRMSEA | Δχ² (Δ*df*) | *p*    |
+|------------|--------|------|------|-------|------|-------|--------|-------------|--------|
+| Configural | 32.75  | 38   | 1.00 | 0.00  | 0.02 |       |        |             |        |
+| Metric     | 41.15  | 44   | 1.00 | 0.00  | 0.03 | .000  | 0.000  | 8.40 (6)    | .210   |
+| Scalar     | 106.08 | 50   | .98  | 0.05  | 0.04 | −.023 | 0.053  | 64.92 (6)   | \<.001 |
 
 *Note.* CFI = comparative fit index; RMSEA = root mean square error of
 approximation; SRMR = standardized root mean square residual; Δ = change
