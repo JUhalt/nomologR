@@ -925,7 +925,7 @@ nomo_network_measurement_context <- function(fit,
 
 
 # Each fit index beyond its configured review reference, as a clause that names
-# the value and the reference in the same format: "TLI 0.939 is below 0.950".
+# the value and the reference in the same format: "TLI 0.94 is below 0.95".
 nomo_network_fit_flags <- function(fit_evidence, refs) {
   if (!is.list(refs) || !is.data.frame(fit_evidence) || !nrow(fit_evidence)) {
     return(character())
@@ -945,7 +945,7 @@ nomo_network_fit_flags <- function(fit_evidence, refs) {
       flags <- c(flags, sprintf(
         "%s %s is %s %s", check[[1L]],
         nomo_present_stat(value, check[[2L]], reference = reference), check[[3L]],
-        nomo_present_stat(reference, check[[2L]])
+        nomo_present_stat(reference, check[[2L]], given = TRUE)
       ))
     }
   }

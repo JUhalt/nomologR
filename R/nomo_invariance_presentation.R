@@ -182,14 +182,25 @@ nomo_invariance_display_fields <- function(x) {
 # Fit tables ----------------------------------------------------------------------
 
 # Each column in its kind (guide points 8 and 9): CFI and its change are
-# bounded and lose the leading zero; RMSEA and SRMR keep it.
-nomo_invariance_fit_formats <- function() {
+# bounded and lose the leading zero; RMSEA and SRMR keep it. The configural
+# model, the first row, is flagged against the fit references in `refs`, so its
+# indices have the decimals that tell them from those, as the flag does. Later
+# levels are read by their changes.
+nomo_invariance_fit_formats <- function(refs = NULL) {
   stat <- function(kind, signed = FALSE) {
     function(v) nomo_present_stat(v, kind, signed = signed)
   }
+  refs <- nomo_network_fit_values(refs)
+  index <- function(kind, name) {
+    function(v) {
+      reference <- c(refs[[name]], rep(NA_real_, length(v)))[seq_along(v)]
+      nomo_present_stat(v, kind, reference = reference)
+    }
+  }
   list(
     chisq = stat("stat"), df = stat("df"), pvalue = nomo_present_p,
-    cfi = stat("fit_bounded"), rmsea = stat("fit"), srmr = stat("fit"),
+    cfi = index("fit_bounded", "CFI"), rmsea = index("fit", "RMSEA"),
+    srmr = index("fit", "SRMR"),
     delta_cfi = stat("fit_bounded", TRUE), delta_rmsea = stat("fit", TRUE),
     delta_srmr = stat("fit", TRUE),
     lrt_chisq = stat("stat"), lrt_df = stat("df"), lrt_p = nomo_present_p
@@ -602,7 +613,7 @@ print.nomo_invariance <- function(x, digits = NULL, ...) {
       c("Level" = "level", "CFI" = "cfi", "RMSEA" = "rmsea", "SRMR" = "srmr",
         "CFI change" = "delta_cfi", "RMSEA change" = "delta_rmsea",
         "LRT p" = "lrt_p"),
-      formats = nomo_invariance_fit_formats(),
+      formats = nomo_invariance_fit_formats(x$guidance$fit_reference),
       more = "nomo_table(x, \"fit\")",
       keep = c(nomo_present_keep, "CFI change", "RMSEA change")
     )
@@ -683,6 +694,7 @@ summary.nomo_invariance <- function(object, ...) {
     requested_levels = object$requested_levels,
     completed_levels = object$completed_levels,
     fit_evidence = object$fit_evidence,
+    fit_reference = object$guidance$fit_reference,
     partial = object$partial,
     partial_requested = object$partial_requested,
     top_local_strain = top_local,
@@ -701,7 +713,7 @@ summary.nomo_invariance <- function(object, ...) {
 print.summary_nomo_invariance <- function(x, digits = NULL, ...) {
   nomo_present_local_digits(digits)
   across_occasions <- identical(x$design, "occasions")
-  formats <- nomo_invariance_fit_formats()
+  formats <- nomo_invariance_fit_formats(x$fit_reference)
   nomo_invariance_present_header(x, summary = TRUE)
   nomo_invariance_present_facts(x)
   nomo_present_facts(sprintf(

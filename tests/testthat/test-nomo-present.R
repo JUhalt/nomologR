@@ -254,8 +254,8 @@ test_that("the CFA print and summary read as designed (#89)", {
   # Fewer decimals round the fit values but never the references: a CFI
   # reference of .95 had read "1.0" (#145, clarity-22).
   fewer <- utils::capture.output(print(summary(cfa), digits = 1))
-  expect_true("  CFI      .97       .950" %in% fewer)
-  expect_true("  RMSEA   0.05      0.060  [0.0, 0.1]" %in% fewer)
+  expect_true("  CFI      .97        .95" %in% fewer)
+  expect_true("  RMSEA   0.05       0.06  [0.0, 0.1]" %in% fewer)
 })
 
 
@@ -391,7 +391,7 @@ test_that("the other printouts take `digits` too (#145, clarity-22)", {
   # Values the researcher gave never print with fewer decimals than by
   # default, and the references of a power analysis keep theirs, as its target
   # does (#145, clarity-22).
-  expect_true("df: 19 | RMSEA: null 0.050, alternative 0.080 | alpha = .05" %in%
+  expect_true("df: 19 | RMSEA: null 0.05, alternative 0.08 | alpha = .05" %in%
                 utils::capture.output(print(rmsea, digits = 1)))
   expect_true("Reliability: .850 (omega)" %in% utils::capture.output(print(single, digits = 1)))
   fewer <- utils::capture.output(print(summary(simulated), digits = 1))
@@ -500,4 +500,85 @@ test_that("factor-retention summaries without rule sensitivity leave that sectio
   txt <- utils::capture.output(print(s))
   expect_false(any(grepl("rule sensitivity", txt, fixed = TRUE)))
   expect_true(any(grepl("Retention evidence", txt, fixed = TRUE)))
+})
+
+
+test_that("fit indices have two decimals, and changes in fit three", {
+  stat <- nomologR:::nomo_present_stat
+  expect_identical(stat(c(.9312, .0583), "fit"), c("0.93", "0.06"))
+  expect_identical(stat(.9312, "fit_bounded"), ".93")
+  expect_identical(stat(c(-.0083, -.0121), "fit_bounded", signed = TRUE), c("-.008", "-.012"))
+  # A value just off its reference takes the decimals that tell them apart.
+  expect_identical(stat(c(.9483, .9312), "fit_bounded", reference = .95), c(".948", ".93"))
+  # A reference or a value the researcher gave prints as it was written, and
+  # so does a value equal to it.
+  expect_identical(stat(.025, "fit", given = TRUE), "0.025")
+  expect_identical(stat(.05, "fit", given = TRUE), "0.05")
+  expect_identical(stat(.025, "fit", reference = .025), "0.025")
+  expect_identical(stat(1 / 30, "fit", given = TRUE), "0.0333")
+  # A value that prints in full already differs from its reference.
+  expect_identical(stat(.03, "fit", reference = .025, given = TRUE), "0.03")
+  expect_identical(stat(.0251, "fit", reference = .025), "0.0251")
+  expect_identical(stat(.949996, "fit_bounded", reference = .95), ".949996")
+})
+
+
+test_that("a fit reference and an interval read with the index beside them", {
+  model <- "visual =~ x1 + x2 + x3\ntextual =~ x4 + x5 + x6"
+  data <- lavaan::HolzingerSwineford1939
+  plain <- nomo_cfa(model, data, modification_indices = FALSE)
+  rmsea <- plain$fit_evidence$value[plain$fit_evidence$metric == "RMSEA"]
+  skip_if_not(is.finite(rmsea) && rmsea > .03)
+
+  # A reference of .025 is not "0.03" in the log, the summary, or the report.
+  cfa <- nomo_cfa(model, data, modification_indices = FALSE,
+                  guidance = list(fit_reference = list(rmsea = .025)))
+  log <- nomo_table(cfa, "decision_log")
+  expect_identical(log$reference[log$metric == "fit_rmsea"],
+                   "Configured review reference: 0.025")
+  shown <- nomologR:::nomo_report_display_table(nomo_table(cfa, "fit"))
+  expect_true("0.025" %in% unlist(shown))
+
+  # An RMSEA just off its reference takes more decimals, and so does its
+  # interval, in the summary and the report.
+  near <- round(rmsea, 3) + if (rmsea < round(rmsea, 3)) -.001 else .001
+  near <- nomo_cfa(model, data, modification_indices = FALSE,
+                   guidance = list(fit_reference = list(rmsea = near)))
+  value <- nomologR:::nomo_cfa_fit_number("RMSEA", rmsea, near$guidance$fit_reference$rmsea)
+  digits <- nomologR:::nomo_cfa_interval_digits(value)
+  expect_gte(digits, 3L)
+  bound <- near$fit_evidence$value[near$fit_evidence$metric == "RMSEA_CI_upper"]
+  upper <- nomologR:::nomo_present_number(bound, digits)
+  expect_match(paste(utils::capture.output(print(summary(near))), collapse = "\n"),
+               paste0(", ", upper, "]"), fixed = TRUE)
+  expect_true(upper %in% unlist(
+    nomologR:::nomo_report_display_table(nomo_table(near, "fit"))
+  ))
+})
+
+
+test_that("fit tables show an index as the flags below them do", {
+  formats <- nomologR:::nomo_invariance_fit_formats(list(cfi = .95, rmsea = .06))
+  # Only the configural model, the first row, is read against the references.
+  expect_identical(formats$cfi(c(.9483, .9483)), c(".948", ".95"))
+  expect_identical(formats$rmsea(c(.0612, .0612)), c("0.061", "0.06"))
+  expect_identical(formats$srmr(c(.0812, .0812)), c("0.08", "0.08"))
+  expect_identical(nomologR:::nomo_invariance_fit_formats()$cfi(.9483), ".95")
+
+  tab <- data.frame(level = c("configural", "metric"), cfi = c(.9483, .9483))
+  tab <- nomologR:::nomo_report_fit_references(tab, list(cfi = .95), c(TRUE, FALSE))
+  expect_identical(nomologR:::nomo_report_display_table(tab)[[2]], c(".948", ".95"))
+})
+
+
+test_that("the ESEM and the CFA it is compared with never read as equal", {
+  expect_identical(
+    nomologR:::nomo_esem_fit_text(list(tli = .99219, rmsea = .026098),
+                                  list(tli = .98859, rmsea = .031548)),
+    "ESEM: TLI 0.992, RMSEA 0.026. CFA: TLI 0.989, RMSEA 0.032."
+  )
+  expect_identical(
+    nomologR:::nomo_esem_fit_text(list(tli = 1.01, rmsea = 0), list(tli = .965, rmsea = .051)),
+    "ESEM: TLI 1.01, RMSEA 0.00. CFA: TLI 0.97, RMSEA 0.05."
+  )
 })

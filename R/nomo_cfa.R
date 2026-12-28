@@ -697,7 +697,7 @@ nomo_cfa_fit_evidence <- function(measures, guidance) {
         } else {
           paste0(" is at or ", if (higher) "above" else "below", " the review reference ")
         },
-        nomo_cfa_fit_number(metric, reference[[idx]]),
+        nomo_cfa_fit_number(metric, reference[[idx]], given = TRUE),
         if (attention[[idx]] == "review") {
           "; inspect global and localized model strain."
         } else {
@@ -1392,7 +1392,7 @@ nomo_cfa_decision_log <- function(estimator_label, engine_estimator,
           log, stage = "cfa", object = "model",
           metric = paste0("fit_", tolower(row$metric)), value = row$value,
           reference = paste("Configured review reference:",
-                            nomo_present_stat(row$reference, nomo_cfa_fit_kind(row$metric))),
+                            nomo_cfa_fit_number(row$metric, row$reference, given = TRUE)),
           severity = "review", observation = row$explanation,
           recommendation = paste(
             "Inspect estimator, sample size, localized residuals, parameter",

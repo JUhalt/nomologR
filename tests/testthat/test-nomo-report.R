@@ -1785,8 +1785,8 @@ test_that("report numbers follow the console's kinds: p, percentages, counts, an
   # Leading zeros by bound, one precision per quantity.
   expect_identical(shown[["Mode proportion"]], c(".01", ".50"))
   expect_identical(shown$Mean, c("4.11", "4.00"))
-  expect_identical(shown$CFI, c(".996", ".900"))
-  expect_identical(shown$RMSEA, c("0.020", "0.080"))
+  expect_identical(shown$CFI, c("1.00", ".90"))
+  expect_identical(shown$RMSEA, c("0.02", "0.08"))
   expect_identical(shown[["Latent r"]], c(".46", ".00"))
   expect_identical(shown$Omega, c(".85", ".70"))
   expect_identical(shown$Loading, c("0.82", "1.04"))
@@ -1809,8 +1809,8 @@ test_that("report numbers follow the console's kinds: p, percentages, counts, an
     value = c(53.909, 41, 0.0853, 0.9957, 0.9496, 0.8206, 1e-200, 13),
     reference = c(NA, NA, NA, 0.95, 0.95, NA, NA, NA)
   ))
-  expect_identical(fit$Value, c("53.91", "41", ".085", ".996", "0.9496", ".82", "< .001", "13"))
-  expect_identical(fit$Reference, c(dash, dash, dash, ".950", "0.950", dash, dash, dash))
+  expect_identical(fit$Value, c("53.91", "41", ".085", "1.00", "0.9496", ".82", "< .001", "13"))
+  expect_identical(fit$Reference, c(dash, dash, dash, ".95", "0.95", dash, dash, dash))
 
   expect_identical(
     nomologR:::nomo_report_number_kind(c("aic", "power", "lambda", "estimate", "", "omega_ci_n_success")),

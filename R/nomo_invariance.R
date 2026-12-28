@@ -1066,7 +1066,7 @@ nomo_invariance_decision_log <- function(group,
 # later level adds constraints to this model, so when it misfits, the changes
 # in fit compare models that may all be misspecified. The values are the versions
 # the fit table shows; TLI, which it does not show, is the version of CFI. The
-# flags read as nomo_network()'s do: "CFI .923 is below .950".
+# flags read as nomo_network()'s do: "CFI .92 is below .95".
 nomo_invariance_configural_flags <- function(fit_evidence, fit_measures, fit_variants, refs) {
   configural <- fit_evidence[fit_evidence$level == "configural" &
                                fit_evidence$status == "estimated", , drop = FALSE]

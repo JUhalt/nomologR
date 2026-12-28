@@ -692,7 +692,7 @@ nomo_network_present_references <- function(refs) {
   reference <- nomo_network_fit_values(refs)
   reference <- reference[is.finite(reference)]
   if (!length(reference)) return(invisible(NULL))
-  parts <- paste(names(reference), nomo_cfa_fit_number(names(reference), reference))
+  parts <- paste(names(reference), nomo_cfa_fit_number(names(reference), reference, given = TRUE))
   parts[[1L]] <- paste0("References: ", parts[[1L]])
   nomo_present_facts(parts, indent = 2L)
   nomo_present_text("References are review values, not cutoffs.", indent = 2L)
