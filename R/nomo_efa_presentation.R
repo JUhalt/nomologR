@@ -198,7 +198,8 @@ print.summary_nomo_efa <- function(x, digits = NULL, ...) {
         nomo_present_stat(v, "proportion", reference = ifelse(heywood, 1, communality_ref))
       }
     ),
-    more = "nomo_table(x, \"items\")"
+    more = "nomo_table(x, \"items\")",
+    keep = c(nomo_present_keep, "Loading")
   )
   if (!any(nzchar(items$flag))) {
     nomo_present_text("No item reached a review reference.", indent = 2L)
@@ -239,7 +240,8 @@ print.summary_nomo_efa <- function(x, digits = NULL, ...) {
       ),
       c("Factor 1" = "factor1", "Factor 2" = "factor2", "r" = "r"),
       formats = list(r = function(v) nomo_present_stat(v, "r")),
-      more = "nomo_table(x, \"factor_correlations\")"
+      more = "nomo_table(x, \"factor_correlations\")",
+      keep = c(nomo_present_keep, "Factor 2", "r")
     )
   }
 
@@ -249,7 +251,8 @@ print.summary_nomo_efa <- function(x, digits = NULL, ...) {
     x$largest_residuals,
     c("Item 1" = "item1", "Item 2" = "item2", "Residual" = "residual"),
     formats = list(residual = function(v) nomo_present_stat(v, "r", digits = 3L)),
-    more = "nomo_table(x, \"residuals\")"
+    more = "nomo_table(x, \"residuals\")",
+    keep = c(nomo_present_keep, "Item 2", "Residual")
   )
 
   nomo_present_key(c(

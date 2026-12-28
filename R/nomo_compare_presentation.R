@@ -173,7 +173,8 @@ print.summary_nomo_compare <- function(x, digits = NULL, ...) {
     c("Model" = "model", "AIC" = "aic", "BIC" = "bic",
       "Loadings fixed to zero" = "fixed_zero_loadings"),
     formats = formats,
-    more = "nomo_table(x, \"models\")"
+    more = "nomo_table(x, \"models\")",
+    keep = c(nomo_present_keep, "AIC", "BIC")
   )
   if (any(is.finite(x$models$aic))) shown <- c(shown, "AIC", "BIC")
 
@@ -191,7 +192,8 @@ print.summary_nomo_compare <- function(x, digits = NULL, ...) {
       x$loadings,
       c("Factor" = "factor", "Indicator" = "item", stats::setNames(models, models)),
       formats = stats::setNames(rep(list(loading), length(models)), models),
-      more = "nomo_table(x, \"loadings\")"
+      more = "nomo_table(x, \"loadings\")",
+      keep = c(nomo_present_keep, "Indicator")
     )
   }
 
@@ -282,7 +284,7 @@ nomo_compare_present_evidence <- function(ev, guidance) {
   }
   # A pair is labeled with "vs.", as labels are (guide point 25).
   wide$construct <- sub(" vs ", " vs. ", wide$construct, fixed = TRUE)
-  nomo_present_table(wide, columns, formats = formats, more = "nomo_table(x, \"evidence\")")
+  nomo_present_table(wide, columns, formats = formats, more = "nomo_table(x, \"evidence\")", keep = c(nomo_present_keep, "Metric"))
   # With no notes, the usual case, recycle0 gives no bullet rather than an
   # empty "- :".
   notes <- ev[nzchar(ev$note), , drop = FALSE]

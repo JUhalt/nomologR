@@ -603,7 +603,8 @@ print.nomo_invariance <- function(x, digits = NULL, ...) {
         "CFI change" = "delta_cfi", "RMSEA change" = "delta_rmsea",
         "LRT p" = "lrt_p"),
       formats = nomo_invariance_fit_formats(),
-      more = "nomo_table(x, \"fit\")"
+      more = "nomo_table(x, \"fit\")",
+      keep = c(nomo_present_keep, "CFI change", "RMSEA change")
     )
     nomo_invariance_present_versions(x, chisq = FALSE, tests = tested)
   }
@@ -713,7 +714,7 @@ print.summary_nomo_invariance <- function(x, digits = NULL, ...) {
   if (nrow(x$ordered_categories)) {
     nomo_present_section("Observed ordered categories")
     nomo_present_table(x$ordered_categories, c("Item" = "item", "Categories" = "categories"),
-                       more = "nomo_table(x, \"categories\")")
+                       more = "nomo_table(x, \"categories\")", keep = c(nomo_present_keep, "Categories"))
   }
 
   fit <- x$fit_evidence
@@ -774,7 +775,8 @@ print.summary_nomo_invariance <- function(x, digits = NULL, ...) {
       columns,
       formats = list(estimate = function(v) nomo_present_stat(v, "estimate"),
                      p_value = nomo_present_p),
-      more = "nomo_table(x, \"latent_means\")"
+      more = "nomo_table(x, \"latent_means\")",
+      keep = c(nomo_present_keep, "Factor", "Difference", "Change")
     )
     nomo_present_text(
       "Comparable only with invariant intercepts, full or partial.", indent = 2L

@@ -622,7 +622,8 @@ nomo_run_summary_body <- function(x) {
       counts,
       c("Stage" = "stage", "Methods" = "n", "Primary" = "primary",
         "Historical" = "historical"),
-      more = "nomo_table(x, \"methods\")"
+      more = "nomo_table(x, \"methods\")",
+      keep = c(nomo_present_keep, "Methods")
     )
     primary <- m[m$role == "primary", , drop = FALSE]
     if (nrow(primary)) {

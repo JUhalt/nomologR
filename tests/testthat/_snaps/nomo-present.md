@@ -26,7 +26,7 @@
       
       Global fit
         chi-square(34) = 75.83, p < .001
-        Index  Value  Reference  90% CI
+        Index  Value  Reference          90% CI
         CFI     .973       .950
         TLI    0.965      0.950
         RMSEA  0.051      0.060  [0.036, 0.066]
@@ -34,7 +34,7 @@
         References are review values, not cutoffs.
       
       Standardized loadings
-        Factor  Indicator  Loading    SE  95% CI        Flag
+        Factor  Indicator  Loading    SE        95% CI  Flag
         A       a1            0.77  0.02  [0.72, 0.82]
         A       a2            0.74  0.03  [0.69, 0.80]
         A       a3            0.67  0.03  [0.61, 0.73]
@@ -47,7 +47,7 @@
         B       b5            0.34  0.05  [0.25, 0.43]  Review
       
       Factor correlations
-        Factor 1  Factor 2    r  95% CI
+        Factor 1  Factor 2    r      95% CI
         A         B         .50  [.41, .59]
       
       Improper solutions
@@ -374,7 +374,7 @@
         B           .43           0.34              0.69                 1  Review
       
       Construct separation
-        Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT
+        Construct 1  Construct 2  Latent r      95% CI  HTMT2  HTMT
         A            B                 .50  [.41, .59]   0.53  0.54
       
       Flagged
@@ -888,7 +888,7 @@
         scalar       -.046        +0.121       +0.037             63.23   3  < .001
       
       Latent means relative to online, in its latent standard deviations
-        Level   Group  Factor  Difference  95% CI             p
+        Level   Group  Factor  Difference        95% CI       p
         scalar  paper  Agency        0.44  [0.29, 0.60]  < .001
         Comparable only with invariant intercepts, full or partial.
       
@@ -990,9 +990,9 @@
       Total flags: 0 concern, 2 review
       
       Hypothesis evidence
-        ID  Relation                       Concordance  Estimate  CI
+        ID  Relation                       Concordance  Estimate            CI
         H1  Agency -> Persistence          Concordant       0.46  [0.39, 0.53]
-        H2  Agency <-> SocialDesirability  Concordant        .01  [-.07, .08]
+        H2  Agency <-> SocialDesirability  Concordant        .01   [-.07, .08]
         H3  Agency -> Performance          Concordant       0.39  [0.32, 0.45]
         Estimates are standardized. CI = confidence interval (95%); for H2, a
         negligible() prediction, it is the 90% equivalence interval the concordance
@@ -1048,9 +1048,9 @@
           outcomes that neither the model nor the hypotheses name.
       
       Hypothesis evidence
-        ID  Relation                       Concordance  Estimate  CI
+        ID  Relation                       Concordance  Estimate            CI
         H1  Agency -> Persistence          Concordant       0.46  [0.39, 0.53]
-        H2  Agency <-> SocialDesirability  Concordant        .01  [-.07, .08]
+        H2  Agency <-> SocialDesirability  Concordant        .01   [-.07, .08]
         H3  Agency -> Performance          Concordant       0.39  [0.32, 0.45]
         Estimates are standardized. CI = confidence interval (95%); for H2, a
         negligible() prediction, it is the 90% equivalence interval the concordance

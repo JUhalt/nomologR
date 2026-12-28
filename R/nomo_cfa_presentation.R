@@ -562,7 +562,8 @@ nomo_cfa_present_fit <- function(x) {
       value = function(v) nomo_cfa_fit_number(indices$metric, v, indices$reference),
       reference = function(v) nomo_cfa_fit_number(indices$metric, v, given = TRUE)
     ),
-    more = "nomo_table(x, \"fit\")"
+    more = "nomo_table(x, \"fit\")",
+    keep = c(nomo_present_keep, "Value", "Reference")
   )
   nomo_present_text(
     "References are review values, not cutoffs.", indent = 2L
@@ -588,7 +589,8 @@ nomo_cfa_present_loadings <- function(x) {
       "SE" = "se", "95% CI" = "interval", "Flag" = "flag"),
     formats = list(loading = function(v) nomo_present_stat(v, "loading"),
                    se = function(v) nomo_present_stat(v, "estimate")),
-    more = "nomo_table(x, \"loadings\")"
+    more = "nomo_table(x, \"loadings\")",
+    keep = c(nomo_present_keep, "Indicator", "Loading")
   )
   if (!any(nzchar(loadings$flag))) {
     nomo_present_text("No loading was flagged for review.", indent = 2L)
@@ -609,7 +611,8 @@ nomo_cfa_present_correlations <- function(correlations) {
       c("Factor 1" = "factor1", "Factor 2" = "factor2", "r" = "correlation",
         "95% CI" = "interval"),
       formats = list(correlation = function(v) nomo_present_stat(v, "r")),
-      more = "nomo_table(x, \"factor_correlations\")"
+      more = "nomo_table(x, \"factor_correlations\")",
+      keep = c(nomo_present_keep, "Factor 2", "r")
     )
   }
   if (nrow(fixed)) nomo_cfa_present_fixed(fixed, estimated = nrow(estimated) > 0L)
@@ -670,7 +673,8 @@ nomo_cfa_present_improper <- function(heywood) {
     heywood,
     c("Parameter" = "object", "Signal" = "signal", "Value" = "value"),
     formats = list(value = function(v) shown),
-    more = "nomo_table(x, \"heywood\")"
+    more = "nomo_table(x, \"heywood\")",
+    keep = c(nomo_present_keep, "Signal", "Value")
   )
 }
 
@@ -684,7 +688,8 @@ nomo_cfa_present_residuals <- function(residuals) {
     residuals,
     c("Item 1" = "item1", "Item 2" = "item2", "Residual" = "residual"),
     formats = list(residual = function(v) nomo_present_stat(v, "r")),
-    more = "nomo_table(x, \"residuals\")"
+    more = "nomo_table(x, \"residuals\")",
+    keep = c(nomo_present_keep, "Item 2", "Residual")
   )
 }
 
@@ -699,7 +704,8 @@ nomo_cfa_present_mi <- function(mi) {
     c("Parameter" = "parameter", "MI" = "mi", "EPC" = "epc", "Std. EPC" = "sepc.all"),
     formats = list(mi = function(v) nomo_present_stat(v, "stat"), epc = estimate,
                    sepc.all = estimate),
-    more = "nomo_table(x, \"modification_indices\")"
+    more = "nomo_table(x, \"modification_indices\")",
+    keep = c(nomo_present_keep, "MI")
   )
   nomo_present_text(
     "Modification indices locate strain. They do not authorize freeing a ",

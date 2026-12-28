@@ -308,7 +308,8 @@ print.summary_nomo_reliability <- function(x, digits = NULL, ...) {
     nomo_present_table(
       show, columns,
       formats = list(omega = coefficient, alpha = coefficient),
-      more = "nomo_table(x, \"coefficients\")"
+      more = "nomo_table(x, \"coefficients\")",
+      keep = c(nomo_present_keep, "Omega")
     )
   } else {
     nomo_present_text("No reliability coefficients are available.", indent = 2L)

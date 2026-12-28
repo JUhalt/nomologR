@@ -83,7 +83,8 @@ nomo_missing_present_strategies <- function(x) {
       "Available", x$strategies$available
     ),
     formats = list(n_used = function(v) nomo_present_stat(v, "count")),
-    more = "nomo_table(x, \"strategies\")"
+    more = "nomo_table(x, \"strategies\")",
+    keep = c(nomo_present_keep, "Converged", "Admissible")
   )
   # Why a strategy was not fitted, such as the reference when nothing is missing.
   s <- x$strategies
@@ -243,7 +244,8 @@ print.summary_nomo_missing <- function(x, digits = NULL, ...) {
       incomplete,
       c("Variable" = "variable", "Missing" = "n_missing", "Share" = "pct_missing"),
       formats = list(pct_missing = function(v) nomo_present_percent(v, base = x$pattern$n_cases)),
-      more = "nomo_table(x, \"variables\")"
+      more = "nomo_table(x, \"variables\")",
+      keep = c(nomo_present_keep, "Share")
     )
   }
 

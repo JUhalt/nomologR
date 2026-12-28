@@ -64,7 +64,8 @@ nomo_scores_present_properties <- function(diagnostics, scored, n_cases) {
         nomo_present_stat(v, "r", reference = sign(v) * reference, signed = TRUE)
       }
     ),
-    more = "nomo_table(x, \"diagnostics\")"
+    more = "nomo_table(x, \"diagnostics\")",
+    keep = c(nomo_present_keep, "Validity")
   )
 }
 
@@ -256,7 +257,8 @@ print.summary_nomo_scores <- function(x, digits = NULL, ...) {
       max_loading = loading,
       loading_ratio = function(v) nomo_present_stat(v, "estimate")
     ),
-    more = "nomo_table(x, \"unit_weighting\")"
+    more = "nomo_table(x, \"unit_weighting\")",
+    keep = c(nomo_present_keep, "Ratio")
   )
   nomo_scores_key(nrow(x$diagnostics) > 1L, x$scored, x$n_scored, spread = TRUE)
 

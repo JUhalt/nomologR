@@ -49,6 +49,28 @@
   random-number stream are the same with a bar or without one.
 - `cli` (3.6.6 or later) is a new import. `?nomologR` describes the bars.
 
+## Tables on a narrow console (#198)
+
+Printed tables follow the rule for a console narrower than the table that
+nomologR now shares with contentvalidR. No stored value, argument, or column
+of `nomo_table()` changes.
+
+- A table is laid out for the console's width as it is. On a console narrower
+  than 40 columns it now drops columns to fit, where it used to be laid out
+  for 40 columns and wrap.
+- The note on dropped columns ends by naming a call that shows every column,
+  as in "Not shown for width: RMSEA, SRMR. See nomo_table(x, "fit") for every
+  column." A dropped column that shares its heading with another is named
+  after the column it follows, as in "95% CI for Change".
+- When nothing more can be dropped, long row names are shortened in the
+  middle, keeping their start and end, and a line says so. This happens only
+  if the table then fits and the names stay distinct.
+- Intervals, counts such as "18/20", percentages, and "< .001" are
+  right-aligned, as numbers are.
+- A table keeps a p value's test statistic and df beside it, and each table
+  keeps the columns a reader needs to check its decision or the estimate it
+  reports.
+
 # nomologR 1.0.1
 
 Changes since 1.0.0, made before the first CRAN submission (#175). They fix

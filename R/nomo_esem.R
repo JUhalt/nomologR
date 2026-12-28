@@ -702,6 +702,7 @@ nomo_esem_present_correlations <- function(correlations) {
     c("Factors" = "pair", "ESEM" = "esem", "CFA" = "cfa", "Difference" = "difference"),
     formats = list(esem = r, cfa = r,
                    difference = function(v) nomo_present_stat(v, "r", signed = TRUE)),
-    more = "nomo_table(x, \"factor_correlations\")"
+    more = "nomo_table(x, \"factor_correlations\")",
+    keep = c(nomo_present_keep, "ESEM", "CFA", "Difference")
   )
 }

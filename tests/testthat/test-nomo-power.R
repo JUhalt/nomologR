@@ -178,7 +178,7 @@ test_that("a Monte Carlo study reports recovery and power at each sample size", 
   local_reproducible_output(width = 50)
   narrow <- gsub("[[:space:]]+", " ", paste(capture.output(print(pw)), collapse = " "))
   expect_match(narrow, "Not shown for width: ", fixed = TRUE)
-  expect_match(narrow, "See nomo_table(x, \"summary\").", fixed = TRUE)
+  expect_match(narrow, "See nomo_table(x, \"summary\") for every column.", fixed = TRUE)
   expect_false(grepl("x$parameters", narrow, fixed = TRUE))
 
   # summary() adds the table print() leaves out: every parameter at every N.
