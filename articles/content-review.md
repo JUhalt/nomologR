@@ -413,9 +413,9 @@ summary(inv)
 #>   scalar       -.031        +0.010       +0.008             31.92   8  < .001
 #> 
 #> Latent means relative to A, in its latent standard deviations
-#>   Level   Group  Factor  Difference  95% CI            p
+#>   Level   Group  Factor  Difference         95% CI     p
 #>   scalar  B      EF           -0.14  [-0.36, 0.08]  .218
-#>   scalar  B      TF            0.22  [0.00, 0.44]   .054
+#>   scalar  B      TF            0.22   [0.00, 0.44]  .054
 #>   Comparable only with invariant intercepts, full or partial.
 #> 
 #> Largest score diagnostics for equality constraints

@@ -621,9 +621,9 @@ net
 #> Total flags: 0 concern, 2 review
 #> 
 #> Hypothesis evidence
-#>   ID  Relation                       Concordance  Estimate  CI
+#>   ID  Relation                       Concordance  Estimate            CI
 #>   H1  Agency -> Persistence          Concordant       0.46  [0.39, 0.53]
-#>   H2  Agency <-> SocialDesirability  Concordant        .01  [-.07, .08]
+#>   H2  Agency <-> SocialDesirability  Concordant        .01   [-.07, .08]
 #>   H3  Agency -> Performance          Concordant       0.39  [0.32, 0.45]
 #>   Estimates are standardized. CI = confidence interval (95%); for H2, a
 #>   negligible() prediction, it is the 90% equivalence interval the concordance

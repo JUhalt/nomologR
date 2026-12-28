@@ -244,16 +244,16 @@ if (requireNamespace("blavaan", quietly = TRUE)) {
 #>   Narrower          1.007           467          0  yes
 #> 
 #> Standardized estimates
-#>   Parameter  ML    Default  Wider  Narrower
-#>   A=~a1      0.78  0.78     0.78   0.78
-#>   A=~a2      0.73  0.74     0.74   0.73
-#>   A=~a3      0.68  0.68     0.68   0.68
-#>   A=~a4      0.75  0.75     0.75   0.75
-#>   B=~b1      0.79  0.80     0.80   0.79
-#>   B=~b2      0.70  0.70     0.70   0.70
-#>   B=~b3      0.76  0.76     0.76   0.75
-#>   B=~b4      0.62  0.62     0.63   0.62
-#>   A~~B       0.45  0.44     0.45   0.44
+#>   Parameter    ML  Default  Wider  Narrower
+#>   A=~a1      0.78     0.78   0.78      0.78
+#>   A=~a2      0.73     0.74   0.74      0.73
+#>   A=~a3      0.68     0.68   0.68      0.68
+#>   A=~a4      0.75     0.75   0.75      0.75
+#>   B=~b1      0.79     0.80   0.80      0.79
+#>   B=~b2      0.70     0.70   0.70      0.70
+#>   B=~b3      0.76     0.76   0.76      0.75
+#>   B=~b4      0.62     0.62   0.63      0.62
+#>   A~~B       0.45     0.44   0.45      0.44
 #>   Posterior medians under each prior set. No estimate moves by more than .10
 #>   between prior sets.
 #> 

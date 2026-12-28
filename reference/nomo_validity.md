@@ -239,7 +239,7 @@ summary(val)
 #>   speed      .42           0.57              0.67                 0  Review
 #> 
 #> Construct separation
-#>   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT
+#>   Construct 1  Construct 2  Latent r      95% CI  HTMT2  HTMT
 #>   visual       textual           .46  [.33, .58]   0.38  0.42
 #>   visual       speed             .47  [.33, .61]   0.39  0.47
 #>   textual      speed             .28  [.15, .42]   0.28  0.29

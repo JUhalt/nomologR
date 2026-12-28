@@ -160,7 +160,7 @@ rt
 #> Composites: 1 | Cases: 150 | Interval: two weeks
 #> 
 #> Reliability across occasions
-#>   Composite    n  ICC(A,1)  95% CI      Koo and Li  Pooled SD   SEM   SDC
+#>   Composite    n  ICC(A,1)      95% CI  Koo and Li  Pooled SD   SEM   SDC
 #>   composite  150       .85  [.80, .89]  good             1.17  0.45  1.25
 #> 
 #> Reliable change, first to last occasion

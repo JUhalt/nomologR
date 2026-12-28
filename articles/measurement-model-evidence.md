@@ -80,7 +80,7 @@ summary(rel)
 #> Cases: 500 | Constructs: 2 | Review reference: .70
 #> 
 #> Coefficients
-#>   Construct  Indicators  Omega  95% CI      Alpha  95% CI
+#>   Construct  Indicators  Omega      95% CI  Alpha      95% CI
 #>   F1         continuous    .89  [.87, .90]    .89  [.87, .90]
 #>   F2         continuous    .86  [.84, .88]    .86  [.84, .88]
 #> 
@@ -104,7 +104,7 @@ summary(val)
 #>   F2         .61           0.71              0.80                 0
 #> 
 #> Construct separation
-#>   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT
+#>   Construct 1  Construct 2  Latent r      95% CI  HTMT2  HTMT
 #>   F1           F2                .22  [.13, .32]   0.22  0.23
 #> 
 #> What these columns mean
@@ -354,7 +354,7 @@ summary(overlap_val)
 #>   F2         .74           0.85              0.85                 0
 #> 
 #> Construct separation
-#>   Construct 1  Construct 2  Latent r  95% CI      HTMT2  HTMT  Flag
+#>   Construct 1  Construct 2  Latent r      95% CI  HTMT2  HTMT  Flag
 #>   F1           F2                .93  [.91, .95]   0.93  0.93  Review
 #> 
 #> Flagged
@@ -548,7 +548,7 @@ nomo_fit_cutoffs(cfa, reps = 100, seed = 2026)
 #> N: 500 | df: 19 | Samples per level: 100 | Seed: 2026
 #> 
 #> This model and the cutoffs
-#>   Model       SRMR   RMSEA  CFI
+#>   Model        SRMR  RMSEA   CFI
 #>   This model  0.020  0.036  .994
 #>   Level 1     0.113  0.183  .882
 #> 
@@ -1114,11 +1114,11 @@ summary(rt)
 #> Composites: 1 | Cases: 150 | Interval: two weeks
 #> 
 #> Reliability across occasions
-#>   Composite    n  ICC(A,1)  95% CI      Koo and Li  Pooled SD   SEM   SDC
+#>   Composite    n  ICC(A,1)      95% CI  Koo and Li  Pooled SD   SEM   SDC
 #>   Agency     150       .84  [.75, .89]  good             1.17  0.45  1.25
 #> 
 #> Consistency and change
-#>   Composite  ICC(C,1)  95% CI      Mean change  95% CI
+#>   Composite  ICC(C,1)      95% CI  Mean change        95% CI
 #>   Agency          .85  [.80, .89]        +0.24  [0.13, 0.34]
 #> 
 #> Reliable change, first to last occasion

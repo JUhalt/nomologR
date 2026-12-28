@@ -295,7 +295,7 @@ summary(rel_ci)
 #> Cases: 301 | Constructs: 3 | Review reference: .70
 #> 
 #> Coefficients
-#>   Construct  Indicators  Omega  95% CI      Alpha  95% CI      Flag
+#>   Construct  Indicators  Omega      95% CI  Alpha      95% CI  Flag
 #>   visual     continuous    .61  [.55, .68]    .63  [.55, .68]  Review
 #>   textual    continuous    .89  [.86, .90]    .88  [.85, .90]
 #>   speed      continuous    .69  [.59, .74]    .69  [.63, .74]  Review

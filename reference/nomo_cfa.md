@@ -292,7 +292,7 @@ summary(out)
 #> 
 #> Global fit
 #>   chi-square(24) = 85.31, p < .001
-#>   Index  Value  Reference  90% CI          Flag
+#>   Index  Value  Reference          90% CI  Flag
 #>   CFI     .931       .950                  Review
 #>   TLI    0.896      0.950                  Review
 #>   RMSEA  0.092      0.060  [0.071, 0.114]  Review
@@ -300,7 +300,7 @@ summary(out)
 #>   References are review values, not cutoffs.
 #> 
 #> Standardized loadings
-#>   Factor   Indicator  Loading    SE  95% CI        Flag
+#>   Factor   Indicator  Loading    SE        95% CI  Flag
 #>   visual   x1            0.77  0.05  [0.66, 0.88]
 #>   visual   x2            0.42  0.06  [0.31, 0.54]  Review
 #>   visual   x3            0.58  0.06  [0.47, 0.69]
@@ -312,7 +312,7 @@ summary(out)
 #>   speed    x9            0.67  0.05  [0.56, 0.77]
 #> 
 #> Factor correlations
-#>   Factor 1  Factor 2    r  95% CI
+#>   Factor 1  Factor 2    r      95% CI
 #>   visual    textual   .46  [.33, .58]
 #>   visual    speed     .47  [.33, .61]
 #>   textual   speed     .28  [.15, .42]

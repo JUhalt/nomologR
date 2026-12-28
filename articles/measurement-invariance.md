@@ -359,7 +359,7 @@ summary(long)
 #>   scalar       -.036        +0.046       +0.015             89.07   6  < .001
 #> 
 #> Latent change from t1, in its latent standard deviations
-#>   Level   Occasion  Factor     Change  95% CI             p
+#>   Level   Occasion  Factor     Change        95% CI       p
 #>   scalar  t2        Wellbeing    0.41  [0.31, 0.51]  < .001
 #>   scalar  t3        Wellbeing    0.66  [0.54, 0.78]  < .001
 #>   Comparable only with invariant intercepts, full or partial.

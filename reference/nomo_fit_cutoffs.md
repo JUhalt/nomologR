@@ -188,9 +188,9 @@ cutoffs
 #> N: 473 | df: 19 | Samples per level: 100 | Seed: 2026
 #> 
 #> This model and the cutoffs
-#>   Model       SRMR   RMSEA  CFI
+#>   Model        SRMR  RMSEA    CFI
 #>   This model  0.021  0.000  1.000
-#>   Level 1     0.074  0.121  .935
+#>   Level 1     0.074  0.121   .935
 #> 
 #> Size of the misfit
 #>   - SRMR: no worse than level 1.

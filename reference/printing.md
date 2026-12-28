@@ -245,7 +245,7 @@ print(summary(cfa), digits = 3)
 #> 
 #> Global fit
 #>   chi-square(24) = 85.306, p < .001
-#>   Index  Value  Reference  90% CI          Flag
+#>   Index  Value  Reference          90% CI  Flag
 #>   CFI     .931       .950                  Review
 #>   TLI    0.896      0.950                  Review
 #>   RMSEA  0.092      0.060  [0.071, 0.114]  Review
@@ -253,7 +253,7 @@ print(summary(cfa), digits = 3)
 #>   References are review values, not cutoffs.
 #> 
 #> Standardized loadings
-#>   Factor   Indicator  Loading     SE  95% CI          Flag
+#>   Factor   Indicator  Loading     SE          95% CI  Flag
 #>   visual   x1           0.772  0.055  [0.664, 0.880]
 #>   visual   x2           0.424  0.060  [0.307, 0.540]  Review
 #>   visual   x3           0.581  0.055  [0.473, 0.689]
@@ -265,7 +265,7 @@ print(summary(cfa), digits = 3)
 #>   speed    x9           0.665  0.051  [0.565, 0.765]
 #> 
 #> Factor correlations
-#>   Factor 1  Factor 2     r  95% CI
+#>   Factor 1  Factor 2     r        95% CI
 #>   visual    textual   .459  [.334, .584]
 #>   visual    speed     .471  [.328, .613]
 #>   textual   speed     .283  [.148, .418]
