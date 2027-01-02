@@ -1334,6 +1334,23 @@ test_that("EKC is available in the core set for ordinary Pearson data", {
 })
 
 
+test_that("EKC that cannot be computed is listed as skipped, with the reason (#205)", {
+  # EFAtools refuses some matrices. The other criteria are still reported.
+  testthat::local_mocked_bindings(nomo_factors_ekc = function(...) {
+    list(available = FALSE, n_factors = NA_integer_, detail = NULL,
+         reason = "EKC could not be computed: a synthetic reason.")
+  })
+  set.seed(205)
+  f <- rnorm(150)
+  dat <- as.data.frame(replicate(5, 0.7 * f + rnorm(150, sd = 0.7)))
+  out <- nomo_factors(dat, n_iter = 10, seed = 205)
+  status <- out$criterion_status[out$criterion_status$criterion == "ekc", , drop = FALSE]
+  expect_identical(status$status, "skipped")
+  expect_identical(status$reason, "EKC could not be computed: a synthetic reason.")
+  expect_identical(out$evidence$criterion, c("parallel", "map_original", "map_revised"))
+})
+
+
 test_that("ordinal analyses skip incompatible extended criteria explicitly", {
   skip_on_cran()
   dat <- make_m2b_ordinal()
