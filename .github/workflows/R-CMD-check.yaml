@@ -76,10 +76,17 @@ jobs:
           # Math's types. CRAN's machines build it, so the cause may be the
           # runners' compiler. The Linux jobs use the previous RcppEigen until
           # a build with the current one succeeds.
-          # lavaan.mi is built here too. The repository's copy was built with
-          # an earlier lavaan, whose fitMeasures() had other arguments, and stops in it.
-          extra-packages: any::rcmdcheck, any::commonmark, any::xml2, any::lavaan.mi?source${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
+          extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
+
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
 
       # The same reading of NEWS.md, as a step of its own, so that a file R
       # cannot read fails the job with the reason at the top of the log, and
@@ -193,8 +200,6 @@ jobs:
           # is called, and its tests skip without them.
           suggests <- setdiff(suggests, c("blavaan", "rstan"))
           suggests <- paste0("any::", suggests)
-          # Built here, for the reason given in the job above.
-          suggests <- sub("^any::lavaan[.]mi$", "any::lavaan.mi?source", suggests)
           cat("suggests=", paste(suggests, collapse = ", "), "\n", file = Sys.getenv("GITHUB_OUTPUT"), sep = "", append = TRUE)
 
       # Resolve hard dependencies only. Otherwise pak also installs the
@@ -208,6 +213,15 @@ jobs:
           dependencies: '"hard"'
           extra-packages: any::rcmdcheck, any::commonmark, any::xml2, ${{ steps.minimums.outputs.suggests }}, ${{ steps.minimums.outputs.refs }}
           needs: check
+
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
 
       - name: Confirm minimum versions are installed
         shell: Rscript {0}

@@ -83,10 +83,17 @@ jobs:
           # Math's types. CRAN's machines build it, so the cause may be the
           # runners' compiler. The Linux jobs use the previous RcppEigen until
           # a build with the current one succeeds.
-          # lavaan.mi is built here too. The repository's copy was built with
-          # an earlier lavaan, whose fitMeasures() had other arguments, and stops in it.
-          extra-packages: any::rcmdcheck, any::commonmark, any::xml2, any::lavaan.mi?source${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
+          extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
+
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
 
       # The tarball is built as the maintainer builds the one submitted, and
       # timed apart from the check: CRAN checks the tarball it receives and
