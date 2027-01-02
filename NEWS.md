@@ -14,7 +14,9 @@
   the discriminant plot show the intervals when they were requested.
   `nomo_table(x, "ci_status")`, a new type, describes how they were made.
 - Resamples that fail are counted and explained. An interval is given only when
-  at least half of them gave a value. Where HTMT is not computed, as with
+  at least half of them gave a value. A resample in which HTMT2 is infinite,
+  because a correlation within a construct is zero, counts as the largest
+  value, so an upper limit can be infinite. Where HTMT is not computed, as with
   several groups, `ci_status` says why there is no interval either. A model
   fitted with clustered cases gets none, because resampling single cases would
   make the intervals too narrow.
@@ -25,6 +27,12 @@
   with missing values under full information or with ordered items.
 - `nomo_methods()` has an entry for these intervals, and `nomo_run()` announces
   them as it does the reliability bootstrap.
+- The note of `nomo_apa_table()` under bootstrap intervals, those of
+  `nomo_reliability()` included, gives the smallest number of usable draws when
+  some failed ("from at least 951 usable draws of 1000"). It gave only the
+  number requested.
+- The level of an interval has at most two decimals in headings and text. A
+  level adjusted for three pairs, `1 - 0.10 / 3`, reads 96.67%, not 96.66667%.
 
 ## Fit indices have two decimals (#201)
 

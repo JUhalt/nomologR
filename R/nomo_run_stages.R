@@ -8,20 +8,6 @@ nomo_run_progress <- function(...) {
 }
 
 
-# Reliability and validity take moments unless they are given bootstrap
-# intervals, so only then is the stage announced. Both functions have the same
-# default number of resamples.
-nomo_run_bootstrap_progress <- function(settings, what) {
-  if (!isTRUE(pmatch(settings$ci[1L], "bootstrap") == 1L)) return(invisible(NULL))
-  nomo_run_progress(
-    "Computing bootstrap intervals for %s (%s)...", what,
-    nomo_present_count(
-      nomo_null_default(settings$ci_boot, formals(nomo_reliability)$ci_boot), "resample"
-    )
-  )
-}
-
-
 nomo_run_component_call <- function(fun, fixed, extra, stage) {
   if (length(extra)) {
     overlap <- intersect(names(extra), names(fixed))

@@ -322,15 +322,50 @@ nomo_validity_htmt_columns <- function(tab, method, order) {
 
 # Whether the discriminant table has a bootstrap interval of `method`.
 nomo_validity_has_interval <- function(discriminant, method) {
-  any(is.finite(discriminant[[paste0(method, "_ci_upper")]]))
+  any(!is.na(discriminant[[paste0(method, "_ci_upper")]]))
+}
+
+
+# An interval as a cell, "[0.17, 0.79]", or "--" where none is given. The upper
+# limit is the one compared with the reference, so it takes the decimals that
+# tell the two apart. It is infinite when the ratio was in too many resamples.
+nomo_validity_interval_cell <- function(lower, upper, reference) {
+  limit <- function(v, ...) {
+    ifelse(is.infinite(v), "Inf", nomo_present_stat(v, "htmt", ...))
+  }
+  ifelse(is.na(upper), nomo_present_missing,
+         sprintf("[%s, %s]", limit(lower), limit(upper, reference = reference)))
+}
+
+
+# Which upper limits are below the reference, to follow "The upper limit of the
+# HTMT2 interval is". Up to three pairs whose limit is not are named; with more
+# the reader gets their number and, from the caller, the table that has them.
+nomo_validity_limits_text <- function(pairs, below, reference) {
+  reference <- sprintf("below the reference (%s) for",
+                       nomo_present_stat(reference, "htmt", given = TRUE))
+  n <- length(pairs)
+  over <- pairs[!below]
+  if (n == 1L) return(paste0(if (!below) "not ", reference, " ", pairs))
+  if (!any(below)) return(paste("not", reference, "any of the", n, "pairs"))
+  paste0(
+    reference, " ", sum(below), " of ", n, " pairs",
+    if (length(over)) {
+      paste(", and not for", if (length(over) > 3L) {
+        paste("the other", length(over))
+      } else {
+        nomo_present_or(over, "and")
+      })
+    }
+  )
 }
 
 
 # What print() and summary() say of requested intervals: how they were made,
 # what went wrong in the resamples, and how many upper limits are below the
-# reference, naming the pairs whose limit is not. The flags do not read the
-# intervals, and the last sentence says so. Nothing without a request, and for
-# a result saved before there were intervals.
+# reference. The flags do not read the intervals, and the last sentence says
+# so. Nothing without a request, and for a result saved before there were
+# intervals.
 nomo_validity_present_intervals <- function(status, discriminant, reference) {
   if (!identical(status$method, "bootstrap")) return(invisible(NULL))
   used <- status$min_successful_draws
@@ -351,27 +386,29 @@ nomo_validity_present_intervals <- function(status, discriminant, reference) {
 
   methods <- Filter(function(m) nomo_validity_has_interval(discriminant, m),
                     c("HTMT2", "HTMT"))
+  if (!length(methods)) return(invisible(NULL))
+  pairs <- paste(discriminant$construct_1, discriminant$construct_2, sep = " vs. ")
   said <- vapply(methods, function(method) {
     upper <- discriminant[[paste0(method, "_ci_upper")]]
-    given <- is.finite(upper)
-    below <- upper[given] < reference
-    pairs <- paste(discriminant$construct_1, discriminant$construct_2, sep = " vs. ")[given]
-    paste0(
-      sum(below), " of ", nomo_present_count(length(below), "pair"),
-      if (!all(below)) paste0(", and not for ", nomo_present_or(pairs[!below], "and"))
-    )
+    given <- !is.na(upper)
+    nomo_validity_limits_text(pairs[given], upper[given] < reference, reference)
   }, character(1))
   # HTMT2 and HTMT often agree, and are then named together.
   for (text in unique(said)) {
     same <- methods[said == text]
     nomo_present_text(sprintf(
-      "The upper %s of the %s %s below the reference (%s) for %s.",
+      "The upper %s of the %s %s %s.",
       nomo_present_noun(length(same), "limit", "limits"), nomo_present_or(same, "and"),
-      nomo_present_noun(length(same), "interval is", "intervals are"),
-      nomo_present_stat(reference, "htmt", given = TRUE), text
+      nomo_present_noun(length(same), "interval is", "intervals are"), text
     ))
   }
-  if (length(said)) nomo_present_text("A pair's flag follows its estimate, not its interval.")
+  nomo_present_text(
+    "A pair's flag follows its estimate, not its interval.",
+    if (any(grepl(", and not for the other [0-9]+$", said))) {
+      paste0(" See ", nomo_present_bind_call("nomo_table(x, \"discriminant\")", 0L),
+             " for each pair's limits.")
+    }
+  )
   invisible(NULL)
 }
 
@@ -520,9 +557,9 @@ nomo_validity_flagged_brief <- function(x, convergent, discriminant) {
     method <- if (is.finite(row$HTMT2)) "HTMT2" else "HTMT"
     value <- if (is.finite(row$HTMT2)) row$HTMT2 else row$HTMT
     if (is.finite(value) && value > ref) {
-      interval <- if (isTRUE(is.finite(row[[paste0(method, "_ci_upper")]]))) {
-        paste0(", ", nomo_present_ci_label(x$ci_level), " ", nomo_present_ci(
-          row[[paste0(method, "_ci_lower")]], row[[paste0(method, "_ci_upper")]], kind = "htmt"
+      interval <- if (nomo_validity_has_interval(row, method)) {
+        paste0(", ", nomo_present_ci_label(x$ci_level), " ", nomo_validity_interval_cell(
+          row[[paste0(method, "_ci_lower")]], row[[paste0(method, "_ci_upper")]], ref
         ), ",")
       } else {
         ""
@@ -713,11 +750,13 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
       "HTMT2" = "HTMT2", "HTMT" = "HTMT", "Flag" = "flag"
     )
     # A bootstrap interval follows its value, with its own level in the
-    # heading. On a narrow console the one of the leading ratio stays.
+    # heading. On a narrow console the one of the leading ratio stays longest.
     for (method in Filter(function(m) nomo_validity_has_interval(show, m), c("HTMT", "HTMT2"))) {
       cell <- paste0(method, "_interval")
-      show[[cell]] <- nomo_present_ci(show[[paste0(method, "_ci_lower")]],
-                                      show[[paste0(method, "_ci_upper")]], kind = "htmt")
+      show[[cell]] <- nomo_validity_interval_cell(
+        show[[paste0(method, "_ci_lower")]], show[[paste0(method, "_ci_upper")]],
+        x$htmt_reference
+      )
       heading <- paste(method, nomo_present_ci_label(x$ci_status$level))
       columns <- append(columns, stats::setNames(cell, heading), match(method, columns))
       kept <- heading
@@ -728,7 +767,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
       formats = list(latent_r = function(v) nomo_present_stat(v, "r"), HTMT2 = htmt,
                      HTMT = htmt),
       more = "nomo_table(x, \"discriminant\")",
-      keep = c(nomo_present_keep, "Construct 2", "Latent r", "HTMT2", kept)
+      keep = c(nomo_present_keep, "Construct 2", "Latent r", "HTMT2"),
+      keep_if_room = kept
     )
     beyond <- pmax(abs(show$latent_r_ci_lower), abs(show$latent_r_ci_upper)) > 1
     if (any(beyond, na.rm = TRUE)) {
@@ -946,7 +986,8 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
     dat$ci_lower[rows] <- dat[[paste0(method, "_ci_lower")]][rows]
     dat$ci_upper[rows] <- dat[[paste0(method, "_ci_upper")]][rows]
   }
-  intervals <- dat[is.finite(dat$ci_lower) & is.finite(dat$ci_upper), , drop = FALSE]
+  # A bar with an infinite limit is drawn to the edge of the panel.
+  intervals <- dat[!is.na(dat$ci_lower) & !is.na(dat$ci_upper), , drop = FALSE]
 
   ref <- x$htmt_reference
   only_latent <- identical(sources, "latent r")
@@ -971,6 +1012,9 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
     )
   }
   caption <- "Values past the line prompt investigation; they do not mandate merging."
+  if (any(is.infinite(intervals$ci_upper))) {
+    caption <- paste(caption, "A bar that runs to the edge has no finite upper limit.")
+  }
   if (nrow(missing)) {
     caption <- paste0(
       caption, " Not drawn: ", paste(unique(missing$pair), collapse = ", "),

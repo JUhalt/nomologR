@@ -136,6 +136,17 @@ nomo_apa_interval <- function(estimate, lower, upper, digits = 2L,
 }
 
 
+# The draws the bootstrap intervals of a table come from: "1000 draws", or "at
+# least 951 usable draws of 1000" when some gave an interval no value (#203).
+# `used` has the number of usable draws of each interval the table shows, or NA
+# where the object does not record it.
+nomo_apa_draws <- function(requested, used) {
+  used <- min(requested, used, na.rm = TRUE)
+  if (used == requested) return(sprintf("%d draws", as.integer(requested)))
+  sprintf("at least %d usable draws of %d", as.integer(used), as.integer(requested))
+}
+
+
 # A table's cells take APA's minus sign in every column but the stub and the
 # columns named in `labels`, whose cells are names, such as a group's, kept
 # as written; its notes take it too, except in a name marked by
@@ -803,9 +814,12 @@ nomo_apa_table.nomo_reliability <- function(x, type = NULL, number = NULL,
 
   requested <- status$requested %in% TRUE
   draws <- if (is.data.frame(x$ci_status) && nrow(x$ci_status)) {
-    x$ci_status$requested_draws[[1L]]
+    used <- lapply(list(x$omega, x$alpha), function(tbl) {
+      tbl$ci_n_success[is.finite(tbl$ci_lower)]
+    })
+    paste(", from", nomo_apa_draws(x$ci_status$requested_draws[[1L]], unlist(used)))
   } else {
-    NA_integer_
+    ""
   }
   nomo_apa_new(
     body = marked$body,
@@ -820,8 +834,7 @@ nomo_apa_table.nomo_reliability <- function(x, type = NULL, number = NULL,
         "."
       ),
       if (has_ci) {
-        sprintf("%s = percentile bootstrap confidence interval%s.", ci,
-                if (is.finite(draws)) sprintf(", from %d draws", as.integer(draws)) else "")
+        sprintf("%s = percentile bootstrap confidence interval%s.", ci, draws)
       },
       nomo_apa_fit_sample_note(x$fit),
       nomo_apa_improper_note(x$fit),
@@ -1336,12 +1349,17 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
   # A ratio has its bootstrap interval when one was requested (#203), at its
   # own level, which can differ from the 95% of the correlations.
   booted <- Filter(function(m) nomo_validity_has_interval(tab, m), c("HTMT2", "HTMT"))
+  draws <- integer()
   for (method in booted) {
-    body[[method]] <- nomo_apa_interval(
-      tab[[method]], tab[[paste0(method, "_ci_lower")]], tab[[paste0(method, "_ci_upper")]],
-      bounded = FALSE
-    )
+    upper <- tab[[paste0(method, "_ci_upper")]]
+    given <- !is.na(upper)
+    interval <- nomo_validity_interval_cell(tab[[paste0(method, "_ci_lower")]], upper,
+                                            x$htmt_reference)
+    interval <- sub("Inf", "\u221e", interval, fixed = TRUE)
+    body[[method]][given] <- paste(body[[method]], interval)[given]
+    draws <- c(draws, tab[[paste0(method, "_ci_n_success")]][given])
   }
+  unbounded <- any(grepl("\u221e", unlist(body[booted]), fixed = TRUE))
   if (!groups(tab$block)) body$Group <- NULL
   ratios <- c(HTMT2 = any(is.finite(tab$HTMT2)), HTMT = any(is.finite(tab$HTMT)))
   body <- body[, setdiff(names(body), names(ratios)[!ratios]), drop = FALSE]
@@ -1366,8 +1384,15 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
       "plausibly is (R\u00f6nkk\u00f6 & Cho, 2022).",
       defined[ratios],
       if (length(booted)) {
-        sprintf("The %s of %s is a percentile bootstrap interval, from %d draws.",
-                ratio_ci, nomo_present_or(booted, "and"), x$ci_status$requested_draws)
+        sprintf("The %s of %s is a percentile bootstrap interval, from %s.",
+                ratio_ci, nomo_present_or(booted, "and"),
+                nomo_apa_draws(x$ci_status$requested_draws, draws))
+      },
+      if (unbounded) {
+        paste(
+          "\u221e = no finite upper limit, because a correlation within a construct",
+          "was zero, and the ratio infinite, in too many draws."
+        )
       },
       nomo_apa_fit_sample_note(x$fit),
       nomo_apa_improper_note(x$fit),
@@ -1692,6 +1717,7 @@ nomo_apa_tex_map <- c(
   "\u2212" = "$-$",
   "\u2265" = "$\\geq$",
   "\u2264" = "$\\leq$",
+  "\u221e" = "$\\infty$",
   "\u00b2" = "$^2$"
 )
 

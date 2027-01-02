@@ -276,6 +276,8 @@ nomo_report_format_numbers <- function(value, name, metric = NULL, reference = N
   }
 
   out <- rep(nomo_report_blank, length(value))
+  # A limit an interval does not have, as opposed to one not computed (#203).
+  out[is.infinite(value) & grepl("_ci_upper$", name)] <- "\u221e"
   for (k in unique(kinds[finite])) {
     i <- finite & kinds == k
     out[i] <- nomo_report_format_kind(value[i], k, digits, signed)
@@ -1333,11 +1335,11 @@ nomo_report_fit_references <- function(tab, refs, rows = rep(TRUE, nrow(tab))) {
 
 
 # The confidence level of the interval bounds a component table shows, for
-# its headings (#145): a reliability interval at the level it was bootstrapped
-# at, and lavaan's 95% intervals of loadings and latent correlations. The
-# network's are set with its other attributes. A reliability analysis that
-# asked for no interval (`ci = "none"`) has no level, so the note naming its
-# empty bound columns gives none.
+# its headings (#145): a reliability or HTMT-family interval at the level it was
+# bootstrapped at (#203), and lavaan's 95% intervals of loadings and latent
+# correlations. The network's are set with its other attributes. A reliability
+# analysis that asked for no interval (`ci = "none"`) has no level, so the note
+# naming its empty bound columns gives none.
 nomo_report_ci_levels <- function(obj, stage, type) {
   bounds <- function(prefix, level) {
     stats::setNames(rep(level, 2L), paste0(prefix, c("ci_lower", "ci_upper")))
@@ -1349,7 +1351,12 @@ nomo_report_ci_levels <- function(obj, stage, type) {
                                        identical(obj$ci, "bootstrap")) {
       c(bounds("omega_", obj$ci_level), bounds("alpha_", obj$ci_level))
     },
-    "validity discriminant" = bounds("latent_r_", 0.95),
+    "validity discriminant" = c(
+      bounds("latent_r_", 0.95),
+      if (identical(obj$ci, "bootstrap")) {
+        c(bounds("HTMT2_", obj$ci_level), bounds("HTMT_", obj$ci_level))
+      }
+    ),
     NULL
   )
 }

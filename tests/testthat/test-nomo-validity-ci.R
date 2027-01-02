@@ -52,6 +52,20 @@ settings_of <- function(R = 20L, seed = 1L, ncpus = 1L, level = .95) {
   list(level = level, R = R, seed = seed, ncpus = ncpus)
 }
 
+# Forty cases on two constructs with items of two categories, which are often
+# uncorrelated in a resample.
+htmt_ci_binary <- function() {
+  withr::with_seed(1, {
+    f <- stats::rnorm(40L)
+    g <- .5 * f + sqrt(.75) * stats::rnorm(40L)
+    item <- function(factor, loading) {
+      as.integer(loading * factor + stats::rnorm(40L, sd = sqrt(1 - loading^2)) > .6)
+    }
+    data.frame(a1 = item(f, .4), a2 = item(f, .4), a3 = item(f, .6),
+               b1 = item(g, .6), b2 = item(g, .7), b3 = item(g, .7))
+  })
+}
+
 # The result of one resample, for a stand-in of the function that analyzes it.
 stand_in <- function(values, error = "", warning = "") {
   list(values = values, error = error, warning = warning)
@@ -250,7 +264,7 @@ test_that("workers that cannot start are reported", {
                    "The bootstrap could not run: no connection to the worker")
   expect_true(all(is.na(out$discriminant$ci_upper)))
   expect_match(out$discriminant$interpretation[[1L]],
-               "No bootstrap interval is given: 0 of 20 resamples gave a finite value.",
+               "No bootstrap interval is given: 0 of 20 resamples gave a value.",
                fixed = TRUE)
   log <- out$decision_log[out$decision_log$metric == "bootstrap_ci", ]
   expect_identical(log$severity, "review")
@@ -305,7 +319,8 @@ test_that("resamples that fail are counted, explained, and left out", {
   expect_gt(present, 20L)
   expect_identical(out$intervals$ci_n_success, rep(present, 2L))
   expect_true(out$status$available)
-  expect_match(out$status$reason, sprintf("%d of the 40 resamples gave no finite value", 40L - present),
+  expect_match(out$status$reason,
+               sprintf("%d of the 40 resamples gave no value and were left out", 40L - present),
                fixed = TRUE)
   expect_match(out$status$reason, "a correlation was undefined", fixed = TRUE)
 
@@ -335,26 +350,31 @@ test_that("an interval needs a value from at least half of the resamples", {
     nomo_validity_bootstrap_ci(pairs, inputs, "listwise", settings_of())
   }
 
-  half <- run(function(i) stand_in(c(if (i <= 10L) i / 10 else NA, i / 20)))
+  # 0/0, which a resample gives without an error.
+  half <- run(function(i) stand_in(c(if (i <= 10L) i / 10 else NaN, i / 20)))
   expect_identical(half$intervals$ci_n_success, c(10L, 20L))
   expect_true(all(is.finite(half$intervals$ci_upper)))
   expect_true(half$status$available)
+  # One ratio lost them and the other used them, and the reason says which
+  # interval left them out, and why.
   expect_identical(half$status$reason, paste(
-    "10 of the 20 resamples gave no finite value for at least one pair and were left out."
+    "10 of the 20 resamples gave no value for at least one ratio and were left out of",
+    "that ratio's interval (most often: correlations of zero both within and between",
+    "constructs left the ratio undefined)."
   ))
 
-  fewer <- run(function(i) stand_in(c(if (i <= 9L) i / 10 else Inf, i / 20)))
+  fewer <- run(function(i) stand_in(c(if (i <= 9L) i / 10 else NaN, i / 20)))
   expect_identical(fewer$intervals$ci_n_success, c(9L, 20L))
   expect_identical(is.na(fewer$intervals$ci_upper), c(TRUE, FALSE))
   expect_false(fewer$status$available)
-  expect_match(fewer$status$reason, "at least half of the resamples, so 1 of 2 values has none.",
+  expect_match(fewer$status$reason, "at least half of the resamples, so 1 of 2 ratios has none.",
                fixed = TRUE)
 
   none <- run(function(i) stand_in(c(NA_real_, NA_real_), error = "it failed"))
   expect_false(none$status$available)
   expect_identical(none$status$min_successful_draws, 0L)
   expect_identical(none$status$reason, paste(
-    "20 of the 20 resamples gave no finite value and were left out (most often: it failed).",
+    "20 of the 20 resamples gave no value and were left out (most often: it failed).",
     "An interval needs a value from at least half of the resamples, so none is given."
   ))
 
@@ -363,6 +383,131 @@ test_that("an interval needs a value from at least half of the resamples", {
   expect_true(warned$status$available)
   expect_identical(warned$status$reason,
                    "1 resample gave a warning and was kept (most often: nearly singular).")
+})
+
+
+test_that("an infinite ratio is ranked as the largest value, not left out as a failure", {
+  data <- htmt_ci_binary()
+  model <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3"
+  out <- nomo_validity_bootstrap_ci(
+    tibble::tibble(method = c("HTMT2", "HTMT")),
+    list(data = data, model = model, ordered = character()), "listwise", settings_of(40L)
+  )
+  # HTMT2 from its definition, on the same resamples. stats::cor() gives an
+  # exact zero as one of about 1e-17 at times.
+  draws <- withr::with_seed(1, lapply(1:40, function(i) sample.int(40L, replace = TRUE)))
+  geometric <- function(r) exp(mean(log(r)))
+  ratios <- vapply(draws, function(rows) {
+    r <- abs(stats::cor(data[rows, ]))
+    r[r < 1e-12] <- 0
+    within <- function(at) geometric(r[at, at][lower.tri(diag(3L))])
+    geometric(r[1:3, 4:6]) / sqrt(within(1:3) * within(4:6))
+  }, numeric(1))
+  expect_identical(sum(ratios %in% Inf), 2L)
+  expect_identical(sum(is.nan(ratios)), 1L)
+  expect_identical(out$intervals$ci_n_success, c(39L, 40L))
+  expect_identical(out$intervals$ci_upper[[1L]], Inf)
+  expect_equal(out$intervals$ci_lower[[1L]],
+               stats::quantile(ratios, .025, na.rm = TRUE, names = FALSE))
+  expect_true(is.finite(out$intervals$ci_upper[[2L]]))
+  expect_identical(out$status$reason, paste(
+    "1 of the 40 resamples gave no value for at least one ratio and was left out of that",
+    "ratio's interval (most often: correlations of zero both within and between constructs",
+    "left the ratio undefined). HTMT2 was infinite in 2 of the 40 resamples, because a",
+    "correlation within a construct was zero; an infinite value is kept as the largest",
+    "there is."
+  ))
+
+  # A limit below infinity is still raised by the infinite values.
+  at <- 0L
+  testthat::local_mocked_bindings(nomo_validity_boot_stat = function(...) {
+    at <<- at + 1L
+    stand_in(if (at == 7L) Inf else at / 50)
+  })
+  out <- nomo_validity_bootstrap_ci(
+    tibble::tibble(method = "HTMT2"), list(data = data, model = model, ordered = character()),
+    "listwise", settings_of(level = .8)
+  )
+  expect_equal(out$intervals$ci_upper, stats::quantile(c((1:20)[-7] / 50, Inf), .9, names = FALSE))
+  expect_gt(out$intervals$ci_upper, stats::quantile((1:20)[-7] / 50, .9, names = FALSE))
+
+  # lavaan gives two ordered items whose table is balanced a correlation of 0.
+  data$a1 <- rep(0:1, each = 20L)
+  data$a2 <- rep(0:1, 20L)
+  expect_identical(
+    unclass(lavaan::lavCor(data, ordered = names(data)))[["a1", "a2"]], 0
+  )
+})
+
+
+test_that("an infinite upper limit is shown as one, and is not below the reference", {
+  row <- tibble::tibble(estimate = .4, ci_lower = .1, ci_upper = Inf, ci_n_success = 20L)
+  text <- nomo_validity_interval_text(row, settings_of(), .85)
+  expect_identical(text, paste(
+    "Its 95% percentile bootstrap interval is [0.10, Inf]. It has no finite upper limit,",
+    "because a correlation within a construct was zero in too many resamples, so the upper",
+    "limit is not below the reference (0.85)."
+  ))
+
+  boot <- htmt_ci_result()
+  boot$htmt2$ci_upper[[1L]] <- Inf
+  tab <- nomo_table(boot, "discriminant")
+  at <- which(tab$HTMT2_ci_upper == Inf)
+  pair <- paste(tab$construct_1[[at]], tab$construct_2[[at]], sep = " vs. ")
+  shown <- squash(printed(boot))
+  expect_match(shown, paste0(
+    "The upper limit of the HTMT2 interval is below the reference (0.85) for 2 of 3 pairs, ",
+    "and not for ", pair, ". The upper limit of the HTMT interval is below the reference ",
+    "(0.85) for 3 of 3 pairs."
+  ), fixed = TRUE)
+  withr::local_options(width = 120)
+  expect_match(printed(summary(boot)), "\\[0\\.[0-9]{2}, Inf\\]")
+
+  apa <- nomo_apa_table(boot)
+  expect_match(apa$body[["HTMT2 [95% CI]"]], ", \u221e]", fixed = TRUE, all = FALSE)
+  expect_match(squash(apa$notes$general), "\u221e = no finite upper limit, because", fixed = TRUE)
+  expect_identical(nomo_apa_tex("[0.10, \u221e]"), "[0.10, $\\infty$]")
+  expect_false(grepl("\u221e", squash(nomo_apa_table(htmt_ci_result())$notes$general), fixed = TRUE))
+
+  shown <- nomo_report_display_table(nomo_report_component_table(boot, "validity", "discriminant"))
+  expect_identical(sum(shown[["HTMT2 95% CI upper"]] == "\u221e"), 1L)
+  expect_false(any(shown[["HTMT 95% CI upper"]] == "\u221e"))
+
+  # The bar goes to the edge of the panel, whose limits stay finite.
+  p <- plot(boot, type = "discriminant")
+  expect_identical(nrow(p$layers[[2L]]$data), 3L)
+  expect_true(all(is.finite(p$coordinates$limits$x)))
+  expect_match(squash(p$labels$caption), "A bar that runs to the edge has no finite upper limit.",
+               fixed = TRUE)
+  expect_false(grepl("runs to the edge",
+                     squash(plot(htmt_ci_result(), type = "discriminant")$labels$caption)))
+
+  # An interval without a finite limit was still computed, and is cited.
+  boot$discriminant$ci_upper <- Inf
+  expect_true("htmt_bootstrap_ci" %in% nomo_methods(boot)$id)
+})
+
+
+test_that("a resample in which two indicators were never observed together has no value", {
+  skip_on_cran()
+  # a1 and b1 share cases 29 to 33 only.
+  data <- htmt_ci_overlap()[1:60, ]
+  data$a1[1:28] <- NA
+  data$b1[34:60] <- NA
+  model <- lavaan::lavaanify("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3")
+  stat <- function(rows, missing) {
+    nomo_validity_boot_stat(rows, data, model, missing, NULL, c("HTMT2", "HTMT"), FALSE, 2L)
+  }
+  apart <- c(1:28, 34:60)
+  # lavaan gives the correlation as 0, which would make HTMT2 0 as well.
+  r <- suppressWarnings(lavaan::lavCor(data[apart, ], missing = "fiml"))
+  expect_identical(r[["a1", "b1"]], 0)
+  for (missing in c("pairwise", "fiml")) {
+    failed <- stat(apart, missing)
+    expect_identical(failed$values, c(NA_real_, NA_real_))
+    expect_identical(failed$error, "two indicators were never observed together")
+    expect_true(all(stat(1:60, missing)$values > 0))
+  }
 })
 
 
@@ -449,6 +594,12 @@ test_that("print, summary, and the tables show the intervals beside the flags", 
   narrow <- printed(summary(boot))
   expect_match(narrow, "HTMT2  HTMT2 95% CI", fixed = TRUE)
   expect_match(squash(narrow), "Not shown for width: 95% CI, HTMT, HTMT 95% CI.", fixed = TRUE)
+  # On one too narrow for it, it goes as well, and the table still fits.
+  withr::local_options(width = 50)
+  narrow <- utils::capture.output(print(summary(boot)))
+  expect_lte(max(nchar(narrow)), 50L)
+  expect_match(squash(narrow), "Not shown for width: 95% CI, HTMT2 95% CI, HTMT, HTMT 95% CI.",
+               fixed = TRUE)
 
   apa <- nomo_apa_table(boot)
   expect_identical(names(apa$body),
@@ -461,6 +612,12 @@ test_that("print, summary, and the tables show the intervals beside the flags", 
     nomo_report_column_labels(c("HTMT2_ci_lower", "HTMT_ci_n_success", "HTMT2")),
     c("HTMT2 CI lower", "HTMT CI successful draws", "HTMT2")
   )
+  # The note counts the draws the intervals rest on, not those requested.
+  fewer <- boot
+  fewer$htmt$ci_n_success[[2L]] <- 17L
+  expect_match(squash(nomo_apa_table(fewer)$notes$general),
+               "is a percentile bootstrap interval, from at least 17 usable draws of 20.",
+               fixed = TRUE)
   expect_identical(nomo_table(boot, "ci_status"), boot$ci_status)
   expect_true("htmt_bootstrap_ci" %in% nomo_methods(boot)$id)
 })
@@ -482,7 +639,11 @@ test_that("the estimate decides the flag, whatever the interval's upper limit is
   shown <- squash(printed(high))
   expect_match(shown, "HTMT2 [0-9.]+, 90% CI \\[[0-9.]+, [0-9.]+\\], is above the review reference 0.85")
   expect_match(shown, "CI = confidence interval", fixed = TRUE)
-  expect_match(shown, "for 0 of 1 pair, and not for A vs. B.", fixed = TRUE)
+  expect_match(squash(printed(suppressWarnings(nomo_validity(fit, htmt = "htmt2")))),
+               "HTMT2 [0-9.]+ is above the review reference 0.85")
+  expect_match(shown, "The upper limit of the HTMT2 interval is not below the reference (0.85) for A vs. B.",
+               fixed = TRUE)
+  expect_false(grepl("0 of 1", shown, fixed = TRUE))
 
   reference <- (estimate + high$htmt2$ci_upper) / 2
   below <- suppressWarnings(nomo_validity(
@@ -496,6 +657,37 @@ test_that("the estimate decides the flag, whatever the interval's upper limit is
   # Its own level is in the heading of the APA table, beside the 95% of r.
   apa <- nomo_apa_table(high)
   expect_identical(names(apa$body), c("Construct", "*r* [95% CI]", "HTMT2 [90% CI]"))
+  # And in the report, where a heading without one would read as 95%.
+  shown <- names(nomo_report_display_table(
+    nomo_report_component_table(high, "validity", "discriminant")
+  ))
+  expect_true(all(c("Latent r 95% CI lower", "HTMT2 90% CI lower", "HTMT2 90% CI upper",
+                    "HTMT 90% CI lower", "HTMT2 CI successful draws") %in% shown))
+})
+
+
+test_that("print() names up to three pairs whose limit is not below the reference", {
+  sentence <- function(below) {
+    nomo_validity_limits_text(paste0("P", seq_along(below)), below, .85)
+  }
+  expect_identical(sentence(TRUE), "below the reference (0.85) for P1")
+  expect_identical(sentence(FALSE), "not below the reference (0.85) for P1")
+  expect_identical(sentence(rep(TRUE, 6)), "below the reference (0.85) for 6 of 6 pairs")
+  expect_identical(sentence(rep(FALSE, 6)), "not below the reference (0.85) for any of the 6 pairs")
+  expect_identical(sentence(c(FALSE, FALSE, FALSE, TRUE)),
+                   "below the reference (0.85) for 1 of 4 pairs, and not for P1, P2, and P3")
+  expect_identical(sentence(rep(c(TRUE, FALSE), c(2, 4))),
+                   "below the reference (0.85) for 2 of 6 pairs, and not for the other 4")
+
+  # With more, the reader is sent to the table that has each pair.
+  status <- htmt_ci_result()$ci_status
+  tab <- tibble::tibble(construct_1 = "A", construct_2 = LETTERS[2:7],
+                        HTMT2_ci_upper = c(.6, .7, .9, 1, .95, .9), HTMT_ci_upper = NA_real_)
+  shown <- squash(utils::capture.output(nomo_validity_present_intervals(status, tab, .85)))
+  expect_match(shown, "for 2 of 6 pairs, and not for the other 4.", fixed = TRUE)
+  expect_match(shown, "its interval. See nomo_table(x, \"discriminant\") for each pair's limits.",
+               fixed = TRUE)
+  expect_false(grepl("each pair's limits", squash(printed(htmt_ci_result())), fixed = TRUE))
 })
 
 
@@ -508,8 +700,47 @@ test_that("the interpretation says when an interval lies above its estimate", {
   # An upper limit that would print as the reference shows what tells them apart.
   row <- tibble::tibble(estimate = .7, ci_lower = .6, ci_upper = .8496, ci_n_success = 20L)
   text <- nomo_validity_interval_text(row, settings_of(), .85)
-  expect_match(text, "the upper limit (0.8496) is below the reference (0.85).", fixed = TRUE)
-  expect_false(grepl("lies above", text))
+  expect_match(text, "interval is [0.60, 0.8496]; the upper limit (0.8496) is below the reference (0.85).",
+               fixed = TRUE)
+  expect_false(grepl("lies above|lies below", text))
+  # Nor does it print as the reference in the tables.
+  boot <- htmt_ci_result()
+  boot$htmt2$ci_upper[[1L]] <- .8480
+  withr::local_options(width = 120)
+  expect_match(printed(summary(boot)), ", 0.848]", fixed = TRUE)
+  expect_match(nomo_apa_table(boot)$body[["HTMT2 [95% CI]"]], ", 0.848]", fixed = TRUE, all = FALSE)
+})
+
+
+test_that("the interpretation says when an interval lies below its estimate, and what that means", {
+  # A correlation of about .02 within the first construct: resampling raises
+  # its absolute value and lowers the ratio.
+  loadings <- c(.6, .6, .6, .7, .7, .7)
+  constructs <- rep(1:2, each = 3L)
+  sigma <- outer(loadings, loadings) * ifelse(outer(constructs, constructs, "=="), 1, .5)
+  sigma[1, 3] <- sigma[3, 1] <- .02
+  diag(sigma) <- 1
+  data <- withr::with_seed(15, as.data.frame(matrix(stats::rnorm(1200), 200) %*% chol(sigma)))
+  names(data) <- c("a1", "a2", "a3", "b1", "b2", "b3")
+  fit <- suppressWarnings(nomo_cfa("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3", data))
+  out <- suppressWarnings(nomo_validity(fit, htmt = "htmt2", ci = "bootstrap", ci_boot = 100,
+                                        ci_seed = 4))
+  expect_gt(out$htmt2$estimate, out$htmt2$ci_upper)
+  expect_match(out$discriminant$interpretation, paste(
+    "The interval lies below the estimate, as can happen when a correlation within one of the",
+    "constructs is near zero: resampling raises its absolute value, which lowers the ratio.",
+    "The upper limit may then be too low."
+  ), fixed = TRUE)
+})
+
+
+test_that("a level adjusted for the number of pairs has two decimals", {
+  out <- nomo_validity(htmt_ci_fit(), ci = "bootstrap", ci_boot = 20, ci_seed = 7,
+                       ci_level = 1 - .10 / 3)
+  expect_match(squash(printed(out)), "HTMT intervals: 96.67% percentile bootstrap", fixed = TRUE)
+  expect_match(out$discriminant$interpretation[[1L]], "Its 96.67% percentile bootstrap interval",
+               fixed = TRUE)
+  expect_identical(names(nomo_apa_table(out)$body)[3:4], c("HTMT2 [96.67% CI]", "HTMT [96.67% CI]"))
 })
 
 
@@ -543,6 +774,9 @@ test_that("the help page says what decides the flag, and both pages name the bar
   text <- nomo_test_rd_text("nomo_validity", "Bootstrap intervals for HTMT2 and HTMT")
   expect_match(text, "The interval does not change a flag.", fixed = TRUE)
   expect_match(text, "at least half of the resamples", fixed = TRUE)
+  # HTMT2 can be exactly zero, and its interval can err towards separation.
+  expect_match(text, "cannot fall below zero", fixed = TRUE)
+  expect_match(text, "the interval can lie too low", fixed = TRUE)
   expect_match(nomo_test_rd_text("nomologR-package", "Progress bars"),
                "nomo_validity", fixed = TRUE)
 })

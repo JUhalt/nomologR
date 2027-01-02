@@ -134,6 +134,30 @@ test_that("a guided run says when each long step starts (#183)", {
   )
   expect_false(any(grepl("bootstrap", shown, fixed = TRUE)))
   expect_true("Fitting the CFA model...\n" %in% shown)
+  # Nor is a bootstrap announced that does not run: one construct has no HTMT,
+  # and `htmt = "none"` asks for none (#203).
+  shown <- testthat::capture_messages(
+    one <- nomo_run(nomo_demo_network, scales["Agency"],
+                    decisions = list(factor_count = c(Agency = 1),
+                                     cfa_model = nomo_model(scales["Agency"])),
+                    settings = list(factors = list(n_iter = 10, seed = 2026),
+                                    validity = list(ci = "bootstrap")))
+  )
+  expect_true("Fitting the CFA model...\n" %in% shown)
+  expect_false(any(grepl("bootstrap", shown, fixed = TRUE)))
+  expect_match(one$results$validity$ci_status$reason, "this model has one", fixed = TRUE)
+  # The ratios named are the ones computed.
+  shown <- testthat::capture_messages(
+    nomo_run(nomo_demo_network, scales,
+             decisions = list(factor_count = c(Agency = 1, Persistence = 1),
+                              cfa_model = nomo_model(scales)),
+             settings = list(factors = list(n_iter = 10, seed = 2026),
+                             validity = list(htmt = "htmt2", ci = "bootstrap", ci_boot = 20,
+                                             ci_seed = 1)))
+  )
+  expect_true("Computing bootstrap intervals for HTMT2 (20 resamples)...\n" %in% shown)
+  expect_match(nomo_test_rd_text("nomo_run", "\\details"),
+               "bootstrap intervals for reliability and for HTMT2 and HTMT", fixed = TRUE)
   expect_no_message(suppressMessages(
     nomo_run(nomo_demo_network, scales, settings = list(factors = list(n_iter = 10, seed = 2026)))
   ))

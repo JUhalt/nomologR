@@ -2124,7 +2124,8 @@ nomo_methods_registry <- function() {
       paste(
         "Resampling-based; requires independent cases and enough successful",
         "draws. The ratios use absolute correlations, so an interval lies too",
-        "high for constructs that are almost unrelated."
+        "high for constructs that are almost unrelated, and can lie too low",
+        "when a correlation within a construct is near zero."
       ),
       "nomo_validity()", "nomologR",
       c("henseler_2015")

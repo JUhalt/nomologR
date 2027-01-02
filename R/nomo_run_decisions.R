@@ -753,7 +753,15 @@ nomo_run_apply_cfa_model <- function(x, decision) {
     )
   )
 
-  nomo_run_bootstrap_progress(x$settings$reliability, "reliability")
+  # Without bootstrap intervals reliability takes moments.
+  boot <- x$settings$reliability
+  if (isTRUE(pmatch(boot$ci[1L], "bootstrap") == 1L)) {
+    nomo_run_progress(
+      "Computing bootstrap intervals for reliability (%s)...",
+      nomo_present_count(nomo_null_default(boot$ci_boot, formals(nomo_reliability)$ci_boot),
+                         "resample")
+    )
+  }
   rel_result <- nomo_run_safe_component(
     fun = nomo_reliability,
     fixed = list(
@@ -776,15 +784,23 @@ nomo_run_apply_cfa_model <- function(x, decision) {
     "Reliability evidence computed from the retained CFA model."
   )
 
-  nomo_run_bootstrap_progress(x$settings$validity, "HTMT2 and HTMT")
-  val_result <- nomo_run_safe_component(
-    fun = nomo_validity,
-    fixed = list(
-      fit = x$results$cfa,
-      guidance = x$guidance
+  # A model can have no HTMT value to give an interval for, so the bootstrap is
+  # announced when nomo_validity() says that it starts (#203).
+  val_result <- withCallingHandlers(
+    nomo_run_safe_component(
+      fun = nomo_validity,
+      fixed = list(
+        fit = x$results$cfa,
+        guidance = x$guidance
+      ),
+      extra = nomo_run_stage_settings(x$settings, "validity"),
+      stage = "validity"
     ),
-    extra = nomo_run_stage_settings(x$settings, "validity"),
-    stage = "validity"
+    nomo_validity_bootstrap = function(started) {
+      nomo_run_progress("Computing bootstrap intervals for %s (%s)...",
+                        nomo_present_or(started$methods, "and"),
+                        nomo_present_count(started$resamples, "resample"))
+    }
   )
 
   if (!val_result$ok) {

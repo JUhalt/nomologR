@@ -34,6 +34,12 @@ nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods
   }
   tryCatch({
     resample <- data[rows, , drop = FALSE]
+    # For two indicators that no case has both of, lavaan::lavCor() gives a
+    # correlation of exactly 0, not none, and HTMT2 would be 0 with it.
+    if (!pearson && missing != "listwise" &&
+        any(crossprod(!is.na(as.matrix(resample))) == 0)) {
+      stop("two indicators were never observed together")
+    }
     withCallingHandlers(
       if (pearson) {
         r <- stats::cor(resample, use = "complete.obs")
@@ -53,6 +59,9 @@ nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods
     if (anyNA(r)) stop("a correlation was undefined, as for an indicator without variance")
     r <- matrix(r, nrow = ncol(resample),
                 dimnames = list(colnames(resample), colnames(resample)))
+    # A correlation that is zero up to rounding, as one of two-category items
+    # can be, would give a ratio of a few thousand in place of an infinite one.
+    r[abs(r) < 1e-12] <- 0
     out$values <- unlist(lapply(methods, function(method) {
       # The one warning says that the model is already a parameter table.
       ratio <- suppressWarnings(semTools::htmt(
@@ -98,7 +107,13 @@ nomo_validity_ci_status <- function(ci, settings, reason, available = FALSE,
 # `discriminant` table. `inputs` is from nomo_validity_htmt_inputs() and
 # `missing` the handling its point estimates used.
 #
-# An interval needs a finite value from at least half of the resamples. The
+# A correlation of zero within a construct makes the denominator of HTMT2 zero,
+# and the ratio infinite. Such a value is the largest there is, not a missing
+# one: leaving it out would lower the upper limit, and so make two constructs
+# look more separate. It is ranked with the others, and when there are enough
+# of them the upper limit is infinite too. Only a ratio of 0 to 0 is undefined.
+#
+# An interval needs a value from at least half of the resamples. The
 # resamples that fail are not a random part of them: they are the ones in which
 # an indicator lost its variance or a correlation could not be estimated. Once
 # they are the majority, the rest no longer describe how the ratio varies from
@@ -107,6 +122,13 @@ nomo_validity_ci_status <- function(ci, settings, reason, available = FALSE,
 nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   n <- nrow(inputs$data)
   R <- settings$R
+  # nomo_run() announces its long steps, and listens for this so that it
+  # announces only a bootstrap that runs. Without a listener it does nothing.
+  signalCondition(structure(
+    class = c("nomo_validity_bootstrap", "condition"),
+    list(message = "The HTMT bootstrap starts.", call = NULL,
+         methods = unique(pairs$method), resamples = R)
+  ))
   draw <- function() lapply(seq_len(R), function(i) sample.int(n, replace = TRUE))
   # Every resample is drawn here, before the work is shared out, so the
   # intervals do not depend on the number of workers. The random numbers are
@@ -152,11 +174,11 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   }
 
   values <- matrix(unlist(lapply(results, `[[`, "values")), nrow = nrow(pairs))
-  intervals$ci_n_success <- as.integer(rowSums(is.finite(values)))
+  intervals$ci_n_success <- as.integer(rowSums(!is.na(values)))
   given <- intervals$ci_n_success >= R / 2
   tail <- (1 - settings$level) / 2
   for (i in which(given)) {
-    limits <- stats::quantile(values[i, is.finite(values[i, ])], c(tail, 1 - tail),
+    limits <- stats::quantile(values[i, ], c(tail, 1 - tail), na.rm = TRUE,
                               names = FALSE, type = 7)
     intervals$ci_lower[[i]] <- limits[[1L]]
     intervals$ci_upper[[i]] <- limits[[2L]]
@@ -166,7 +188,7 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
     "bootstrap", settings, available = all(given),
     min_success = min(intervals$ci_n_success),
     reason = nomo_validity_boot_reason(
-      intervals$ci_n_success, R,
+      values, pairs$method,
       errors = vapply(results, `[[`, character(1), "error"),
       warnings = vapply(results, `[[`, character(1), "warning")
     )
@@ -175,22 +197,32 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
 
 
 # What happened in the resamples, in words: those left out, intervals not
-# given, and those kept with a warning. Empty when there is nothing to say.
-nomo_validity_boot_reason <- function(n_success, R, errors, warnings) {
+# given, infinite values, and those kept with a warning. Empty when there is
+# nothing to say. `values` has a row for each ratio, whose method is in
+# `methods`, and a column for each resample.
+nomo_validity_boot_reason <- function(values, methods, errors, warnings) {
+  R <- ncol(values)
   commonest <- function(text) {
-    text <- text[nzchar(text)]
-    if (!length(text)) return("")
-    paste0(" (most often: ", names(which.max(table(text))), ")")
+    paste0(" (most often: ", names(which.max(table(text[nzchar(text)]))), ")")
   }
-  failed <- R - min(n_success)
+  without <- colSums(is.na(values))
+  failed <- sum(without > 0L)
+  # A resample can leave one ratio without a value and give the others theirs.
+  partly <- any(without > 0L & without < nrow(values))
+  errors[without > 0L & !nzchar(errors)] <-
+    "correlations of zero both within and between constructs left the ratio undefined"
+  n_success <- rowSums(!is.na(values))
   missing <- sum(n_success < R / 2)
-  kept <- sum(nzchar(warnings) & !nzchar(errors))
+  infinite <- is.infinite(values)
+  warnings <- warnings[without < nrow(values)]
+  kept <- sum(nzchar(warnings))
   paste(c(
     if (failed > 0L) {
       sprintf(
-        "%d of the %d resamples gave no finite value%s and %s left out%s.", failed, R,
-        if (length(unique(n_success)) > 1L) " for at least one pair" else "",
-        nomo_present_noun(failed, "was", "were"), commonest(errors)
+        "%d of the %d resamples gave no value%s and %s left out%s%s.", failed, R,
+        if (partly) " for at least one ratio" else "",
+        nomo_present_noun(failed, "was", "were"),
+        if (partly) " of that ratio's interval" else "", commonest(errors)
       )
     },
     if (missing > 0L) {
@@ -200,14 +232,24 @@ nomo_validity_boot_reason <- function(n_success, R, errors, warnings) {
           "none is given."
         } else {
           sprintf("%d of %s %s none.", missing,
-                  nomo_present_count(length(n_success), "value"),
+                  nomo_present_count(length(n_success), "ratio"),
                   nomo_present_noun(missing, "has", "have"))
         }
       )
     },
+    if (any(infinite)) {
+      sprintf(
+        paste(
+          "%s was infinite in %d of the %d resamples, because a correlation within",
+          "a construct was zero; an infinite value is kept as the largest there is."
+        ),
+        nomo_present_or(unique(methods[rowSums(infinite) > 0L])),
+        sum(colSums(infinite) > 0L), R
+      )
+    },
     if (kept > 0L) {
       sprintf("%s gave a warning and %s kept%s.", nomo_present_count(kept, "resample"),
-              nomo_present_noun(kept, "was", "were"), commonest(warnings[!nzchar(errors)]))
+              nomo_present_noun(kept, "was", "were"), commonest(warnings))
     }
   ), collapse = " ")
 }
@@ -243,26 +285,49 @@ nomo_validity_ci_unavailable <- function(htmt, htmt_status, computed, fit) {
 }
 
 
-# What an interval says of the pair, added to its `interpretation`.
+# What an interval says of the pair, added to its `interpretation`. Resampling
+# raises the absolute value of a correlation near zero. Between constructs that
+# raises the ratio, and within one it lowers it, so that the estimate can lie
+# outside its interval on either side. Only the second makes two constructs
+# look more separate than they are.
 nomo_validity_interval_text <- function(row, settings, reference) {
-  if (!is.finite(row$ci_upper)) {
+  if (is.na(row$ci_upper)) {
     return(sprintf(
-      "No bootstrap interval is given: %d of %d resamples gave a finite value.",
+      "No bootstrap interval is given: %d of %d resamples gave a value.",
       row$ci_n_success, settings$R
     ))
   }
+  stated <- nomo_present_stat(reference, "htmt")
   paste0(
     "Its ", sub(" CI$", "", nomo_present_ci_label(settings$level)),
     " percentile bootstrap interval is ",
-    nomo_present_ci(row$ci_lower, row$ci_upper, kind = "htmt"), "; the upper limit (",
-    nomo_present_stat(row$ci_upper, "htmt", reference = reference), ") is ",
-    if (row$ci_upper < reference) "below" else "not below", " the reference (",
-    nomo_present_stat(reference, "htmt"), ").",
+    nomo_validity_interval_cell(row$ci_lower, row$ci_upper, reference),
+    if (is.infinite(row$ci_upper)) {
+      paste0(
+        ". It has no finite upper limit, because a correlation within a construct ",
+        "was zero in too many resamples, so the upper limit is not below the ",
+        "reference (", stated, ")."
+      )
+    } else {
+      paste0(
+        "; the upper limit (", nomo_present_stat(row$ci_upper, "htmt", reference = reference),
+        ") is ", if (row$ci_upper < reference) "below" else "not below",
+        " the reference (", stated, ")."
+      )
+    },
     if (isTRUE(row$estimate < row$ci_lower)) {
       paste(
         " The interval lies above the estimate, as can happen when the",
         "correlations between two constructs are near zero: the ratio uses",
         "absolute correlations, which resampling then raises."
+      )
+    },
+    if (isTRUE(row$estimate > row$ci_upper)) {
+      paste(
+        " The interval lies below the estimate, as can happen when a correlation",
+        "within one of the constructs is near zero: resampling raises its",
+        "absolute value, which lowers the ratio. The upper limit may then be",
+        "too low."
       )
     }
   )

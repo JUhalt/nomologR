@@ -55,7 +55,8 @@
 #   nomo_present_then_recommend(observation, recommendation)
 #       an observation ended with a full stop, then its recommendation.
 #   nomo_present_table(x, columns, formats = list(), more = NULL, indent = 2L,
-#                      keep = nomo_present_keep, keep_empty = character())
+#                      keep = nomo_present_keep, keep_empty = character(),
+#                      keep_if_room = character())
 #       an aligned table, under the narrow-console rule shared with
 #       contentvalidR (#198; contentvalidR#111). `columns` maps display labels
 #       to columns of `x`, `formats` maps a column to a function returning
@@ -78,9 +79,11 @@
 #       keeping their start and end, when the table then fits and the names
 #       stay distinct, and a line says so; otherwise they print in full. Missing
 #       cells are "--"; a column that is "--" everywhere is dropped unless its
-#       label is in `keep_empty`. After a drop the gaps widen back to 2 spaces
-#       when they fit. Returns the labels dropped for width, invisibly, so a
-#       caller can leave out notes on columns not shown.
+#       label is in `keep_empty`. A label in `keep_if_room` is kept like one in
+#       `keep` when the kept columns fit with it, and is otherwise dropped in
+#       its turn. After a drop the gaps widen back to 2 spaces when they fit.
+#       Returns the labels dropped for width, invisibly, so a caller can leave
+#       out notes on columns not shown.
 #   nomo_present_key(entries, title = "What these columns mean")
 #       a key section; `entries` is a named vector, c(SE = "Standard error."),
 #       printed "  SE -- Standard error." with a 6-space hanging indent.
@@ -121,7 +124,8 @@
 #                                     missing, never half an interval.
 #   nomo_present_ci_label(level = 0.95)   "95% CI", the level from the object;
 #                                     each of several levels keeps its own
-#                                     digits ("95% CI", "97.5% CI").
+#                                     digits, at most two decimals ("95% CI",
+#                                     "97.5% CI", "96.67% CI").
 #   nomo_present_chisq(stat, df, p, n = NULL, delta = FALSE)
 #       "chi-square(34) = 75.83, p < .001"; with `n` (a contingency table)
 #       "chi-square(1, N = 40) = 10.00, p = .002"; with `delta = TRUE`
@@ -729,9 +733,13 @@ nomo_present_ci <- function(lower, upper, digits = 3L, bounded = FALSE, kind = N
 
 # The heading of an interval, with the level taken from the object: "95% CI".
 # Each level keeps its own digits, so c(.95, .975) gives "95% CI" and
-# "97.5% CI", not "95.0% CI".
+# "97.5% CI", not "95.0% CI". A computed level, such as the 1 - .10 / 3 that
+# adjusts for three pairs, has two decimals, "96.67% CI" (#203), unless they
+# would make it 100%.
 nomo_present_ci_label <- function(level = 0.95) {
-  paste0(vapply(100 * level, format, character(1), trim = TRUE), "% CI")
+  shown <- round(100 * level, 2L)
+  shown <- ifelse(shown == 100, 100 * level, shown)
+  paste0(vapply(shown, format, character(1), trim = TRUE), "% CI")
 }
 
 
@@ -957,17 +965,18 @@ nomo_present_bind_call <- function(call, indent) {
 # dropped, unless its label is in `keep_empty`, as for a decisive test column
 # whose "--" a note explains. A table wider than the console tightens its
 # column gaps from 2 spaces to 1, then drops columns from the right, never the
-# first (the stub) or one whose label is in `keep`, names them alongside
-# `more`, a call that shows every column, and widens its gaps again when they
-# fit. A column that shares its label with another is named after the column it
-# follows ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
+# first (the stub) or one whose label is in `keep`, nor one in `keep_if_room`
+# when the kept columns fit with it (#203), names them alongside `more`, a call
+# that shows every column, and widens its gaps again when they fit. A column
+# that shares its label with another is named after the column it follows
+# ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
 # drop, the stub's names are shortened in the middle, to no fewer than 12
 # columns, when that makes the table fit and the names stay distinct; otherwise
 # they print in full and the lines wrap. It returns the labels it dropped for
 # width, invisibly, so a caller can leave out notes on columns not shown.
 nomo_present_table <- function(x, columns, formats = list(), more = NULL,
                                indent = 2L, keep = nomo_present_keep,
-                               keep_empty = character()) {
+                               keep_empty = character(), keep_if_room = character()) {
   x <- as.data.frame(x, stringsAsFactors = FALSE)
   columns <- columns[unname(columns) %in% names(x)]
   if (!nrow(x) || !length(columns)) return(invisible(character()))
@@ -1015,6 +1024,8 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
   }, integer(1))
   kept <- seq_along(cells) == 1L | tolower(names(cells)) %in% tolower(keep)
   room <- nomo_present_width()
+  wanted <- kept | names(cells) %in% keep_if_room
+  if (indent + sum(widths[wanted]) + sum(wanted) - 1L <= room) kept <- wanted
   total <- function(gap) indent + sum(widths) + gap * (length(widths) - 1L)
   gap <- if (total(2L) > room) 1L else 2L
   hidden <- character()

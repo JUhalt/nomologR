@@ -94,7 +94,8 @@ fixed.
 \item \code{discriminant}: each pair's separation evidence with its reference and
 interpretation. When \code{ci = "bootstrap"} gave intervals, this table,
 \code{htmt2}, and \code{htmt} end with the columns \code{ci_lower}, \code{ci_upper}, and
-\code{ci_n_success}, the number of resamples that gave a value.
+\code{ci_n_success}, the number of resamples that gave a value. \code{ci_upper}
+can be \code{Inf}, as \strong{Bootstrap intervals for HTMT2 and HTMT} explains.
 \item \code{htmt_status}: which HTMT variants were computed, and why any was not.
 For a computed variant, \code{missing} is the missing-data handling used and
 \code{n} the number of cases: the complete cases under listwise deletion, the
@@ -106,7 +107,8 @@ as information rather than as missing evidence.
 \item \code{ci_status}: how the bootstrap intervals were made, one row with the
 columns of the \code{ci_status} of \code{\link[=nomo_reliability]{nomo_reliability()}}. \code{available} is \code{TRUE}
 when every HTMT-family value has an interval, and \code{reason} says why one
-has none and what happened in resamples that failed or gave a warning.
+has none and what happened in resamples that failed, gave an infinite
+value, or gave a warning.
 Where HTMT itself is not computed, as with several groups, one
 construct, or \code{htmt = "none"}, there is no interval either, and \code{reason}
 says why.
@@ -197,18 +199,31 @@ approximation, and they are compared with the review reference, .85 by
 default, which asks more of the data than a limit below 1. No adjustment is
 made for the number of pairs.
 
-\strong{Constructs that are almost unrelated.} Both ratios use absolute
-correlations, so they cannot reach zero, and resampling raises correlations
-that are near it. The interval then lies too high and may even leave out the
-estimate, which the \code{interpretation} points out. This does not make two
-constructs look more separate than they are.
+\strong{Correlations near zero.} Both ratios use absolute correlations, so they
+cannot fall below zero, and resampling raises the correlations that are near
+it. Between two constructs that are almost unrelated this raises the ratio,
+and the interval lies too high, which does not make the constructs look more
+separate than they are. When a correlation \emph{within} a construct is near zero
+it lowers the ratio, and \strong{the interval can lie too low}: its upper limit
+can then be below the reference too often. Either way the interval may leave
+out the estimate, which the \code{interpretation} points out. HTMT2 uses
+geometric means, so a single correlation near zero pulls it towards 0
+(between constructs) or makes it very large (within a construct), and its
+interval can be wide for items with two categories.
+
+\strong{Infinite values.} HTMT2 is infinite in a resample in which a correlation
+within a construct is exactly zero, as happens with items of two categories,
+and HTMT when all of a construct's correlations are. Such a value counts as
+the largest there is. When there are enough of them to reach the upper
+limit, \code{ci_upper} is \code{Inf}, and it is not below the reference.
 
 \strong{Failed resamples.} A resample gives no value when, for example, an
-indicator has no variance in it. \code{ci_n_success} counts the resamples each
-interval rests on, and \code{ci_status} says how many were left out and why. An
-interval is given only when at least half of the resamples gave a value. The
-ones that fail are not a random part of them, so once they are the majority,
-the rest no longer show how the value varies from sample to sample.
+indicator has no variance in it, or no case in it has both of two
+indicators. \code{ci_n_success} counts the resamples each interval rests on, and
+\code{ci_status} says how many were left out and why. An interval is given only
+when at least half of the resamples gave a value. The ones that fail are not
+a random part of them, so once they are the majority, the rest no longer show
+how the value varies from sample to sample.
 
 \strong{Time.} The correlations take most of it, and full information and ordered
 indicators can be slow. Measured as processor time on one computer that was
