@@ -1348,8 +1348,10 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
   )
   # A ratio has its bootstrap interval when one was requested (#203), at its
   # own level, which can differ from the 95% of the correlations.
-  booted <- Filter(function(m) nomo_validity_has_interval(tab, m), c("HTMT2", "HTMT"))
+  ratios <- c(HTMT2 = any(is.finite(tab$HTMT2)), HTMT = any(is.finite(tab$HTMT)))
+  booted <- Filter(function(m) nomo_validity_has_interval(tab, m), names(ratios)[ratios])
   draws <- integer()
+  lacking <- FALSE
   for (method in booted) {
     upper <- tab[[paste0(method, "_ci_upper")]]
     given <- !is.na(upper)
@@ -1358,10 +1360,10 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
     interval <- sub("Inf", "\u221e", interval, fixed = TRUE)
     body[[method]][given] <- paste(body[[method]], interval)[given]
     draws <- c(draws, tab[[paste0(method, "_ci_n_success")]][given])
+    lacking <- lacking || any(!given & is.finite(tab[[method]]))
   }
   unbounded <- any(grepl("\u221e", unlist(body[booted]), fixed = TRUE))
   if (!groups(tab$block)) body$Group <- NULL
-  ratios <- c(HTMT2 = any(is.finite(tab$HTMT2)), HTMT = any(is.finite(tab$HTMT)))
   body <- body[, setdiff(names(body), names(ratios)[!ratios]), drop = FALSE]
   names(body)[names(body) == "r"] <- "*r* [95% CI]"
   ratio_ci <- if (length(booted)) nomo_present_ci_label(x$ci_level)
@@ -1388,6 +1390,9 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
                 ratio_ci, nomo_present_or(booted, "and"),
                 nomo_apa_draws(x$ci_status$requested_draws, draws))
       },
+      if (lacking) {
+        "A ratio without an interval had a value in fewer than half of the draws."
+      },
       if (unbounded) {
         paste(
           "\u221e = no finite upper limit, because a correlation within a construct",
@@ -1401,7 +1406,8 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
           "The review reference for the ratios is %s. A ratio below it adds",
           "evidence that the constructs are empirically distinct; it does not",
           "by itself establish discriminant validity."
-        ), nomo_apa_number(x$htmt_reference, 2L, bounded = FALSE))
+        ), nomo_apa_number(x$htmt_reference, nomo_present_decimals(x$htmt_reference),
+                           bounded = FALSE))
       } else {
         "Heterotrait-monotrait ratios were not computed for this model."
       },

@@ -402,6 +402,20 @@ nomo_validity_present_intervals <- function(status, discriminant, reference) {
       nomo_present_noun(length(same), "interval is", "intervals are"), text
     ))
   }
+  # A pair with a ratio but no interval is not among those counted above.
+  for (method in intersect(c("HTMT2", "HTMT"), names(discriminant))) {
+    lacking <- pairs[!is.na(discriminant[[method]]) &
+                       is.na(discriminant[[paste0(method, "_ci_upper")]])]
+    if (!length(lacking)) next
+    nomo_present_text(sprintf(
+      "No %s interval is given for %s: fewer than half of the resamples gave a value.",
+      method, if (length(lacking) > 3L) {
+        paste(length(lacking), "of", length(pairs), "pairs")
+      } else {
+        nomo_present_or(lacking, "and")
+      }
+    ))
+  }
   nomo_present_text(
     "A pair's flag follows its estimate, not its interval.",
     if (any(grepl(", and not for the other [0-9]+$", said))) {
@@ -995,7 +1009,7 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
   # A negative latent correlation is read by its size, so the reference is
   # drawn on both sides.
   lines <- if (any(dat$estimate[latent] < 0)) c(-ref, ref) else ref
-  subtitle <- paste0("Dashed line = review reference (", nomo_present_stat(ref, kind), ").")
+  subtitle <- paste0("Dashed line = review reference (", nomo_present_stat(ref, kind, given = TRUE), ").")
   if (any(intervals$source == "latent r")) {
     subtitle <- paste(
       subtitle,

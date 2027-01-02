@@ -42,6 +42,9 @@
 - `print()`, `summary()`, `nomo_table()`, `nomo_apa_table()`, the report, and
   the discriminant plot show the intervals when they were requested.
   `nomo_table(x, "ci_status")`, a new type, describes how they were made.
+- An `htmt_reference` you set prints as you wrote it, up to four decimals, and a
+  ratio or upper limit near it shows the decimals that tell the two apart, in
+  the report too. A reference of .545 used to print as 0.55.
 - Resamples that fail are counted and explained. An interval is given only when
   at least half of them gave a value. A resample in which HTMT2 is infinite,
   because a correlation within a construct is zero, counts as the largest

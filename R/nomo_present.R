@@ -775,8 +775,8 @@ nomo_present_level <- function(x) {
 }
 
 
-# The decimals a fit reference was written with, from two to four, so that one
-# of .025 never prints as "0.03".
+# The decimals a fit or HTMT reference was written with, from two to four, so
+# that one of .025 never prints as "0.03".
 nomo_present_decimals <- function(x) {
   x <- suppressWarnings(as.numeric(x))
   x <- x[is.finite(x)]
@@ -800,7 +800,7 @@ nomo_present_stat <- function(x, kind, digits = NULL, reference = NULL,
   # reference, or a value the researcher gave, takes more decimals from them
   # but never fewer, so it is never misstated: a reference of .95 is not "1.0".
   printed <- if (kind == "count") NULL else nomo_present_digits()
-  written <- if (is_fit) nomo_present_decimals(if (isTRUE(given)) x else reference)
+  written <- if (is_fit || kind == "htmt") nomo_present_decimals(if (isTRUE(given)) x else reference)
   kept <- max(digits, printed, written)
   if (isTRUE(given)) digits <- kept else if (!is.null(printed)) digits <- printed
   format_at <- function(v, d) {
