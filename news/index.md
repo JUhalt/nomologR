@@ -109,8 +109,10 @@ changes.
   its heading with another is named after the column it follows, as in
   “95% CI for Change”.
 - When nothing more can be dropped, long row names are shortened in the
-  middle, keeping their start and end, and a line says so. This happens
-  only if the table then fits and the names stay distinct.
+  middle, keeping their start and end, and a line says so. Names are
+  shortened only when that makes the table fit and no two different
+  names come to look alike. A name that already repeats may still
+  repeat.
 - Intervals, counts such as “18/20”, percentages, and “\< .001” are
   right-aligned, as numbers are.
 - A table keeps a p value’s test statistic and df beside it, and each

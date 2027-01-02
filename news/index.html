@@ -90,7 +90,7 @@
 <p>Printed tables follow the rule for a console narrower than the table that nomologR now shares with contentvalidR. No stored value, argument, or column of <code><a href="../reference/nomo_table.html">nomo_table()</a></code> changes.</p>
 <ul><li>A table is laid out for the console’s width as it is. On a console narrower than 40 columns it now drops columns to fit, where it used to be laid out for 40 columns and wrap.</li>
 <li>The note on dropped columns ends by naming a call that shows every column, as in “Not shown for width: RMSEA, SRMR. See nomo_table(x,”fit”) for every column.” A dropped column that shares its heading with another is named after the column it follows, as in “95% CI for Change”.</li>
-<li>When nothing more can be dropped, long row names are shortened in the middle, keeping their start and end, and a line says so. This happens only if the table then fits and the names stay distinct.</li>
+<li>When nothing more can be dropped, long row names are shortened in the middle, keeping their start and end, and a line says so. Names are shortened only when that makes the table fit and no two different names come to look alike. A name that already repeats may still repeat.</li>
 <li>Intervals, counts such as “18/20”, percentages, and “&lt; .001” are right-aligned, as numbers are.</li>
 <li>A table keeps a p value’s test statistic and df beside it, and each table keeps the columns a reader needs to check its decision or the estimate it reports.</li>
 </ul></div>
