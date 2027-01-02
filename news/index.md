@@ -1,6 +1,15 @@
 # Changelog
 
-## nomologR (development version)
+## nomologR 1.1.0
+
+Everything here is additive, apart from how some numbers and tables
+print and one fix. New are the bootstrap stability of an exploratory
+analysis, intervals for HTMT2 and HTMT, fit cutoffs simulated for your
+own model, a Bayesian CFA beside the maximum likelihood one, and
+progress bars. Fit indices now print with two decimals. The fix is to
+`smooth = TRUE`, which could leave a singular correlation matrix as it
+was. This version is on GitHub and R-universe; the version submitted to
+CRAN is 1.0.1.
 
 ### How stable is an exploratory analysis? ([\#196](https://github.com/JUhalt/nomologR/issues/196))
 
@@ -34,8 +43,8 @@
   solutions are counted and kept. With `smooth = TRUE` in
   [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
   a resample whose correlation matrix is not positive definite is
-  smoothed, counted, and kept. No share is called stable, and no item is
-  removed.
+  smoothed, counted, and kept; one that is only nearly singular is used
+  as it is. No share is called stable, and no item is removed.
 - The same seed gives the same result on one process or several
   (`workers`), and with any
   [`RNGkind()`](https://rdrr.io/r/base/Random.html).
@@ -189,7 +198,10 @@
   the prior sets of
   [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
   the bootstrap resamples of
-  [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
+  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md),
+  [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md),
+  and
+  [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
   (not on workers), the levels of
   [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
   and

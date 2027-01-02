@@ -3,7 +3,7 @@
 [![R-CMD-check](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml)
 [![test-coverage](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml)
 
-**Current stable release: `1.0.1`.**
+**Current stable release: `1.1.0`.**
 
 `nomologR` is a guided, evidence-based workflow for **empirical scale
 development and construct validation**. It coordinates established R
@@ -50,7 +50,7 @@ returned `v0.3.0` with two requests, both since met
 submitted on 2026-12-21. Until CRAN accepts it, install from R-universe
 or GitHub.
 
-The R-universe build is the current stable release, `1.0.1`. This README
+The R-universe build is the current stable release, `1.1.0`. This README
 and the [website](https://juhalt.github.io/nomologR/) describe the
 GitHub version. A change made after a release reaches GitHub first, and
 `NEWS.md` lists it under the version that will contain it.
@@ -1394,7 +1394,33 @@ shows how to use it.
 The detailed release plan lives in
 [`ROADMAP.md`](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md).
 
-### Current release: `v1.0.1`
+### Current release: `v1.1.0`
+
+`v1.1.0`, released on GitHub and R-universe on 2027-01-02, adds:
+
+- bootstrap stability of the number of factors and the exploratory
+  structure, with
+  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+  ([\#196](https://github.com/JUhalt/nomologR/issues/196));
+- bootstrap intervals for HTMT2 and HTMT in
+  [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+  ([\#203](https://github.com/JUhalt/nomologR/issues/203));
+- fit cutoffs simulated for your own model, with
+  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+  ([\#23](https://github.com/JUhalt/nomologR/issues/23));
+- a Bayesian CFA beside maximum likelihood, with
+  [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+  ([\#192](https://github.com/JUhalt/nomologR/issues/192));
+- progress bars for long runs
+  ([\#186](https://github.com/JUhalt/nomologR/issues/186)).
+
+Fit indices now print with two decimals
+([\#201](https://github.com/JUhalt/nomologR/pull/201)), and tables
+follow one rule on a narrow console
+([\#198](https://github.com/JUhalt/nomologR/issues/198)). The three new
+functions are experimental, as [Stability](#stability) describes.
+
+### The version submitted to CRAN: `v1.0.1`
 
 `v1.0.1` is a patch release, submitted to CRAN on 2026-12-21. It fixes
 the findings of two audits
@@ -1452,26 +1478,7 @@ submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Merged on `master` and not yet released: progress bars for long runs
-([\#186](https://github.com/JUhalt/nomologR/issues/186)), fit cutoffs
-simulated for your own model with
-[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
-([\#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA
-beside maximum likelihood with
-[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
-([\#192](https://github.com/JUhalt/nomologR/issues/192)), bootstrap
-stability of the number of factors and the exploratory structure with
-[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
-([\#196](https://github.com/JUhalt/nomologR/issues/196)), bootstrap
-intervals for HTMT2 and HTMT in
-[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
-([\#203](https://github.com/JUhalt/nomologR/issues/203)), one rule for
-tables on a narrow console
-([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
-indices with two decimals
-([\#201](https://github.com/JUhalt/nomologR/pull/201)).
-
-Other extensions, such as multiple imputation
+Extensions such as multiple imputation
 ([\#195](https://github.com/JUhalt/nomologR/issues/195)),
 content-informed priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,

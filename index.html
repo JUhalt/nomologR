@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,7 @@
 <div class="page-header"><h1 id="nomologr">nomologR<a class="anchor" aria-label="anchor" href="#nomologr"></a>
 </h1></div>
 <p><a href="https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml" class="external-link"><img src="https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml/badge.svg" alt="test-coverage"></a></p>
-<p><strong>Current stable release: <code>1.0.1</code>.</strong></p>
+<p><strong>Current stable release: <code>1.1.0</code>.</strong></p>
 <p><code>nomologR</code> is a guided, evidence-based workflow for <strong>empirical scale development and construct validation</strong>. It coordinates established R engines while adding transparent diagnostics, literature-linked explanations, decision logging, and theory-aware guidance.</p>
 <blockquote>
 <p><strong>Core rule:</strong> Flag, explain, and document. Never silently delete.</p>
@@ -94,7 +94,7 @@
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"JUhalt/nomologR"</span><span class="op">)</span></span></code></pre></div>
 <p><code>nomologR</code> is distributed through R-universe, which builds each GitHub release, usually within a few hours. It is not on CRAN yet: CRAN returned <code>v0.3.0</code> with two requests, both since met (<a href="https://github.com/JUhalt/nomologR/issues/39" class="external-link">#39</a>), and <code>1.0.1</code> was submitted on 2026-12-21. Until CRAN accepts it, install from R-universe or GitHub.</p>
-<p>The R-universe build is the current stable release, <code>1.0.1</code>. This README and the <a href="https://juhalt.github.io/nomologR/">website</a> describe the GitHub version. A change made after a release reaches GitHub first, and <code>NEWS.md</code> lists it under the version that will contain it.</p>
+<p>The R-universe build is the current stable release, <code>1.1.0</code>. This README and the <a href="https://juhalt.github.io/nomologR/">website</a> describe the GitHub version. A change made after a release reaches GitHub first, and <code>NEWS.md</code> lists it under the version that will contain it.</p>
 </div>
 <div class="section level2">
 <h2 id="who-it-is-for">Who it is for<a class="anchor" aria-label="anchor" href="#who-it-is-for"></a>
@@ -903,8 +903,22 @@
 </h2>
 <p>The detailed release plan lives in <a href="https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md" class="external-link"><code>ROADMAP.md</code></a>.</p>
 <div class="section level3">
-<h3 id="current-release-v101">Current release: <code>v1.0.1</code>
-<a class="anchor" aria-label="anchor" href="#current-release-v101"></a>
+<h3 id="current-release-v110">Current release: <code>v1.1.0</code>
+<a class="anchor" aria-label="anchor" href="#current-release-v110"></a>
+</h3>
+<p><code>v1.1.0</code>, released on GitHub and R-universe on 2027-01-02, adds:</p>
+<ul>
+<li>bootstrap stability of the number of factors and the exploratory structure, with <code><a href="reference/nomo_stability.html">nomo_stability()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/196" class="external-link">#196</a>);</li>
+<li>bootstrap intervals for HTMT2 and HTMT in <code><a href="reference/nomo_validity.html">nomo_validity()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/203" class="external-link">#203</a>);</li>
+<li>fit cutoffs simulated for your own model, with <code><a href="reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/23" class="external-link">#23</a>);</li>
+<li>a Bayesian CFA beside maximum likelihood, with <code><a href="reference/nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/192" class="external-link">#192</a>);</li>
+<li>progress bars for long runs (<a href="https://github.com/JUhalt/nomologR/issues/186" class="external-link">#186</a>).</li>
+</ul>
+<p>Fit indices now print with two decimals (<a href="https://github.com/JUhalt/nomologR/pull/201" class="external-link">#201</a>), and tables follow one rule on a narrow console (<a href="https://github.com/JUhalt/nomologR/issues/198" class="external-link">#198</a>). The three new functions are experimental, as <a href="#stability">Stability</a> describes.</p>
+</div>
+<div class="section level3">
+<h3 id="the-version-submitted-to-cran-v101">The version submitted to CRAN: <code>v1.0.1</code>
+<a class="anchor" aria-label="anchor" href="#the-version-submitted-to-cran-v101"></a>
 </h3>
 <p><code>v1.0.1</code> is a patch release, submitted to CRAN on 2026-12-21. It fixes the findings of two audits (<a href="https://github.com/JUhalt/nomologR/issues/145" class="external-link">#145</a>, <a href="https://github.com/JUhalt/nomologR/issues/183" class="external-link">#183</a>): the analyses say more about problems in the data and the model, APA tables follow APA 7 more closely, and the help pages and articles are clearer. No estimate changes. It requires R 4.5.0 or later. The <a href="https://juhalt.github.io/nomologR/news/index.html">release notes</a> list every change.</p>
 </div>
@@ -920,8 +934,7 @@
 <h3 id="next-1x">Next: <code>1.x</code>
 <a class="anchor" aria-label="anchor" href="#next-1x"></a>
 </h3>
-<p>Merged on <code>master</code> and not yet released: progress bars for long runs (<a href="https://github.com/JUhalt/nomologR/issues/186" class="external-link">#186</a>), fit cutoffs simulated for your own model with <code><a href="reference/nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/23" class="external-link">#23</a>), a Bayesian CFA beside maximum likelihood with <code><a href="reference/nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/192" class="external-link">#192</a>), bootstrap stability of the number of factors and the exploratory structure with <code><a href="reference/nomo_stability.html">nomo_stability()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/196" class="external-link">#196</a>), bootstrap intervals for HTMT2 and HTMT in <code><a href="reference/nomo_validity.html">nomo_validity()</a></code> (<a href="https://github.com/JUhalt/nomologR/issues/203" class="external-link">#203</a>), one rule for tables on a narrow console (<a href="https://github.com/JUhalt/nomologR/issues/198" class="external-link">#198</a>), and fit indices with two decimals (<a href="https://github.com/JUhalt/nomologR/pull/201" class="external-link">#201</a>).</p>
-<p>Other extensions, such as multiple imputation (<a href="https://github.com/JUhalt/nomologR/issues/195" class="external-link">#195</a>), content-informed priors (<a href="https://github.com/JUhalt/nomologR/issues/49" class="external-link">#49</a>), IRT/DIF, Bayesian estimates for the paths of a network, and formative models, are candidates for <code>1.x</code>. They are additive, so they can arrive within the stability promise. None was rejected, and none is a commitment until selected.</p>
+<p>Extensions such as multiple imputation (<a href="https://github.com/JUhalt/nomologR/issues/195" class="external-link">#195</a>), content-informed priors (<a href="https://github.com/JUhalt/nomologR/issues/49" class="external-link">#49</a>), IRT/DIF, Bayesian estimates for the paths of a network, and formative models, are candidates for <code>1.x</code>. They are additive, so they can arrive within the stability promise. None was rejected, and none is a commitment until selected.</p>
 </div>
 <div class="section level3">
 <h3 id="earlier-releases">Earlier releases<a class="anchor" aria-label="anchor" href="#earlier-releases"></a>
