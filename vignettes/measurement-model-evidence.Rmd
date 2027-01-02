@@ -201,6 +201,13 @@ automatically merge factors or delete indicators.
 plot(overlap_val, type = "discriminant")
 ```
 
+HTMT2 and HTMT are estimates, and another sample would give other values.
+`nomo_validity(overlap_cfa, ci = "bootstrap", ci_seed = 2026)` adds a percentile
+bootstrap interval to each and says whether its upper limit is below the review
+reference, which is stronger evidence of separation than an estimate below it. The
+estimate still decides the flag. Henseler et al. (2015) use such an interval to test
+whether HTMT is below 1; `?nomo_validity` explains how the two comparisons differ.
+
 # Ordered indicators: keep the score scale explicit
 
 For ordered Likert-type indicators, `nomo_cfa()` uses an ordered-data CFA workflow

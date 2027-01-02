@@ -112,7 +112,8 @@ so; its values are shown as estimated.
 \code{nomo_validity} result, the \code{"discriminant"} table gives each pair of
 constructs one row: the latent correlation with its 95\% confidence interval
 (Rönkkö & Cho, 2022), and the heterotrait-monotrait ratios HTMT2 (Roemer et
-al., 2021) and HTMT (Henseler et al., 2015) when they were computed. It does
+al., 2021) and HTMT (Henseler et al., 2015) when they were computed, with
+their bootstrap intervals when \code{\link[=nomo_validity]{nomo_validity()}} was asked for them. It does
 not print the correlation matrix with the square root of AVE on its
 diagonal, because that comparison often misses discriminant-validity
 problems (Henseler et al., 2015). AVE is convergent evidence and has its own

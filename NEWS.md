@@ -1,5 +1,31 @@
 # nomologR (development version)
 
+## Bootstrap intervals for HTMT2 and HTMT (#203)
+
+- `nomo_validity(ci = "bootstrap")` gives each HTMT2 and HTMT value a
+  percentile interval from resampled cases. `ci`, `ci_level`, `ci_boot`,
+  `ci_seed`, and `ci_ncpus` have the names, defaults, and meaning they have in
+  `nomo_reliability()`. Intervals are off by default, and a call without them
+  gives the results it gave before.
+- **The estimate still decides a pair's flag.** The interval is shown beside
+  it, with a sentence that says whether its upper limit is below the review
+  reference.
+- `print()`, `summary()`, `nomo_table()`, `nomo_apa_table()`, the report, and
+  the discriminant plot show the intervals when they were requested.
+  `nomo_table(x, "ci_status")`, a new type, describes how they were made.
+- Resamples that fail are counted and explained. An interval is given only when
+  at least half of them gave a value. Where HTMT is not computed, as with
+  several groups, `ci_status` says why there is no interval either. A model
+  fitted with clustered cases gets none, because resampling single cases would
+  make the intervals too narrow.
+- The resamples are drawn before the work is shared out, so the intervals are
+  the same on any number of workers. One process shows a progress bar.
+- `?nomo_validity` says how this differs from the test of Henseler et al.
+  (2015), and how long it takes: seconds for complete continuous items, minutes
+  with missing values under full information or with ordered items.
+- `nomo_methods()` has an entry for these intervals, and `nomo_run()` announces
+  them as it does the reliability bootstrap.
+
 ## Fit indices have two decimals (#201)
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in

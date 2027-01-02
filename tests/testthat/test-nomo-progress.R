@@ -104,6 +104,7 @@ test_that("a guided run says when each long step starts (#183)", {
       ),
       settings = list(
         reliability = list(ci = "boot", ci_boot = 20, ci_seed = 1),
+        validity = list(ci = "boot", ci_boot = 30, ci_seed = 1),
         invariance = list(group = "group", levels = c("configural", "metric")),
         network = list(hypotheses = h),
         missing = list()
@@ -114,13 +115,17 @@ test_that("a guided run says when each long step starts (#183)", {
   expect_identical(shown, c(
     "Fitting the CFA model...\n",
     "Computing bootstrap intervals for reliability (20 resamples)...\n",
+    "Computing bootstrap intervals for HTMT2 and HTMT (30 resamples)...\n",
     "Refitting the measurement model under each missing-data strategy...\n",
     "Fitting the invariance models across `group` (2 groups)...\n",
     "Fitting the nomological network model...\n",
     "Refitting the network under each missing-data strategy...\n"
   ))
 
-  # Reliability without bootstrap intervals takes moments and says nothing.
+  expect_identical(run$results$validity$ci_status$requested_draws, 30L)
+
+  # Without bootstrap intervals reliability and validity take moments and say
+  # nothing.
   shown <- testthat::capture_messages(
     nomo_run(nomo_demo_network, scales,
              decisions = list(factor_count = c(Agency = 1, Persistence = 1),

@@ -24,6 +24,57 @@
 #' factor's loadings are negative, the concern adds that the factor's
 #' correlations with other factors change sign.
 #'
+#' @section Bootstrap intervals for HTMT2 and HTMT:
+#' HTMT2 and HTMT are point estimates. With `ci = "bootstrap"`, each one also
+#' gets a percentile interval: whole cases are resampled, and the correlations
+#' and both ratios are computed again in every resample, for the same model and
+#' with the same missing-data handling and ordered indicators as the estimate.
+#' Cases are taken to be independent, so a model fitted with lavaan's `cluster`
+#' argument gets no intervals, and `ci_status` says so.
+#'
+#' **The interval does not change a flag.** A pair is flagged when its estimate
+#' is above `htmt_reference` in `guidance`, as it is without intervals. The
+#' interval is shown beside it, and the pair's `interpretation`, `print()`, and
+#' `summary()` say whether the interval's upper limit is below the reference.
+#' An upper limit below it is stronger evidence that two constructs are
+#' separate than an estimate below it, because it allows for sampling error. An
+#' estimate below the reference whose upper limit is not is worth reporting as
+#' such, although nothing flags it. (A latent correlation is read by its
+#' interval, as Rönkkö and Cho, 2022, recommend.)
+#'
+#' **Henseler et al. (2015)** use such an interval as a test of whether HTMT is
+#' below 1. They take a 90% interval, because the test has one side and a 5%
+#' error rate, and adjust it for the number of pairs (Bonferroni). For *k*
+#' pairs that is `ci_level = 1 - 0.10 / k`. Two things differ here: the limits
+#' are percentiles of the resamples, where their simulation used a normal
+#' approximation, and they are compared with the review reference, .85 by
+#' default, which asks more of the data than a limit below 1. No adjustment is
+#' made for the number of pairs.
+#'
+#' **Constructs that are almost unrelated.** Both ratios use absolute
+#' correlations, so they cannot reach zero, and resampling raises correlations
+#' that are near it. The interval then lies too high and may even leave out the
+#' estimate, which the `interpretation` points out. This does not make two
+#' constructs look more separate than they are.
+#'
+#' **Failed resamples.** A resample gives no value when, for example, an
+#' indicator has no variance in it. `ci_n_success` counts the resamples each
+#' interval rests on, and `ci_status` says how many were left out and why. An
+#' interval is given only when at least half of the resamples gave a value. The
+#' ones that fail are not a random part of them, so once they are the majority,
+#' the rest no longer show how the value varies from sample to sample.
+#'
+#' **Time.** The correlations take most of it, and full information and ordered
+#' indicators can be slow. Measured as processor time on one computer that was
+#' busy with other work, 1,000 resamples of nine items and 301 cases took about
+#' 20 seconds for complete continuous items, 2 to 5 minutes under full
+#' information with 5% of the values missing, and 5 to 7 minutes for ordered
+#' items with five categories. With 18 items and 600 cases, the last two took 8
+#' to 12 and 11 to 20 minutes. `ci_ncpus` shares the work among processes. In
+#' this session, a progress bar counts the resamples;
+#' `options(nomologR.progress = FALSE)` turns bars off, and **Progress bars** in
+#' [nomologR-package] says when a bar is shown.
+#'
 #' @param fit A fitted [nomo_cfa()] object or fitted `lavaan` CFA model.
 #' @param ave_obs_var Logical passed to [semTools::AVE()]. `TRUE` (default) uses
 #'   observed variances in the denominator; `FALSE` uses model-implied
@@ -51,6 +102,21 @@
 #'   A list holding only the settings to change is completed from the defaults;
 #'   a name that is not a setting is an error. The AVE and HTMT references are
 #'   review prompts rather than universal pass/fail cutoffs.
+#' @param ci Character. `"none"` (default) returns HTMT2 and HTMT as point
+#'   estimates. `"bootstrap"` adds a percentile confidence interval to each; see
+#'   **Bootstrap intervals for HTMT2 and HTMT**.
+#' @param ci_level Confidence level for the bootstrap intervals. Default is
+#'   `0.95`. The intervals of the latent correlations are `lavaan`'s and stay at
+#'   95%.
+#' @param ci_boot Number of bootstrap resamples when `ci = "bootstrap"`, a whole
+#'   number of at least 20. Default is `1000`.
+#' @param ci_seed Optional integer seed for reproducible bootstrap intervals.
+#'   The session's random-number state is restored afterwards.
+#' @param ci_ncpus Number of worker processes for the bootstrap. The default,
+#'   `1`, runs serially. The resamples are drawn before the work is shared out,
+#'   so the intervals are the same on any number of workers. More workers are
+#'   not always faster, because each one must start and load its packages.
+#'   Workers must be able to load lavaan and semTools from the library.
 #'
 #' @return A `nomo_validity` object. The fields to read are:
 #'
@@ -71,7 +137,9 @@
 #'     fixed.
 #'   * `htmt2` and `htmt`: heterotrait-monotrait ratios per pair.
 #'   * `discriminant`: each pair's separation evidence with its reference and
-#'     interpretation.
+#'     interpretation. When `ci = "bootstrap"` gave intervals, this table,
+#'     `htmt2`, and `htmt` end with the columns `ci_lower`, `ci_upper`, and
+#'     `ci_n_success`, the number of resamples that gave a value.
 #'   * `htmt_status`: which HTMT variants were computed, and why any was not.
 #'     For a computed variant, `missing` is the missing-data handling used and
 #'     `n` the number of cases: the complete cases under listwise deletion, the
@@ -80,6 +148,13 @@
 #'     for a construct with one indicator, which has no within-construct
 #'     correlations; such pairs are left out, and the decision log records it
 #'     as information rather than as missing evidence.
+#'   * `ci_status`: how the bootstrap intervals were made, one row with the
+#'     columns of the `ci_status` of [nomo_reliability()]. `available` is `TRUE`
+#'     when every HTMT-family value has an interval, and `reason` says why one
+#'     has none and what happened in resamples that failed or gave a warning.
+#'     Where HTMT itself is not computed, as with several groups, one
+#'     construct, or `htmt = "none"`, there is no interval either, and `reason`
+#'     says why.
 #'   * `fornell_larcker_pairs`: the historical comparison, when requested.
 #'   * `standardized_loadings`, `references`, and `decision_log`.
 #'
@@ -159,12 +234,25 @@
 #' val <- nomo_validity(cfa)
 #' summary(val)
 #' val$decision_log
+#'
+#' \donttest{
+#' # Bootstrap intervals for HTMT2 and HTMT; use more resamples (for example
+#' # 1000) for final reporting.
+#' val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 50, ci_seed = 2026)
+#' nomo_table(val_ci, "discriminant")
+#' val_ci$discriminant$interpretation
+#' }
 nomo_validity <- function(fit,
                           ave_obs_var = TRUE,
                           htmt = c("both", "htmt2", "htmt", "none"),
                           htmt_missing = "default",
                           fornell_larcker = FALSE,
-                          guidance = nomo_defaults()) {
+                          guidance = nomo_defaults(),
+                          ci = c("none", "bootstrap"),
+                          ci_level = 0.95,
+                          ci_boot = 1000L,
+                          ci_seed = NULL,
+                          ci_ncpus = 1L) {
   if (!is.logical(ave_obs_var) || length(ave_obs_var) != 1L || is.na(ave_obs_var)) {
     stop("`ave_obs_var` must be TRUE or FALSE.", call. = FALSE)
   }
@@ -185,6 +273,8 @@ nomo_validity <- function(fit,
       is.na(fornell_larcker)) {
     stop("`fornell_larcker` must be TRUE or FALSE.", call. = FALSE)
   }
+  ci <- nomo_match_arg(ci)
+  ci_settings <- nomo_bootstrap_settings(ci_level, ci_boot, ci_seed, ci_ncpus)
 
   guidance <- nomo_guidance_complete(guidance)
   loading_reference <- nomo_guidance_value(guidance, "cfa_loading_reference")
@@ -428,6 +518,35 @@ nomo_validity <- function(fit,
         )
       }
     }, character(1))
+  }
+
+  # Bootstrap intervals for the values above (#203). They are shown beside each
+  # value and its flag, which the estimate alone decides, as it does without
+  # them. The columns are added only when intervals were requested.
+  ci_status <- nomo_validity_ci_status(
+    ci, ci_settings, "Bootstrap confidence intervals were not requested."
+  )
+  if (identical(ci, "bootstrap")) {
+    ci_status$reason <- nomo_validity_ci_unavailable(
+      htmt, htmt_status, nrow(discriminant) > 0L, fit_info$fit
+    )
+  }
+  if (!nzchar(ci_status$reason)) {
+    boot <- nomo_validity_bootstrap_ci(
+      discriminant, htmt_inputs, htmt_missing_used, ci_settings
+    )
+    ci_status <- boot$status
+    discriminant <- dplyr::bind_cols(discriminant, boot$intervals)
+    htmt2 <- dplyr::bind_cols(htmt2, boot$intervals[discriminant$method == "HTMT2", ])
+    htmt_original <- dplyr::bind_cols(
+      htmt_original, boot$intervals[discriminant$method == "HTMT", ]
+    )
+    discriminant$interpretation <- paste(
+      discriminant$interpretation,
+      vapply(seq_len(nrow(discriminant)), function(i) {
+        nomo_validity_interval_text(discriminant[i, ], ci_settings, htmt_reference)
+      }, character(1))
+    )
   }
 
   fornell <- list(matrix = NULL, pairs = tibble::tibble(), reason = "Not requested.")
@@ -834,6 +953,10 @@ nomo_validity <- function(fit,
     )
   }
 
+  if (identical(ci, "bootstrap")) {
+    log <- nomo_validity_ci_log(log, ci_status, applicable = htmt_applicable)
+  }
+
   if (length(fit_info$cross_loaded_items)) {
     log <- nomo_log_add(
       log,
@@ -905,6 +1028,12 @@ nomo_validity <- function(fit,
     htmt2 = htmt2,
     htmt = htmt_original,
     discriminant = discriminant,
+    ci = ci,
+    ci_level = ci_settings$level,
+    ci_boot = ci_settings$R,
+    ci_seed = ci_settings$seed,
+    ci_ncpus = ci_settings$ncpus,
+    ci_status = ci_status,
     fornell_larcker_requested = fornell_larcker,
     fornell_larcker = fornell$matrix,
     fornell_larcker_pairs = fornell$pairs,

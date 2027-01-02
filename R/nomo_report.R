@@ -105,6 +105,10 @@ nomo_report_label_overrides <- c(
   scale_negative_interitem_n = "Negative pairs within scale",
   omega_ci_n_success = "Omega CI successful draws",
   alpha_ci_n_success = "Alpha CI successful draws",
+  HTMT2_ci_lower = "HTMT2 CI lower", HTMT2_ci_upper = "HTMT2 CI upper",
+  HTMT2_ci_n_success = "HTMT2 CI successful draws",
+  HTMT_ci_lower = "HTMT CI lower", HTMT_ci_upper = "HTMT CI upper",
+  HTMT_ci_n_success = "HTMT CI successful draws",
   lhs = "lhs", op = "op", rhs = "rhs",
   sepc.all = "Standardized EPC (all)", sepc.lv = "Standardized EPC (latent)",
   sepc.nox = "Standardized EPC (no x)"
@@ -136,10 +140,11 @@ nomo_report_blank <- "\u2014"
 
 nomo_report_column_labels <- function(names, protected = character()) {
   vapply(names, function(name) {
-    if (name %in% protected || grepl("[A-Z]", name)) return(name)
+    if (name %in% protected) return(name)
     if (name %in% names(nomo_report_label_overrides)) {
       return(nomo_report_label_overrides[[name]])
     }
+    if (grepl("[A-Z]", name)) return(name)
     words <- strsplit(name, "[._]")[[1L]]
     if (length(words) == 1L && grepl("[0-9]", name)) return(name)
     if (length(words) > 1L && words[[1L]] == "n" &&

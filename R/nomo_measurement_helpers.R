@@ -694,7 +694,9 @@ nomo_validity_htmt_inputs <- function(fit_info) {
   )
   if (length(ov) == ncol(dat)) names(dat) <- ov
 
-  required <- unique(loads$rhs)
+  # In the order semTools::htmt() takes the indicators from `model`, so that
+  # the bootstrap's correlations are computed on the same columns as its own.
+  required <- unique(unlist(split_items, use.names = FALSE))
   if (!all(required %in% names(dat))) {
     return(list(
       available = FALSE,

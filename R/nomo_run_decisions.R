@@ -753,15 +753,7 @@ nomo_run_apply_cfa_model <- function(x, decision) {
     )
   )
 
-  # Without bootstrap intervals reliability takes moments.
-  boot <- x$settings$reliability
-  if (isTRUE(pmatch(boot$ci[1L], "bootstrap") == 1L)) {
-    nomo_run_progress(
-      "Computing bootstrap intervals for reliability (%s)...",
-      nomo_present_count(nomo_null_default(boot$ci_boot, formals(nomo_reliability)$ci_boot),
-                         "resample")
-    )
-  }
+  nomo_run_bootstrap_progress(x$settings$reliability, "reliability")
   rel_result <- nomo_run_safe_component(
     fun = nomo_reliability,
     fixed = list(
@@ -784,6 +776,7 @@ nomo_run_apply_cfa_model <- function(x, decision) {
     "Reliability evidence computed from the retained CFA model."
   )
 
+  nomo_run_bootstrap_progress(x$settings$validity, "HTMT2 and HTMT")
   val_result <- nomo_run_safe_component(
     fun = nomo_validity,
     fixed = list(

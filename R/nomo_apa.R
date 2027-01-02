@@ -447,7 +447,8 @@ nomo_apa_mark <- function(body, marks) {
 #' `nomo_validity` result, the `"discriminant"` table gives each pair of
 #' constructs one row: the latent correlation with its 95% confidence interval
 #' (Rönkkö & Cho, 2022), and the heterotrait-monotrait ratios HTMT2 (Roemer et
-#' al., 2021) and HTMT (Henseler et al., 2015) when they were computed. It does
+#' al., 2021) and HTMT (Henseler et al., 2015) when they were computed, with
+#' their bootstrap intervals when [nomo_validity()] was asked for them. It does
 #' not print the correlation matrix with the square root of AVE on its
 #' diagonal, because that comparison often misses discriminant-validity
 #' problems (Henseler et al., 2015). AVE is convergent evidence and has its own
@@ -1332,10 +1333,21 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
     HTMT = nomo_apa_number(tab$HTMT, 2L, bounded = FALSE),
     stringsAsFactors = FALSE
   )
+  # A ratio has its bootstrap interval when one was requested (#203), at its
+  # own level, which can differ from the 95% of the correlations.
+  booted <- Filter(function(m) nomo_validity_has_interval(tab, m), c("HTMT2", "HTMT"))
+  for (method in booted) {
+    body[[method]] <- nomo_apa_interval(
+      tab[[method]], tab[[paste0(method, "_ci_lower")]], tab[[paste0(method, "_ci_upper")]],
+      bounded = FALSE
+    )
+  }
   if (!groups(tab$block)) body$Group <- NULL
   ratios <- c(HTMT2 = any(is.finite(tab$HTMT2)), HTMT = any(is.finite(tab$HTMT)))
   body <- body[, setdiff(names(body), names(ratios)[!ratios]), drop = FALSE]
   names(body)[names(body) == "r"] <- "*r* [95% CI]"
+  ratio_ci <- if (length(booted)) nomo_present_ci_label(x$ci_level)
+  names(body)[names(body) %in% booted] <- sprintf("%s [%s]", intersect(names(body), booted), ratio_ci)
 
   defined <- c(
     HTMT2 = paste(
@@ -1353,6 +1365,10 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
       "confidence interval, whose upper limit shows how high the correlation",
       "plausibly is (R\u00f6nkk\u00f6 & Cho, 2022).",
       defined[ratios],
+      if (length(booted)) {
+        sprintf("The %s of %s is a percentile bootstrap interval, from %d draws.",
+                ratio_ci, nomo_present_or(booted, "and"), x$ci_status$requested_draws)
+      },
       nomo_apa_fit_sample_note(x$fit),
       nomo_apa_improper_note(x$fit),
       if (any(ratios)) {

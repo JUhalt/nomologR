@@ -121,8 +121,9 @@
 #' an estimate of the time left: the null data sets of the parallel analysis
 #' in [nomo_factors()], the replications of [nomo_power_simulate()], the
 #' samples of [nomo_fit_cutoffs()], the prior sets of [nomo_bayes_cfa()], the
-#' bootstrap resamples of [nomo_reliability()] when they are drawn in this
-#' session rather than on workers, the levels fitted by [nomo_invariance()]
+#' bootstrap resamples of [nomo_reliability()] and [nomo_validity()] when they
+#' are analyzed in this session rather than on workers, the levels fitted by
+#' [nomo_invariance()]
 #' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the
 #' models of [nomo_method_variance()], and the sensitivity refits of a
 #' [nomo_network()] with single indicators. The guided workflow, [nomo_run()],

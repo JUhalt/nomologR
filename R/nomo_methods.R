@@ -2117,6 +2117,19 @@ nomo_methods_registry <- function() {
       c("roemer_2021")
     ),
     nomo_method_entry(
+      "htmt_bootstrap_ci", "validity",
+      "Bootstrap confidence intervals for HTMT2 and HTMT",
+      "contemporary", "supporting",
+      "Interval estimate for a heterotrait-monotrait ratio.",
+      paste(
+        "Resampling-based; requires independent cases and enough successful",
+        "draws. The ratios use absolute correlations, so an interval lies too",
+        "high for constructs that are almost unrelated."
+      ),
+      "nomo_validity()", "nomologR",
+      c("henseler_2015")
+    ),
+    nomo_method_entry(
       "fornell_larcker", "validity",
       "Fornell-Larcker comparison",
       "historical", "context",
@@ -2600,6 +2613,7 @@ nomo_methods_history <- function() {
     c("fornell_larcker", "fornell_larcker_1981", "htmt2; latent_correlation_ci"),
     c("htmt", "henseler_2015", NA),
     c("htmt2", "roemer_2021", NA),
+    c("htmt_bootstrap_ci", "henseler_2015", NA),
     c("latent_correlation_ci", "ronkko_cho_2022", NA),
     c("multigroup_cfa", "joreskog_1971", NA),
     c("invariance_hierarchy", "meredith_1993", NA),

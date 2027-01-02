@@ -445,6 +445,9 @@ nomo_methods_used.nomo_validity <- function(x, ...) {
     if ("HTMT" %in% available) used <- c(used, "htmt")
   }
 
+  # Requested intervals can be unavailable; only a computed one is cited.
+  if (any(is.finite(x$discriminant[["ci_upper"]]))) used <- c(used, "htmt_bootstrap_ci")
+
   # The comparison is produced only on request and is stored as a matrix.
   if (isTRUE(x$fornell_larcker_requested) && NROW(x$fornell_larcker) > 0L) {
     used <- c(used, "fornell_larcker")
