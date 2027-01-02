@@ -698,8 +698,18 @@ nomo_missing_check_data <- function(data, expected_n) {
 
 
 nomo_missing_failure <- function(e) {
+  message <- gsub("\\s+", " ", trimws(conditionMessage(e)))
+  # A copy of lavaan.mi built with an earlier lavaan, whose fitMeasures() had
+  # other arguments, stops with R's message about a method that no longer fits.
+  if (grepl("in environment of the generic function", message, fixed = TRUE)) {
+    message <- paste(
+      "The installed lavaan.mi was built with another version of lavaan.",
+      "Reinstall it with install.packages(\"lavaan.mi\", type = \"source\"),",
+      "then restart R."
+    )
+  }
   structure(
-    list(message = gsub("\\s+", " ", trimws(conditionMessage(e)))),
+    list(message = message),
     class = "nomo_missing_failure"
   )
 }

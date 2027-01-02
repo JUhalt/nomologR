@@ -975,6 +975,19 @@ test_that("auxiliary variables of each type are used, and the ones mice left out
 
 # With nothing missing ------------------------------------------------------------
 
+test_that("a lavaan.mi built with another lavaan is named as the cause, with the remedy", {
+  # What R says when a method was set for a generic whose arguments have changed.
+  failed <- nomologR:::nomo_missing_failure(simpleError(
+    "could not find symbol \"fit.measures\" in environment of the\n  generic function"
+  ))
+  expect_match(failed$message, "The installed lavaan.mi was built with another version of lavaan.",
+               fixed = TRUE)
+  expect_match(failed$message, "install.packages(\"lavaan.mi\", type = \"source\")", fixed = TRUE)
+  other <- nomologR:::nomo_missing_failure(simpleError("no\n  convergence"))
+  expect_identical(other$message, "no convergence")
+})
+
+
 test_that("with no missing values nothing is imputed", {
   local_mocked_bindings(nomo_missing_mi_engine = function() invisible(TRUE),
                         nomo_missing_mi_run = function(...) stop("should not run"))

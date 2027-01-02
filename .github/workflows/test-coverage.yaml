@@ -40,7 +40,9 @@ jobs:
           # Math's types. CRAN's machines build it, so the cause may be the
           # runners' compiler. The Linux jobs use the previous RcppEigen until
           # a build with the current one succeeds.
-          extra-packages: any::covr${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
+          # lavaan.mi is built here too. The repository's copy was built with
+          # an earlier lavaan, whose fitMeasures() had other arguments, and stops in it.
+          extra-packages: any::covr, any::lavaan.mi?source${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: coverage
 
       # The merge rule is 100% line coverage in every file of R/ (#53), and
