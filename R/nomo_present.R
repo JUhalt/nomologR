@@ -75,8 +75,9 @@
 #       `more`, even for a table too narrow to lose a column; a test reads the
 #       sources to check it. Still too wide with nothing left to drop, the
 #       stub's names are shortened in the middle to no fewer than 12 columns,
-#       keeping their start and end, when the table then fits and the names
-#       stay distinct, and a line says so; otherwise they print in full. Missing
+#       keeping their start and end, when the table then fits and no two
+#       different names come to look alike (a name that already repeats may
+#       still repeat), and a line says so; otherwise they print in full. Missing
 #       cells are "--"; a column that is "--" everywhere is dropped unless its
 #       label is in `keep_empty`. After a drop the gaps widen back to 2 spaces
 #       when they fit. Returns the labels dropped for width, invisibly, so a
@@ -962,8 +963,8 @@ nomo_present_bind_call <- function(call, indent) {
 # fit. A column that shares its label with another is named after the column it
 # follows ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
 # drop, the stub's names are shortened in the middle, to no fewer than 12
-# columns, when that makes the table fit and the names stay distinct; otherwise
-# they print in full and the lines wrap. It returns the labels it dropped for
+# columns, when that makes the table fit and no two different names come to look
+# alike; otherwise they print in full and the lines wrap. It returns the labels it dropped for
 # width, invisibly, so a caller can leave out notes on columns not shown.
 nomo_present_table <- function(x, columns, formats = list(), more = NULL,
                                indent = 2L, keep = nomo_present_keep,
@@ -1034,16 +1035,19 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
 
   # Nothing left to drop and still too wide: the stub's names are shortened in
   # the middle, keeping their start and end, to no fewer than 12 columns, but
-  # only when the table then fits and the names stay distinct; otherwise they
-  # print in full, since a line still too wide wraps on the console all the
-  # same (#198).
+  # only when the table then fits and no two different names come to look
+  # alike; otherwise they print in full, since a line still too wide wraps on
+  # the console all the same (#198).
   shortened <- FALSE
   if (total(gap) > room && widths[[1L]] > 12L) {
     stub <- cells[[1L]]
     short <- nomo_present_shorten_middle(stub, max(12L, widths[[1L]] - (total(gap) - room)))
     short_width <- max(nchar(c(names(cells)[[1L]], short), type = "width"))
     fits <- total(gap) - widths[[1L]] + short_width <= room
-    if (fits && !anyDuplicated(short) && !identical(short, stub)) {
+    # A name that already repeats, such as a factor's in a loadings table, may
+    # still repeat; two different names may not come to look alike.
+    distinct <- length(unique(short)) == length(unique(stub))
+    if (fits && distinct && !identical(short, stub)) {
       cells[[1L]] <- short
       widths[[1L]] <- short_width
       shortened <- TRUE
