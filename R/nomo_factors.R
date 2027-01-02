@@ -674,8 +674,18 @@ nomo_factors_selection_log <- function(selected) {
 # .99 in absolute value, for which smoothing would hide a duplicated or
 # recoded item rather than remove it, or else the items that carry the
 # smallest eigenvalue. `smooth_advice` ends the message when smoothing may be
-# justified.
+# justified. A nearly singular matrix is called that, and is not smoothed when
+# the researcher asks for it, so its message says what the request does.
 nomo_factors_npd_message <- function(corr, smooth_advice) {
+  lowest <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+  state <- "The observed correlation matrix is not positive definite."
+  if (lowest >= nomo_factors_smooth_to) {
+    state <- "The observed correlation matrix is nearly singular."
+    smooth_advice <- paste(
+      "With `smooth = TRUE` the analysis uses the matrix as it is, because smoothing",
+      "would bring it closer to singular, and the decision log records that."
+    )
+  }
   r <- corr
   r[lower.tri(r, diag = TRUE)] <- NA
   close <- which(abs(r) > 0.99, arr.ind = TRUE)
@@ -695,9 +705,9 @@ nomo_factors_npd_message <- function(corr, smooth_advice) {
       ), paste(pairs, collapse = "; "))
     }
     return(paste(
-      "The observed correlation matrix is not positive definite.", found,
+      state, found,
       "Look for a duplicated column or a recoded copy of an item, and name only",
-      "one item of each such pair in `items`; smoothing would hide the",
+      "one item of each such pair in `items`; `smooth = TRUE` would hide the",
       "redundancy, not remove it."
     ))
   }
@@ -707,7 +717,7 @@ nomo_factors_npd_message <- function(corr, smooth_advice) {
   carriers <- carriers[weight[carriers] >= max(weight) / 2]
   carriers <- utils::head(carriers, 5L)
   paste(
-    "The observed correlation matrix is not positive definite.",
+    state,
     sprintf(
       paste(
         "Its smallest eigenvalue is carried mostly by %s; check whether %s a",
