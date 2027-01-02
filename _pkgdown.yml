@@ -5,8 +5,9 @@ template:
 reference:
   - title: Package overview and conventions
     desc: >
-      The workflow by stage, the stability policy, the conventions of the
-      returned tables and decision logs, and the status words shared with
+      The workflow by stage, the stability policy, the progress bars of long
+      analyses and how to turn them off, the conventions of the returned
+      tables and decision logs, and the status words shared with
       contentvalidR.
     contents:
       - nomologR-package
@@ -28,14 +29,14 @@ reference:
       and contemporary practice, and the literature behind it.
     contents:
       - nomo_methods
-  - title: "1. Item and data audit"
+  - title: '1\. Item and data audit'
     contents:
       - nomo_screen
       - print.nomo_screen
       - summary.nomo_screen
       - print.summary_nomo_screen
       - plot.nomo_screen
-  - title: "2. Dimensionality and exploratory structure"
+  - title: '2\. Dimensionality and exploratory structure'
     contents:
       - nomo_factors
       - print.nomo_factors
@@ -45,7 +46,7 @@ reference:
       - nomo_efa
       - summary.nomo_efa
       - plot.nomo_efa
-  - title: "3. Confirmatory measurement model"
+  - title: '3\. Confirmatory measurement model'
     contents:
       - nomo_method_variance
       - nomo_power_rmsea
@@ -65,7 +66,7 @@ reference:
       - plot.nomo_compare
       - nomo_missing
       - plot.nomo_missing
-  - title: "4. Reliability and construct-validity evidence"
+  - title: '4\. Reliability and construct-validity evidence'
     contents:
       - nomo_retest
       - nomo_reliability
@@ -76,17 +77,17 @@ reference:
       - nomo_validity
       - summary.nomo_validity
       - plot.nomo_validity
-  - title: "5. Measurement invariance"
+  - title: '5\. Measurement invariance'
     contents:
       - nomo_invariance
       - nomo_partial
       - nomo_invariance_longitudinal
       - plot.nomo_invariance
-  - title: "6. Scoring"
+  - title: '6\. Scoring'
     contents:
       - nomo_scores
       - plot.nomo_scores
-  - title: "7. Theory-specified nomological network"
+  - title: '7\. Theory-specified nomological network'
     contents:
       - nomo_hypotheses
       - nomo_expectations

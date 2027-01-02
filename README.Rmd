@@ -297,8 +297,10 @@ fac_ord$item_types
 
 Parallel analysis then estimates one polychoric matrix for each of its
 `n_iter` null data sets (100 by default), which can take many minutes for a
-large item set; `nomo_factors()` says so in a message, and a smaller `n_iter`
-shortens it.
+large item set; `nomo_factors()` says so in a message, and a smaller `n_iter` shortens it. In
+an interactive console, this and the package's other long analyses show a
+progress bar with the time left; `options(nomologR.progress = FALSE)` turns
+the bars off.
 
 #### Researcher control with documented guardrails
 
@@ -662,7 +664,7 @@ known size, and gives the SRMR, RMSEA, and CFI that tell the two apart (McNeish
 & Wolf, 2023).
 
 ```r
-cutoffs <- nomo_fit_cutoffs(fit, seed = 2026)   # 500 samples per level
+cutoffs <- nomo_fit_cutoffs(cfa, seed = 2026)   # 500 samples per level
 cutoffs
 plot(cutoffs)
 ```
@@ -680,7 +682,8 @@ between the priors is flagged, and given `nomo_hypotheses()` it reports the
 posterior probability of each predicted region.
 
 ```r
-bayes <- nomo_bayes_cfa(fit, hypotheses = h, seed = 2026)   # needs blavaan
+h <- nomo_hypotheses("F1 <-> F2" = positive(min = .20))
+bayes <- nomo_bayes_cfa(cfa, hypotheses = h, seed = 2026)   # needs blavaan
 bayes
 ```
 
@@ -1271,10 +1274,24 @@ GitHub and R-universe first; the version submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Larger extensions, such as IRT/DIF, Bayesian SEM, multiple imputation, and
-formative models, are candidates for `1.x`. They are additive, so they can
-arrive within the stability promise. None was rejected, and none is a
-commitment until selected.
+Merged on `master` and not yet released: progress bars for long runs
+([#186](https://github.com/JUhalt/nomologR/issues/186)), fit cutoffs simulated
+for your own model with `nomo_fit_cutoffs()`
+([#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA beside
+maximum likelihood with `nomo_bayes_cfa()`
+([#192](https://github.com/JUhalt/nomologR/issues/192)), one rule for tables
+on a narrow console ([#198](https://github.com/JUhalt/nomologR/issues/198)),
+and fit indices with two decimals
+([#201](https://github.com/JUhalt/nomologR/pull/201)).
+
+Bootstrap stability of the number of factors and the exploratory structure
+([#196](https://github.com/JUhalt/nomologR/issues/196)) has an approved scope.
+Other extensions, such as multiple imputation
+([#195](https://github.com/JUhalt/nomologR/issues/195)), content-informed
+priors ([#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
+Bayesian estimates for the paths of a network, and formative models, are
+candidates for `1.x`. They are additive, so they can arrive within the
+stability promise. None was rejected, and none is a commitment until selected.
 
 ### Earlier releases
 
@@ -1350,8 +1367,9 @@ handoffs have no `note`, `keying`, `response_min`, or `response_max`. A schema
 version nomologR does not read is refused, with both packages' versions named.
 The reader is tested against handoffs from `contentvalidR` 0.6.0 through 1.0.0,
 `contentvalidR`'s own output stored with the commit each was made from and its
-checksum. `contentvalidR` 1.0.1 writes the same handoffs as 1.0.0, apart from
-the version they record. Neither package depends on the other.
+checksum. Later 1.x releases of `contentvalidR`, through 1.3.0, keep schema version 1
+and the same fields and columns; from 1.3.0, `interval_method` can also read
+"Jeffreys". Neither package depends on the other.
 
 | nomologR | Handoff it reads |
 |---|---|
@@ -1412,8 +1430,9 @@ anything else is a new version agreed between the two packages
 ## Citation
 
 Use `citation("nomologR")` for the installed package version. The default-branch
-[`CITATION.cff`](https://github.com/JUhalt/nomologR/blob/master/CITATION.cff) describes the current development source; each
-release tag retains the citation metadata appropriate to that release.
+[`CITATION.cff`](https://github.com/JUhalt/nomologR/blob/master/CITATION.cff)
+describes the current stable release; each release tag retains the citation
+metadata appropriate to that release.
 
 ## License
 
