@@ -83,6 +83,8 @@ and its content can still be reviewed with `contentvalidR`.
 | 2. Dimensionality | How many latent dimensions deserve investigation? | `nomo_factors()` | [From item audit to exploratory structure](exploratory-workflow.html) |
 | 3. Exploratory structure | What does a requested factor solution look like? | `nomo_efa()` | [From item audit to exploratory structure](exploratory-workflow.html) |
 | 4. Confirmatory measurement model | Does a prespecified model reproduce the data, and where is there strain, such as cross-loadings or shared method? | `nomo_model()`, `nomo_split()`, `nomo_cfa()`, `nomo_esem()`, `nomo_method_variance()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
+| Fit cutoffs for the model | What would the fit indices be if this model were correct, and if it left something out? | `nomo_fit_cutoffs()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
+| Bayesian refit | Do the estimates depend on the priors, and how probable is each predicted factor correlation? | `nomo_bayes_cfa()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
 | Comparing models | Does a competing model fit the same data better, and was it planned or suggested by the results? | `nomo_compare()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
 | Missing data | Does a result depend on how missing data were handled? | `nomo_missing()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
 | 5. Reliability and construct-validity evidence | How precise and how stable are scores, and are constructs distinguishable? | `nomo_reliability()`, `nomo_retest()`, `nomo_validity()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
@@ -146,6 +148,11 @@ fac
 default 100, so that this article builds quickly. A reported analysis should
 keep the default or use more.
 
+In an interactive console, an analysis that runs for more than a second or two
+shows a progress bar with the time left. `options(nomologR.progress = FALSE)`
+turns the bars off; **Progress bars** in `?nomologR` lists the analyses that
+have one.
+
 The population model for these data has two factors, and the retention evidence
 points to investigating two. Notice the wording: the evidence supports
 *investigating* a two-factor solution; it does not prove that the scale "has"
@@ -184,7 +191,8 @@ two factors.
 1. [From item audit to exploratory structure](exploratory-workflow.html) —
    screening, factor retention, and EFA.
 2. [From CFA to a defensible measurement model](measurement-model-evidence.html)
-   — confirmatory fit, model comparison, missing data, reliability, and
+   — confirmatory fit, fit cutoffs simulated for the model, a Bayesian fit beside
+   maximum likelihood, model comparison, missing data, reliability, and
    convergent and discriminant evidence; then ESEM beside the CFA, test-retest
    reliability, method variance from a marker variable, and sample-size
    planning.

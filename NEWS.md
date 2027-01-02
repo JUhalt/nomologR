@@ -1,6 +1,6 @@
 # nomologR (development version)
 
-## Fit indices have two decimals
+## Fit indices have two decimals (#201)
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in
   the console, plots, reports, and `nomo_apa_table()`, as most other
@@ -53,11 +53,12 @@
 
 - Analyses that repeat a slow step show a progress bar with the steps done and
   the time left: the null data sets of `nomo_factors()`'s parallel analysis,
-  the replications of `nomo_power_simulate()`, the bootstrap resamples of
-  `nomo_reliability()` (not on workers), the levels of `nomo_invariance()` and
-  `nomo_invariance_longitudinal()`, the refits of `nomo_missing()`, the models
-  of `nomo_method_variance()`, and the single-indicator refits of
-  `nomo_network()`.
+  the replications of `nomo_power_simulate()`, the samples of
+  `nomo_fit_cutoffs()`, the prior sets of `nomo_bayes_cfa()`, the bootstrap
+  resamples of `nomo_reliability()` (not on workers), the levels of
+  `nomo_invariance()` and `nomo_invariance_longitudinal()`, the refits of
+  `nomo_missing()`, the models of `nomo_method_variance()`, and the
+  single-indicator refits of `nomo_network()`.
 - `options(nomologR.progress = FALSE)` turns the bars off. None is drawn while
   knitr renders a document, or when output goes to a file. Results and the
   random-number stream are the same with a bar or without one.
