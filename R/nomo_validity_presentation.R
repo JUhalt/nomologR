@@ -219,6 +219,9 @@ nomo_validity_fixed_pairs <- function(x) {
 # from the data. Everything that shows pairs reads this table, so the filter
 # is here once: nomo_table(), summary(), print()'s count, the plot, and the
 # APA table.
+#
+# The bootstrap intervals of HTMT2 and HTMT are at the end, and only when they
+# were requested, so the table is otherwise as it was before them (#203).
 nomo_validity_discriminant_table <- function(x, attention = FALSE) {
   order <- nomo_validity_construct_order(x)
   latent <- nomo_validity_orient_pairs(x$latent_correlations, order)
@@ -240,19 +243,12 @@ nomo_validity_discriminant_table <- function(x, attention = FALSE) {
     names(latent)[names(latent) == "attention"] <- "latent_r_attention"
   }
 
-  h2 <- nomo_validity_orient_pairs(x$htmt2, order)
-  if (nrow(h2)) {
-    h2 <- h2[, c("construct_1", "construct_2", "block", "estimate"), drop = FALSE]
-    names(h2)[names(h2) == "estimate"] <- "HTMT2"
-  }
+  h2 <- nomo_validity_htmt_columns(x$htmt2, "HTMT2", order)
 
-  h1 <- nomo_validity_orient_pairs(x$htmt, order)
-  if (nrow(h1)) {
-    h1 <- h1[, c("construct_1", "construct_2", "block", "estimate"), drop = FALSE]
-    names(h1)[names(h1) == "estimate"] <- "HTMT"
-  }
+  h1 <- nomo_validity_htmt_columns(x$htmt, "HTMT", order)
 
   keys <- c("construct_1", "construct_2", "block")
+  intervals <- identical(x$ci, "bootstrap")
   available <- list(latent, h2, h1)
   available <- available[vapply(available, nrow, integer(1)) > 0L]
   # Without a pair to show, the table has no rows and its usual columns, as
@@ -263,7 +259,11 @@ nomo_validity_discriminant_table <- function(x, attention = FALSE) {
       construct_1 = character(), construct_2 = character(), block = character(),
       latent_r = numeric(), latent_r_ci_lower = numeric(), latent_r_ci_upper = numeric(),
       HTMT2 = numeric(), HTMT = numeric(), signal = character(),
-      latent_r_attention = if (isTRUE(attention)) character()
+      latent_r_attention = if (isTRUE(attention)) character(),
+      HTMT2_ci_lower = if (intervals) numeric(), HTMT2_ci_upper = if (intervals) numeric(),
+      HTMT2_ci_n_success = if (intervals) integer(),
+      HTMT_ci_lower = if (intervals) numeric(), HTMT_ci_upper = if (intervals) numeric(),
+      HTMT_ci_n_success = if (intervals) integer()
     ))
   }
 
@@ -280,6 +280,11 @@ nomo_validity_discriminant_table <- function(x, attention = FALSE) {
   if (!"latent_r_attention" %in% names(out)) out$latent_r_attention <- "unavailable"
   if (!"HTMT2" %in% names(out)) out$HTMT2 <- NA_real_
   if (!"HTMT" %in% names(out)) out$HTMT <- NA_real_
+  # Requested, but for a variant that was not: its columns are there and empty.
+  interval_cols <- if (intervals) nomo_validity_interval_columns
+  for (nm in setdiff(interval_cols, names(out))) {
+    out[[nm]] <- if (endsWith(nm, "n_success")) NA_integer_ else NA_real_
+  }
 
   out$latent_r_attention[is.na(out$latent_r_attention)] <- "unavailable"
   out$signal <- nomo_validity_separation_flag(
@@ -291,8 +296,134 @@ nomo_validity_discriminant_table <- function(x, attention = FALSE) {
 
   tibble::as_tibble(out[, c(
     keys, "latent_r", "latent_r_ci_lower", "latent_r_ci_upper",
-    "HTMT2", "HTMT", "signal", if (isTRUE(attention)) "latent_r_attention"
+    "HTMT2", "HTMT", "signal", if (isTRUE(attention)) "latent_r_attention",
+    interval_cols
   ), drop = FALSE])
+}
+
+
+nomo_validity_interval_columns <- c(
+  "HTMT2_ci_lower", "HTMT2_ci_upper", "HTMT2_ci_n_success",
+  "HTMT_ci_lower", "HTMT_ci_upper", "HTMT_ci_n_success"
+)
+
+
+# One HTMT-family table as columns of the discriminant table: the value, named
+# for its method, and its interval when one was requested.
+nomo_validity_htmt_columns <- function(tab, method, order) {
+  tab <- nomo_validity_orient_pairs(tab, order)
+  if (!nrow(tab)) return(tab)
+  interval <- intersect(c("ci_lower", "ci_upper", "ci_n_success"), names(tab))
+  tab <- tab[, c("construct_1", "construct_2", "block", "estimate", interval), drop = FALSE]
+  names(tab)[-(1:3)] <- c(method, if (length(interval)) paste(method, interval, sep = "_"))
+  tab
+}
+
+
+# Whether the discriminant table has a bootstrap interval of `method`.
+nomo_validity_has_interval <- function(discriminant, method) {
+  any(!is.na(discriminant[[paste0(method, "_ci_upper")]]))
+}
+
+
+# An interval as a cell, "[0.17, 0.79]", or "--" where none is given. The upper
+# limit is the one compared with the reference, so it takes the decimals that
+# tell the two apart. It is infinite when the ratio was in too many resamples.
+nomo_validity_interval_cell <- function(lower, upper, reference) {
+  limit <- function(v, ...) {
+    ifelse(is.infinite(v), "Inf", nomo_present_stat(v, "htmt", ...))
+  }
+  ifelse(is.na(upper), nomo_present_missing,
+         sprintf("[%s, %s]", limit(lower), limit(upper, reference = reference)))
+}
+
+
+# Which upper limits are below the reference, to follow "The upper limit of the
+# HTMT2 interval is". Up to three pairs whose limit is not are named; with more
+# the reader gets their number and, from the caller, the table that has them.
+nomo_validity_limits_text <- function(pairs, below, reference) {
+  reference <- sprintf("below the reference (%s) for",
+                       nomo_present_stat(reference, "htmt", given = TRUE))
+  n <- length(pairs)
+  over <- pairs[!below]
+  if (n == 1L) return(paste0(if (!below) "not ", reference, " ", pairs))
+  if (!any(below)) return(paste("not", reference, "any of the", n, "pairs"))
+  paste0(
+    reference, " ", sum(below), " of ", n, " pairs",
+    if (length(over)) {
+      paste(", and not for", if (length(over) > 3L) {
+        paste("the other", length(over))
+      } else {
+        nomo_present_or(over, "and")
+      })
+    }
+  )
+}
+
+
+# What print() and summary() say of requested intervals: how they were made,
+# what went wrong in the resamples, and how many upper limits are below the
+# reference. The flags do not read the intervals, and the last sentence says
+# so. Nothing without a request, and for a result saved before there were
+# intervals.
+nomo_validity_present_intervals <- function(status, discriminant, reference) {
+  if (!identical(status$method, "bootstrap")) return(invisible(NULL))
+  used <- status$min_successful_draws
+  if (is.na(used)) {
+    nomo_present_text("HTMT intervals: not available. ", status$reason)
+    return(invisible(NULL))
+  }
+  # Spelled out, as in the reliability print.
+  nomo_present_facts(c(
+    paste0("HTMT intervals: ", sub(" CI$", "", nomo_present_ci_label(status$level)),
+           " percentile bootstrap"),
+    sprintf("Draws: %d requested", status$requested_draws),
+    sprintf("Fewest usable draws: %d", used),
+    paste0("Seed: ", if (is.na(status$seed)) "none, so not reproducible" else status$seed),
+    if (status$workers > 1L) sprintf("Workers: %d", status$workers) else ""
+  ))
+  if (nzchar(status$reason)) nomo_present_text("Bootstrap note: ", status$reason)
+
+  methods <- Filter(function(m) nomo_validity_has_interval(discriminant, m),
+                    c("HTMT2", "HTMT"))
+  if (!length(methods)) return(invisible(NULL))
+  pairs <- paste(discriminant$construct_1, discriminant$construct_2, sep = " vs. ")
+  said <- vapply(methods, function(method) {
+    upper <- discriminant[[paste0(method, "_ci_upper")]]
+    given <- !is.na(upper)
+    nomo_validity_limits_text(pairs[given], upper[given] < reference, reference)
+  }, character(1))
+  # HTMT2 and HTMT often agree, and are then named together.
+  for (text in unique(said)) {
+    same <- methods[said == text]
+    nomo_present_text(sprintf(
+      "The upper %s of the %s %s %s.",
+      nomo_present_noun(length(same), "limit", "limits"), nomo_present_or(same, "and"),
+      nomo_present_noun(length(same), "interval is", "intervals are"), text
+    ))
+  }
+  # A pair with a ratio but no interval is not among those counted above.
+  for (method in intersect(c("HTMT2", "HTMT"), names(discriminant))) {
+    lacking <- pairs[!is.na(discriminant[[method]]) &
+                       is.na(discriminant[[paste0(method, "_ci_upper")]])]
+    if (!length(lacking)) next
+    nomo_present_text(sprintf(
+      "No %s interval is given for %s: fewer than half of the resamples gave a value.",
+      method, if (length(lacking) > 3L) {
+        paste(length(lacking), "of", length(pairs), "pairs")
+      } else {
+        nomo_present_or(lacking, "and")
+      }
+    ))
+  }
+  nomo_present_text(
+    "A pair's flag follows its estimate, not its interval.",
+    if (any(grepl(", and not for the other [0-9]+$", said))) {
+      paste0(" See ", nomo_present_bind_call("nomo_table(x, \"discriminant\")", 0L),
+             " for each pair's limits.")
+    }
+  )
+  invisible(NULL)
 }
 
 
@@ -440,9 +571,16 @@ nomo_validity_flagged_brief <- function(x, convergent, discriminant) {
     method <- if (is.finite(row$HTMT2)) "HTMT2" else "HTMT"
     value <- if (is.finite(row$HTMT2)) row$HTMT2 else row$HTMT
     if (is.finite(value) && value > ref) {
+      interval <- if (nomo_validity_has_interval(row, method)) {
+        paste0(", ", nomo_present_ci_label(x$ci_level), " ", nomo_validity_interval_cell(
+          row[[paste0(method, "_ci_lower")]], row[[paste0(method, "_ci_upper")]], ref
+        ), ",")
+      } else {
+        ""
+      }
       parts <- c(parts, sprintf(
-        "%s %s is above the review reference %s", method,
-        nomo_present_stat(value, "htmt", reference = ref),
+        "%s %s%s is above the review reference %s", method,
+        nomo_present_stat(value, "htmt", reference = ref), interval,
         nomo_present_stat(ref, "htmt", given = TRUE)
       ))
     }
@@ -497,6 +635,7 @@ print.nomo_validity <- function(x, digits = NULL, ...) {
   )
   note <- nomo_validity_htmt_note(x, discriminant, fixed)
   if (nzchar(note)) nomo_present_text(note)
+  nomo_validity_present_intervals(x$ci_status, discriminant, x$htmt_reference)
   if (x$ngroups > 1L || x$nlevels > 1L) {
     nomo_present_text(
       "Loadings are not pooled across groups or levels; nomo_invariance() ",
@@ -511,7 +650,7 @@ print.nomo_validity <- function(x, digits = NULL, ...) {
   key <- c(
     "AVE = average variance extracted",
     "HTMT = heterotrait-monotrait ratio, HTMT2 its geometric-mean form",
-    if (any(grepl("95% CI", brief$text, fixed = TRUE))) "CI = confidence interval"
+    if (any(grepl("% CI [", brief$text, fixed = TRUE))) "CI = confidence interval"
   )
   nomo_present_text(paste0(paste(key, collapse = "; "), "."))
   if (isTRUE(x$fornell_larcker_requested)) {
@@ -549,6 +688,7 @@ summary.nomo_validity <- function(object, ...) {
     latent_beside = nomo_validity_latent_beside(object),
     htmt_status = object$htmt_status,
     htmt_applicable = object$htmt_applicable,
+    ci_status = object$ci_status,
     ngroups = object$ngroups,
     nlevels = object$nlevels,
     ave_reference = object$ave_reference,
@@ -579,6 +719,7 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
     nomo_lavaan_cases_fact(x), x$construct_order, x$ngroups, x$nlevels, x$ave_reference,
     x$htmt_reference, x$convergent, x$discriminant, fixed = NROW(fixed)
   )
+  nomo_validity_present_intervals(x$ci_status, x$discriminant, x$htmt_reference)
 
   nomo_present_section("Convergent evidence by construct")
   if (nrow(x$convergent)) {
@@ -611,22 +752,37 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
   }
 
   nomo_present_section("Construct separation")
+  kept <- character()
   if (nrow(x$discriminant)) {
     show <- x$discriminant
     show$interval <- nomo_present_ci(show$latent_r_ci_lower, show$latent_r_ci_upper, kind = "r")
     show$flag <- nomo_present_status(show$signal)
     htmt <- function(v) nomo_present_stat(v, "htmt", reference = x$htmt_reference)
+    columns <- c(
+      "Construct 1" = "construct_1", "Construct 2" = "construct_2",
+      "Block" = "block", "Latent r" = "latent_r", "95% CI" = "interval",
+      "HTMT2" = "HTMT2", "HTMT" = "HTMT", "Flag" = "flag"
+    )
+    # A bootstrap interval follows its value, with its own level in the
+    # heading. On a narrow console the one of the leading ratio stays longest.
+    for (method in Filter(function(m) nomo_validity_has_interval(show, m), c("HTMT", "HTMT2"))) {
+      cell <- paste0(method, "_interval")
+      show[[cell]] <- nomo_validity_interval_cell(
+        show[[paste0(method, "_ci_lower")]], show[[paste0(method, "_ci_upper")]],
+        x$htmt_reference
+      )
+      heading <- paste(method, nomo_present_ci_label(x$ci_status$level))
+      columns <- append(columns, stats::setNames(cell, heading), match(method, columns))
+      kept <- heading
+    }
     nomo_present_table(
       show,
-      nomo_present_drop_constant(c(
-        "Construct 1" = "construct_1", "Construct 2" = "construct_2",
-        "Block" = "block", "Latent r" = "latent_r", "95% CI" = "interval",
-        "HTMT2" = "HTMT2", "HTMT" = "HTMT", "Flag" = "flag"
-      ), "Block", show$block),
+      nomo_present_drop_constant(columns, "Block", show$block),
       formats = list(latent_r = function(v) nomo_present_stat(v, "r"), HTMT2 = htmt,
                      HTMT = htmt),
       more = "nomo_table(x, \"discriminant\")",
-      keep = c(nomo_present_keep, "Construct 2", "Latent r", "HTMT2")
+      keep = c(nomo_present_keep, "Construct 2", "Latent r", "HTMT2"),
+      keep_if_room = kept
     )
     beyond <- pmax(abs(show$latent_r_ci_lower), abs(show$latent_r_ci_upper)) > 1
     if (any(beyond, na.rm = TRUE)) {
@@ -703,11 +859,16 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
   unit[unit == "measurement_model"] <- ""
   nomo_present_flagged(unit = unit, status = log$severity, text = log$observation)
 
+  boot <- length(kept) > 0L
   key <- c(
     AVE = "Average variance extracted, the mean share of its indicators' variance a construct explains",
     "|loading|" = "Absolute standardized loading",
     "Latent r" = "Correlation between two constructs in the CFA",
-    CI = "Confidence interval, as lavaan computes it",
+    CI = if (boot) {
+      "Confidence interval: lavaan's for the latent r, percentile bootstrap for an HTMT-family value"
+    } else {
+      "Confidence interval, as lavaan computes it"
+    },
     HTMT2 = "Heterotrait-monotrait ratio with geometric means (Roemer et al., 2021)",
     HTMT = "Heterotrait-monotrait ratio (Henseler et al., 2015)",
     "Root AVE" = "Square root of AVE, which the Fornell-Larcker comparison sets against |r|"
@@ -719,7 +880,7 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
     AVE = TRUE,
     "|loading|" = any(is.finite(x$convergent[["min_abs_loading"]])),
     "Latent r" = any(is.finite(x$discriminant[["latent_r"]])),
-    CI = any(is.finite(x$discriminant[["latent_r_ci_lower"]])),
+    CI = boot || any(is.finite(x$discriminant[["latent_r_ci_lower"]])),
     HTMT2 = TRUE,
     HTMT = TRUE,
     "Root AVE" = isTRUE(x$fornell_larcker_requested) && is.data.frame(pairs) && nrow(pairs) > 0L
@@ -746,7 +907,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
 #' @param type Plot type: `"ave"` or `"discriminant"`. The discriminant plot
 #'   draws each pair at the value that sets its flag: HTMT2, HTMT when HTMT2
 #'   was not computed, and the latent correlation with its interval when
-#'   neither was.
+#'   neither was. HTMT2 and HTMT have their bootstrap interval when
+#'   [nomo_validity()] was given `ci = "bootstrap"`.
 #' @param ... Unused.
 #' @return A `ggplot2` object. The conceptual 0-to-1 coefficient range is shown
 #'   by default and expands only if an empirical value lies outside it. Each
@@ -833,7 +995,13 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
   dat$flag <- nomo_plot_status(dat$signal)
   dat$ci_lower <- ifelse(latent, dat$latent_r_ci_lower, NA_real_)
   dat$ci_upper <- ifelse(latent, dat$latent_r_ci_upper, NA_real_)
-  intervals <- dat[is.finite(dat$ci_lower) & is.finite(dat$ci_upper), , drop = FALSE]
+  for (method in Filter(function(m) nomo_validity_has_interval(dat, m), c("HTMT2", "HTMT"))) {
+    rows <- dat$source == method
+    dat$ci_lower[rows] <- dat[[paste0(method, "_ci_lower")]][rows]
+    dat$ci_upper[rows] <- dat[[paste0(method, "_ci_upper")]][rows]
+  }
+  # A bar with an infinite limit is drawn to the edge of the panel.
+  intervals <- dat[!is.na(dat$ci_lower) & !is.na(dat$ci_upper), , drop = FALSE]
 
   ref <- x$htmt_reference
   only_latent <- identical(sources, "latent r")
@@ -841,15 +1009,26 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
   # A negative latent correlation is read by its size, so the reference is
   # drawn on both sides.
   lines <- if (any(dat$estimate[latent] < 0)) c(-ref, ref) else ref
-  subtitle <- paste0("Dashed line = review reference (", nomo_present_stat(ref, kind), ").")
-  if (nrow(intervals)) {
+  subtitle <- paste0("Dashed line = review reference (", nomo_present_stat(ref, kind, given = TRUE), ").")
+  if (any(intervals$source == "latent r")) {
     subtitle <- paste(
       subtitle,
       "Bars = 95% confidence interval of latent r; its limit farthest from zero",
       "is compared with the reference."
     )
   }
+  ratios <- intersect(c("HTMT2", "HTMT"), intervals$source)
+  if (length(ratios)) {
+    subtitle <- paste(
+      subtitle,
+      sprintf("Bars = %s percentile bootstrap interval of %s; the flag follows the estimate.",
+              sub(" CI$", "", nomo_present_ci_label(x$ci_level)), nomo_present_or(ratios, "and"))
+    )
+  }
   caption <- "Values past the line prompt investigation; they do not mandate merging."
+  if (any(is.infinite(intervals$ci_upper))) {
+    caption <- paste(caption, "A bar that runs to the edge has no finite upper limit.")
+  }
   if (nrow(missing)) {
     caption <- paste0(
       caption, " Not drawn: ", paste(unique(missing$pair), collapse = ", "),

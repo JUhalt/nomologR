@@ -18,15 +18,21 @@
 #'   `"residuals"`, `"decision_log"`. The pattern and factor-correlation
 #'   matrices are returned as tables with the item or factor in the first
 #'   column; see [nomo_efa()].
+#' * `nomo_stability`: `"factor_counts"` (default), `"structure"`, `"items"`,
+#'   `"loadings"`, `"diagnostics"`, `"replications"`, `"decision_log"`; see
+#'   [nomo_stability()].
 #' * `nomo_cfa`: `"fit"`, `"loadings"`, `"factor_correlations"`, `"heywood"`,
 #'   `"residuals"`, `"modification_indices"`, `"decision_log"`; see
 #'   [nomo_cfa()].
 #' * `nomo_reliability`: `"coefficients"`, `"alpha_status"`, `"ci_status"`,
 #'   `"decision_log"`; see [nomo_reliability()].
 #' * `nomo_validity`: `"convergent"`, `"discriminant"`, `"htmt_status"`,
-#'   `"decision_log"`. `"discriminant"` has one row per construct pair, with
-#'   the latent correlation and the HTMT-family values together; see
-#'   [nomo_validity()].
+#'   `"decision_log"`, `"ci_status"`. `"discriminant"` has one row per
+#'   construct pair, with the latent correlation and the HTMT-family values
+#'   together. With `ci = "bootstrap"` its last columns hold the limits of each
+#'   HTMT-family interval and the number of resamples it rests on:
+#'   `HTMT2_ci_lower`, `HTMT2_ci_upper`, `HTMT2_ci_n_success`, and the same for
+#'   `HTMT`. `"ci_status"` describes those intervals; see [nomo_validity()].
 #' * `nomo_scores`: `"scores"`, `"diagnostics"`, `"unit_weighting"`,
 #'   `"notes"`; see [nomo_scores()].
 #' * `nomo_power`: `"power"` from [nomo_power_rmsea()]; `"summary"` (default)
@@ -390,7 +396,7 @@ nomo_table.nomo_reliability <- function(
 #' @export
 nomo_table.nomo_validity <- function(
     x,
-    type = c("convergent", "discriminant", "htmt_status", "decision_log"),
+    type = c("convergent", "discriminant", "htmt_status", "decision_log", "ci_status"),
     ...) {
   type <- nomo_match_arg(type)
   s <- summary(x)
@@ -399,6 +405,7 @@ nomo_table.nomo_validity <- function(
     convergent = s$convergent,
     discriminant = s$discriminant,
     htmt_status = s$htmt_status,
-    decision_log = s$decision_log
+    decision_log = s$decision_log,
+    ci_status = s$ci_status
   ))
 }

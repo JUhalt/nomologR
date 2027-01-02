@@ -31,7 +31,8 @@ on its own:
 \enumerate{
 \item Item and data audit: \code{\link[=nomo_screen]{nomo_screen()}}.
 \item Dimensionality and exploratory structure: \code{\link[=nomo_factors]{nomo_factors()}}, then
-\code{\link[=nomo_efa]{nomo_efa()}}. Article: \code{vignette("exploratory-workflow")}.
+\code{\link[=nomo_efa]{nomo_efa()}}. \code{\link[=nomo_stability]{nomo_stability()}} shows how often both results come back
+when the cases are resampled. Article: \code{vignette("exploratory-workflow")}.
 \item Confirmatory measurement model: \code{\link[=nomo_model]{nomo_model()}} writes the model and
 \code{\link[=nomo_cfa]{nomo_cfa()}} fits it. \code{\link[=nomo_split]{nomo_split()}} holds out validation cases and
 \code{\link[=nomo_compare]{nomo_compare()}} compares rival models. \code{\link[=nomo_esem]{nomo_esem()}} checks the model
@@ -108,10 +109,12 @@ of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.
 
-\strong{Experimental.} Four functions are experimental. They may
+\strong{Experimental.} Five functions are experimental. They may
 change during 1.x without a deprecation period, with each change described in
 NEWS:
 \itemize{
+\item \code{\link[=nomo_stability]{nomo_stability()}}. Its arguments and output may change as it is tried on
+more kinds of data.
 \item \code{\link[=nomo_method_variance]{nomo_method_variance()}}. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.
 \item \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}. Its priors and output may change as it is tested on
@@ -136,8 +139,10 @@ real data. While they run, they show a progress bar with the steps done and
 an estimate of the time left: the null data sets of the parallel analysis
 in \code{\link[=nomo_factors]{nomo_factors()}}, the replications of \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}, the
 samples of \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, the prior sets of \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}, the
-bootstrap resamples of \code{\link[=nomo_reliability]{nomo_reliability()}} when they are drawn in this
-session rather than on workers, the levels fitted by \code{\link[=nomo_invariance]{nomo_invariance()}}
+bootstrap resamples of \code{\link[=nomo_stability]{nomo_stability()}}, \code{\link[=nomo_reliability]{nomo_reliability()}}, and
+\code{\link[=nomo_validity]{nomo_validity()}} when they
+are analyzed in this session rather than on workers, the levels fitted by
+\code{\link[=nomo_invariance]{nomo_invariance()}}
 and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}} and the
 imputations and fits of its multiple imputation, the models of
 \code{\link[=nomo_method_variance]{nomo_method_variance()}}, and the sensitivity refits of a \code{\link[=nomo_network]{nomo_network()}}

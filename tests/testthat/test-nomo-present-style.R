@@ -78,6 +78,10 @@ test_that("an interval is whole or missing, with its level in the label (#144)",
   # Each level keeps its own digits (#145, R-0b follow-up).
   expect_identical(nomologR:::nomo_present_ci_label(c(0.95, 0.975, 0.9)),
                    c("95% CI", "97.5% CI", "90% CI"))
+  # A computed level has two decimals at most, and is never rounded to 100%
+  # (#203).
+  expect_identical(nomologR:::nomo_present_ci_label(c(1 - .10 / 3, .999, .99999)),
+                   c("96.67% CI", "99.9% CI", "99.999% CI"))
 })
 
 
@@ -373,6 +377,19 @@ test_that("tables follow the narrow-console rule shared with contentvalidR (#198
   expect_identical(trimws(gsub("\\s+", " ", paste(out[-(1:3)], collapse = " "))),
                    "Not shown for width: Count, Share, Word. See nomo_table(x, \"items\") for every column.")
 
+  # A column in `keep_if_room` is kept while the kept columns fit with it, and
+  # is otherwise dropped in its turn, so the table never grows past the console
+  # on its account (#203).
+  local_reproducible_output(width = 29)
+  few <- columns[c("Item", "r", "95% CI", "Word")]
+  preferred <- function() {
+    table(d, few, more = "x", keep = "r", keep_if_room = "Word")[1:3]
+  }
+  expect_identical(preferred(), c("  Item       r  Word", "  a1     0.512  yes",
+                                  "  a2    -0.250  no"))
+  local_reproducible_output(width = 16)
+  expect_identical(preferred(), c("  Item       r", "  a1     0.512", "  a2    -0.250"))
+
   # (b) A dropped column that shares its label is named after the column it
   # follows; the caller still gets the label itself.
   two <- data.frame(item = c("a1", "a2"), est = c(.5, .6), ci = c("[.4, .6]", "[.5, .7]"),
@@ -399,13 +416,27 @@ test_that("tables follow the narrow-console rule shared with contentvalidR (#198
   out <- table(long, c(Item = "name", r = "r"), keep = "r")
   expect_identical(trimws(gsub("\\s+", " ", paste(out[-(1:3)], collapse = " "))),
                    "Long names are shortened in the middle to fit.")
-  # Names that would no longer be distinct print in full.
+  # A name that repeats, such as a factor's in a loadings table, still repeats.
+  again <- data.frame(name = rep(c("satisfaction_with_work_hours", "satisfaction_with_pay_level"),
+                                 each = 2L), r = c(.51, .63, .72, .44))
+  out <- table(again, c(Factor = "name", r = "r"), keep = "r")
+  expect_identical(out[1:5], c("  Factor               r",
+                               "  satisfa..._hours 0.510",
+                               "  satisfa..._hours 0.630",
+                               "  satisfa..._level 0.720",
+                               "  satisfa..._level 0.440"))
+  # Different names that would come to look alike print in full, whether or
+  # not one of them repeats.
   alike <- data.frame(name = c("satisfaction_with_a_long_ending", "satisfaction_with_b_long_ending"),
                       r = c(.51, .63))
   local_reproducible_output(width = 20)
   out <- table(alike, c(Item = "name", r = "r"), more = "x", keep = "r")
   expect_identical(out[2:3], c("  satisfaction_with_a_long_ending 0.510",
                                "  satisfaction_with_b_long_ending 0.630"))
+  expect_false(any(grepl("shortened", out, fixed = TRUE)))
+  out <- table(alike[c(1, 1, 2), ], c(Item = "name", r = "r"), more = "x", keep = "r")
+  expect_identical(out[c(2, 4)], c("  satisfaction_with_a_long_ending 0.510",
+                                   "  satisfaction_with_b_long_ending 0.630"))
   expect_false(any(grepl("shortened", out, fixed = TRUE)))
   expect_identical(nomologR:::nomo_present_shorten_middle(c("abcdefghijklmnopqrstuvwxyz", "short", NA), 12),
                    c("abcde...wxyz", "short", NA))

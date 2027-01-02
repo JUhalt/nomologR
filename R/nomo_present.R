@@ -55,7 +55,8 @@
 #   nomo_present_then_recommend(observation, recommendation)
 #       an observation ended with a full stop, then its recommendation.
 #   nomo_present_table(x, columns, formats = list(), more = NULL, indent = 2L,
-#                      keep = nomo_present_keep, keep_empty = character())
+#                      keep = nomo_present_keep, keep_empty = character(),
+#                      keep_if_room = character())
 #       an aligned table, under the narrow-console rule shared with
 #       contentvalidR (#198; contentvalidR#111). `columns` maps display labels
 #       to columns of `x`, `formats` maps a column to a function returning
@@ -75,12 +76,15 @@
 #       `more`, even for a table too narrow to lose a column; a test reads the
 #       sources to check it. Still too wide with nothing left to drop, the
 #       stub's names are shortened in the middle to no fewer than 12 columns,
-#       keeping their start and end, when the table then fits and the names
-#       stay distinct, and a line says so; otherwise they print in full. Missing
+#       keeping their start and end, when the table then fits and no two
+#       different names come to look alike (a name that already repeats may
+#       still repeat), and a line says so; otherwise they print in full. Missing
 #       cells are "--"; a column that is "--" everywhere is dropped unless its
-#       label is in `keep_empty`. After a drop the gaps widen back to 2 spaces
-#       when they fit. Returns the labels dropped for width, invisibly, so a
-#       caller can leave out notes on columns not shown.
+#       label is in `keep_empty`. A label in `keep_if_room` is kept like one in
+#       `keep` when the kept columns fit with it, and is otherwise dropped in
+#       its turn. After a drop the gaps widen back to 2 spaces when they fit.
+#       Returns the labels dropped for width, invisibly, so a caller can leave
+#       out notes on columns not shown.
 #   nomo_present_key(entries, title = "What these columns mean")
 #       a key section; `entries` is a named vector, c(SE = "Standard error."),
 #       printed "  SE -- Standard error." with a 6-space hanging indent.
@@ -121,7 +125,8 @@
 #                                     missing, never half an interval.
 #   nomo_present_ci_label(level = 0.95)   "95% CI", the level from the object;
 #                                     each of several levels keeps its own
-#                                     digits ("95% CI", "97.5% CI").
+#                                     digits, at most two decimals ("95% CI",
+#                                     "97.5% CI", "96.67% CI").
 #   nomo_present_chisq(stat, df, p, n = NULL, delta = FALSE)
 #       "chi-square(34) = 75.83, p < .001"; with `n` (a contingency table)
 #       "chi-square(1, N = 40) = 10.00, p = .002"; with `delta = TRUE`
@@ -729,9 +734,13 @@ nomo_present_ci <- function(lower, upper, digits = 3L, bounded = FALSE, kind = N
 
 # The heading of an interval, with the level taken from the object: "95% CI".
 # Each level keeps its own digits, so c(.95, .975) gives "95% CI" and
-# "97.5% CI", not "95.0% CI".
+# "97.5% CI", not "95.0% CI". A computed level, such as the 1 - .10 / 3 that
+# adjusts for three pairs, has two decimals, "96.67% CI" (#203), unless they
+# would make it 100%.
 nomo_present_ci_label <- function(level = 0.95) {
-  paste0(vapply(100 * level, format, character(1), trim = TRUE), "% CI")
+  shown <- round(100 * level, 2L)
+  shown <- ifelse(shown == 100, 100 * level, shown)
+  paste0(vapply(shown, format, character(1), trim = TRUE), "% CI")
 }
 
 
@@ -766,8 +775,8 @@ nomo_present_level <- function(x) {
 }
 
 
-# The decimals a fit reference was written with, from two to four, so that one
-# of .025 never prints as "0.03".
+# The decimals a fit or HTMT reference was written with, from two to four, so
+# that one of .025 never prints as "0.03".
 nomo_present_decimals <- function(x) {
   x <- suppressWarnings(as.numeric(x))
   x <- x[is.finite(x)]
@@ -791,7 +800,10 @@ nomo_present_stat <- function(x, kind, digits = NULL, reference = NULL,
   # reference, or a value the researcher gave, takes more decimals from them
   # but never fewer, so it is never misstated: a reference of .95 is not "1.0".
   printed <- if (kind == "count") NULL else nomo_present_digits()
-  written <- if (is_fit) nomo_present_decimals(if (isTRUE(given)) x else reference)
+  # A latent correlation can be read against an HTMT reference, which is then
+  # given as an "r".
+  referenced <- is_fit || kind == "htmt" || (kind == "r" && isTRUE(given))
+  written <- if (referenced) nomo_present_decimals(if (isTRUE(given)) x else reference)
   kept <- max(digits, printed, written)
   if (isTRUE(given)) digits <- kept else if (!is.null(printed)) digits <- printed
   format_at <- function(v, d) {
@@ -957,17 +969,18 @@ nomo_present_bind_call <- function(call, indent) {
 # dropped, unless its label is in `keep_empty`, as for a decisive test column
 # whose "--" a note explains. A table wider than the console tightens its
 # column gaps from 2 spaces to 1, then drops columns from the right, never the
-# first (the stub) or one whose label is in `keep`, names them alongside
-# `more`, a call that shows every column, and widens its gaps again when they
-# fit. A column that shares its label with another is named after the column it
-# follows ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
+# first (the stub) or one whose label is in `keep`, nor one in `keep_if_room`
+# when the kept columns fit with it (#203), names them alongside `more`, a call
+# that shows every column, and widens its gaps again when they fit. A column
+# that shares its label with another is named after the column it follows
+# ("95% CI for ICC(C,1)"). If it is still too wide with nothing left to
 # drop, the stub's names are shortened in the middle, to no fewer than 12
-# columns, when that makes the table fit and the names stay distinct; otherwise
-# they print in full and the lines wrap. It returns the labels it dropped for
+# columns, when that makes the table fit and no two different names come to look
+# alike; otherwise they print in full and the lines wrap. It returns the labels it dropped for
 # width, invisibly, so a caller can leave out notes on columns not shown.
 nomo_present_table <- function(x, columns, formats = list(), more = NULL,
                                indent = 2L, keep = nomo_present_keep,
-                               keep_empty = character()) {
+                               keep_empty = character(), keep_if_room = character()) {
   x <- as.data.frame(x, stringsAsFactors = FALSE)
   columns <- columns[unname(columns) %in% names(x)]
   if (!nrow(x) || !length(columns)) return(invisible(character()))
@@ -1015,6 +1028,8 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
   }, integer(1))
   kept <- seq_along(cells) == 1L | tolower(names(cells)) %in% tolower(keep)
   room <- nomo_present_width()
+  wanted <- kept | names(cells) %in% keep_if_room
+  if (indent + sum(widths[wanted]) + sum(wanted) - 1L <= room) kept <- wanted
   total <- function(gap) indent + sum(widths) + gap * (length(widths) - 1L)
   gap <- if (total(2L) > room) 1L else 2L
   hidden <- character()
@@ -1034,16 +1049,19 @@ nomo_present_table <- function(x, columns, formats = list(), more = NULL,
 
   # Nothing left to drop and still too wide: the stub's names are shortened in
   # the middle, keeping their start and end, to no fewer than 12 columns, but
-  # only when the table then fits and the names stay distinct; otherwise they
-  # print in full, since a line still too wide wraps on the console all the
-  # same (#198).
+  # only when the table then fits and no two different names come to look
+  # alike; otherwise they print in full, since a line still too wide wraps on
+  # the console all the same (#198).
   shortened <- FALSE
   if (total(gap) > room && widths[[1L]] > 12L) {
     stub <- cells[[1L]]
     short <- nomo_present_shorten_middle(stub, max(12L, widths[[1L]] - (total(gap) - room)))
     short_width <- max(nchar(c(names(cells)[[1L]], short), type = "width"))
     fits <- total(gap) - widths[[1L]] + short_width <= room
-    if (fits && !anyDuplicated(short) && !identical(short, stub)) {
+    # A name that already repeats, such as a factor's in a loadings table, may
+    # still repeat; two different names may not come to look alike.
+    distinct <- length(unique(short)) == length(unique(stub))
+    if (fits && distinct && !identical(short, stub)) {
       cells[[1L]] <- short
       widths[[1L]] <- short_width
       shortened <- TRUE

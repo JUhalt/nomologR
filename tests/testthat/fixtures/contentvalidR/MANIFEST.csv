@@ -41,4 +41,13 @@ handoff-walkthrough-sort-none-reversed-v1.0.0.rds,1.0.0,v1.0.0,f75d82f7afca2514b
 handoff-congruence-targeted-v1.0.0.rds,1.0.0,v1.0.0,f75d82f7afca2514b3b9e577e61ef5ac89eff7a9,6290eb5609246771608bf6a506c41134,4.6.1,2026-11-21
 handoff-congruence-untargeted-v1.0.0.rds,1.0.0,v1.0.0,f75d82f7afca2514b3b9e577e61ef5ac89eff7a9,87d5dabefd37d9c7f46521f3834fe4a2,4.6.1,2026-11-21
 handoff-congruence-untargeted-default-v1.0.0.rds,1.0.0,v1.0.0,f75d82f7afca2514b3b9e577e61ef5ac89eff7a9,1a6b768a42c37a928eb0189f338ea84c,4.6.1,2026-11-21
-make-handoff-fixtures.R,,,,47975b82559c61957f689dfb2369d935,4.6.1,2026-11-21
+handoff-walkthrough-sort-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,0a83a6adce4152beea6cc1db4188d7b5,4.6.2,2027-01-02
+handoff-expert-krippendorff-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,bf45b56f5cb6e7f7f33e9b388dede738,4.6.2,2027-01-02
+handoff-delphi-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,d9548ff3fe2f70251522d813316920e6,4.6.2,2027-01-02
+handoff-delphi-two-sided-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,2450ead95efdf66791363008f78943a4,4.6.2,2027-01-02
+handoff-expert-nine-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,80402e8b7a060a80f8a5f3c3bca6b446,4.6.2,2027-01-02
+handoff-walkthrough-sort-none-reversed-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,117ce303d9760fab7ac3f5d86563e168,4.6.2,2027-01-02
+handoff-congruence-targeted-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,df41cb9b6a34f172fef8a92d91f3df3f,4.6.2,2027-01-02
+handoff-congruence-untargeted-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,823103c2929c31639f16a53d33577eec,4.6.2,2027-01-02
+handoff-congruence-untargeted-default-v1.4.0.rds,1.4.0,v1.4.0,7eb6ddba2d6a32120043194a59141c6c462eb52d,491745711f6d44c933faab9b996177b0,4.6.2,2027-01-02
+make-handoff-fixtures.R,,,,a9255b28dc146a871aa5dab20bfc8836,4.6.2,2027-01-02

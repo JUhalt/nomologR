@@ -14,7 +14,8 @@ refused_classes <- c(
   "nomo_method_variance", "nomo_hierarchical", "nomo_scores", "nomo_missing",
   "nomo_invariance", "nomo_hypotheses", "nomo_network", "nomo_power", "nomo_run",
   "nomo_fit_cutoffs", "nomo_bayes_cfa", "summary_nomo_scores", "summary_nomo_power",
-  "summary_nomo_fit_cutoffs", "summary_nomo_bayes_cfa"
+  "summary_nomo_fit_cutoffs", "summary_nomo_bayes_cfa",
+  "nomo_stability", "summary_nomo_stability"
 )
 
 

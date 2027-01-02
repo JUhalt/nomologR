@@ -1,5 +1,33 @@
 # Reliability uncertainty helpers ---------------------------------------------
 
+# The bootstrap arguments nomo_reliability() and nomo_validity() share, checked
+# before any coercion: a vector, a string, or a fraction was once silently cut
+# to its first element or truncated (#145).
+nomo_bootstrap_settings <- function(ci_level, ci_boot, ci_seed, ci_ncpus) {
+  if (!is.numeric(ci_level) || length(ci_level) != 1L || !is.finite(ci_level) ||
+        ci_level <= 0 || ci_level >= 1) {
+    stop("`ci_level` must be one number strictly between 0 and 1.", call. = FALSE)
+  }
+  if (!is.numeric(ci_boot) || length(ci_boot) != 1L || !is.finite(ci_boot) ||
+        ci_boot != round(ci_boot) || ci_boot < 20) {
+    stop("`ci_boot` must be one whole number of at least 20.", call. = FALSE)
+  }
+  if (!is.null(ci_seed)) {
+    if (!is.numeric(ci_seed) || length(ci_seed) != 1L || !is.finite(ci_seed) ||
+          ci_seed != round(ci_seed) || abs(ci_seed) > .Machine$integer.max) {
+      stop("`ci_seed` must be NULL or one finite whole number.", call. = FALSE)
+    }
+    ci_seed <- as.integer(ci_seed)
+  }
+  if (!is.numeric(ci_ncpus) || length(ci_ncpus) != 1L || !is.finite(ci_ncpus) ||
+        ci_ncpus < 1 || ci_ncpus != round(ci_ncpus)) {
+    stop("`ci_ncpus` must be one whole number of at least 1.", call. = FALSE)
+  }
+  list(level = as.numeric(ci_level), R = as.integer(ci_boot), seed = ci_seed,
+       ncpus = as.integer(ci_ncpus))
+}
+
+
 nomo_reliability_boot_stat <- function(fit,
                                        expected_keys,
                                        construct_names,

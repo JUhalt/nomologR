@@ -124,7 +124,10 @@
 #'   correlation matrix blocks factor-retention analysis, and the error names
 #'   the item pairs that correlate above .99 in absolute value, or else the
 #'   items that carry the smallest eigenvalue. If `TRUE`, smoothing is
-#'   explicit, recorded, and performed with [psych::cor.smooth()].
+#'   explicit, recorded, and performed with [psych::cor.smooth()]. A nearly
+#'   singular matrix, whose smallest eigenvalue is from 1e-10 to 1e-08, is then
+#'   used as it is, because smoothing would bring it closer to singular; that is
+#'   recorded too.
 #' @param guidance Guidance settings from [nomo_defaults()].
 #'   A list holding only the settings to change is completed from the defaults;
 #'   a name that is not a setting is an error.
@@ -482,8 +485,8 @@ nomo_factors <- function(data,
         call. = FALSE
       )
     }
-    corr <- psych::cor.smooth(corr)
-    smoothed <- TRUE
+    smoothed <- original_min_eigen < nomo_factors_smooth_to
+    if (smoothed) corr <- nomo_factors_smooth(corr)
   }
 
   post_min_eigen <- min(
@@ -671,8 +674,18 @@ nomo_factors_selection_log <- function(selected) {
 # .99 in absolute value, for which smoothing would hide a duplicated or
 # recoded item rather than remove it, or else the items that carry the
 # smallest eigenvalue. `smooth_advice` ends the message when smoothing may be
-# justified.
+# justified. A nearly singular matrix is called that, and is not smoothed when
+# the researcher asks for it, so its message says what the request does.
 nomo_factors_npd_message <- function(corr, smooth_advice) {
+  lowest <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+  state <- "The observed correlation matrix is not positive definite."
+  if (lowest >= nomo_factors_smooth_to) {
+    state <- "The observed correlation matrix is nearly singular."
+    smooth_advice <- paste(
+      "With `smooth = TRUE` the analysis uses the matrix as it is, because smoothing",
+      "would bring it closer to singular, and the decision log records that."
+    )
+  }
   r <- corr
   r[lower.tri(r, diag = TRUE)] <- NA
   close <- which(abs(r) > 0.99, arr.ind = TRUE)
@@ -692,9 +705,9 @@ nomo_factors_npd_message <- function(corr, smooth_advice) {
       ), paste(pairs, collapse = "; "))
     }
     return(paste(
-      "The observed correlation matrix is not positive definite.", found,
+      state, found,
       "Look for a duplicated column or a recoded copy of an item, and name only",
-      "one item of each such pair in `items`; smoothing would hide the",
+      "one item of each such pair in `items`; `smooth = TRUE` would hide the",
       "redundancy, not remove it."
     ))
   }
@@ -704,7 +717,7 @@ nomo_factors_npd_message <- function(corr, smooth_advice) {
   carriers <- carriers[weight[carriers] >= max(weight) / 2]
   carriers <- utils::head(carriers, 5L)
   paste(
-    "The observed correlation matrix is not positive definite.",
+    state,
     sprintf(
       paste(
         "Its smallest eigenvalue is carried mostly by %s; check whether %s a",
@@ -989,6 +1002,30 @@ nomo_factors_choose_correlation <- function(requested, model_types) {
 }
 
 
+# A correlation matrix that is not positive definite, smoothed by
+# psych::cor.smooth(). That function acts only when the smallest eigenvalue is
+# below about 2e-16. The smallest eigenvalue of a singular matrix is zero apart
+# from rounding, which can leave it just above that limit, and the matrix would
+# come back unchanged on one computer and smoothed on another. Lowering every
+# eigenvalue slightly puts it below the limit. Every caller records the
+# smoothing, so psych's warning about it is not passed on to the console.
+# psych raises the smallest eigenvalue to `nomo_factors_smooth_to`, so smoothing
+# would bring a matrix whose smallest is above that closer to singular. Callers
+# use such a matrix as it is.
+nomo_factors_smooth_to <- 1e-10
+
+nomo_factors_smooth <- function(corr) {
+  smooth <- function(x) suppressWarnings(psych::cor.smooth(x))
+  smoothed <- smooth(corr)
+  if (identical(smoothed, corr)) {
+    lowest <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+    smoothed <- smooth(stats::cov2cor(corr - diag(lowest + 1e-09, ncol(corr))))
+  }
+  # Rounding can leave the two halves slightly different, which EFAtools refuses.
+  (smoothed + t(smoothed)) / 2
+}
+
+
 nomo_factors_correlation <- function(x, model_types, method, use) {
   use_cor <- if (use == "pairwise") {
     "pairwise.complete.obs"
@@ -1205,11 +1242,9 @@ nomo_factors_parallel_null <- function(x,
       next
     }
 
-    if (min(eig) <= 1e-08) {
-      # The count is recorded in `n_smoothed_null`, so psych's warning for each
-      # smoothed null matrix is not passed on to the console.
-      r_null <- tryCatch(suppressWarnings(psych::cor.smooth(r_null)),
-                         error = function(e) NULL)
+    if (min(eig) < nomo_factors_smooth_to) {
+      # The count is recorded in `n_smoothed_null`.
+      r_null <- tryCatch(nomo_factors_smooth(r_null), error = function(e) NULL)
       if (is.null(r_null)) {
         next
       }
@@ -1272,13 +1307,7 @@ nomo_factors_parallel_null <- function(x,
     crawford = as.numeric(reference_crawford)
   )
 
-  stopping_count <- function(reference) {
-    exceeds <- observed > reference
-    first_failure <- which(!exceeds)[1L]
-    if (is.na(first_failure)) length(exceeds) else first_failure - 1L
-  }
-
-  counts <- vapply(references, stopping_count, integer(1))
+  counts <- vapply(references, nomo_factors_stopping_count, integer(1), observed = observed)
   selected_reference <- references[[parallel_rule]]
   n_factors <- counts[[parallel_rule]]
   exceeds_reference <- observed > selected_reference
@@ -1314,6 +1343,16 @@ nomo_factors_parallel_null <- function(x,
     quantile = as.numeric(quantile),
     seed = as.integer(seed)
   )
+}
+
+
+# The number of factors parallel analysis retains: those before the first
+# eigenvalue that does not exceed its null reference, or all of them when every
+# one does. nomo_stability() applies the rule to each resample.
+nomo_factors_stopping_count <- function(reference, observed) {
+  exceeds <- observed > reference
+  first_failure <- which(!exceeds)[1L]
+  if (is.na(first_failure)) length(exceeds) else first_failure - 1L
 }
 
 
@@ -1664,6 +1703,25 @@ nomo_factors_log <- function(item_types,
       recommendation = paste(
         "Treat factor-retention results as sensitivity evidence and investigate",
         "the source of non-positive-definiteness before substantive modeling."
+      )
+    )
+  } else if (isTRUE(original_min_eigen <= 1e-08)) {
+    log <- nomo_log_add(
+      log,
+      stage = "factors",
+      object = "correlation_matrix",
+      metric = "correlation_smoothing",
+      value = original_min_eigen,
+      reference = "Smoothing must be explicit; never silently repair the matrix",
+      severity = "concern",
+      observation = paste(
+        "The observed correlation matrix is nearly singular. `smooth = TRUE` let",
+        "the analysis use it as it is, because smoothing would bring it closer to",
+        "singular."
+      ),
+      recommendation = paste(
+        "Treat factor-retention results as sensitivity evidence, and look for an",
+        "item that is almost a sum or mean of others before substantive modeling."
       )
     )
   }

@@ -10,7 +10,12 @@ nomo_validity(
   htmt = c("both", "htmt2", "htmt", "none"),
   htmt_missing = "default",
   fornell_larcker = FALSE,
-  guidance = nomo_defaults()
+  guidance = nomo_defaults(),
+  ci = c("none", "bootstrap"),
+  ci_level = 0.95,
+  ci_boot = 1000L,
+  ci_seed = NULL,
+  ci_ncpus = 1L
 )
 }
 \arguments{
@@ -46,6 +51,26 @@ used as the primary discriminant-validity criterion.}
 A list holding only the settings to change is completed from the defaults;
 a name that is not a setting is an error. The AVE and HTMT references are
 review prompts rather than universal pass/fail cutoffs.}
+
+\item{ci}{Character. \code{"none"} (default) returns HTMT2 and HTMT as point
+estimates. \code{"bootstrap"} adds a percentile confidence interval to each; see
+\strong{Bootstrap intervals for HTMT2 and HTMT}.}
+
+\item{ci_level}{Confidence level for the bootstrap intervals. Default is
+\code{0.95}. The intervals of the latent correlations are \code{lavaan}'s and stay at
+95\%.}
+
+\item{ci_boot}{Number of bootstrap resamples when \code{ci = "bootstrap"}, a whole
+number of at least 20. Default is \code{1000}.}
+
+\item{ci_seed}{Optional integer seed for reproducible bootstrap intervals.
+The session's random-number state is restored afterwards.}
+
+\item{ci_ncpus}{Number of worker processes for the bootstrap. The default,
+\code{1}, runs serially. The resamples are drawn before the work is shared out,
+so the intervals are the same on any number of workers. More workers are
+not always faster, because each one must start and load its packages.
+Workers must be able to load lavaan and semTools from the library.}
 }
 \value{
 A \code{nomo_validity} object. The fields to read are:
@@ -67,7 +92,10 @@ separate: \code{print()}, \code{summary()}, \code{plot()}, \code{\link[=nomo_tab
 fixed.
 \item \code{htmt2} and \code{htmt}: heterotrait-monotrait ratios per pair.
 \item \code{discriminant}: each pair's separation evidence with its reference and
-interpretation.
+interpretation. When \code{ci = "bootstrap"} gave intervals, this table,
+\code{htmt2}, and \code{htmt} end with the columns \code{ci_lower}, \code{ci_upper}, and
+\code{ci_n_success}, the number of resamples that gave a value. \code{ci_upper}
+can be \code{Inf}, as \strong{Bootstrap intervals for HTMT2 and HTMT} explains.
 \item \code{htmt_status}: which HTMT variants were computed, and why any was not.
 For a computed variant, \code{missing} is the missing-data handling used and
 \code{n} the number of cases: the complete cases under listwise deletion, the
@@ -76,6 +104,14 @@ indicator observed otherwise. HTMT is not defined with one construct or
 for a construct with one indicator, which has no within-construct
 correlations; such pairs are left out, and the decision log records it
 as information rather than as missing evidence.
+\item \code{ci_status}: how the bootstrap intervals were made, one row with the
+columns of the \code{ci_status} of \code{\link[=nomo_reliability]{nomo_reliability()}}. \code{available} is \code{TRUE}
+when every HTMT-family value has an interval, and \code{reason} says why one
+has none and what happened in resamples that failed, gave an infinite
+value, or gave a warning.
+Where HTMT itself is not computed, as with several groups, one
+construct, or \code{htmt = "none"}, there is no interval either, and \code{reason}
+says why.
 \item \code{fornell_larcker_pairs}: the historical comparison, when requested.
 \item \code{standardized_loadings}, \code{references}, and \code{decision_log}.
 }
@@ -135,6 +171,72 @@ not depend on the signs, but a unit-weighted score does. When most of a
 factor's loadings are negative, the concern adds that the factor's
 correlations with other factors change sign.
 }
+\section{Bootstrap intervals for HTMT2 and HTMT}{
+
+HTMT2 and HTMT are point estimates. With \code{ci = "bootstrap"}, each one also
+gets a percentile interval: whole cases are resampled, and the correlations
+and both ratios are computed again in every resample, for the same model and
+with the same missing-data handling and ordered indicators as the estimate.
+Cases are taken to be independent, so a model fitted with lavaan's \code{cluster}
+argument gets no intervals, and \code{ci_status} says so.
+
+\strong{The interval does not change a flag.} A pair is flagged when its estimate
+is above \code{htmt_reference} in \code{guidance}, as it is without intervals. The
+interval is shown beside it, and the pair's \code{interpretation}, \code{print()}, and
+\code{summary()} say whether the interval's upper limit is below the reference.
+An upper limit below it is stronger evidence that two constructs are
+separate than an estimate below it, because it allows for sampling error. An
+estimate below the reference whose upper limit is not is worth reporting as
+such, although nothing flags it. (A latent correlation is read by its
+interval, as Rönkkö and Cho, 2022, recommend.)
+
+\strong{Henseler et al. (2015)} use such an interval as a test of whether HTMT is
+below 1. They take a 90\% interval, because the test has one side and a 5\%
+error rate, and adjust it for the number of pairs (Bonferroni). For \emph{k}
+pairs that is \code{ci_level = 1 - 0.10 / k}. Two things differ here: the limits
+are percentiles of the resamples, where their simulation used a normal
+approximation, and they are compared with the review reference, .85 by
+default, which asks more of the data than a limit below 1. No adjustment is
+made for the number of pairs.
+
+\strong{Correlations near zero.} Both ratios use absolute correlations, so they
+cannot fall below zero, and resampling raises the correlations that are near
+it. Between two constructs that are almost unrelated this raises the ratio,
+and the interval lies too high, which does not make the constructs look more
+separate than they are. When a correlation \emph{within} a construct is near zero
+it lowers the ratio, and \strong{the interval can lie too low}: its upper limit
+can then be below the reference too often. Either way the interval may leave
+out the estimate, which the \code{interpretation} points out. HTMT2 uses
+geometric means, so a single correlation near zero pulls it towards 0
+(between constructs) or makes it very large (within a construct), and its
+interval can be wide for items with two categories.
+
+\strong{Infinite values.} HTMT2 is infinite in a resample in which a correlation
+within a construct is exactly zero, as happens with items of two categories,
+and HTMT when all of a construct's correlations are. Such a value counts as
+the largest there is. When there are enough of them to reach the upper
+limit, \code{ci_upper} is \code{Inf}, and it is not below the reference.
+
+\strong{Failed resamples.} A resample gives no value when, for example, an
+indicator has no variance in it, or no case in it has both of two
+indicators. \code{ci_n_success} counts the resamples each interval rests on, and
+\code{ci_status} says how many were left out and why. An interval is given only
+when at least half of the resamples gave a value. The ones that fail are not
+a random part of them, so once they are the majority, the rest no longer show
+how the value varies from sample to sample.
+
+\strong{Time.} The correlations take most of it, and full information and ordered
+indicators can be slow. Measured as processor time on one computer that was
+busy with other work, 1,000 resamples of nine items and 301 cases took about
+20 seconds for complete continuous items, 2 to 5 minutes under full
+information with 5\% of the values missing, and 5 to 7 minutes for ordered
+items with five categories. With 18 items and 600 cases, the last two took 8
+to 12 and 11 to 20 minutes. \code{ci_ncpus} shares the work among processes. In
+this session, a progress bar counts the resamples;
+\code{options(nomologR.progress = FALSE)} turns bars off, and \strong{Progress bars} in
+\link{nomologR-package} says when a bar is shown.
+}
+
 \examples{
 model <- '
   visual  =~ x1 + x2 + x3
@@ -145,6 +247,14 @@ cfa <- nomo_cfa(model, data = lavaan::HolzingerSwineford1939)
 val <- nomo_validity(cfa)
 summary(val)
 val$decision_log
+
+\donttest{
+# Bootstrap intervals for HTMT2 and HTMT; use many more resamples (such as
+# 1000) for final reporting.
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 20, ci_seed = 2026)
+nomo_table(val_ci, "discriminant")
+val_ci$discriminant$interpretation
+}
 }
 \references{
 Historical context:

@@ -12,7 +12,8 @@
 \item{type}{Plot type: \code{"ave"} or \code{"discriminant"}. The discriminant plot
 draws each pair at the value that sets its flag: HTMT2, HTMT when HTMT2
 was not computed, and the latent correlation with its interval when
-neither was.}
+neither was. HTMT2 and HTMT have their bootstrap interval when
+\code{\link[=nomo_validity]{nomo_validity()}} was given \code{ci = "bootstrap"}.}
 
 \item{...}{Unused.}
 }

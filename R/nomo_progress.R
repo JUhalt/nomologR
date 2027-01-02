@@ -2,7 +2,7 @@
 #
 # A few analyses repeat one slow step many times: the null data sets of
 # parallel analysis, the replications of a power simulation, the resamples of
-# a reliability bootstrap, the levels of an invariance sequence, the refits of
+# a reliability or HTMT bootstrap, the levels of an invariance sequence, the refits of
 # a missing-data comparison, the imputations and fits of multiple imputation,
 # the models of the marker technique, and the sensitivity refits of a network
 # with single indicators. On real data they

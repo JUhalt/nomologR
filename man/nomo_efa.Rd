@@ -74,12 +74,14 @@ If \code{NULL}, the value is inherited from a supplied \code{nomo_factors} objec
 when possible; otherwise \code{"pairwise"} is used.}
 
 \item{smooth}{Optional logical. If \code{NULL} (default), smoothing is inherited
-from a supplied \code{nomo_factors} object when that object explicitly used
-smoothing; otherwise \code{FALSE}. If \code{FALSE}, a non-positive-definite
+from a supplied \code{nomo_factors} object whose matrix needed
+\code{smooth = TRUE}; otherwise \code{FALSE}. If \code{FALSE}, a non-positive-definite
 correlation matrix stops the analysis, and the error names the item pairs
 that correlate above .99 in absolute value, or else the items that carry
 the smallest eigenvalue. If \code{TRUE}, \code{\link[psych:cor.smooth]{psych::cor.smooth()}} is used
-explicitly and the intervention is recorded.}
+explicitly and the intervention is recorded. A nearly singular matrix, whose
+smallest eigenvalue is from 1e-10 to 1e-08, is then used as it is, because
+smoothing would bring it closer to singular; that is recorded too.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
 A list holding only the settings to change is completed from the defaults;
@@ -212,6 +214,7 @@ practice. \emph{Journal of Black Psychology, 44}(3), 219-246.
 \seealso{
 Other item audit and exploratory structure:
 \code{\link[=nomo_factors]{nomo_factors()}},
-\code{\link[=nomo_screen]{nomo_screen()}}
+\code{\link[=nomo_screen]{nomo_screen()}},
+\code{\link[=nomo_stability]{nomo_stability()}}
 }
 \concept{item audit and exploratory structure}

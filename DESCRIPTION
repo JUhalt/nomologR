@@ -1,7 +1,7 @@
 Package: nomologR
 Type: Package
 Title: Guided Scale Development and Construct Validation
-Version: 1.0.1.9000
+Version: 1.1.0.9000
 Authors@R: c(
     person(
       "Joshua", "Uhalt",
@@ -37,8 +37,10 @@ Imports:
     dplyr,
     EFAtools (>= 1.0.0),
     ggplot2,
+    GPArotation,
     lavaan (>= 0.6-21),
     methods,
+    parallel,
     psych,
     semTools (>= 0.5-9),
     tibble,
@@ -48,7 +50,6 @@ Suggests:
     knitr,
     lavaan.mi (>= 0.1-1),
     mice,
-    parallel,
     rmarkdown,
     rstan,
     testthat (>= 3.1.7)

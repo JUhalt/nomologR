@@ -36,5 +36,11 @@ utils::globalVariables(c(
   "interval_upper",
   "reference_label",
   "id",
-  "hjust"
+  "hjust",
+  "step",
+  "problem",
+  "effect",
+  "primary_factor",
+  "n_factors",
+  "method"
 ))

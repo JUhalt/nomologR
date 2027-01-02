@@ -4,7 +4,7 @@
 [![R-CMD-check](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/R-CMD-check.yaml)
 [![test-coverage](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/JUhalt/nomologR/actions/workflows/test-coverage.yaml)
 
-**Current stable release: `1.0.1`.**
+**Current stable release: `1.1.0`.**
 
 `nomologR` is a guided, evidence-based workflow for **empirical scale
 development and construct validation**. It coordinates established R
@@ -49,7 +49,7 @@ returned `v0.3.0` with two requests, both since met
 submitted on 2026-12-21. Until CRAN accepts it, install from R-universe
 or GitHub.
 
-The R-universe build is the current stable release, `1.0.1`. This README
+The R-universe build is the current stable release, `1.1.0`. This README
 and the [website](https://juhalt.github.io/nomologR/) describe the
 GitHub version. A change made after a release reaches GitHub first, and
 `NEWS.md` lists it under the version that will contain it.
@@ -475,6 +475,24 @@ than inferred from integer storage alone:
 efa_ord <- nomo_efa(likert, factors = 2, types = ordinal_types)
 ```
 
+#### How much the result depends on these cases
+
+`nomo_stability()` draws new samples from your cases, with replacement,
+and repeats the analysis on each. It reports how often each criterion
+suggests each number of factors, how often each item keeps its primary
+factor, and the standard error of every loading.
+
+``` r
+stability <- nomo_stability(dat2, efa, counts = fac, seed = 2026)   # 200 resamples
+stability
+plot(stability)
+```
+
+Use the shares to see which items and factors hold up less well than the
+others. A share is not the chance that a new sample would agree with
+yours, and none is called stable or unstable. The function is
+experimental.
+
 The full walkthrough is [From item audit to exploratory
 structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html).
 
@@ -578,6 +596,22 @@ hand, so agreement is reported as insensitivity to the choice, never as
 proof that either strategy is unbiased. See [From CFA to a defensible
 measurement
 model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
+
+Multiple imputation can join the comparison. It needs the suggested
+packages `mice` and `lavaan.mi`, and `auxiliary` names columns that help
+to predict the missing values without entering the model:
+
+``` r
+library(lavaan.mi)
+nomo_missing(
+  demo_cfa, data = nomo_demo_continuous,
+  strategies = c("ml", "mi"), seed = 195
+)
+```
+
+The output records how the values were imputed, how many imputed data
+sets were used and why, and how many were left out because the model did
+not converge.
 
 #### Calibration and validation samples
 
@@ -866,6 +900,16 @@ Values above the configured HTMT-family review reference prompt
 investigation of theoretical distinctiveness, item wording/content,
 cross-loadings, and construct overlap. They do **not** automatically
 merge constructs or delete indicators.
+
+HTMT2 and HTMT can have bootstrap intervals, as reliability can:
+
+``` r
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 1000, ci_seed = 2026)
+```
+
+The estimate alone still decides whether a pair is flagged. The interval
+is shown beside it, and the output says whether its upper limit is below
+the reference.
 
 The package also refuses to manufacture simple-structure evidence when
 the estimand is ambiguous. Cross-loaded models, mixed indicator
@@ -1277,7 +1321,29 @@ that draws them; `?nomo_apa_table` shows how to use it.
 The detailed release plan lives in
 [`ROADMAP.md`](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md).
 
-### Current release: `v1.0.1`
+### Current release: `v1.1.0`
+
+`v1.1.0`, released on GitHub and R-universe on 2027-01-02, adds:
+
+- bootstrap stability of the number of factors and the exploratory
+  structure, with `nomo_stability()`
+  ([\#196](https://github.com/JUhalt/nomologR/issues/196));
+- bootstrap intervals for HTMT2 and HTMT in `nomo_validity()`
+  ([\#203](https://github.com/JUhalt/nomologR/issues/203));
+- fit cutoffs simulated for your own model, with `nomo_fit_cutoffs()`
+  ([\#23](https://github.com/JUhalt/nomologR/issues/23));
+- a Bayesian CFA beside maximum likelihood, with `nomo_bayes_cfa()`
+  ([\#192](https://github.com/JUhalt/nomologR/issues/192));
+- progress bars for long runs
+  ([\#186](https://github.com/JUhalt/nomologR/issues/186)).
+
+Fit indices now print with two decimals
+([\#201](https://github.com/JUhalt/nomologR/pull/201)), and tables
+follow one rule on a narrow console
+([\#198](https://github.com/JUhalt/nomologR/issues/198)). The three new
+functions are experimental, as [Stability](#stability) describes.
+
+### The version submitted to CRAN: `v1.0.1`
 
 `v1.0.1` is a patch release, submitted to CRAN on 2026-12-21. It fixes
 the findings of two audits
@@ -1324,22 +1390,11 @@ submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Merged on `master` and not yet released: progress bars for long runs
-([\#186](https://github.com/JUhalt/nomologR/issues/186)), fit cutoffs
-simulated for your own model with `nomo_fit_cutoffs()`
-([\#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA
-beside maximum likelihood with `nomo_bayes_cfa()`
-([\#192](https://github.com/JUhalt/nomologR/issues/192)), one rule for
-tables on a narrow console
-([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
-indices with two decimals
-([\#201](https://github.com/JUhalt/nomologR/pull/201)).
+Merged on `master` and not yet released: multiple imputation in
+`nomo_missing()`
+([\#195](https://github.com/JUhalt/nomologR/issues/195)).
 
-Bootstrap stability of the number of factors and the exploratory
-structure ([\#196](https://github.com/JUhalt/nomologR/issues/196)) has
-an approved scope. Other extensions, such as multiple imputation
-([\#195](https://github.com/JUhalt/nomologR/issues/195)),
-content-informed priors
+Extensions such as content-informed priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
 Bayesian estimates for the paths of a network, and formative models, are
 candidates for `1.x`. They are additive, so they can arrive within the
@@ -1433,11 +1488,13 @@ after a handoff was written is treated as absent in it, never as an
 error: the 0.6.0 handoffs have no `note`, `keying`, `response_min`, or
 `response_max`. A schema version nomologR does not read is refused, with
 both packages’ versions named. The reader is tested against handoffs
-from `contentvalidR` 0.6.0 through 1.0.0, `contentvalidR`’s own output
-stored with the commit each was made from and its checksum. Later 1.x
-releases of `contentvalidR`, through 1.3.0, keep schema version 1 and
-the same fields and columns; from 1.3.0, `interval_method` can also read
-“Jeffreys”. Neither package depends on the other.
+from `contentvalidR` 0.6.0 through 1.0.0 and from 1.4.0,
+`contentvalidR`’s own output stored with the commit each was made from
+and its checksum. Every 1.x release of `contentvalidR` through 1.4.0
+keeps schema version 1 and the same fields and columns. From 1.3.0,
+`interval_method` can also read “Jeffreys”; from 1.4.0, a Delphi with a
+two-sided rule can recommend “Consensus against”, and such an item is
+held back. Neither package depends on the other.
 
 | nomologR          | Handoff it reads                                   |
 |-------------------|----------------------------------------------------|
@@ -1479,9 +1536,9 @@ the next.
   are covered; a table’s formatting may still be corrected toward APA
   style.
 - **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
-  `nomo_fit_cutoffs()`, and `nomo_bayes_cfa()` are experimental and may
-  change during 1.x without a deprecation period, with changes listed in
-  NEWS.
+  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, and `nomo_stability()` are
+  experimental and may change during 1.x without a deprecation period,
+  with changes listed in NEWS.
 
 The full policy is on the package help page, `?nomologR`. The
 `contentvalidR` handoff is versioned by schema. Within a version, fields

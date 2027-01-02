@@ -40,15 +40,21 @@ Supported objects and \code{type} values. The first value listed is the default.
 \code{"residuals"}, \code{"decision_log"}. The pattern and factor-correlation
 matrices are returned as tables with the item or factor in the first
 column; see \code{\link[=nomo_efa]{nomo_efa()}}.
+\item \code{nomo_stability}: \code{"factor_counts"} (default), \code{"structure"}, \code{"items"},
+\code{"loadings"}, \code{"diagnostics"}, \code{"replications"}, \code{"decision_log"}; see
+\code{\link[=nomo_stability]{nomo_stability()}}.
 \item \code{nomo_cfa}: \code{"fit"}, \code{"loadings"}, \code{"factor_correlations"}, \code{"heywood"},
 \code{"residuals"}, \code{"modification_indices"}, \code{"decision_log"}; see
 \code{\link[=nomo_cfa]{nomo_cfa()}}.
 \item \code{nomo_reliability}: \code{"coefficients"}, \code{"alpha_status"}, \code{"ci_status"},
 \code{"decision_log"}; see \code{\link[=nomo_reliability]{nomo_reliability()}}.
 \item \code{nomo_validity}: \code{"convergent"}, \code{"discriminant"}, \code{"htmt_status"},
-\code{"decision_log"}. \code{"discriminant"} has one row per construct pair, with
-the latent correlation and the HTMT-family values together; see
-\code{\link[=nomo_validity]{nomo_validity()}}.
+\code{"decision_log"}, \code{"ci_status"}. \code{"discriminant"} has one row per
+construct pair, with the latent correlation and the HTMT-family values
+together. With \code{ci = "bootstrap"} its last columns hold the limits of each
+HTMT-family interval and the number of resamples it rests on:
+\code{HTMT2_ci_lower}, \code{HTMT2_ci_upper}, \code{HTMT2_ci_n_success}, and the same for
+\code{HTMT}. \code{"ci_status"} describes those intervals; see \code{\link[=nomo_validity]{nomo_validity()}}.
 \item \code{nomo_scores}: \code{"scores"}, \code{"diagnostics"}, \code{"unit_weighting"},
 \code{"notes"}; see \code{\link[=nomo_scores]{nomo_scores()}}.
 \item \code{nomo_power}: \code{"power"} from \code{\link[=nomo_power_rmsea]{nomo_power_rmsea()}}; \code{"summary"} (default)
