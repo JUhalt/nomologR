@@ -38,6 +38,10 @@
 # per objective, which a reader of one row per item refuses. So they skip
 # these fits.
 #
+# Fit 3b, the two-sided Delphi, was added on 2027-01-02 for 1.4.0. It needs a
+# producer with a two-sided consensus rule (`disagree_cut`, 1.4.0 on), so older
+# producers skip it.
+#
 # The fixtures are genuine producer output, never edited afterwards. One
 # consequence: provenance$created records the day they were generated, so a
 # regenerated file differs in that field (and in its md5) while every
@@ -66,6 +70,9 @@ has_instrument <- all(c("reverse_keyed", "response_scale") %in%
 # The index of item-objective congruence, held to a criterion (`ioc_cut`),
 # first appears in 0.99.0. Decided from the function itself, as above.
 has_congruence_index <- "ioc_cut" %in% names(formals(expert_validity))
+
+# The two-sided consensus rule first appears in 1.4.0. Decided the same way.
+has_two_sided <- "disagree_cut" %in% names(formals(delphi_validity))
 
 # ---------------------------------------------------------------------------
 # 1. The walkthrough item sort: twelve items, twenty judges, three constructs.
@@ -152,6 +159,39 @@ delphi <- content_handoff(
                   B = 200, seed = 11)
 )
 
+# 3b. A two-round Delphi of twenty experts on a 1 to 9 scale, read with a
+#     two-sided rule: consensus when at least 70% rate an item 7 or higher and
+#     fewer than 15% rate it 3 or lower, and the mirror of that for consensus
+#     against. In round 2:
+#     T1  16 agree and 2 disagree (.80, .10): Consensus, carried forward;
+#     T2  1 agrees and 15 disagree (.05, .75): Consensus against, held back;
+#     T3  15 agree and 4 disagree (.75, .20): enough agree, but the minority is
+#         too large, so No consensus, held back with a note on its I-CVI row;
+#     T4  10 agree and 5 disagree (.50, .25): No consensus, held back.
+two_sided_ratings <- function(counts) {
+  # `counts` is how many experts gave each rating named.
+  rep(as.integer(names(counts)), times = counts)
+}
+delphi_two_sided <- if (has_two_sided) {
+  two_sided_long <- rbind(
+    delphi_long(list(
+      T1 = two_sided_ratings(c(`2` = 4, `5` = 6, `7` = 6, `8` = 4)),
+      T2 = two_sided_ratings(c(`2` = 6, `3` = 5, `5` = 6, `8` = 3)),
+      T3 = two_sided_ratings(c(`2` = 5, `5` = 4, `7` = 6, `8` = 5)),
+      T4 = two_sided_ratings(c(`2` = 6, `5` = 6, `7` = 5, `9` = 3))), 1),
+    delphi_long(list(
+      T1 = two_sided_ratings(c(`2` = 2, `5` = 2, `7` = 4, `8` = 12)),
+      T2 = two_sided_ratings(c(`2` = 12, `3` = 3, `5` = 4, `8` = 1)),
+      T3 = two_sided_ratings(c(`2` = 4, `5` = 1, `7` = 4, `8` = 11)),
+      T4 = two_sided_ratings(c(`2` = 5, `5` = 5, `7` = 6, `9` = 4))), 2)
+  )
+  content_handoff(
+    delphi_validity(two_sided_long, lo = 1, hi = 9, agree_cut = 7,
+                    consensus_threshold = 0.70, disagree_cut = 3,
+                    max_minority = 0.15, B = 200, seed = 11)
+  )
+}
+
 # ---------------------------------------------------------------------------
 # 4. A nine-expert relevance panel, one item per count of experts rating it
 #    relevant (3 or 4 on the 1-4 scale): N9 nine, N8 eight, N7 seven, N6 six.
@@ -229,6 +269,7 @@ congruence_untargeted_default_keep <- if (has_congruence_index) {
 fixtures <- list(`walkthrough-sort` = walkthrough,
                  `expert-krippendorff` = expert,
                  delphi = delphi,
+                 `delphi-two-sided` = delphi_two_sided,
                  `expert-nine` = expert_nine,
                  `walkthrough-sort-none-reversed` = walkthrough_none_reversed,
                  `congruence-targeted` = congruence_targeted,

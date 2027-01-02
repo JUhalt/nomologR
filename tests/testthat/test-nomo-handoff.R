@@ -1,12 +1,12 @@
 # Fixtures ---------------------------------------------------------------------
 #
 # Genuine contentvalidR output from the v0.6.0 to v0.10.1 tags, from its
-# 0.99.0 release candidate, and from its 1.0.0 release, stored so the reader is
-# tested against the real interface without contentvalidR installed (#46,
-# #53). See fixtures/contentvalidR/README.md and MANIFEST.csv.
+# 0.99.0 release candidate, and from its 1.0.0 and 1.4.0 releases, stored so the
+# reader is tested against the real interface without contentvalidR installed
+# (#46, #53). See fixtures/contentvalidR/README.md and MANIFEST.csv.
 
 handoff_versions <- c("0.6.0", "0.7.0", "0.8.0", "0.9.0", "0.10.0", "0.10.1", "0.99.0",
-                      "1.0.0")
+                      "1.0.0", "1.4.0")
 
 # Every stored version after `version`, so a version added to the end of
 # handoff_versions joins each comparison with an earlier baseline.
@@ -19,7 +19,8 @@ handoff_versions_after <- function(version) {
 # joined the fixtures at 0.7.0 and the none-reversed sort at 0.9.0. The three
 # congruence fits start at 0.99.0, the first producer that hands off the index
 # of item-objective congruence with one row per item, so they are stored from
-# 0.99.0 on only.
+# 0.99.0 on only. The two-sided Delphi starts at 1.4.0, the first producer with
+# a two-sided consensus rule.
 handoff_fit_from <- c(
   "walkthrough-sort" = "0.6.0",
   "expert-krippendorff" = "0.6.0",
@@ -28,7 +29,8 @@ handoff_fit_from <- c(
   "walkthrough-sort-none-reversed" = "0.9.0",
   "congruence-targeted" = "0.99.0",
   "congruence-untargeted" = "0.99.0",
-  "congruence-untargeted-default" = "0.99.0"
+  "congruence-untargeted-default" = "0.99.0",
+  "delphi-two-sided" = "1.4.0"
 )
 
 # The stored versions of one fit: every version from its first on.
@@ -145,6 +147,26 @@ test_that("every producer version agrees on the carry decisions of the original 
       expect_true(all(decision %in% names(without_rule(version))))
     }
   }
+})
+
+
+test_that("items a two-sided Delphi agreed against are held back in its words", {
+  raw <- handoff_fixture("delphi-two-sided", "1.4.0")
+  h <- nomologR:::nomo_handoff_read(raw)
+  expect_identical(h$items, "T1")
+  expect_identical(h$evidence$recommendation,
+                   c("Consensus", "Consensus against", "No consensus", "No consensus"))
+  # The new statistic passes through with its note.
+  disagree <- h$statistics[h$statistics$statistic == "proportion disagreeing", ]
+  expect_identical(disagree$item, paste0("T", 1:4))
+  expect_equal(disagree$value, c(.10, .75, .20, .25))
+  expect_true(all(is.na(disagree$criterion)) && all(nzchar(disagree$note)))
+
+  out <- nomo_screen(handoff_responses(paste0("T", 1:4)), items = raw)
+  expect_identical(out$items, "T1")
+  held <- out$decision_log[out$decision_log$metric == "held_back_item", ]
+  expect_identical(held$object, c("T2", "T3", "T4"))
+  expect_match(held$observation[[1L]], "recommendation \"Consensus against\"", fixed = TRUE)
 })
 
 

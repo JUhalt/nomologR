@@ -1,3 +1,9 @@
+# nomologR (development version)
+
+- The handoff reader is tested against contentvalidR 1.4.0, whose Delphi can
+  reach consensus against an item. Such an item is held back, and the decision
+  log gives the recommendation as contentvalidR words it. No code changed.
+
 # nomologR 1.1.0
 
 Everything here is additive, apart from how some numbers and tables print and

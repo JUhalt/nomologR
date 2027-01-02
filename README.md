@@ -1470,11 +1470,13 @@ after a handoff was written is treated as absent in it, never as an
 error: the 0.6.0 handoffs have no `note`, `keying`, `response_min`, or
 `response_max`. A schema version nomologR does not read is refused, with
 both packages’ versions named. The reader is tested against handoffs
-from `contentvalidR` 0.6.0 through 1.0.0, `contentvalidR`’s own output
-stored with the commit each was made from and its checksum. Later 1.x
-releases of `contentvalidR`, through 1.3.0, keep schema version 1 and
-the same fields and columns; from 1.3.0, `interval_method` can also read
-“Jeffreys”. Neither package depends on the other.
+from `contentvalidR` 0.6.0 through 1.0.0 and from 1.4.0,
+`contentvalidR`’s own output stored with the commit each was made from
+and its checksum. Every 1.x release of `contentvalidR` through 1.4.0
+keeps schema version 1 and the same fields and columns. From 1.3.0,
+`interval_method` can also read “Jeffreys”; from 1.4.0, a Delphi with a
+two-sided rule can recommend “Consensus against”, and such an item is
+held back. Neither package depends on the other.
 
 | nomologR          | Handoff it reads                                   |
 |-------------------|----------------------------------------------------|
