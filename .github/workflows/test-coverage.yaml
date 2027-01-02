@@ -43,6 +43,15 @@ jobs:
           extra-packages: any::covr${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: coverage
 
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
+
       # The merge rule is 100% line coverage in every file of R/ (#53), and
       # this step enforces it. covr prints each file's percentage rounded, and
       # a rounded 100.00% once hid one uncovered line, so the rule is read

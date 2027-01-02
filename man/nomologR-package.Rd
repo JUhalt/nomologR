@@ -109,9 +109,9 @@ of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.
 
-\strong{Experimental.} Five functions are experimental. They may
-change during 1.x without a deprecation period, with each change described in
-NEWS:
+\strong{Experimental.} Five functions, and one strategy of a sixth, are
+experimental. They may change during 1.x without a deprecation period, with
+each change described in NEWS:
 \itemize{
 \item \code{\link[=nomo_stability]{nomo_stability()}}. Its arguments and output may change as it is tried on
 more kinds of data.
@@ -123,6 +123,9 @@ small samples and extended to structural models.
 extended beyond continuous items.
 \item \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}. The metric of its estimates and its summaries may
 be refined as it is extended beyond complete continuous data.
+\item \code{"mi"}, multiple imputation, in \code{\link[=nomo_missing]{nomo_missing()}}. Its settings, pooling, and
+output may change as it is tried on more kinds of data. The other strategies
+are not experimental.
 }
 
 \strong{The contentvalidR handoff.} The exchange object is versioned by its
@@ -143,10 +146,11 @@ bootstrap resamples of \code{\link[=nomo_stability]{nomo_stability()}}, \code{\l
 \code{\link[=nomo_validity]{nomo_validity()}} when they
 are analyzed in this session rather than on workers, the levels fitted by
 \code{\link[=nomo_invariance]{nomo_invariance()}}
-and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}}, the
-models of \code{\link[=nomo_method_variance]{nomo_method_variance()}}, and the sensitivity refits of a
-\code{\link[=nomo_network]{nomo_network()}} with single indicators. The guided workflow, \code{\link[=nomo_run]{nomo_run()}},
-shows the same bars when it reaches those analyses.
+and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}} and the
+imputations and fits of its multiple imputation, the models of
+\code{\link[=nomo_method_variance]{nomo_method_variance()}}, and the sensitivity refits of a \code{\link[=nomo_network]{nomo_network()}}
+with single indicators. The guided workflow, \code{\link[=nomo_run]{nomo_run()}}, shows the same
+bars when it reaches those analyses.
 
 The bars are drawn by the \code{cli} package, and only in a console that can
 redraw a line in place, as \code{\link[cli:is_dynamic_tty]{cli::is_dynamic_tty()}} reports, such as the

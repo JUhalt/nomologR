@@ -2033,7 +2033,7 @@ test_that("a network estimate reads alike wherever the report shows it (#145)", 
       strategy = "listwise", role = "comparison",
       estimate = c(0.712, 0.451, 0.456, 0.151),
       reference_estimate = c(0.708, 0.449, 0.450, 0.149),
-      difference_in_se = c(0.4, 0.3, 0.2, 0.1)
+      difference_in_se = c(0.4, 0.3, 0.2, 0.1), beyond_half_se = FALSE
     ),
     reference = "ml", fit = tibble::tibble(), reliability = NULL,
     decision_log = tibble::tibble(),
@@ -2410,6 +2410,11 @@ test_that("every abbreviation the report shows is defined once at its end (#144)
     "I-CVI >= .88; Lynn, 1986", "target IOC", "Not confirmable without SESOI"
   ))
   expect_identical(carried$abbreviation, c("Csv", "CVI", "IOC", "Psa", "SESOI"))
+  # Those multiple imputation brings (#195).
+  imputed <- nomologR:::nomo_report_abbreviations(text = c(
+    "D2, from the scaled statistics", "pooled with D4", "1 + (limit / CV)^2 / 2"
+  ))
+  expect_identical(imputed$abbreviation, c("CV", "D2", "D4"))
   # Every estimator the methods table or a CFA summary can name, worded as
   # nomo_cfa() words it, and revised MAP as the registry defines it (#145).
   estimators <- nomologR:::nomo_report_abbreviations(text = c(

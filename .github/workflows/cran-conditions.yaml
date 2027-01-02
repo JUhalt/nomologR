@@ -86,6 +86,15 @@ jobs:
           extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
+
       # The tarball is built as the maintainer builds the one submitted, and
       # timed apart from the check: CRAN checks the tarball it receives and
       # does not build it. The PDF manual is not built (it needs TeX); CRAN

@@ -376,7 +376,7 @@ added formative models, measurement invariance by alignment, latent
 interactions, and multitrait-multimethod models to this list. What was
 finished since is under [v1.1.0](#v110--stability-intervals-and-fit-cutoffs).
 
-- [ ] Multiple-imputation integration ([#195](https://github.com/JUhalt/nomologR/issues/195)). `nomo_missing()` covers listwise, FIML, and pairwise sensitivity meanwhile.
+- [x] Multiple imputation in `nomo_missing()` for a `nomo_cfa`, with `mice` and `lavaan.mi` ([#195](https://github.com/JUhalt/nomologR/issues/195)).
 - [x] No HTMT value for a pair of constructs with two items that no case answered together ([#207](https://github.com/JUhalt/nomologR/issues/207)), a fix.
 - [ ] Criterion/predictive evidence beyond network outcomes.
 - [ ] IRT as a complementary item-level framework, and DIF.

@@ -65,8 +65,9 @@
 #' * `nomo_compare`: `"comparisons"` (default), `"models"`, `"loadings"`,
 #'   `"evidence"`, `"decision_log"`; see [nomo_compare()].
 #' * `nomo_missing`: `"strategies"` (default), `"estimates"`, `"fit"`,
-#'   `"reliability"`, `"pattern"`, `"variables"`, `"decision_log"`; see
-#'   [nomo_missing()].
+#'   `"reliability"`, `"pattern"`, `"variables"`, `"decision_log"`, and, when
+#'   multiple imputation was carried out, `"imputation"` and
+#'   `"imputation_variables"`; see [nomo_missing()].
 #' * `nomo_hierarchical`: `"indices"` (default), `"subscales"`, `"factors"`,
 #'   `"loadings"`, `"notes"`, `"decision_log"`; see [nomo_hierarchical()].
 #' * `nomo_run`: `"stages"` (default), `"requests"`, `"decisions"`,
@@ -112,9 +113,10 @@
 #'   network without validation data, has no rows and the table's usual
 #'   columns. A table that was not computed is an error, with a message that
 #'   names the argument to set: `"effort"` for a `nomo_screen` object run
-#'   without `effort = TRUE`, and `"reliability"` for a `nomo_missing` object
+#'   without `effort = TRUE`, `"reliability"` for a `nomo_missing` object
 #'   whose reliability comparison was not made, because `reliability = FALSE`
-#'   was given or the fit is not a `nomo_cfa` object.
+#'   was given or the fit is not a `nomo_cfa` object, and `"imputation"` or
+#'   `"imputation_variables"` for one without multiple imputation.
 #' @family guided workflow and reporting
 #' @export
 #'

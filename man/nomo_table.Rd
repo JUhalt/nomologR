@@ -18,9 +18,10 @@ for an invariance analysis without releases or \code{"replication"} for a
 network without validation data, has no rows and the table's usual
 columns. A table that was not computed is an error, with a message that
 names the argument to set: \code{"effort"} for a \code{nomo_screen} object run
-without \code{effort = TRUE}, and \code{"reliability"} for a \code{nomo_missing} object
+without \code{effort = TRUE}, \code{"reliability"} for a \code{nomo_missing} object
 whose reliability comparison was not made, because \code{reliability = FALSE}
-was given or the fit is not a \code{nomo_cfa} object.
+was given or the fit is not a \code{nomo_cfa} object, and \code{"imputation"} or
+\code{"imputation_variables"} for one without multiple imputation.
 }
 \description{
 \code{nomo_table()} returns compact tibbles intended for manuscripts, audit
@@ -85,8 +86,9 @@ internal \code{constraint} label and adds a human-readable
 \item \code{nomo_compare}: \code{"comparisons"} (default), \code{"models"}, \code{"loadings"},
 \code{"evidence"}, \code{"decision_log"}; see \code{\link[=nomo_compare]{nomo_compare()}}.
 \item \code{nomo_missing}: \code{"strategies"} (default), \code{"estimates"}, \code{"fit"},
-\code{"reliability"}, \code{"pattern"}, \code{"variables"}, \code{"decision_log"}; see
-\code{\link[=nomo_missing]{nomo_missing()}}.
+\code{"reliability"}, \code{"pattern"}, \code{"variables"}, \code{"decision_log"}, and, when
+multiple imputation was carried out, \code{"imputation"} and
+\code{"imputation_variables"}; see \code{\link[=nomo_missing]{nomo_missing()}}.
 \item \code{nomo_hierarchical}: \code{"indices"} (default), \code{"subscales"}, \code{"factors"},
 \code{"loadings"}, \code{"notes"}, \code{"decision_log"}; see \code{\link[=nomo_hierarchical]{nomo_hierarchical()}}.
 \item \code{nomo_run}: \code{"stages"} (default), \code{"requests"}, \code{"decisions"},

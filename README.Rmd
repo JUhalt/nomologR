@@ -571,6 +571,22 @@ at hand, so agreement is reported as insensitivity to the choice, never as
 proof that either strategy is unbiased. See
 [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
 
+Multiple imputation can join the comparison. It needs the suggested packages
+`mice` and `lavaan.mi` and lavaan 0.7-4 or later, and `auxiliary` names columns
+that help to predict the missing values without entering the model:
+
+```r
+library(lavaan.mi)
+nomo_missing(
+  demo_cfa, data = nomo_demo_continuous,
+  strategies = c("ml", "mi"), seed = 195
+)
+```
+
+The output records how the values were imputed, how many imputed data sets were
+used and why, and how many were left out because the model did not converge.
+Multiple imputation is experimental.
+
 #### Calibration and validation samples
 
 `nomo_split()` supports a reproducible exploratory/confirmatory split when the
@@ -1320,8 +1336,10 @@ GitHub and R-universe first; the version submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Extensions such as multiple imputation
-([#195](https://github.com/JUhalt/nomologR/issues/195)), content-informed
+Merged on `master` and not yet released: multiple imputation in `nomo_missing()`
+([#195](https://github.com/JUhalt/nomologR/issues/195)).
+
+Extensions such as content-informed
 priors ([#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
 Bayesian estimates for the paths of a network, and formative models, are
 candidates for `1.x`. They are additive, so they can arrive within the
@@ -1442,9 +1460,9 @@ period, so code written against one release keeps working in the next.
 - **APA formatting.** `nomo_apa_table()`'s types and returned structure are
   covered; a table's formatting may still be corrected toward APA style.
 - **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
-  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, and `nomo_stability()` are
-  experimental and may change during 1.x without a deprecation period, with
-  changes listed in NEWS.
+  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, `nomo_stability()`, and multiple
+  imputation in `nomo_missing()` are experimental and may change during 1.x
+  without a deprecation period, with changes listed in NEWS.
 
 The full policy is on the package help page, `?nomologR`. The `contentvalidR`
 handoff is versioned by schema. Within a version, fields are only added, and

@@ -377,7 +377,10 @@ nomo_run_resume <- function(resume,
 #'   * `list(missing = list())` compares missing-data strategies with
 #'     [nomo_missing()]. `strategies`, lavaan `missing` options such as
 #'     `"listwise"` or `"ml"`, and `reliability` may be given. The comparison
-#'     covers the network too when one is requested.
+#'     covers the network too when one is requested. `"mi"` in `strategies`
+#'     adds multiple imputation for the measurement model only, with
+#'     `imputations`, `auxiliary`, and `seed` if given; it needs lavaan 0.7-4
+#'     or later, and `lavaan.mi` attached first.
 #'
 #'   Both run after convergent and discriminant evidence, so they are in view
 #'   when the researcher decides whether to carry the model forward. Neither is

@@ -79,6 +79,15 @@ jobs:
           extra-packages: any::rcmdcheck, any::commonmark, any::xml2${{ runner.os == 'Linux' && ', RcppEigen@0.3.4.0.2' || '' }}
           needs: check
 
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
+
       # The same reading of NEWS.md, as a step of its own, so that a file R
       # cannot read fails the job with the reason at the top of the log, and
       # so that the check cannot be lost again without anyone noticing: the
@@ -204,6 +213,15 @@ jobs:
           dependencies: '"hard"'
           extra-packages: any::rcmdcheck, any::commonmark, any::xml2, ${{ steps.minimums.outputs.suggests }}, ${{ steps.minimums.outputs.refs }}
           needs: check
+
+      # The repository's copy of lavaan.mi was built with an earlier lavaan,
+      # whose fitMeasures() had other arguments, and stops in it. It is built
+      # again here, with the lavaan this job installed.
+      - name: Build lavaan.mi with the installed lavaan
+        shell: Rscript {0}
+        run: |
+          install.packages("lavaan.mi", repos = "https://cloud.r-project.org", type = "source")
+          cat("built:", utils::packageDescription("lavaan.mi")$Built, "\n")
 
       - name: Confirm minimum versions are installed
         shell: Rscript {0}

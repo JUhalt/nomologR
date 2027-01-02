@@ -610,14 +610,60 @@ advance, and `nomo_missing()` reports how much the results depend on it.
 For ordered indicators estimated with WLSMV, lavaan does not offer FIML, so
 `nomo_missing()` compares listwise with pairwise deletion. Both require MCAR,
 so a difference between them shows that the result depends on the choice, but
-it cannot be attributed to either strategy.
+it cannot be attributed to either strategy. Multiple imputation is the one
+strategy here that suits ordered items whose values are missing at random.
 
 Mean substitution is not offered. Replacing each missing value with the item
 mean shrinks variances and distorts covariances. Schafer and Graham (2002) show
 that even under MCAR it narrows confidence intervals: with a quarter of values
 missing, a nominal 95% interval for a mean covers the true value only about 86%
-of the time. Multiple imputation, which Schafer and Graham recommend alongside
-maximum likelihood, is a candidate for a later release.
+of the time. They recommend maximum likelihood or multiple imputation instead.
+
+## Multiple imputation
+
+Adding `"mi"` to `strategies` fills in the missing values several times with
+mice, fits the model to each imputed data set with lavaan.mi, and pools the
+estimates by Rubin's (1987) rules. It needs both packages and lavaan 0.7-4 or
+later, and lavaan.mi must be attached. It is experimental. The default number of
+imputations can take minutes, so this article does not run it:
+
+```{r missing-mi, eval=FALSE}
+library(lavaan.mi)
+demo_imputed <- nomo_missing(demo_cfa, data = nomo_demo_continuous,
+                             strategies = c("listwise", "ml", "mi"), seed = 2026)
+demo_imputed
+nomo_table(demo_imputed, "imputation")
+```
+
+It is most useful where FIML is not available, as with ordered items, and where
+other columns predict the missing values. Name those in `auxiliary`: they inform
+the imputations and stay out of the model. No other column is used, and the
+decision log lists what was.
+
+The number of imputations comes from a pilot of 20 and von Hippel's (2020)
+two-stage rule, unless `imputations` sets it. mice runs more iterations than its
+default, which is too few when a whole scale is missing for the same cases.
+
+With continuous items, RMSEA under multiple imputation can look too good. In
+simulations with nonnormal items it was too low on average for a misspecified
+model, most with few cases and many missing values, while CFI was closer to its
+population value in most conditions (Jia et al., 2026).
+
+With ordered items the test is pooled with D2. In simulations with ordinal items,
+D2 often rejected a correct model too often when every item had missing values,
+and was near the nominal error rate or conservative in most conditions when the
+model also held complete items (Liu & Sriutaisuk, 2020). With 40% of the values
+missing it had low power (Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are
+computed from it and share its error, so do not rest a conclusion about fit on
+these values alone.
+
+FIML and multiple imputation both suit data that are missing at random, and they
+can still disagree, for two main reasons. If you named auxiliary variables, only
+the imputations used them: when they predict the missing values, the difference
+may show what FIML lacked. If you named none, look for misfit first. FIML handles
+the missing values through the fitted model, while the imputations come from a
+model without its factor structure, so the cause may be the model rather than the
+missing data.
 
 # Stability across occasions
 
@@ -840,7 +886,10 @@ Measurement error and reliable change follow Weir (2005) and Jacobson and Truax
 The missing-data comparison follows Enders and Bandalos (2001), whose
 simulations compared FIML with listwise and pairwise deletion under MCAR and
 MAR, and Schafer and Graham (2002), who review the older methods and explain
-why MAR cannot be tested from the data at hand.
+why MAR cannot be tested from the data at hand. Multiple imputation follows Rubin
+(1987), with mice (van Buuren & Groothuis-Oudshoorn, 2011). Its pooled test
+follows Jia (2024), Jia et al. (2026), and Grund et al. (2023) for continuous
+items, and Liu and Sriutaisuk (2020) for ordered ones.
 
 The [research basis](research-basis.html) article places each of these methods
 between historical and contemporary practice, and

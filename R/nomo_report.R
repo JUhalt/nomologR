@@ -597,7 +597,10 @@ nomo_report_glossary <- c(
   CFI = "comparative fit index",
   CI = "confidence interval",
   Csv = "coefficient of substantive validity",
+  CV = "coefficient of variation, the standard deviation divided by the mean",
   CVI = "content validity index; I-CVI is the index of one item",
+  D2 = "method of pooling test statistics over imputed data sets that needs only their values",
+  D4 = "Chan and Meng's (2022) method of pooling likelihood-ratio tests over imputed data sets",
   DOI = "digital object identifier",
   DWLS = "diagonally weighted least squares",
   EFA = "exploratory factor analysis",
@@ -1070,7 +1073,7 @@ nomo_report_scores <- function(scores) {
 # Missing-data sensitivity computed within a run (#73).
 nomo_report_missing <- function(m) {
   p <- m$pattern
-  strategies <- m$strategies[, c(
+  strategies <- nomo_missing_lavaan_option(m$strategies)[, c(
     "label", "lavaan_missing", "requires", "role", "available", "n_used",
     "converged", "admissible"
   )]
@@ -1118,6 +1121,12 @@ nomo_report_missing <- function(m) {
       "tested from the data at hand."
     )
   }
+  if (nomo_missing_mi_disagrees(m)) {
+    summary <- paste(
+      summary, "An estimate under multiple imputation is more than half a standard error from",
+      "FIML's.", nomo_missing_mi_cause(m$imputation)
+    )
+  }
 
   # A strategy by the name the Strategies table gives it, not its lavaan code
   # ("FIML", not "ml"), as in the differences above.
@@ -1136,7 +1145,10 @@ nomo_report_missing <- function(m) {
       "The reference strategy was not fitted, so there are no differences to show."
     },
     fit = named(m$fit),
+    fit_note = nomo_missing_mi_fit_note(m$imputation),
     reliability = named(m$reliability),
+    imputation = nomo_missing_mi_settings(m$imputation),
+    imputation_variables = m$imputation_variables,
     log = m$decision_log
   )
 }
