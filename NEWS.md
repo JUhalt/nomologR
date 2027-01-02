@@ -50,6 +50,9 @@ version submitted to CRAN is 1.0.1.
 - `print()`, `summary()`, `nomo_table()`, `nomo_apa_table()`, the report, and
   the discriminant plot show the intervals when they were requested.
   `nomo_table(x, "ci_status")`, a new type, describes how they were made.
+- An `htmt_reference` you set prints as you wrote it, up to four decimals, and a
+  ratio or upper limit near it shows the decimals that tell the two apart, in
+  the report too. A reference of .545 used to print as 0.55.
 - Resamples that fail are counted and explained. An interval is given only when
   at least half of them gave a value. A resample in which HTMT2 is infinite,
   because a correlation within a construct is zero, counts as the largest
@@ -81,6 +84,10 @@ version submitted to CRAN is 1.0.1.
   smoothed. Matrices that were smoothed before give the same results, apart from
   rounding, and `nomo_factors()` no longer passes on psych's warning about it. The
   decision log records the smoothing, as before.
+- A nearly singular matrix, whose smallest eigenvalue is from 1e-10 to 1e-08,
+  still needs `smooth = TRUE` and is still used as it is, because smoothing would
+  bring it closer to singular. The output now says that; it used to say that the
+  matrix had been smoothed. `smoothed` is then `FALSE`.
 
 ## Fit indices have two decimals (#201)
 

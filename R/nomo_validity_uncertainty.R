@@ -297,7 +297,7 @@ nomo_validity_interval_text <- function(row, settings, reference) {
       row$ci_n_success, settings$R
     ))
   }
-  stated <- nomo_present_stat(reference, "htmt")
+  stated <- nomo_present_stat(reference, "htmt", given = TRUE)
   paste0(
     "Its ", sub(" CI$", "", nomo_present_ci_label(settings$level)),
     " percentile bootstrap interval is ",

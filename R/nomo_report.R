@@ -1313,6 +1313,14 @@ nomo_report_component_table <- function(obj,
     result <- nomo_report_fit_references(result, obj$guidance$fit_reference,
                                          result$level %in% "configural")
   }
+  # A ratio and its upper limit are read against the HTMT reference, and a
+  # value near it shows the decimals that tell the two apart (#203).
+  if (identical(stage, "validity") && identical(type, "discriminant")) {
+    read <- intersect(c("HTMT2", "HTMT", "HTMT2_ci_upper", "HTMT_ci_upper"), names(result))
+    attr(result, "nomo_report_references") <- stats::setNames(
+      rep(list(rep(list(obj$htmt_reference), nrow(result))), length(read)), read
+    )
+  }
   levels <- nomo_report_ci_levels(obj, stage, type)
   if (length(levels)) attr(result, "nomo_report_ci_levels") <- levels
   result

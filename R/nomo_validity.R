@@ -298,7 +298,7 @@ nomo_validity <- function(fit,
   nomo_defaults_check_safeguards(guidance)
   # References print as the values they are compared with (#144).
   ave_reference_shown <- nomo_present_stat(ave_reference, "reliability")
-  htmt_reference_shown <- nomo_present_stat(htmt_reference, "htmt")
+  htmt_reference_shown <- nomo_present_stat(htmt_reference, "htmt", given = TRUE)
 
   fit_info <- nomo_measurement_fit(
     fit,

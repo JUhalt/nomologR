@@ -482,6 +482,17 @@ test_that("an infinite upper limit is shown as one, and is not below the referen
   expect_false(grepl("runs to the edge",
                      squash(plot(htmt_ci_result(), type = "discriminant")$labels$caption)))
 
+  # When no HTMT2 is finite its column goes, and the note is about HTMT alone.
+  none <- boot
+  none$htmt2$estimate <- Inf
+  none$htmt2$ci_n_success <- 15L
+  apa <- nomo_apa_table(none)
+  expect_identical(names(apa$body), c("Construct", "*r* [95% CI]", "HTMT [95% CI]"))
+  notes <- squash(apa$notes$general)
+  expect_match(notes, "The 95% CI of HTMT is a percentile bootstrap interval, from 20 draws.",
+               fixed = TRUE)
+  expect_false(grepl("\u221e|HTMT2", notes))
+
   # An interval without a finite limit was still computed, and is cited.
   boot$discriminant$ci_upper <- Inf
   expect_true("htmt_bootstrap_ci" %in% nomo_methods(boot)$id)
@@ -688,6 +699,63 @@ test_that("print() names up to three pairs whose limit is not below the referenc
   expect_match(shown, "its interval. See nomo_table(x, \"discriminant\") for each pair's limits.",
                fixed = TRUE)
   expect_false(grepl("each pair's limits", squash(printed(htmt_ci_result())), fixed = TRUE))
+})
+
+
+test_that("a pair with a ratio but no interval is named", {
+  boot <- htmt_ci_result()
+  at <- which(boot$htmt2$construct_1 == "visual" & boot$htmt2$construct_2 == "speed")
+  expect_length(at, 1L)
+  boot$htmt2[at, c("ci_lower", "ci_upper")] <- NA_real_
+  boot$htmt2$ci_n_success[[at]] <- 8L
+  shown <- squash(printed(boot))
+  expect_match(shown, "The upper limit of the HTMT2 interval is below the reference (0.85) for 2 of 2 pairs.",
+               fixed = TRUE)
+  expect_match(shown, paste(
+    "No HTMT2 interval is given for visual vs. speed: fewer than half of the resamples",
+    "gave a value."
+  ), fixed = TRUE)
+  expect_false(grepl("No HTMT interval", shown, fixed = TRUE))
+  missing_note <- "A ratio without an interval had a value in fewer than half of the draws."
+  expect_match(squash(nomo_apa_table(boot)$notes$general), missing_note, fixed = TRUE)
+  expect_false(grepl(missing_note, squash(nomo_apa_table(htmt_ci_result())$notes$general),
+                     fixed = TRUE))
+
+  # More than three are counted.
+  tab <- tibble::tibble(construct_1 = "A", construct_2 = LETTERS[2:7], HTMT2 = .5,
+                        HTMT2_ci_upper = c(.6, .7, NA, NA, NA, NA))
+  shown <- squash(utils::capture.output(nomo_validity_present_intervals(boot$ci_status, tab, .85)))
+  expect_match(shown, "No HTMT2 interval is given for 4 of 6 pairs:", fixed = TRUE)
+})
+
+
+test_that("the HTMT reference prints with the decimals it was given", {
+  expect_identical(nomo_present_stat(c(.85, .545, .9), "htmt", given = TRUE),
+                   c("0.850", "0.545", "0.900"))
+  expect_identical(nomo_present_stat(.85, "htmt", given = TRUE), "0.85")
+  row <- tibble::tibble(estimate = .5, ci_lower = .21, ci_upper = .5492, ci_n_success = 20L)
+  expect_match(nomo_validity_interval_text(row, settings_of(), .545),
+               "the upper limit (0.549) is not below the reference (0.545).", fixed = TRUE)
+  expect_identical(nomo_validity_limits_text("A vs. B", FALSE, .875),
+                   "not below the reference (0.875) for A vs. B")
+
+  out <- nomo_validity(htmt_ci_fit(), htmt = "htmt2", guidance = list(htmt_reference = .545))
+  expect_match(printed(out), "HTMT reference: 0.545", fixed = TRUE)
+  expect_match(out$discriminant$interpretation, "review reference (0.545)", fixed = TRUE,
+               all = FALSE)
+  expect_match(squash(nomo_apa_table(out)$notes$general),
+               "The review reference for the ratios is 0.545.", fixed = TRUE)
+  expect_match(plot(out, type = "discriminant")$labels$subtitle, "review reference (0.545)",
+               fixed = TRUE)
+})
+
+
+test_that("a limit near the reference does not print as it in the report", {
+  boot <- htmt_ci_result()
+  boot$htmt2$ci_upper[1:2] <- c(.8512, .8488)
+  shown <- nomo_report_display_table(nomo_report_component_table(boot, "validity", "discriminant"))
+  expect_true(all(c("0.851", "0.849") %in% shown[["HTMT2 95% CI upper"]]))
+  expect_match(shown[["HTMT 95% CI upper"]], "^0[.][0-9]{2}$")
 })
 
 
