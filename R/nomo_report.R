@@ -105,6 +105,10 @@ nomo_report_label_overrides <- c(
   scale_negative_interitem_n = "Negative pairs within scale",
   omega_ci_n_success = "Omega CI successful draws",
   alpha_ci_n_success = "Alpha CI successful draws",
+  HTMT2_ci_lower = "HTMT2 CI lower", HTMT2_ci_upper = "HTMT2 CI upper",
+  HTMT2_ci_n_success = "HTMT2 CI successful draws",
+  HTMT_ci_lower = "HTMT CI lower", HTMT_ci_upper = "HTMT CI upper",
+  HTMT_ci_n_success = "HTMT CI successful draws",
   lhs = "lhs", op = "op", rhs = "rhs",
   sepc.all = "Standardized EPC (all)", sepc.lv = "Standardized EPC (latent)",
   sepc.nox = "Standardized EPC (no x)"
@@ -136,10 +140,11 @@ nomo_report_blank <- "\u2014"
 
 nomo_report_column_labels <- function(names, protected = character()) {
   vapply(names, function(name) {
-    if (name %in% protected || grepl("[A-Z]", name)) return(name)
+    if (name %in% protected) return(name)
     if (name %in% names(nomo_report_label_overrides)) {
       return(nomo_report_label_overrides[[name]])
     }
+    if (grepl("[A-Z]", name)) return(name)
     words <- strsplit(name, "[._]")[[1L]]
     if (length(words) == 1L && grepl("[0-9]", name)) return(name)
     if (length(words) > 1L && words[[1L]] == "n" &&
@@ -271,6 +276,8 @@ nomo_report_format_numbers <- function(value, name, metric = NULL, reference = N
   }
 
   out <- rep(nomo_report_blank, length(value))
+  # A limit an interval does not have, as opposed to one not computed (#203).
+  out[is.infinite(value) & grepl("_ci_upper$", name)] <- "\u221e"
   for (k in unique(kinds[finite])) {
     i <- finite & kinds == k
     out[i] <- nomo_report_format_kind(value[i], k, digits, signed)
@@ -1306,6 +1313,14 @@ nomo_report_component_table <- function(obj,
     result <- nomo_report_fit_references(result, obj$guidance$fit_reference,
                                          result$level %in% "configural")
   }
+  # A ratio and its upper limit are read against the HTMT reference, and a
+  # value near it shows the decimals that tell the two apart (#203).
+  if (identical(stage, "validity") && identical(type, "discriminant")) {
+    read <- intersect(c("HTMT2", "HTMT", "HTMT2_ci_upper", "HTMT_ci_upper"), names(result))
+    attr(result, "nomo_report_references") <- stats::setNames(
+      rep(list(rep(list(obj$htmt_reference), nrow(result))), length(read)), read
+    )
+  }
   levels <- nomo_report_ci_levels(obj, stage, type)
   if (length(levels)) attr(result, "nomo_report_ci_levels") <- levels
   result
@@ -1328,11 +1343,11 @@ nomo_report_fit_references <- function(tab, refs, rows = rep(TRUE, nrow(tab))) {
 
 
 # The confidence level of the interval bounds a component table shows, for
-# its headings (#145): a reliability interval at the level it was bootstrapped
-# at, and lavaan's 95% intervals of loadings and latent correlations. The
-# network's are set with its other attributes. A reliability analysis that
-# asked for no interval (`ci = "none"`) has no level, so the note naming its
-# empty bound columns gives none.
+# its headings (#145): a reliability or HTMT-family interval at the level it was
+# bootstrapped at (#203), and lavaan's 95% intervals of loadings and latent
+# correlations. The network's are set with its other attributes. A reliability
+# analysis that asked for no interval (`ci = "none"`) has no level, so the note
+# naming its empty bound columns gives none.
 nomo_report_ci_levels <- function(obj, stage, type) {
   bounds <- function(prefix, level) {
     stats::setNames(rep(level, 2L), paste0(prefix, c("ci_lower", "ci_upper")))
@@ -1344,7 +1359,12 @@ nomo_report_ci_levels <- function(obj, stage, type) {
                                        identical(obj$ci, "bootstrap")) {
       c(bounds("omega_", obj$ci_level), bounds("alpha_", obj$ci_level))
     },
-    "validity discriminant" = bounds("latent_r_", 0.95),
+    "validity discriminant" = c(
+      bounds("latent_r_", 0.95),
+      if (identical(obj$ci, "bootstrap")) {
+        c(bounds("HTMT2_", obj$ci_level), bounds("HTMT_", obj$ci_level))
+      }
+    ),
     NULL
   )
 }

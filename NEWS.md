@@ -29,6 +29,43 @@
 - `GPArotation` and `parallel` are now imported. `psych` already needed both, so
   nothing new is installed.
 
+## Bootstrap intervals for HTMT2 and HTMT (#203)
+
+- `nomo_validity(ci = "bootstrap")` gives each HTMT2 and HTMT value a
+  percentile interval from resampled cases. `ci`, `ci_level`, `ci_boot`,
+  `ci_seed`, and `ci_ncpus` have the names, defaults, and meaning they have in
+  `nomo_reliability()`. Intervals are off by default, and a call without them
+  gives the results it gave before.
+- **The estimate still decides a pair's flag.** The interval is shown beside
+  it, with a sentence that says whether its upper limit is below the review
+  reference.
+- `print()`, `summary()`, `nomo_table()`, `nomo_apa_table()`, the report, and
+  the discriminant plot show the intervals when they were requested.
+  `nomo_table(x, "ci_status")`, a new type, describes how they were made.
+- An `htmt_reference` you set prints as you wrote it, up to four decimals, and a
+  ratio or upper limit near it shows the decimals that tell the two apart, in
+  the report too. A reference of .545 used to print as 0.55.
+- Resamples that fail are counted and explained. An interval is given only when
+  at least half of them gave a value. A resample in which HTMT2 is infinite,
+  because a correlation within a construct is zero, counts as the largest
+  value, so an upper limit can be infinite. Where HTMT is not computed, as with
+  several groups, `ci_status` says why there is no interval either. A model
+  fitted with clustered cases gets none, because resampling single cases would
+  make the intervals too narrow.
+- The resamples are drawn before the work is shared out, so the intervals are
+  the same on any number of workers. One process shows a progress bar.
+- `?nomo_validity` says how this differs from the test of Henseler et al.
+  (2015), and how long it takes: seconds for complete continuous items, minutes
+  with missing values under full information or with ordered items.
+- `nomo_methods()` has an entry for these intervals, and `nomo_run()` announces
+  them as it does the reliability bootstrap.
+- The note of `nomo_apa_table()` under bootstrap intervals, those of
+  `nomo_reliability()` included, gives the smallest number of usable draws when
+  some failed ("from at least 951 usable draws of 1000"). It gave only the
+  number requested.
+- The level of an interval has at most two decimals in headings and text. A
+  level adjusted for three pairs, `1 - 0.10 / 3`, reads 96.67%, not 96.66667%.
+
 ## A singular correlation matrix is always smoothed (#205)
 
 - With `smooth = TRUE`, `nomo_factors()` and `nomo_efa()` could say that they

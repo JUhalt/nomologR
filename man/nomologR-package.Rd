@@ -139,7 +139,7 @@ real data. While they run, they show a progress bar with the steps done and
 an estimate of the time left: the null data sets of the parallel analysis
 in \code{\link[=nomo_factors]{nomo_factors()}}, the replications of \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}, the
 samples of \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, the prior sets of \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}, the
-bootstrap resamples of \code{\link[=nomo_stability]{nomo_stability()}} and \code{\link[=nomo_reliability]{nomo_reliability()}} when they
+bootstrap resamples of \code{\link[=nomo_reliability]{nomo_reliability()}} and \code{\link[=nomo_validity]{nomo_validity()}} when they
 are analyzed in this session rather than on workers, the levels fitted by
 \code{\link[=nomo_invariance]{nomo_invariance()}}
 and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}}, the

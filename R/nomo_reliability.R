@@ -180,30 +180,11 @@ nomo_reliability <- function(fit,
   }
 
   ci <- nomo_match_arg(ci)
-  # Checked before any coercion: a vector, a string, or a fraction was once
-  # silently cut to its first element or truncated (#145).
-  if (!is.numeric(ci_level) || length(ci_level) != 1L || !is.finite(ci_level) ||
-        ci_level <= 0 || ci_level >= 1) {
-    stop("`ci_level` must be one number strictly between 0 and 1.", call. = FALSE)
-  }
-  ci_level <- as.numeric(ci_level)
-  if (!is.numeric(ci_boot) || length(ci_boot) != 1L || !is.finite(ci_boot) ||
-        ci_boot != round(ci_boot) || ci_boot < 20) {
-    stop("`ci_boot` must be one whole number of at least 20.", call. = FALSE)
-  }
-  ci_boot <- as.integer(ci_boot)
-  if (!is.null(ci_seed)) {
-    if (!is.numeric(ci_seed) || length(ci_seed) != 1L || !is.finite(ci_seed) ||
-          ci_seed != round(ci_seed) || abs(ci_seed) > .Machine$integer.max) {
-      stop("`ci_seed` must be NULL or one finite whole number.", call. = FALSE)
-    }
-    ci_seed <- as.integer(ci_seed)
-  }
-  if (!is.numeric(ci_ncpus) || length(ci_ncpus) != 1L || !is.finite(ci_ncpus) ||
-        ci_ncpus < 1 || ci_ncpus != round(ci_ncpus)) {
-    stop("`ci_ncpus` must be one whole number of at least 1.", call. = FALSE)
-  }
-  ci_ncpus <- as.integer(ci_ncpus)
+  settings <- nomo_bootstrap_settings(ci_level, ci_boot, ci_seed, ci_ncpus)
+  ci_level <- settings$level
+  ci_boot <- settings$R
+  ci_seed <- settings$seed
+  ci_ncpus <- settings$ncpus
 
   guidance <- nomo_guidance_complete(guidance)
   reference <- nomo_guidance_value(guidance, "reliability_reference")

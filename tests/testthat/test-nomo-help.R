@@ -243,6 +243,7 @@ test_that("argument limits the code enforces are stated with the argument", {
   arguments <- function(topic) nomo_test_rd_text(topic, "\\arguments")
   expect_match(arguments("nomo_factors"), "a whole number of at least 10", fixed = TRUE)
   expect_match(arguments("nomo_reliability"), "a whole number of at least 20", fixed = TRUE)
+  expect_match(arguments("nomo_validity"), "a whole number of at least 20", fixed = TRUE)
   expect_match(arguments("nomo_power_simulate"), "Replications per sample size, at least 2",
                fixed = TRUE)
   expect_error(nomo_factors(nomo_demo_continuous, n_iter = 9), "at least 10")

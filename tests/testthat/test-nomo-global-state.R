@@ -138,6 +138,9 @@ test_that("a seeded call leaves a session that has no random-number state withou
     "serial <- nomo_reliability(fit, ci = 'bootstrap', ci_boot = 20, ci_seed = 3)",
     "state('nomo_reliability')",
     "writeLines(paste('bootstrap', serial$ci_status$available))",
+    "htmt <- nomo_validity(fit, ci = 'bootstrap', ci_boot = 20, ci_seed = 3)",
+    "state('nomo_validity')",
+    "writeLines(paste('HTMT bootstrap', htmt$ci_status$available))",
     "workers <- nomo_reliability(fit, ci = 'bootstrap', ci_boot = 20, ci_seed = 3, ci_ncpus = 2)",
     "state('nomo_reliability on workers')",
     "writeLines(paste('bootstrap on workers', workers$ci_status$available))",
@@ -176,6 +179,8 @@ test_that("a seeded call leaves a session that has no random-number state withou
   # The seeded bootstrap drew its resamples and left no state either.
   expect_true("bootstrap TRUE" %in% output)
   expect_true("nomo_reliability absent" %in% output)
+  expect_true("HTMT bootstrap TRUE" %in% output)
+  expect_true("nomo_validity absent" %in% output)
 
   # For a bootstrap on workers, lavaan calls parallel::clusterSetRNGStream(),
   # which switches a session that has no state to the L'Ecuyer generator and
@@ -198,6 +203,7 @@ test_that("the help of each seed argument says the random-number state is restor
   }
   restored <- "The session's random-number state is restored afterwards."
   expect_true(grepl(restored, argument("nomo_reliability", "ci_seed"), fixed = TRUE))
+  expect_true(grepl(restored, argument("nomo_validity", "ci_seed"), fixed = TRUE))
   expect_true(grepl(restored, argument("nomo_split", "seed"), fixed = TRUE))
   expect_true(grepl(restored, argument("nomo_power_simulate", "seed"), fixed = TRUE))
   expect_true(grepl("random number state is restored before return",

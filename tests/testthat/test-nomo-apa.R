@@ -672,6 +672,16 @@ test_that("a reliability interval's heading carries the level it was computed at
   expect_match(tab$notes$general, "CI = confidence interval", fixed = TRUE)
   expect_match(tab$notes$general,
                "90% CI = percentile bootstrap confidence interval, from 40 draws.", fixed = TRUE)
+  # When some draws failed, the note says how many the intervals rest on
+  # (#203). A coefficient without an interval does not count.
+  fewer <- rel
+  fewer$omega$ci_n_success <- 38L
+  fewer$alpha$ci_n_success <- 36L
+  expect_match(nomo_apa_table(fewer)$notes$general,
+               "confidence interval, from at least 36 usable draws of 40.", fixed = TRUE)
+  fewer$alpha$ci_lower <- fewer$alpha$ci_upper <- NA_real_
+  expect_match(nomo_apa_table(fewer)$notes$general,
+               "confidence interval, from at least 38 usable draws of 40.", fixed = TRUE)
   # Without a recorded status, the default level and no count of draws.
   rel$ci_status <- NULL
   tab <- nomo_apa_table(rel)
