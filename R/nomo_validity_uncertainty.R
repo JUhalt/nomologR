@@ -4,12 +4,12 @@
 # interval from resampled cases. The arguments, the recorded seed, and the
 # progress bar are those of nomo_reliability().
 #
-# Each resample repeats what semTools::htmt() does for the point estimate: the
-# correlations of the indicators under the same missing-data handling and
-# ordered settings, then the ratio. semTools computes the correlations again on
-# every call, and they take most of the time, so here they are computed once
-# for a resample and passed to semTools::htmt() as `sample.cov`, for HTMT2 and
-# HTMT alike. Both ratios then come from the same resamples as well. For
+# Each resample repeats what is done for the point estimate: the correlations of
+# the indicators under the same missing-data handling and ordered settings, then
+# the ratio (nomo_validity_htmt_ratios()). semTools would compute the correlations
+# again on every call, and they take most of the time, so they are computed once
+# and passed to semTools::htmt() as `sample.cov`, for HTMT2 and HTMT alike. Both
+# ratios then come from the same resamples as well. For
 # continuous indicators without missing values, and under listwise deletion,
 # lavaan::lavCor() returns Pearson correlations, and stats::cor() gives the
 # same ones in a fraction of the time. The model is passed as lavaan's parameter
@@ -19,69 +19,56 @@
 
 
 # The HTMT-family values of one resample, `rows` of `data`: the pairs of each
-# method in turn, in the order of nomo_matrix_pairs(). A resample that fails
-# keeps its NA values and the reason; one that only warns keeps the warning
-# beside its values.
+# method in turn, in the order of nomo_matrix_pairs(). Each block of indicators
+# (nomo_validity_htmt_blocks()) is computed by itself. One that fails leaves its
+# values NA and the reason; one that only warns keeps the warning beside its
+# values. A pair without an estimate is in no block, so its value stays NA and
+# it makes no resample fail (#207).
 #
-# Nothing here calls another function of this package, so that a worker needs
-# only lavaan and semTools (nomo_validity_boot_workers()).
-nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods,
-                                    pearson, size) {
+# Nothing here calls another function of this package by name, so that a worker
+# needs only lavaan and semTools (nomo_validity_boot_workers()). `ratios` is
+# passed to it.
+nomo_validity_boot_stat <- function(rows, data, blocks, missing, ordered, methods,
+                                    pearson, size, ratios = nomo_validity_htmt_ratios) {
   out <- list(values = rep(NA_real_, size), error = "", warning = "")
   text <- function(condition) {
     x <- sub("^lavaan->[^:]*:", "", conditionMessage(condition))
     sub("[.]+$", "", trimws(gsub("[[:space:]]+", " ", x)))
   }
-  tryCatch({
-    resample <- data[rows, , drop = FALSE]
-    # For two indicators that no case has both of, lavaan::lavCor() gives a
-    # correlation of exactly 0, not none, and HTMT2 would be 0 with it.
+  resample <- data[rows, , drop = FALSE]
+  for (block in blocks) tryCatch({
+    # For two indicators that no case has both of, lavaan::lavCor() makes up a
+    # correlation, 0 as a rule, and HTMT2 would be 0 with it. Every one of a
+    # block is behind its ratios.
     if (!pearson && missing != "listwise" &&
-        any(crossprod(!is.na(as.matrix(resample))) == 0)) {
+        any(crossprod(!is.na(as.matrix(resample[block$items]))) == 0)) {
       stop("two indicators were never observed together")
     }
-    withCallingHandlers(
-      if (pearson) {
-        r <- stats::cor(resample, use = "complete.obs")
-      } else {
-        # lavaan prints a table of the variables before some of its errors.
-        utils::capture.output(
-          r <- lavaan::lavCor(resample, missing = missing, ordered = ordered)
-        )
-      },
+    given <- withCallingHandlers(
+      ratios(resample, block, missing, ordered, methods, pearson),
       warning = function(w) {
         out$warning <<- text(w)
         invokeRestart("muffleWarning")
       }
     )
-    # semTools::htmt() averages over the correlations there are, so a missing
-    # one would change what is estimated without a word.
-    if (anyNA(r)) stop("a correlation was undefined, as for an indicator without variance")
-    r <- matrix(r, nrow = ncol(resample),
-                dimnames = list(colnames(resample), colnames(resample)))
-    # A correlation that is zero up to rounding, as one of two-category items
-    # can be, would give a ratio of a few thousand in place of an infinite one.
-    r[abs(r) < 1e-12] <- 0
-    out$values <- unlist(lapply(methods, function(method) {
-      # The one warning says that the model is already a parameter table.
-      ratio <- suppressWarnings(semTools::htmt(
-        model = model, sample.cov = r, absolute = TRUE, htmt2 = method == "HTMT2"
-      ))
-      ratio[lower.tri(ratio)]
-    }))
+    for (i in seq_along(methods)) {
+      at <- (i - 1L) * size / length(methods) + block$pairs
+      out$values[at] <- given[[i]][block$cells]
+    }
   }, error = function(e) out$error <<- text(e))
   out
 }
 
 
-# The same, shared among worker processes. The function is sent without this
+# The same, shared among worker processes. The functions are sent without this
 # package's namespace, which the workers would otherwise load.
 nomo_validity_boot_workers <- function(draws, ncpus, ...) {
   statistic <- nomo_validity_boot_stat
-  environment(statistic) <- baseenv()
+  ratios <- nomo_validity_htmt_ratios
+  environment(statistic) <- environment(ratios) <- baseenv()
   cluster <- parallel::makePSOCKcluster(ncpus)
   on.exit(parallel::stopCluster(cluster))
-  parallel::parLapply(cluster, draws, statistic, ...)
+  parallel::parLapply(cluster, draws, statistic, ..., ratios = ratios)
 }
 
 
@@ -119,7 +106,13 @@ nomo_validity_ci_status <- function(ci, settings, reason, available = FALSE,
 # they are the majority, the rest no longer describe how the ratio varies from
 # sample to sample. With the 20 resamples `ci_boot` requires, half is also
 # the 10 finite draws nomo_reliability() asks for.
-nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
+#
+# `estimated` says which rows of `pairs` have an estimate. The others get no
+# interval and do not count as failures (#207). `blocks` is from
+# nomo_validity_htmt_blocks(), as for the estimate.
+nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings,
+                                       estimated = rep(TRUE, nrow(pairs)),
+                                       blocks = nomo_validity_htmt_blocks(inputs$model)) {
   n <- nrow(inputs$data)
   R <- settings$R
   # nomo_run() announces its long steps, and listens for this so that it
@@ -150,7 +143,7 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   results <- tryCatch(
     run(
       data = if (pearson) as.matrix(inputs$data) else inputs$data,
-      model = lavaan::lavaanify(inputs$model),
+      blocks = blocks$sets,
       missing = missing,
       ordered = if (length(inputs$ordered)) inputs$ordered,
       methods = unique(pairs$method),
@@ -185,10 +178,10 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   }
 
   list(intervals = intervals, status = nomo_validity_ci_status(
-    "bootstrap", settings, available = all(given),
-    min_success = min(intervals$ci_n_success),
+    "bootstrap", settings, available = all(given[estimated]),
+    min_success = min(intervals$ci_n_success[estimated]),
     reason = nomo_validity_boot_reason(
-      values, pairs$method,
+      values[estimated, , drop = FALSE], pairs$method[estimated],
       errors = vapply(results, `[[`, character(1), "error"),
       warnings = vapply(results, `[[`, character(1), "warning")
     )
@@ -289,7 +282,8 @@ nomo_validity_ci_unavailable <- function(htmt, htmt_status, computed, fit) {
 # raises the absolute value of a correlation near zero. Between constructs that
 # raises the ratio, and within one it lowers it, so that the estimate can lie
 # outside its interval on either side. Only the second makes two constructs
-# look more separate than they are.
+# look more separate than they are. An undefined estimate has correlations of
+# zero in both places, so its interval is not read against the reference (#207).
 nomo_validity_interval_text <- function(row, settings, reference) {
   if (is.na(row$ci_upper)) {
     return(sprintf(
@@ -302,7 +296,12 @@ nomo_validity_interval_text <- function(row, settings, reference) {
     "Its ", sub(" CI$", "", nomo_present_ci_label(settings$level)),
     " percentile bootstrap interval is ",
     nomo_validity_interval_cell(row$ci_lower, row$ci_upper, reference),
-    if (is.infinite(row$ci_upper)) {
+    if (is.nan(row$estimate)) {
+      paste0(
+        ". It does not stand in for the estimate: resampling only raises the ",
+        "absolute values of correlations that are zero."
+      )
+    } else if (is.infinite(row$ci_upper)) {
       paste0(
         ". It has no finite upper limit, because a correlation within a construct ",
         "was zero in too many resamples, so the upper limit is not below the ",

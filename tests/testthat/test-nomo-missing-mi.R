@@ -95,6 +95,7 @@ test_that("nothing about multiple imputation appears unless it is asked for", {
   }
   report <- nomologR:::nomo_report_missing(x)
   expect_null(report$imputation)
+  expect_null(report$fit_note)
   expect_no_match(report$summary, "imputation", fixed = TRUE)
   expect_false(any(grepl("imputation", nomo_methods(x)$id, fixed = TRUE)))
 })
@@ -1053,6 +1054,14 @@ test_that("print() and summary() show the settings and the imputation model", {
   long <- paste(capture.output(print(summary(x))), collapse = "\n")
   expect_match(long, "\nImputation model\n  Variable  Role", fixed = TRUE)
   expect_match(long, "ageyr     auxiliary", fixed = TRUE)
+  # Jia et al. (2026): pooled RMSEA was too low for a misspecified model, so the
+  # fit table says so where it is read. The log has the evidence, once.
+  caution <- "RMSEA can look too good for a model that does not fit well."
+  expect_match(gsub("\\s+", " ", long), caution, fixed = TRUE)
+  expect_match(nomologR:::nomo_report_missing(x)$fit_note, caution, fixed = TRUE)
+  expect_no_match(mi_log(x, "imputation_fit_indices"), caution, fixed = TRUE)
+  expect_match(mi_log(x, "imputation_fit_indices", "recommendation"), "RMSEA can look too good.",
+               fixed = TRUE)
   expect_s3_class(plot(x), "ggplot")
   # Each line fits a narrow console too.
   withr::local_options(width = 60)

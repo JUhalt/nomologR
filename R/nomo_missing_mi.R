@@ -1044,7 +1044,7 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
   add(
     log, "imputation_fit_indices",
     paste0(
-      paste(c(nomo_missing_mi_fit_note(i), ""), collapse = " "),
+      paste(c(if (identical(i$pool_method, "D2")) nomo_missing_mi_fit_note(i), ""), collapse = " "),
       "SRMR is the mean over the imputed data sets",
       if (nrow(mi$reliability)) {
         ", and so is each reliability coefficient, which has no interval"
@@ -1094,9 +1094,16 @@ nomo_missing_mi_caution <- paste(
 )
 
 
-# What a reader of the fit table needs to know when the test was pooled with D2,
-# or NULL: under the table in summary() and the report, and in the log.
+# What a reader of the fit table needs to know when a model was fitted to imputed
+# data, or NULL: under the table in summary() and the report. The log has it for
+# D2, and the evidence behind it for both.
 nomo_missing_mi_fit_note <- function(i) {
+  if (identical(i$pool_method, "D4")) {
+    return(paste(
+      "Under multiple imputation, RMSEA can look too good for a model that does not",
+      "fit well."
+    ))
+  }
   if (!identical(i$pool_method, "D2")) return(NULL)
   formats <- nomo_cfa_fit_formats()
   paste(c(

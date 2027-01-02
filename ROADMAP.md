@@ -377,7 +377,7 @@ interactions, and multitrait-multimethod models to this list. What was
 finished since is under [v1.1.0](#v110--stability-intervals-and-fit-cutoffs).
 
 - [x] Multiple imputation in `nomo_missing()` for a `nomo_cfa`, with `mice` and `lavaan.mi` ([#195](https://github.com/JUhalt/nomologR/issues/195)).
-- [ ] No HTMT value for a pair of constructs with two items that no case answered together ([#207](https://github.com/JUhalt/nomologR/issues/207)), a fix.
+- [x] No HTMT value for a pair of constructs with two items that no case answered together ([#207](https://github.com/JUhalt/nomologR/issues/207)), a fix.
 - [ ] Criterion/predictive evidence beyond network outcomes.
 - [ ] IRT as a complementary item-level framework, and DIF.
 - [ ] Content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)), stage 3 of the Bayesian plan in [#192](https://github.com/JUhalt/nomologR/issues/192); it starts with the simulation study whose design is posted in #49. Also Bayesian estimates for the directed paths of `nomo_network()`, which `nomo_bayes_cfa()` leaves out.
