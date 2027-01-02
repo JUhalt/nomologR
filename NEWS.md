@@ -11,6 +11,45 @@
   calls it that, not "not positive definite", and says what `smooth = TRUE` does
   with it.
 
+## No HTMT for items that were never answered together (#207)
+
+- With planned missing data, two items can have no case in common. Their
+  correlation is unknown, but `lavaan` fills one in: 0 under pairwise deletion,
+  and 0 or another arbitrary value under full information. `nomo_validity()` used
+  it. HTMT2 could then be 0.00 for two constructs with such items, and was called
+  evidence of separation, or infinite when both items were in the same construct.
+  In other cases it rested on a made-up correlation without showing it. Such a
+  pair of constructs now has no HTMT2 or HTMT. The output names the items, and
+  the pair's flag in `summary()` and `nomo_table()` rests on the latent
+  correlation.
+- In such a design the other pairs of constructs could be wrong too. Under full
+  information the made-up correlation changed the rest, and with strong loadings
+  HTMT2 and HTMT came out too low, by about .05 in simulated data, which could
+  hide a pair above the reference. Each of these pairs is now computed from the
+  items of its own two constructs. **If you used `nomo_validity()` with a
+  planned-missing design, run it again.** When every two items have cases in
+  common, nothing changes.
+- The output also says when the latent correlation is no safe substitute: the CFA
+  used pairwise deletion, in which `lavaan` takes the unknown correlation as 0
+  too, or no one answered items of both constructs. In the second case
+  `nomo_validity()` gives no latent correlation, also for a construct with one
+  item and with `htmt = "none"`, where it had shown `lavaan`'s .00 as evidence of
+  separation.
+- The separation count of `nomo_validity()` and `nomo_run()` says when a pair has
+  no evidence at all, as in "none (2 of 3 pairs evaluated)". It had counted such
+  a pair as not flagged.
+- Bootstrap intervals leave the pairs without a value out, and a resample no
+  longer fails because of them. Before, such a design got no intervals at all.
+- An infinite HTMT2, which a correlation of exactly zero within a construct
+  gives, was marked a concern in `x$discriminant`, but `print()`, `summary()`,
+  and `nomo_table()` took the pair's flag from HTMT and could say "Separation
+  flags: none". It is now a concern in all of them, and they show it. So do the
+  plot, the APA table, the report, and `nomo_compare()`, and the output says why
+  it is infinite. An undefined HTMT2, zero divided by zero, is flagged as well. A
+  correlation that is zero up to rounding now counts as zero, as it did in the
+  bootstrap. Before, it gave an HTMT2 in the thousands.
+- The discriminant plot keeps its pairs in order when only some have an interval.
+
 # nomologR 1.1.0
 
 Everything here is additive, apart from how some numbers and tables print and

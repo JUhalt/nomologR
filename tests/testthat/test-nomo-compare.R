@@ -1239,3 +1239,38 @@ test_that("compare plots name their references and keep status shapes for status
   expect_false(any(shapes %in% c(16, 1, 15, 4)))
   expect_match(loadings$labels$subtitle, "0.50", fixed = TRUE)
 })
+
+
+test_that("the evidence says why a model has no HTMT2, an infinite one, or an undefined one (#207)", {
+  skip_on_cran()
+  local_reproducible_output(width = 80)
+  out <- suppressWarnings(nomo_compare(
+    free = apart_fit(),
+    equal = apart_fit(model = sub("c2 + c3", "l*c2 + l*c3", apart_model, fixed = TRUE)),
+    rationale = "Do two items of C load equally?"
+  ))
+  ev <- out$evidence[out$evidence$metric == "HTMT2" & out$evidence$model == "free", ]
+  expect_identical(ev$construct, c("A vs B", "A vs C", "B vs C"))
+  expect_identical(is.na(ev$estimate), c(TRUE, FALSE, FALSE))
+  expect_identical(unname(ev$note), c(paste(
+    "No HTMT2 is given for A vs. B, because items a1 and b1 were never answered by the same",
+    "person, so their correlation is unknown."
+  ), "", ""))
+  shown <- capture.output(print(summary(out)))
+  expect_match(shown, "^  A vs\\. B +HTMT2 +-- +--$", all = FALSE)
+  expect_match(gsub("\\s+", " ", paste(shown, collapse = " ")),
+               "- free: No HTMT2 is given for A vs. B, because", fixed = TRUE)
+
+  notes <- nomologR:::nomo_compare_htmt2_notes(
+    tibble::tibble(construct_1 = "A", construct_2 = c("B", "C", "D"), estimate = c(NaN, Inf, .5)),
+    NULL
+  )
+  expect_identical(notes, c(
+    paste("HTMT2 for A vs. B is undefined, because correlations both within a construct and",
+          "between the two constructs are zero."),
+    "HTMT2 for A vs. C is infinite (Inf), because a correlation within a construct is zero.",
+    ""
+  ))
+  out$evidence$estimate[out$evidence$construct == "A vs B"] <- Inf
+  expect_match(capture.output(print(summary(out))), "^  A vs\\. B +HTMT2 +Inf +Inf$", all = FALSE)
+})

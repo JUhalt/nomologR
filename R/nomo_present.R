@@ -807,8 +807,12 @@ nomo_present_stat <- function(x, kind, digits = NULL, reference = NULL,
   kept <- max(digits, printed, written)
   if (isTRUE(given)) digits <- kept else if (!is.null(printed)) digits <- printed
   format_at <- function(v, d) {
-    if (isTRUE(signed)) nomo_present_signed(v, d, rule$bounded) else
+    out <- if (isTRUE(signed)) nomo_present_signed(v, d, rule$bounded) else
       nomo_present_number(v, d, rule$bounded)
+    # A heterotrait-monotrait ratio can be infinite, which is not a missing
+    # value and is not to be shown as one (#207).
+    if (kind == "htmt") out[v %in% Inf] <- "Inf"
+    out
   }
   x <- suppressWarnings(as.numeric(x))
   if (is.null(reference)) return(format_at(x, digits))
