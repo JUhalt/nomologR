@@ -121,7 +121,8 @@ nomo_stability_npd <- "The correlation matrix is not positive definite."
 #' If sparse categories are the reason, consider merging them before the
 #' analysis. If matrices are not positive definite, look for redundant items and
 #' sparse categories; `smooth = TRUE` in [nomo_efa()] keeps those resamples and
-#' counts them. A solution with an improper (Heywood) communality is counted in
+#' counts the ones it smoothed. One whose matrix is only nearly singular is used as
+#' it is, as in [nomo_efa()], and is not counted. A solution with an improper (Heywood) communality is counted in
 #' `diagnostics` but kept. It is a solution you could have met, and leaving it
 #' out would describe only the samples that behaved well.
 #'

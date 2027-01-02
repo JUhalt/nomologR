@@ -1,4 +1,12 @@
-# nomologR (development version)
+# nomologR 1.1.0
+
+Everything here is additive, apart from how some numbers and tables print and
+one fix. New are the bootstrap stability of an exploratory analysis, intervals
+for HTMT2 and HTMT, fit cutoffs simulated for your own model, a Bayesian CFA
+beside the maximum likelihood one, and progress bars. Fit indices now print with
+two decimals. The fix is to `smooth = TRUE`, which could leave a singular
+correlation matrix as it was. This version is on GitHub and R-universe; the
+version submitted to CRAN is 1.0.1.
 
 ## How stable is an exploratory analysis? (#196)
 
@@ -22,8 +30,9 @@
   an item that loads on more than one factor, they are somewhat too small.
 - Resamples that fail are counted with the reason. Improper (Heywood) solutions
   are counted and kept. With `smooth = TRUE` in `nomo_efa()`, a resample whose
-  correlation matrix is not positive definite is smoothed, counted, and kept. No
-  share is called stable, and no item is removed.
+  correlation matrix is not positive definite is smoothed, counted, and kept; one
+  that is only nearly singular is used as it is. No share is called stable, and no
+  item is removed.
 - The same seed gives the same result on one process or several (`workers`), and
   with any `RNGkind()`.
 - `GPArotation` and `parallel` are now imported. `psych` already needed both, so
@@ -136,7 +145,8 @@
   the time left: the null data sets of `nomo_factors()`'s parallel analysis,
   the replications of `nomo_power_simulate()`, the samples of
   `nomo_fit_cutoffs()`, the prior sets of `nomo_bayes_cfa()`, the bootstrap
-  resamples of `nomo_reliability()` (not on workers), the levels of
+  resamples of `nomo_stability()`, `nomo_reliability()`, and `nomo_validity()`
+  (not on workers), the levels of
   `nomo_invariance()` and `nomo_invariance_longitudinal()`, the refits of
   `nomo_missing()`, the models of `nomo_method_variance()`, and the
   single-indicator refits of `nomo_network()`.

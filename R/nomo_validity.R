@@ -794,7 +794,7 @@ nomo_validity <- function(fit,
         metric = "latent_correlation",
         value = row$correlation,
         reference = paste0(
-          "configured review reference = ", nomo_present_stat(htmt_reference, "r"),
+          "configured review reference = ", nomo_present_stat(htmt_reference, "r", given = TRUE),
           ", read from the interval's limit farthest from zero (R\u00f6nkk\u00f6 & Cho, 2022)"
         ),
         severity = severity,
@@ -1088,7 +1088,7 @@ nomo_validity_latent_attention <- function(latent, reference) {
     !is.finite(r), "unavailable",
     ifelse(abs(r) > 1, "concern", ifelse(read > reference, "review", "info"))
   )
-  reference_shown <- nomo_present_stat(reference, "r")
+  reference_shown <- nomo_present_stat(reference, "r", given = TRUE)
   latent$interpretation <- vapply(seq_len(nrow(latent)), function(i) {
     if (!is.finite(r[[i]])) {
       return("The latent correlation could not be computed.")
