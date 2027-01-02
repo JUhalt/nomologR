@@ -8,7 +8,16 @@
 \usage{
 nomo_missing(fit, data, strategies = NULL, ...)
 
-\method{nomo_missing}{nomo_cfa}(fit, data, strategies = NULL, reliability = TRUE, ...)
+\method{nomo_missing}{nomo_cfa}(
+  fit,
+  data,
+  strategies = NULL,
+  reliability = TRUE,
+  imputations = NULL,
+  auxiliary = NULL,
+  seed = NULL,
+  ...
+)
 
 \method{nomo_missing}{nomo_network}(fit, data, strategies = NULL, ...)
 }
@@ -23,7 +32,8 @@ by refitting the original strategy, which must reproduce the fitted model.}
 \item{strategies}{Optional character vector of lavaan \code{missing} options to
 compare. The default compares listwise deletion with FIML for continuous
 indicators, and with pairwise deletion for ordered indicators. lavaan's
-aliases \code{"fiml"} and \code{"direct"} are treated as \code{"ml"}.}
+aliases \code{"fiml"} and \code{"direct"} are treated as \code{"ml"}. For a \code{nomo_cfa},
+\code{"mi"}, which is not a lavaan option, adds multiple imputation.}
 
 \item{...}{Unused.}
 
@@ -31,6 +41,15 @@ aliases \code{"fiml"} and \code{"direct"} are treated as \code{"ml"}.}
 strategies with \code{\link[=nomo_reliability]{nomo_reliability()}}. Default \code{TRUE}. Reliability for
 ordered indicators is slow to compute, so \code{FALSE} is useful when only the
 estimates are of interest.}
+
+\item{imputations, auxiliary, seed}{Settings of multiple imputation, used only
+when \code{strategies} names \code{"mi"}. \code{imputations} is the number of imputed data
+sets, at least 2; \code{NULL}, the default, sets it with the two-stage rule.
+\code{auxiliary} names columns of \code{data} that are not in the model and inform
+the imputations only; they must be numeric, logical, or factors. \code{seed} is
+one whole number that makes the imputations repeatable; \code{NULL} draws one
+from the session's random numbers. The seed used is recorded, and the
+session's random-number state is put back afterwards.}
 }
 \value{
 A \code{nomo_missing} object. The fields to read are:
@@ -49,12 +68,20 @@ the reference.
 \item \code{reliability}: for a \code{nomo_cfa}, reliability by strategy, unless
 \code{reliability = FALSE}.
 \item \code{decision_log}.
+\item \code{imputation} and \code{imputation_variables}: only when multiple imputation was
+carried out. The first has one row, with the number of imputed data sets,
+how it was set, the pilot's fraction of missing information, how many
+imputed data sets were pooled and left out, the estimator, the pooling
+method, the seed, and the versions of mice and lavaan.mi. The second has
+a row for each variable of the imputation model, with its role, its
+missing values, and mice's method.
 }
 
 Other fields record the call, the class of the model compared (\code{object}),
 whether its indicators are ordered (\code{ordered}), and the refitted models
-(\code{fits}). They may change between releases and are not part of the stable
-interface (see \code{?nomologR}).
+(\code{fits}); \code{fits$mi} holds lavaan.mi's fit and mice's imputed data sets. They
+may change between releases and are not part of the stable interface (see
+\code{?nomologR}).
 
 \code{pct_incomplete} in \code{pattern} and \code{pct_missing} in \code{variables} are
 proportions between 0 and 1, not percentages. See \strong{Conventions in returned
@@ -74,6 +101,11 @@ WLSMV. For those, listwise deletion is compared with pairwise deletion, and
 pairwise deletion is the reference. The strategy the model was fitted with is
 always included.
 
+For a \code{nomo_cfa}, \code{"mi"} in \code{strategies} adds multiple imputation, as in
+\code{strategies = c("listwise", "ml", "mi")}; see \strong{Multiple imputation} below.
+FIML is the reference when it was fitted too, and multiple imputation is when
+it was not, because it asks less of the data than deletion does.
+
 Each strategy records what was requested and what lavaan actually used,
 because the two can differ, and differently across lavaan versions. When
 \code{missing = "ml"} is requested with ULS, lavaan 0.7 runs its two-stage method
@@ -88,7 +120,9 @@ missing completely at random (MCAR). FIML requires data missing at random
 (MAR). Enders and Bandalos (2001) found all three unbiased under MCAR, with
 FIML the most efficient. Under MAR, FIML remained unbiased, while listwise
 and pairwise deletion were biased. FIML also assumes multivariate normality,
-as complete-data maximum likelihood does.
+as complete-data maximum likelihood does. Multiple imputation, like FIML,
+suits data that are MAR (Jia, 2024), and it also rests on the imputation
+model.
 
 \strong{What a comparison cannot show.} Whether data are MAR cannot in general be
 tested from the data at hand (Schafer & Graham, 2002). Agreement between
@@ -108,7 +142,7 @@ and the model is correct, since only then is FIML consistent. With ordered
 indicators, both strategies require MCAR, so a difference cannot be
 attributed to either one.
 \item The strategies analyze different cases, so part of any difference is
-sampling variability.
+sampling variability. FIML and multiple imputation analyze the same cases.
 \item Schafer and Graham's half a standard error judges a bias, measured over
 simulated samples. Here it is applied to a difference within one sample,
 so under MCAR, where listwise deletion is unbiased, sampling variability
@@ -140,13 +174,91 @@ in reference standard errors.
 \strong{Not implemented.} Mean substitution is not offered. It understates
 variances and distorts covariances. Schafer and Graham (2002) show that even
 under MCAR it narrows confidence intervals below their nominal coverage.
-Multiple imputation and models for data missing not at random are outside
-this function.
+Models for data missing not at random are outside this function, and so are
+multilevel imputation, the imputation of scale scores rather than items, and
+multiple imputation for a \code{nomo_network}.
 
-\strong{Progress.} A long run shows a progress bar counting the refits.
+\strong{Progress.} A long run shows a progress bar counting the refits. Multiple
+imputation has bars of its own, which count the imputations and the fits.
 \code{options(nomologR.progress = FALSE)} turns bars off; \strong{Progress bars} in
 \link{nomologR-package} says when a bar is shown.
 }
+\section{Multiple imputation}{
+
+Multiple imputation needs two suggested packages: mice (van Buuren &
+Groothuis-Oudshoorn, 2011) imputes the values, and lavaan.mi (Jorgensen,
+2026) fits the model to each imputed data set and pools the test. Attach the
+second with \code{library(lavaan.mi)} first, as its author asks. Estimates and
+standard errors are pooled by Rubin's (1987) rules. The \code{imputation} table
+records the settings, and the decision log gives the reason for each.
+
+\strong{The imputation model} holds the model's items and the columns named in
+\code{auxiliary}, and no other column of \code{data}. Auxiliary variables do not enter
+the fitted model. They make it more plausible that the data are MAR (Collins
+et al., 2001, as Sriutaisuk et al., 2025, report). Items that are not ordered
+are imputed with mice's \code{"norm"}, normal-theory imputation. Jia (2024) found
+that predictive mean matching, mice's default, left the pooled test with an
+error rate near zero, and so likely with little power to detect misfit. Jia
+imputed from a joint normal model; \code{"norm"} is its counterpart for one
+variable at a time and was not evaluated itself. It can impute values outside
+an item's response range, and the model is fitted to them as they are.
+Ordered items are imputed with \code{"polr"}, or \code{"logreg"} when they have two
+categories. \code{"polr"} draws categories but not the regression's own
+coefficients, which can understate the variance between imputed data sets.
+
+\strong{Continuous indicators.} A model fitted with ML is fitted to the imputed
+data with ML. One fitted with MLR is fitted with MLM: the imputed data sets
+are complete, so MLR's handling of missing values brings nothing, and Jia
+(2024) found that with nonnormal items its test rejected a correct model too
+often even with complete data. The test is pooled with D4 (Chan & Meng, 2022),
+which Grund et al. (2023) found at least as reliable as D3. A robust
+statistic is computed from the pooled one with the average scaling. Jia,
+Jorgensen, and Wu (2026) extended D3 and D4 to robust fit indices and found
+the two comparable, and both better than D2.
+
+\strong{Ordered indicators.} The model keeps its own estimator, and the test is
+pooled with D2, the only one of these methods that does not need maximum
+likelihood. It is pooled from the scaled statistics, the version that
+lavaan.mi's manual names as the one investigated with ordinal data, although
+the manual otherwise recommends pooling the unscaled ones. The pooled test
+may be too liberal or too conservative. Liu and Sriutaisuk (2020) found D2
+adequate unless every item in the model had missing values, and it worked
+when the model also held variables with little missing data that correlate
+with the incomplete items (both as Jia, 2024, reports). Sriutaisuk et al.
+(2025) found it conservative, with low power at 40\% missing data. lavaan does
+not compute robust CFI and TLI from pooled statistics with ordered items, so
+CFI, TLI, and RMSEA are the scaled versions.
+
+\strong{Number of imputations.} By default a pilot of 20 imputed data sets
+estimates the largest fraction of missing information among the free
+parameters. von Hippel's (2020) rule then sets the number, \eqn{1 +
+\frac{1}{2}(\gamma / CV)^2}{1 + (1/2)(gamma/CV)^2}, where \eqn{\gamma}{gamma}
+is the upper limit of the fraction's 95\% interval and CV, the coefficient of
+variation allowed in a standard error over repeated imputations, is .05. The
+number is never below 20, the least Grund et al. (2023) recommend. The
+pilot's imputed data sets are kept and the others are added to them, and the
+model is fitted to all of them. With much missing data this takes minutes.
+Ordered items are the slowest to impute.
+
+\strong{Imputed data sets without a usable solution}, where the model did not
+converge or had no standard errors, are left out and counted. Others are not
+imputed in their place, because that would select the imputed data sets the
+model fits easily. With fewer than 2 usable ones the strategy is reported as
+unavailable. With fewer than 80\% usable, a convention of nomologR, the pooled
+results are shown, marked as not converged, and flagged for review.
+
+\strong{What differs from lavaan.mi's own summary.} Each standard error adds the
+parameter's own variance between imputed data sets, as Rubin's rule does for a
+single parameter; lavaan.mi by default applies one average increase to all
+parameters. SRMR is the mean over the imputed data sets. So is each
+reliability coefficient, which has no interval.
+
+\strong{When multiple imputation and FIML disagree}, the cause may be misfit of the
+model rather than the missing data. FIML handles missing values through the
+fitted model, and the imputations come from a model without its factor
+structure.
+}
+
 \examples{
 model <- "A =~ a1 + a2 + a3 + a4 + a5\nB =~ b1 + b2 + b3 + b4 + b5"
 fit <- nomo_cfa(model, data = nomo_demo_continuous)
@@ -154,16 +266,76 @@ fit <- nomo_cfa(model, data = nomo_demo_continuous)
 sensitivity <- nomo_missing(fit, data = nomo_demo_continuous, reliability = FALSE)
 sensitivity
 nomo_table(sensitivity, "strategies")
+
+\donttest{
+# Multiple imputation beside FIML. Leave `imputations` out to have the
+# two-stage rule set the number.
+if (requireNamespace("mice", quietly = TRUE) &&
+    requireNamespace("lavaan.mi", quietly = TRUE)) {
+  library(lavaan.mi)
+  imputed <- nomo_missing(fit, data = nomo_demo_continuous,
+                          strategies = c("ml", "mi"), reliability = FALSE,
+                          imputations = 5, seed = 2026)
+  print(imputed)
+  nomo_table(imputed, "imputation")
+}
+}
 }
 \references{
+Chan, K. W., & Meng, X.-L. (2022). Multiple improvements of multiple
+imputation likelihood ratio tests. \emph{Statistica Sinica, 32}, 1489-1514.
+\doi{10.5705/ss.202019.0314}
+
+Collins, L. M., Schafer, J. L., & Kam, C.-M. (2001). A comparison of inclusive
+and restrictive strategies in modern missing data procedures. \emph{Psychological
+Methods, 6}(4), 330-351. \doi{10.1037/1082-989X.6.4.330}
+
 Enders, C. K., & Bandalos, D. L. (2001). The relative performance of full
 information maximum likelihood estimation for missing data in structural
 equation models. \emph{Structural Equation Modeling, 8}(3), 430-457.
 \doi{10.1207/S15328007SEM0803_5}
 
+Grund, S., Lüdtke, O., & Robitzsch, A. (2023). Pooling methods for likelihood
+ratio tests in multiply imputed data sets. \emph{Psychological Methods, 28}(5),
+1207-1221. \doi{10.1037/met0000556}
+
+Jia, F. (2024). Pooling test statistics across multiply imputed datasets for
+nonnormal items. \emph{Behavior Research Methods, 56}(3), 1229-1243.
+\doi{10.3758/s13428-023-02088-3}
+
+Jia, F., Jorgensen, T. D., & Wu, W. (2026). Obtaining robust practical fit
+indices with multiply imputed nonnormal data in structural equation modeling.
+\emph{Behavior Research Methods, 58}(5), Article 113.
+\doi{10.3758/s13428-026-02974-6}
+
+Jorgensen, T. D. (2026). \emph{lavaan.mi: Fit structural equation models to
+multiply imputed data} (Version 0.1-1) [Computer software].
+\doi{10.32614/CRAN.package.lavaan.mi}
+
+Liu, Y., & Sriutaisuk, S. (2020). Evaluation of model fit in structural
+equation models with ordinal missing data: An examination of the D2 method.
+\emph{Structural Equation Modeling, 27}(4), 561-583.
+\doi{10.1080/10705511.2019.1662307}
+
+Rubin, D. B. (1987). \emph{Multiple imputation for nonresponse in surveys}. Wiley.
+\doi{10.1002/9780470316696}
+
 Schafer, J. L., & Graham, J. W. (2002). Missing data: Our view of the state
 of the art. \emph{Psychological Methods, 7}(2), 147-177.
 \doi{10.1037/1082-989X.7.2.147}
+
+Sriutaisuk, S., Liu, Y., Chung, S., Kim, H., & Gu, F. (2025). Evaluating
+imputation-based fit statistics in structural equation modeling with ordinal
+data: The MI2S approach. \emph{Educational and Psychological Measurement, 85}(1),
+82-113. \doi{10.1177/00131644241261271}
+
+van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+imputation by chained equations in R. \emph{Journal of Statistical Software,
+45}(3), 1-67. \doi{10.18637/jss.v045.i03}
+
+von Hippel, P. T. (2020). How many imputations do you need? A two-stage
+calculation using a quadratic rule. \emph{Sociological Methods & Research, 49}(3),
+699-718. \doi{10.1177/0049124117747303}
 }
 \seealso{
 \code{\link[=nomo_cfa]{nomo_cfa()}}, \code{\link[=nomo_network]{nomo_network()}}, and \code{\link[=nomo_screen]{nomo_screen()}} for describing

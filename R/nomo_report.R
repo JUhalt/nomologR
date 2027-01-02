@@ -1109,6 +1109,12 @@ nomo_report_missing <- function(m) {
       "tested from the data at hand."
     )
   }
+  if (nomo_missing_mi_disagrees(m)) {
+    summary <- paste(
+      summary, "An estimate under multiple imputation is more than half a standard error from",
+      "FIML's.", nomo_missing_mi_misfit
+    )
+  }
 
   # A strategy by the name the Strategies table gives it, not its lavaan code
   # ("FIML", not "ml"), as in the differences above.
@@ -1128,6 +1134,8 @@ nomo_report_missing <- function(m) {
     },
     fit = named(m$fit),
     reliability = named(m$reliability),
+    imputation = nomo_missing_mi_settings(m$imputation),
+    imputation_variables = m$imputation_variables,
     log = m$decision_log
   )
 }

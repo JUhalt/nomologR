@@ -336,6 +336,7 @@ nomo_methods_used.nomo_missing <- function(x, ...) {
   if ("listwise" %in% fitted) used <- c(used, "listwise_deletion")
   if ("pairwise" %in% fitted) used <- c(used, "pairwise_deletion")
   if (any(fitted %in% c("ml", "ml.x"))) used <- c(used, "fiml")
+  if ("mi" %in% fitted) used <- c(used, "multiple_imputation", "imputation_pooled_test")
   used
 }
 

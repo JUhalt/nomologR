@@ -1,5 +1,27 @@
 # nomologR (development version)
 
+## Multiple imputation in `nomo_missing()` (#195)
+
+- `strategies` may now name `"mi"` for a `nomo_cfa`. `mice` imputes the items,
+  `lavaan.mi` fits the model to each imputed data set, and the estimates are
+  pooled by Rubin's rules and compared with the other strategies'. Nothing
+  changes unless `"mi"` is asked for.
+- Continuous items are imputed by normal theory and the test is pooled with D4.
+  A model fitted with MLR is refitted with MLM. Ordered items are imputed as
+  categories and keep their estimator; the test is pooled with D2 and may be
+  too liberal or too conservative, which the output says.
+- `imputations` sets the number of imputed data sets. By default a pilot of 20
+  and von Hippel's (2020) rule set it. `auxiliary` names columns that inform the
+  imputations without entering the model, and `seed` makes a run repeatable.
+- A new `"imputation"` table records the settings, the pilot's fraction of
+  missing information, and how many imputed data sets were left out because the
+  model did not converge. `"imputation_variables"` gives the method for each
+  variable.
+- When multiple imputation and FIML disagree, the output says that the cause
+  may be misfit of the model rather than the missing data.
+- `mice` and `lavaan.mi` are suggested, not required. Attach the second with
+  `library(lavaan.mi)` first. A `nomo_network` is not supported yet.
+
 ## Fit indices have two decimals (#201)
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in

@@ -194,6 +194,14 @@ nomo_bibliography <- function() {
       "10.1207/s15327906mbr0102_10"
     ),
     nomo_bib_entry(
+      "chan_meng_2022", "Chan & Meng (2022)",
+      paste(
+        "Chan, K. W., & Meng, X.-L. (2022). Multiple improvements of multiple",
+        "imputation likelihood ratio tests. Statistica Sinica, 32, 1489-1514."
+      ),
+      "10.5705/ss.202019.0314"
+    ),
+    nomo_bib_entry(
       "chen_2007", "Chen (2007)",
       paste(
         "Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of",
@@ -400,6 +408,15 @@ nomo_bibliography <- function() {
       "10.1037/1082-989X.6.4.430"
     ),
     nomo_bib_entry(
+      "grund_2023", "Grund et al. (2023)",
+      paste(
+        "Grund, S., L\u00fcdtke, O., & Robitzsch, A. (2023). Pooling methods for",
+        "likelihood ratio tests in multiply imputed data sets. Psychological",
+        "Methods, 28(5), 1207-1221."
+      ),
+      "10.1037/met0000556"
+    ),
+    nomo_bib_entry(
       "guttman_1954", "Guttman (1954)",
       paste(
         "Guttman, L. (1954). Some necessary conditions for common-factor",
@@ -495,6 +512,14 @@ nomo_bibliography <- function() {
         "research. Journal of Consulting and Clinical Psychology, 59(1), 12-19."
       ),
       "10.1037/0022-006X.59.1.12"
+    ),
+    nomo_bib_entry(
+      "jia_2024", "Jia (2024)",
+      paste(
+        "Jia, F. (2024). Pooling test statistics across multiply imputed datasets",
+        "for nonnormal items. Behavior Research Methods, 56(3), 1229-1243."
+      ),
+      "10.3758/s13428-023-02088-3"
     ),
     nomo_bib_entry(
       "joreskog_1969", "J\u00f6reskog (1969)",
@@ -895,6 +920,14 @@ nomo_bibliography <- function() {
       "10.18637/jss.v048.i02"
     ),
     nomo_bib_entry(
+      "rubin_1987", "Rubin (1987)",
+      paste(
+        "Rubin, D. B. (1987). Multiple imputation for nonresponse in surveys.",
+        "Wiley."
+      ),
+      "10.1002/9780470316696"
+    ),
+    nomo_bib_entry(
       "ruscio_roche_2012", "Ruscio & Roche (2012)",
       paste(
         "Ruscio, J., & Roche, B. (2012). Determining the number of factors to",
@@ -1009,6 +1042,16 @@ nomo_bibliography <- function() {
       "10.2307/1412159"
     ),
     nomo_bib_entry(
+      "sriutaisuk_2025", "Sriutaisuk et al. (2025)",
+      paste(
+        "Sriutaisuk, S., Liu, Y., Chung, S., Kim, H., & Gu, F. (2025). Evaluating",
+        "imputation-based fit statistics in structural equation modeling with",
+        "ordinal data: The MI2S approach. Educational and Psychological",
+        "Measurement, 85(1), 82-113."
+      ),
+      "10.1177/00131644241261271"
+    ),
+    nomo_bib_entry(
       "svetina_2020", "Svetina et al. (2020)",
       paste(
         "Svetina, D., Rutkowski, L., & Rutkowski, D. (2020). Multiple-group",
@@ -1017,6 +1060,15 @@ nomo_bibliography <- function() {
         "Equation Modeling, 27(1), 111-130."
       ),
       "10.1080/10705511.2019.1602776"
+    ),
+    nomo_bib_entry(
+      "vanbuuren_2011", "van Buuren & Groothuis-Oudshoorn (2011)",
+      paste(
+        "van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate",
+        "imputation by chained equations in R. Journal of Statistical Software,",
+        "45(3), 1-67."
+      ),
+      "10.18637/jss.v045.i03"
     ),
     nomo_bib_entry(
       "vandenberg_lance_2000", "Vandenberg & Lance (2000)",
@@ -1046,6 +1098,15 @@ nomo_bibliography <- function() {
         "solutions in human assessment (pp. 41-71). Springer."
       ),
       "10.1007/978-1-4615-4397-8_3"
+    ),
+    nomo_bib_entry(
+      "vonhippel_2020", "von Hippel (2020)",
+      paste(
+        "von Hippel, P. T. (2020). How many imputations do you need? A two-stage",
+        "calculation using a quadratic rule. Sociological Methods & Research,",
+        "49(3), 699-718."
+      ),
+      "10.1177/0049124117747303"
     ),
     nomo_bib_entry(
       "voorhees_2016", "Voorhees et al. (2016)",
@@ -2485,6 +2546,37 @@ nomo_methods_registry <- function() {
       ),
       "nomo_missing()", "lavaan",
       c("enders_bandalos_2001", "schafer_graham_2002")
+    ),
+    nomo_method_entry(
+      "multiple_imputation", "workflow",
+      "Multiple imputation for missing data",
+      "contemporary", "supporting",
+      paste(
+        "Parameters averaged over the model fitted to several imputed data sets,",
+        "with standard errors that add the variance between them."
+      ),
+      paste(
+        "Assumes data are missing at random given the variables of the imputation",
+        "model. Its difference from FIML can show misfit of the fitted model",
+        "rather than an effect of the missing data."
+      ),
+      "nomo_missing()", "mice and lavaan.mi",
+      c("rubin_1987", "vanbuuren_2011", "vonhippel_2020", "jia_2024")
+    ),
+    nomo_method_entry(
+      "imputation_pooled_test", "workflow",
+      "Test statistic pooled over imputed data sets",
+      "contemporary", "supporting",
+      paste(
+        "The likelihood-ratio test pooled with D4, or for ordered indicators the",
+        "scaled statistic pooled with D2, and the fit indices computed from it."
+      ),
+      paste(
+        "With ordered indicators the pooled test may be too liberal or too",
+        "conservative."
+      ),
+      "nomo_missing()", "lavaan.mi",
+      c("chan_meng_2022", "grund_2023", "jia_2024", "sriutaisuk_2025")
     ),
     nomo_method_entry(
       "missing_sensitivity", "workflow",

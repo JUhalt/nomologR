@@ -386,17 +386,23 @@ nomo_run_validate_settings <- function(settings, scales, roles = NULL) {
                                    anyNA(strategies))) {
       stop("`settings$missing$strategies` must be a character vector.", call. = FALSE)
     }
-    unknown <- setdiff(strategies, nomo_run_missing_options())
+    unknown <- setdiff(strategies, c(nomo_run_missing_options(), "mi"))
     if (length(unknown)) {
       stop(
         sprintf(
-          "`settings$missing$strategies` must name lavaan `missing` options, %s, not %s.",
+          paste(
+            "`settings$missing$strategies` must name lavaan `missing` options, %s, not %s.",
+            "\"mi\" asks for multiple imputation."
+          ),
           nomo_present_or(paste0("\"", nomo_run_missing_options(), "\"")),
           nomo_present_or(paste0("\"", unknown, "\""), "and")
         ),
         call. = FALSE
       )
     }
+    # Before any stage runs: a package that is missing or not attached would
+    # otherwise show only once the CFA had been fitted.
+    if ("mi" %in% strategies) nomo_missing_mi_engine()
     reliability <- settings$missing$reliability
     if (!is.null(reliability) &&
           (!is.logical(reliability) || length(reliability) != 1L || is.na(reliability))) {

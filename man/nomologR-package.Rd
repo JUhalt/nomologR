@@ -138,10 +138,11 @@ in \code{\link[=nomo_factors]{nomo_factors()}}, the replications of \code{\link[
 samples of \code{\link[=nomo_fit_cutoffs]{nomo_fit_cutoffs()}}, the prior sets of \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}, the
 bootstrap resamples of \code{\link[=nomo_reliability]{nomo_reliability()}} when they are drawn in this
 session rather than on workers, the levels fitted by \code{\link[=nomo_invariance]{nomo_invariance()}}
-and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}}, the
-models of \code{\link[=nomo_method_variance]{nomo_method_variance()}}, and the sensitivity refits of a
-\code{\link[=nomo_network]{nomo_network()}} with single indicators. The guided workflow, \code{\link[=nomo_run]{nomo_run()}},
-shows the same bars when it reaches those analyses.
+and \code{\link[=nomo_invariance_longitudinal]{nomo_invariance_longitudinal()}}, the refits of \code{\link[=nomo_missing]{nomo_missing()}} and the
+imputations and fits of its multiple imputation, the models of
+\code{\link[=nomo_method_variance]{nomo_method_variance()}}, and the sensitivity refits of a \code{\link[=nomo_network]{nomo_network()}}
+with single indicators. The guided workflow, \code{\link[=nomo_run]{nomo_run()}}, shows the same
+bars when it reaches those analyses.
 
 The bars are drawn by the \code{cli} package, and only in a console that can
 redraw a line in place, as \code{\link[cli:is_dynamic_tty]{cli::is_dynamic_tty()}} reports, such as the

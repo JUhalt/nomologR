@@ -123,10 +123,11 @@
 #' samples of [nomo_fit_cutoffs()], the prior sets of [nomo_bayes_cfa()], the
 #' bootstrap resamples of [nomo_reliability()] when they are drawn in this
 #' session rather than on workers, the levels fitted by [nomo_invariance()]
-#' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the
-#' models of [nomo_method_variance()], and the sensitivity refits of a
-#' [nomo_network()] with single indicators. The guided workflow, [nomo_run()],
-#' shows the same bars when it reaches those analyses.
+#' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()] and the
+#' imputations and fits of its multiple imputation, the models of
+#' [nomo_method_variance()], and the sensitivity refits of a [nomo_network()]
+#' with single indicators. The guided workflow, [nomo_run()], shows the same
+#' bars when it reaches those analyses.
 #'
 #' The bars are drawn by the `cli` package, and only in a console that can
 #' redraw a line in place, as [cli::is_dynamic_tty()] reports, such as the

@@ -106,12 +106,16 @@ nomo_run_run_missing <- function(x, target = c("cfa", "network")) {
   roles <- nomo_run_data_roles(x$source_data)
   data <- if (identical(target, "cfa")) roles$confirmatory else x$source_data
 
-  extra <- list()
-  if (!is.null(x$settings$missing$strategies)) {
-    extra$strategies <- x$settings$missing$strategies
-  }
-  if (identical(target, "cfa") && !is.null(x$settings$missing$reliability)) {
-    extra$reliability <- x$settings$missing$reliability
+  # Multiple imputation covers the measurement model only, so the network is
+  # compared under the other strategies named, or under nomo_missing()'s
+  # defaults when there are none.
+  requested <- x$settings$missing
+  extra <- if (identical(target, "cfa")) {
+    requested[intersect(names(requested),
+                        c("strategies", "reliability", "imputations", "auxiliary", "seed"))]
+  } else {
+    others <- setdiff(requested$strategies, "mi")
+    if (length(others)) list(strategies = others) else list()
   }
 
   nomo_run_progress(

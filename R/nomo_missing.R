@@ -31,6 +31,11 @@ nomo_missing_half_se_reference <- paste(
 #' pairwise deletion is the reference. The strategy the model was fitted with is
 #' always included.
 #'
+#' For a `nomo_cfa`, `"mi"` in `strategies` adds multiple imputation, as in
+#' `strategies = c("listwise", "ml", "mi")`; see **Multiple imputation** below.
+#' FIML is the reference when it was fitted too, and multiple imputation is when
+#' it was not, because it asks less of the data than deletion does.
+#'
 #' Each strategy records what was requested and what lavaan actually used,
 #' because the two can differ, and differently across lavaan versions. When
 #' `missing = "ml"` is requested with ULS, lavaan 0.7 runs its two-stage method
@@ -45,7 +50,9 @@ nomo_missing_half_se_reference <- paste(
 #' (MAR). Enders and Bandalos (2001) found all three unbiased under MCAR, with
 #' FIML the most efficient. Under MAR, FIML remained unbiased, while listwise
 #' and pairwise deletion were biased. FIML also assumes multivariate normality,
-#' as complete-data maximum likelihood does.
+#' as complete-data maximum likelihood does. Multiple imputation, like FIML,
+#' suits data that are MAR (Jia, 2024), and it also rests on the imputation
+#' model.
 #'
 #' **What a comparison cannot show.** Whether data are MAR cannot in general be
 #' tested from the data at hand (Schafer & Graham, 2002). Agreement between
@@ -65,7 +72,7 @@ nomo_missing_half_se_reference <- paste(
 #'   indicators, both strategies require MCAR, so a difference cannot be
 #'   attributed to either one.
 #' * The strategies analyze different cases, so part of any difference is
-#'   sampling variability.
+#'   sampling variability. FIML and multiple imputation analyze the same cases.
 #' * Schafer and Graham's half a standard error judges a bias, measured over
 #'   simulated samples. Here it is applied to a difference within one sample,
 #'   so under MCAR, where listwise deletion is unbiased, sampling variability
@@ -96,12 +103,88 @@ nomo_missing_half_se_reference <- paste(
 #' **Not implemented.** Mean substitution is not offered. It understates
 #' variances and distorts covariances. Schafer and Graham (2002) show that even
 #' under MCAR it narrows confidence intervals below their nominal coverage.
-#' Multiple imputation and models for data missing not at random are outside
-#' this function.
+#' Models for data missing not at random are outside this function, and so are
+#' multilevel imputation, the imputation of scale scores rather than items, and
+#' multiple imputation for a `nomo_network`.
 #'
-#' **Progress.** A long run shows a progress bar counting the refits.
+#' **Progress.** A long run shows a progress bar counting the refits. Multiple
+#' imputation has bars of its own, which count the imputations and the fits.
 #' `options(nomologR.progress = FALSE)` turns bars off; **Progress bars** in
 #' [nomologR-package] says when a bar is shown.
+#'
+#' @section Multiple imputation:
+#' Multiple imputation needs two suggested packages: mice (van Buuren &
+#' Groothuis-Oudshoorn, 2011) imputes the values, and lavaan.mi (Jorgensen,
+#' 2026) fits the model to each imputed data set and pools the test. Attach the
+#' second with `library(lavaan.mi)` first, as its author asks. Estimates and
+#' standard errors are pooled by Rubin's (1987) rules. The `imputation` table
+#' records the settings, and the decision log gives the reason for each.
+#'
+#' **The imputation model** holds the model's items and the columns named in
+#' `auxiliary`, and no other column of `data`. Auxiliary variables do not enter
+#' the fitted model. They make it more plausible that the data are MAR (Collins
+#' et al., 2001, as Sriutaisuk et al., 2025, report). Items that are not ordered
+#' are imputed with mice's `"norm"`, normal-theory imputation. Jia (2024) found
+#' that predictive mean matching, mice's default, left the pooled test with an
+#' error rate near zero, and so likely with little power to detect misfit. Jia
+#' imputed from a joint normal model; `"norm"` is its counterpart for one
+#' variable at a time and was not evaluated itself. It can impute values outside
+#' an item's response range, and the model is fitted to them as they are.
+#' Ordered items are imputed with `"polr"`, or `"logreg"` when they have two
+#' categories. `"polr"` draws categories but not the regression's own
+#' coefficients, which can understate the variance between imputed data sets.
+#'
+#' **Continuous indicators.** A model fitted with ML is fitted to the imputed
+#' data with ML. One fitted with MLR is fitted with MLM: the imputed data sets
+#' are complete, so MLR's handling of missing values brings nothing, and Jia
+#' (2024) found that with nonnormal items its test rejected a correct model too
+#' often even with complete data. The test is pooled with D4 (Chan & Meng, 2022),
+#' which Grund et al. (2023) found at least as reliable as D3. A robust
+#' statistic is computed from the pooled one with the average scaling. Jia,
+#' Jorgensen, and Wu (2026) extended D3 and D4 to robust fit indices and found
+#' the two comparable, and both better than D2.
+#'
+#' **Ordered indicators.** The model keeps its own estimator, and the test is
+#' pooled with D2, the only one of these methods that does not need maximum
+#' likelihood. It is pooled from the scaled statistics, the version that
+#' lavaan.mi's manual names as the one investigated with ordinal data, although
+#' the manual otherwise recommends pooling the unscaled ones. The pooled test
+#' may be too liberal or too conservative. Liu and Sriutaisuk (2020) found D2
+#' adequate unless every item in the model had missing values, and it worked
+#' when the model also held variables with little missing data that correlate
+#' with the incomplete items (both as Jia, 2024, reports). Sriutaisuk et al.
+#' (2025) found it conservative, with low power at 40% missing data. lavaan does
+#' not compute robust CFI and TLI from pooled statistics with ordered items, so
+#' CFI, TLI, and RMSEA are the scaled versions.
+#'
+#' **Number of imputations.** By default a pilot of 20 imputed data sets
+#' estimates the largest fraction of missing information among the free
+#' parameters. von Hippel's (2020) rule then sets the number, \eqn{1 +
+#' \frac{1}{2}(\gamma / CV)^2}{1 + (1/2)(gamma/CV)^2}, where \eqn{\gamma}{gamma}
+#' is the upper limit of the fraction's 95% interval and CV, the coefficient of
+#' variation allowed in a standard error over repeated imputations, is .05. The
+#' number is never below 20, the least Grund et al. (2023) recommend. The
+#' pilot's imputed data sets are kept and the others are added to them, and the
+#' model is fitted to all of them. With much missing data this takes minutes.
+#' Ordered items are the slowest to impute.
+#'
+#' **Imputed data sets without a usable solution**, where the model did not
+#' converge or had no standard errors, are left out and counted. Others are not
+#' imputed in their place, because that would select the imputed data sets the
+#' model fits easily. With fewer than 2 usable ones the strategy is reported as
+#' unavailable. With fewer than 80% usable, a convention of nomologR, the pooled
+#' results are shown, marked as not converged, and flagged for review.
+#'
+#' **What differs from lavaan.mi's own summary.** Each standard error adds the
+#' parameter's own variance between imputed data sets, as Rubin's rule does for a
+#' single parameter; lavaan.mi by default applies one average increase to all
+#' parameters. SRMR is the mean over the imputed data sets. So is each
+#' reliability coefficient, which has no interval.
+#'
+#' **When multiple imputation and FIML disagree**, the cause may be misfit of the
+#' model rather than the missing data. FIML handles missing values through the
+#' fitted model, and the imputations come from a model without its factor
+#' structure.
 #'
 #' @param fit A `nomo_cfa` or `nomo_network` object.
 #' @param data The data the model was fitted to, including any cases listwise
@@ -111,11 +194,20 @@ nomo_missing_half_se_reference <- paste(
 #' @param strategies Optional character vector of lavaan `missing` options to
 #'   compare. The default compares listwise deletion with FIML for continuous
 #'   indicators, and with pairwise deletion for ordered indicators. lavaan's
-#'   aliases `"fiml"` and `"direct"` are treated as `"ml"`.
+#'   aliases `"fiml"` and `"direct"` are treated as `"ml"`. For a `nomo_cfa`,
+#'   `"mi"`, which is not a lavaan option, adds multiple imputation.
 #' @param reliability For a `nomo_cfa`, whether to compare reliability across
 #'   strategies with [nomo_reliability()]. Default `TRUE`. Reliability for
 #'   ordered indicators is slow to compute, so `FALSE` is useful when only the
 #'   estimates are of interest.
+#' @param imputations,auxiliary,seed Settings of multiple imputation, used only
+#'   when `strategies` names `"mi"`. `imputations` is the number of imputed data
+#'   sets, at least 2; `NULL`, the default, sets it with the two-stage rule.
+#'   `auxiliary` names columns of `data` that are not in the model and inform
+#'   the imputations only; they must be numeric, logical, or factors. `seed` is
+#'   one whole number that makes the imputations repeatable; `NULL` draws one
+#'   from the session's random numbers. The seed used is recorded, and the
+#'   session's random-number state is put back afterwards.
 #' @param ... Unused.
 #'
 #' @return A `nomo_missing` object. The fields to read are:
@@ -134,25 +226,79 @@ nomo_missing_half_se_reference <- paste(
 #'   * `reliability`: for a `nomo_cfa`, reliability by strategy, unless
 #'     `reliability = FALSE`.
 #'   * `decision_log`.
+#'   * `imputation` and `imputation_variables`: only when multiple imputation was
+#'     carried out. The first has one row, with the number of imputed data sets,
+#'     how it was set, the pilot's fraction of missing information, how many
+#'     imputed data sets were pooled and left out, the estimator, the pooling
+#'     method, the seed, and the versions of mice and lavaan.mi. The second has
+#'     a row for each variable of the imputation model, with its role, its
+#'     missing values, and mice's method.
 #'
 #'   Other fields record the call, the class of the model compared (`object`),
 #'   whether its indicators are ordered (`ordered`), and the refitted models
-#'   (`fits`). They may change between releases and are not part of the stable
-#'   interface (see `?nomologR`).
+#'   (`fits`); `fits$mi` holds lavaan.mi's fit and mice's imputed data sets. They
+#'   may change between releases and are not part of the stable interface (see
+#'   `?nomologR`).
 #'
 #' `pct_incomplete` in `pattern` and `pct_missing` in `variables` are
 #' proportions between 0 and 1, not percentages. See **Conventions in returned
 #' tables** in `?nomologR`.
 #'
 #' @references
+#' Chan, K. W., & Meng, X.-L. (2022). Multiple improvements of multiple
+#' imputation likelihood ratio tests. *Statistica Sinica, 32*, 1489-1514.
+#' \doi{10.5705/ss.202019.0314}
+#'
+#' Collins, L. M., Schafer, J. L., & Kam, C.-M. (2001). A comparison of inclusive
+#' and restrictive strategies in modern missing data procedures. *Psychological
+#' Methods, 6*(4), 330-351. \doi{10.1037/1082-989X.6.4.330}
+#'
 #' Enders, C. K., & Bandalos, D. L. (2001). The relative performance of full
 #' information maximum likelihood estimation for missing data in structural
 #' equation models. *Structural Equation Modeling, 8*(3), 430-457.
 #' \doi{10.1207/S15328007SEM0803_5}
 #'
+#' Grund, S., Lüdtke, O., & Robitzsch, A. (2023). Pooling methods for likelihood
+#' ratio tests in multiply imputed data sets. *Psychological Methods, 28*(5),
+#' 1207-1221. \doi{10.1037/met0000556}
+#'
+#' Jia, F. (2024). Pooling test statistics across multiply imputed datasets for
+#' nonnormal items. *Behavior Research Methods, 56*(3), 1229-1243.
+#' \doi{10.3758/s13428-023-02088-3}
+#'
+#' Jia, F., Jorgensen, T. D., & Wu, W. (2026). Obtaining robust practical fit
+#' indices with multiply imputed nonnormal data in structural equation modeling.
+#' *Behavior Research Methods, 58*(5), Article 113.
+#' \doi{10.3758/s13428-026-02974-6}
+#'
+#' Jorgensen, T. D. (2026). *lavaan.mi: Fit structural equation models to
+#' multiply imputed data* (Version 0.1-1) \[Computer software\].
+#' \doi{10.32614/CRAN.package.lavaan.mi}
+#'
+#' Liu, Y., & Sriutaisuk, S. (2020). Evaluation of model fit in structural
+#' equation models with ordinal missing data: An examination of the D2 method.
+#' *Structural Equation Modeling, 27*(4), 561-583.
+#' \doi{10.1080/10705511.2019.1662307}
+#'
+#' Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*. Wiley.
+#' \doi{10.1002/9780470316696}
+#'
 #' Schafer, J. L., & Graham, J. W. (2002). Missing data: Our view of the state
 #' of the art. *Psychological Methods, 7*(2), 147-177.
 #' \doi{10.1037/1082-989X.7.2.147}
+#'
+#' Sriutaisuk, S., Liu, Y., Chung, S., Kim, H., & Gu, F. (2025). Evaluating
+#' imputation-based fit statistics in structural equation modeling with ordinal
+#' data: The MI2S approach. *Educational and Psychological Measurement, 85*(1),
+#' 82-113. \doi{10.1177/00131644241261271}
+#'
+#' van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+#' imputation by chained equations in R. *Journal of Statistical Software,
+#' 45*(3), 1-67. \doi{10.18637/jss.v045.i03}
+#'
+#' von Hippel, P. T. (2020). How many imputations do you need? A two-stage
+#' calculation using a quadratic rule. *Sociological Methods & Research, 49*(3),
+#' 699-718. \doi{10.1177/0049124117747303}
 #'
 #' @seealso [nomo_cfa()], [nomo_network()], and [nomo_screen()] for describing
 #'   missingness before a model is fitted.
@@ -164,6 +310,20 @@ nomo_missing_half_se_reference <- paste(
 #' sensitivity <- nomo_missing(fit, data = nomo_demo_continuous, reliability = FALSE)
 #' sensitivity
 #' nomo_table(sensitivity, "strategies")
+#'
+#' \donttest{
+#' # Multiple imputation beside FIML. Leave `imputations` out to have the
+#' # two-stage rule set the number.
+#' if (requireNamespace("mice", quietly = TRUE) &&
+#'     requireNamespace("lavaan.mi", quietly = TRUE)) {
+#'   library(lavaan.mi)
+#'   imputed <- nomo_missing(fit, data = nomo_demo_continuous,
+#'                           strategies = c("ml", "mi"), reliability = FALSE,
+#'                           imputations = 5, seed = 2026)
+#'   print(imputed)
+#'   nomo_table(imputed, "imputation")
+#' }
+#' }
 #' @family confirmatory measurement model
 #' @export
 nomo_missing <- function(fit, data, strategies = NULL, ...) {
@@ -183,6 +343,7 @@ nomo_missing.default <- function(fit, data, strategies = NULL, ...) {
 #' @rdname nomo_missing
 #' @export
 nomo_missing.nomo_cfa <- function(fit, data, strategies = NULL, reliability = TRUE,
+                                  imputations = NULL, auxiliary = NULL, seed = NULL,
                                   ...) {
   if (!is.logical(reliability) || length(reliability) != 1L || is.na(reliability)) {
     stop("`reliability` must be TRUE or FALSE.", call. = FALSE)
@@ -190,6 +351,9 @@ nomo_missing.nomo_cfa <- function(fit, data, strategies = NULL, reliability = TR
   data <- nomo_missing_check_data(data, fit$data_n)
   guidance <- fit$guidance
   ordered <- length(fit$ordered) > 0L
+  imputation <- nomo_missing_mi_request(
+    fit, data, strategies, imputations, auxiliary, seed, reliability
+  )
 
   refit <- function(strategy) {
     tryCatch(
@@ -222,7 +386,8 @@ nomo_missing.nomo_cfa <- function(fit, data, strategies = NULL, reliability = TR
       function(obj) nomo_missing_reliability(obj, guidance)
     },
     kind = "nomo_cfa",
-    call = match.call()
+    call = match.call(),
+    impute = function() nomo_missing_mi_run(data, imputation)
   )
 }
 
@@ -230,6 +395,16 @@ nomo_missing.nomo_cfa <- function(fit, data, strategies = NULL, reliability = TR
 #' @rdname nomo_missing
 #' @export
 nomo_missing.nomo_network <- function(fit, data, strategies = NULL, ...) {
+  if (nomo_missing_asks_mi(strategies)) {
+    stop(
+      paste(
+        "Multiple imputation (\"mi\") is available for `nomo_cfa` objects, not for a",
+        "`nomo_network`. Compare the measurement model, or leave \"mi\" out of",
+        "`strategies`."
+      ),
+      call. = FALSE
+    )
+  }
   if (inherits(data, "nomo_split")) data <- data$calibration
   data <- nomo_missing_check_data(data, fit$data_n)
   ordered <- length(fit$ordered) > 0L
@@ -276,7 +451,7 @@ nomo_missing.nomo_network <- function(fit, data, strategies = NULL, ...) {
 
 nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
                              fit_of, estimates_of, fit_evidence_of,
-                             reliability_of, kind, call) {
+                             reliability_of, kind, call, impute = NULL) {
   variables <- tryCatch(
     as.character(lavaan::lavNames(lavaan_fit, type = "ov")),
     error = function(e) character()
@@ -305,9 +480,11 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
   # exactly, which confirms that `data` is the data the model was fitted to.
   # The progress bar counts the refits: that one, and with values missing, one
   # for each other strategy. A refit can take minutes, so the bar is drawn
-  # before the first one ends.
+  # before the first one ends. Multiple imputation ("mi") runs after the
+  # refits and draws its own bars.
+  refitted <- setdiff(plan$strategies, "mi")
   bar <- nomo_progress_start(
-    1L + (pattern$summary$n_incomplete > 0L) * sum(plan$strategies != fitted_as),
+    1L + (pattern$summary$n_incomplete > 0L) * sum(refitted != fitted_as),
     "Missing-data sensitivity: refits",
     show_now = TRUE
   )
@@ -319,7 +496,7 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
   fits <- stats::setNames(vector("list", length(plan$strategies)), plan$strategies)
   # With no missing values every strategy analyzes the same cases, so only the
   # original is kept. `[<-` with list(NULL) keeps the slot; `[[<-` would drop it.
-  for (s in plan$strategies) {
+  for (s in refitted) {
     fits[s] <- list(if (identical(s, fitted_as)) {
       original
     } else if (any_missing) {
@@ -329,6 +506,11 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
     })
   }
   nomo_progress_done(bar)
+  if (any_missing && "mi" %in% plan$strategies) fits[["mi"]] <- impute()
+  # The tables read multiple imputation's pooled results as they are, and every
+  # other strategy's from its refitted model.
+  estimates_of <- nomo_missing_mi_reader(estimates_of, "estimates")
+  fit_evidence_of <- nomo_missing_mi_reader(fit_evidence_of, "fit_evidence")
 
   strategy_table <- nomo_missing_strategy_table(
     plan, fits, fit_of, fitted_as, pattern, any_missing
@@ -340,7 +522,7 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
   # says so.
   intended_reference <- plan$reference
   if (any_missing && !plan$reference %in% usable) {
-    preferred <- c("ml", "ml.x", "pairwise", fitted_as)
+    preferred <- c("ml", "ml.x", "mi", "pairwise", fitted_as)
     plan$reference <- preferred[preferred %in% usable][1L]
     strategy_table$role <- ifelse(
       strategy_table$strategy == plan$reference, "reference", "comparison"
@@ -362,6 +544,7 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
   reliability <- if (is.null(reliability_of)) {
     NULL
   } else {
+    reliability_of <- nomo_missing_mi_reader(reliability_of, "reliability")
     nomo_missing_compare_reliability(
       dplyr::bind_rows(lapply(usable, function(s) {
         out <- reliability_of(fits[[s]])
@@ -404,6 +587,10 @@ nomo_missing_run <- function(x, lavaan_fit, data, ordered, strategies, refit,
     decision_log = decision_log,
     fits = fits
   )
+  # These tables exist only when multiple imputation was carried out.
+  if ("mi" %in% usable) {
+    out <- c(out, fits[["mi"]][c("imputation", "imputation_variables")])
+  }
   class(out) <- c("nomo_missing", "list")
   out
 }
@@ -423,10 +610,13 @@ nomo_missing_reference_log <- function(log, intended, actual, kind, engine = act
     ),
     recommendation = if (identical(nomo_missing_requires(intended), "MAR") &&
                          identical(nomo_missing_requires(engine), "MCAR")) {
-      paste(
-        "The reference now requires data missing completely at random, a",
-        "stronger assumption than FIML's, so a difference from it no longer",
-        "estimates the bias of the other strategy."
+      sprintf(
+        paste(
+          "The reference now requires data missing completely at random, a",
+          "stronger assumption than %s's, so a difference from it no longer",
+          "estimates the bias of the other strategy."
+        ),
+        if (identical(intended, "mi")) "multiple imputation" else "FIML"
       )
     } else {
       "Differences are measured from this strategy instead."
@@ -517,7 +707,7 @@ nomo_missing_plan <- function(strategies, fitted_as, ordered) {
   }
   all <- unique(c(requested, fitted_as))
   if (is.null(reference)) {
-    preferred <- c("ml", "ml.x", "pairwise")
+    preferred <- c("ml", "ml.x", "mi", "pairwise")
     reference <- if (any(preferred %in% all)) preferred[preferred %in% all][1L] else fitted_as
   }
   list(strategies = all, reference = reference)
@@ -531,7 +721,8 @@ nomo_missing_label <- function(strategy) {
     ml.x = "FIML (ml.x)",
     pairwise = "Pairwise deletion",
     two.stage = "Two-stage ML",
-    robust.two.stage = "Robust two-stage ML"
+    robust.two.stage = "Robust two-stage ML",
+    mi = "Multiple imputation"
   )
   out <- unname(labels[strategy])
   ifelse(is.na(out), paste0("lavaan missing = \"", strategy, "\""), out)
@@ -567,12 +758,13 @@ nomo_missing_table_label <- function(strategy, strategies) {
 }
 
 
-# The mechanism each strategy requires, as Enders and Bandalos (2001) state it.
-# Strategies they did not study are left unstated rather than guessed.
+# The mechanism each strategy requires, as Enders and Bandalos (2001) state it
+# for deletion and FIML, and Jia (2024) for multiple imputation. Strategies
+# neither studied are left unstated rather than guessed.
 nomo_missing_requires <- function(strategy) {
   out <- rep(NA_character_, length(strategy))
   out[strategy %in% c("listwise", "pairwise")] <- "MCAR"
-  out[strategy %in% c("ml", "ml.x")] <- "MAR"
+  out[strategy %in% c("ml", "ml.x", "mi")] <- "MAR"
   out
 }
 
@@ -615,6 +807,9 @@ nomo_missing_strategy_table <- function(plan, fits, fit_of, fitted_as, pattern,
                                         any_missing) {
   rows <- lapply(plan$strategies, function(s) {
     obj <- fits[[s]]
+    if (inherits(obj, "nomo_missing_mi")) {
+      return(nomo_missing_mi_row(obj, plan, pattern$summary$n_cases))
+    }
     failed <- inherits(obj, "nomo_missing_failure")
     skipped <- is.null(obj)
     fit <- if (failed || skipped) NULL else fit_of(obj)
@@ -838,14 +1033,18 @@ nomo_missing_log <- function(pattern, strategies, estimates, reference, ordered,
       s$n_incomplete, s$n_cases, nomo_present_percent(s$pct_incomplete, base = s$n_cases),
       nomo_present_count(s$n_patterns, "pattern")
     ),
-    recommendation = paste(
+    recommendation = paste(c(
       "Which strategy is appropriate depends on why the data are missing.",
       "Listwise and pairwise deletion require data missing completely at",
       "random (MCAR); FIML requires data missing at random (MAR) (Enders &",
-      "Bandalos, 2001). Whether data are MAR cannot in general be tested from",
+      "Bandalos, 2001).",
+      if ("mi" %in% strategies$strategy) {
+        "Multiple imputation, like FIML, suits data that are MAR (Jia, 2024)."
+      },
+      "Whether data are MAR cannot in general be tested from",
       "the data at hand (Schafer & Graham, 2002), so this comparison shows",
       "whether a result depends on the strategy, not which strategy is right."
-    )
+    ), collapse = " ")
   )
 
   for (i in seq_len(nrow(strategies))) {
@@ -859,6 +1058,10 @@ nomo_missing_log <- function(pattern, strategies, estimates, reference, ordered,
           recommendation = "The comparison reports the strategies that could be fitted."
         )
       }
+      next
+    }
+    if (identical(row$strategy, "mi")) {
+      log <- nomo_missing_mi_log(log, fits[["mi"]], s$n_cases)
       next
     }
     if (!identical(row$lavaan_missing, row$strategy)) {
@@ -1032,12 +1235,20 @@ nomo_missing_difference_log <- function(log, estimates, strategies, reference,
         label, as.integer(n_cases - n_here),
         nomo_present_percent((n_cases - n_here) / n_cases, base = n_cases)
       )
+    } else if ("mi" %in% c(s, reference)) {
+      paste(
+        "Both strategies analyze the same cases. The random draws of the imputations",
+        "add some variation, which more imputations reduce."
+      )
     } else {
       "The strategies analyze different cases, so part of any difference is sampling variability."
     }
 
     if (any(flagged)) {
-      attribution <- if (ref_engine %in% c("ml", "ml.x")) {
+      imputed <- nomo_missing_mi_attribution(inline, engine_of(s), ref_engine)
+      attribution <- if (!is.null(imputed)) {
+        imputed
+      } else if (ref_engine %in% c("ml", "ml.x")) {
         paste(
           "If the data are MAR and the model is correct, FIML is consistent and",
           "this difference estimates the bias", inline, "introduces, together",

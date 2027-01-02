@@ -3,7 +3,9 @@
 # print() gives the missingness, the strategies compared, the largest
 # differences from the reference, and each flag's observation; summary() adds
 # missing values by variable, fit and reliability by strategy, every
-# difference, and each recorded decision with its recommendation.
+# difference, and each recorded decision with its recommendation. Both add a
+# section on multiple imputation when it was carried out
+# (R/nomo_missing_mi.R).
 
 
 # Abbreviations and terms the output shows, defined once in it (guide point
@@ -172,7 +174,8 @@ nomo_missing_key <- function(x, extra = character()) {
       "Difference (SE)"
     }
   )
-  nomo_present_key(c(nomo_missing_glossary[shown], extra), title = "What these terms mean")
+  nomo_present_key(c(nomo_missing_glossary[shown], nomo_missing_mi_key(x), extra),
+                   title = "What these terms mean")
 }
 
 
@@ -201,6 +204,7 @@ print.nomo_missing <- function(x, digits = NULL, ...) {
   nomo_present_header("nomo_missing", "Missing-data sensitivity")
   nomo_missing_present_facts(x)
   nomo_missing_present_strategies(x)
+  nomo_missing_present_mi(x)
   nomo_missing_present_differences(
     x, "Largest differences from the reference (standardized estimates)", limit = 5L
   )
@@ -221,7 +225,8 @@ print.nomo_missing <- function(x, digits = NULL, ...) {
 #' @export
 summary.nomo_missing <- function(object, ...) {
   out <- object[c("object", "reference", "fitted_as", "ordered", "pattern", "variables",
-                  "strategies", "fit", "estimates", "reliability", "decision_log")]
+                  "strategies", "fit", "estimates", "reliability", "decision_log",
+                  intersect(c("imputation", "imputation_variables"), names(object)))]
   # A network's hypotheses, which say which estimates are standardized
   # associations, so that each is shown in its kind, as in print().
   out$hypothesis_evidence <- nomo_missing_hypotheses(object)
@@ -250,6 +255,8 @@ print.summary_nomo_missing <- function(x, digits = NULL, ...) {
   }
 
   nomo_missing_present_strategies(x)
+  nomo_missing_present_mi(x)
+  nomo_missing_present_mi_variables(x)
 
   # The strategy the model was fitted with is always refitted, so there is
   # always a fit to show.
@@ -393,7 +400,8 @@ nomo_table.nomo_missing <- function(x,
                                     type = c(
                                       "strategies", "estimates", "fit",
                                       "reliability", "pattern", "variables",
-                                      "decision_log"
+                                      "decision_log", "imputation",
+                                      "imputation_variables"
                                     ),
                                     ...) {
   type <- nomo_match_arg(type)
@@ -402,6 +410,15 @@ nomo_table.nomo_missing <- function(x,
       paste(
         "No reliability comparison: it is made for `nomo_cfa` objects, unless",
         "`reliability = FALSE` was requested."
+      ),
+      call. = FALSE
+    )
+  }
+  if (type %in% c("imputation", "imputation_variables") && is.null(x[[type]])) {
+    stop(
+      paste(
+        "No multiple imputation was carried out. Ask for it with \"mi\" in",
+        "`strategies`; with no missing values, or when it failed, there is no table."
       ),
       call. = FALSE
     )

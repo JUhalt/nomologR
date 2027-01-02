@@ -46,6 +46,8 @@ Imports:
 Suggests:
     blavaan (>= 0.5-1),
     knitr,
+    lavaan.mi (>= 0.1-1),
+    mice,
     parallel,
     rmarkdown,
     rstan,
