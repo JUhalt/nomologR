@@ -454,6 +454,43 @@ test_that("a seeded bootstrap gives the same intervals with a bar or without", {
 })
 
 
+test_that("a stability run counts its resamples, and one on workers shows no bar (#196)", {
+  # It replaces functions of parallel, which a test run on CRAN does not do.
+  skip_on_cran()
+  items <- c("a1", "a2", "a3", "a4")
+  efa <- nomo_efa(nomo_demo_continuous, items = items, factors = 1)
+  counts <- nomo_factors(nomo_demo_continuous, items = items, n_iter = 10)
+  run <- function(progress, workers = 1) {
+    if (progress) progress_on() else progress_off()
+    nomo_stability(nomo_demo_continuous, efa, counts, resamples = 12, seed = 3, workers = workers)
+  }
+  tables <- c("factor_counts", "structure", "items", "loadings", "replications", "decision_log")
+
+  withr::with_seed(8307, {
+    log <- capture.output(on <- run(TRUE))
+    state_on <- nomo_test_rng_state()
+  })
+  withr::with_seed(8307, {
+    off <- run(FALSE)
+    state_off <- nomo_test_rng_state()
+  })
+  expect_identical(logged(log), c(created = "0/12", ended = "12/12"))
+  expect_identical(unclass(on)[tables], unclass(off)[tables])
+  expect_identical(state_on, state_off)
+
+  testthat::local_mocked_bindings(
+    makePSOCKcluster = function(workers) NULL,
+    clusterCall = function(cl, fun, ...) NULL,
+    clusterApply = function(cl, x, fun, ...) lapply(x, fun, ...),
+    stopCluster = function(cl) NULL,
+    .package = "parallel"
+  )
+  log <- capture.output(workers <- run(TRUE, workers = 2))
+  expect_identical(log, character())
+  expect_identical(unclass(workers)[tables], unclass(on)[tables])
+})
+
+
 test_that("the sensitivity refits of a single indicator are unchanged by a bar", {
   skip_on_cran()
   dat <- withr::with_seed(8306, {

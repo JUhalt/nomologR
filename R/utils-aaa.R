@@ -23,7 +23,8 @@
 #'
 #' 1. Item and data audit: [nomo_screen()].
 #' 2. Dimensionality and exploratory structure: [nomo_factors()], then
-#'    [nomo_efa()]. Article: `vignette("exploratory-workflow")`.
+#'    [nomo_efa()]. [nomo_stability()] shows how often both results come back
+#'    when the cases are resampled. Article: `vignette("exploratory-workflow")`.
 #' 3. Confirmatory measurement model: [nomo_model()] writes the model and
 #'    [nomo_cfa()] fits it. [nomo_split()] holds out validation cases and
 #'    [nomo_compare()] compares rival models. [nomo_esem()] checks the model
@@ -96,10 +97,12 @@
 #' headings, number formats, and notes, may still be corrected where it departs
 #' from APA style, with the correction described in NEWS.
 #'
-#' **Experimental.** Four functions are experimental. They may
+#' **Experimental.** Five functions are experimental. They may
 #' change during 1.x without a deprecation period, with each change described in
 #' NEWS:
 #'
+#' * [nomo_stability()]. Its arguments and output may change as it is tried on
+#'   more kinds of data.
 #' * [nomo_method_variance()]. Its output may be reorganized as the marker
 #'   technique is extended beyond continuous indicators.
 #' * [nomo_bayes_cfa()]. Its priors and output may change as it is tested on
@@ -121,8 +124,9 @@
 #' an estimate of the time left: the null data sets of the parallel analysis
 #' in [nomo_factors()], the replications of [nomo_power_simulate()], the
 #' samples of [nomo_fit_cutoffs()], the prior sets of [nomo_bayes_cfa()], the
-#' bootstrap resamples of [nomo_reliability()] when they are drawn in this
-#' session rather than on workers, the levels fitted by [nomo_invariance()]
+#' bootstrap resamples of [nomo_stability()] and [nomo_reliability()] when they
+#' are analyzed in this session rather than on workers, the levels fitted by
+#' [nomo_invariance()]
 #' and [nomo_invariance_longitudinal()], the refits of [nomo_missing()], the
 #' models of [nomo_method_variance()], and the sensitivity refits of a
 #' [nomo_network()] with single indicators. The guided workflow, [nomo_run()],

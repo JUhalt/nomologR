@@ -108,8 +108,8 @@ test_that("?nomologR lists every exported function by workflow stage", {
 
 test_that("every exported function's page names the others of its stage", {
   topics <- c(
-    "nomo_screen", "nomo_factors", "nomo_efa", "nomo_model", "nomo_split", "nomo_cfa",
-    "nomo_compare", "nomo_esem", "nomo_missing", "nomo_method_variance",
+    "nomo_screen", "nomo_factors", "nomo_efa", "nomo_stability", "nomo_model", "nomo_split",
+    "nomo_cfa", "nomo_compare", "nomo_esem", "nomo_missing", "nomo_method_variance",
     "nomo_power_rmsea", "nomo_power_simulate", "nomo_fit_cutoffs", "nomo_bayes_cfa", "nomo_reliability", "nomo_validity",
     "nomo_hierarchical", "nomo_retest", "nomo_scores", "nomo_invariance",
     "nomo_invariance_longitudinal", "nomo_partial", "nomo_hypotheses", "nomo_expectations",
@@ -297,7 +297,9 @@ test_that("every plot method has a help page that shows each type", {
 
 
 test_that("DESCRIPTION asks for the testthat the tests use", {
-  description <- read.dcf(help_source_file("DESCRIPTION"), fields = "Suggests")[[1L]]
+  # An installed DESCRIPTION wraps its fields, which can split a requirement.
+  description <- gsub("\\s+", " ",
+                      read.dcf(help_source_file("DESCRIPTION"), fields = "Suggests")[[1L]])
   expect_match(description, "testthat (>= 3.1.7)", fixed = TRUE)
   # local_mocked_bindings() needs testthat 3.1.7, so no test checks for it.
   files <- list.files(testthat::test_path(), pattern = "^test.*[.]R$", full.names = TRUE)

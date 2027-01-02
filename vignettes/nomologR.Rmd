@@ -82,6 +82,7 @@ and its content can still be reviewed with `contentvalidR`.
 | 1. Item and data audit | What do the items and responses look like? | `nomo_screen()` | [From item audit to exploratory structure](exploratory-workflow.html) |
 | 2. Dimensionality | How many latent dimensions deserve investigation? | `nomo_factors()` | [From item audit to exploratory structure](exploratory-workflow.html) |
 | 3. Exploratory structure | What does a requested factor solution look like? | `nomo_efa()` | [From item audit to exploratory structure](exploratory-workflow.html) |
+| Stability of the exploration | How often do the number of factors and the structure come back when the cases are resampled? | `nomo_stability()` | [From item audit to exploratory structure](exploratory-workflow.html) |
 | 4. Confirmatory measurement model | Does a prespecified model reproduce the data, and where is there strain, such as cross-loadings or shared method? | `nomo_model()`, `nomo_split()`, `nomo_cfa()`, `nomo_esem()`, `nomo_method_variance()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
 | Fit cutoffs for the model | What would the fit indices be if this model were correct, and if it left something out? | `nomo_fit_cutoffs()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |
 | Bayesian refit | Do the estimates depend on the priors, and how probable is each predicted factor correlation? | `nomo_bayes_cfa()` | [From CFA to a defensible measurement model](measurement-model-evidence.html) |

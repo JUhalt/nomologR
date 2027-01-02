@@ -57,12 +57,14 @@
 #'   If `NULL`, the value is inherited from a supplied `nomo_factors` object
 #'   when possible; otherwise `"pairwise"` is used.
 #' @param smooth Optional logical. If `NULL` (default), smoothing is inherited
-#'   from a supplied `nomo_factors` object when that object explicitly used
-#'   smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
+#'   from a supplied `nomo_factors` object whose matrix needed
+#'   `smooth = TRUE`; otherwise `FALSE`. If `FALSE`, a non-positive-definite
 #'   correlation matrix stops the analysis, and the error names the item pairs
 #'   that correlate above .99 in absolute value, or else the items that carry
 #'   the smallest eigenvalue. If `TRUE`, [psych::cor.smooth()] is used
-#'   explicitly and the intervention is recorded.
+#'   explicitly and the intervention is recorded. A nearly singular matrix, whose
+#'   smallest eigenvalue is from 1e-10 to 1e-08, is then used as it is, because
+#'   smoothing would bring it closer to singular; that is recorded too.
 #' @param guidance Guidance settings from [nomo_defaults()].
 #'   A list holding only the settings to change is completed from the defaults;
 #'   a name that is not a setting is an error.
@@ -304,7 +306,8 @@ nomo_efa <- function(data,
       types_inherited_from_factors <- TRUE
     }
     if (is.null(smooth)) {
-      smooth <- isTRUE(factor_object$smoothed)
+      smooth <- isTRUE(factor_object$smoothed) ||
+        isTRUE(factor_object$original_min_eigen <= 1e-08)
     }
 
     plausible <- suppressWarnings(
@@ -477,74 +480,28 @@ nomo_efa <- function(data,
         call. = FALSE
       )
     }
-    corr <- suppressWarnings(psych::cor.smooth(corr))
-    smoothed <- TRUE
+    smoothed <- original_min_eigen < nomo_factors_smooth_to
+    if (smoothed) corr <- nomo_factors_smooth(corr)
   }
 
   common_n_available <- missing == "complete" || !anyNA(analysis_data)
-  # psych reports non-convergence and improper solutions only through its
-  # warnings and messages, so they are collected and recorded rather than
-  # suppressed (#145, efa-1).
-  fa_args <- list(
-    r = corr,
-    nfactors = k,
-    rotate = rotation,
+  estimated <- nomo_efa_fit(
+    corr = corr,
+    k = k,
+    rotation = rotation,
     fm = fm,
-    residuals = TRUE,
-    warnings = TRUE
+    n_obs = if (common_n_available) nrow(analysis_data),
+    np_obs = pairwise_n
   )
-  if (common_n_available) {
-    fa_args$n.obs <- nrow(analysis_data)
-  }
-  if (fm == "minchi") {
-    # Given a correlation matrix without the pairwise Ns, psych::fa() quietly
-    # replaces minchi with minres.
-    fa_args$np.obs <- pairwise_n
-  }
+  fit <- estimated$fit
+  engine_messages <- estimated$messages
 
-  engine_messages <- character()
-  fit <- tryCatch(
-    withCallingHandlers(
-      do.call(psych::fa, fa_args),
-      warning = function(w) {
-        engine_messages <<- c(engine_messages, conditionMessage(w))
-        invokeRestart("muffleWarning")
-      },
-      message = function(m) {
-        engine_messages <<- c(engine_messages, conditionMessage(m))
-        invokeRestart("muffleMessage")
-      }
-    ),
-    error = function(e) {
-      stop(
-        sprintf("EFA estimation failed (fm = \"%s\", rotation = \"%s\"): %s", fm, rotation,
-                conditionMessage(e)),
-        call. = FALSE
-      )
-    }
-  )
-  engine_messages <- nomo_efa_engine_messages(engine_messages)
-
-  pattern <- unclass(fit$loadings)
-  pattern <- as.matrix(pattern)
-  rownames(pattern) <- items
-
-  # Keep engine-specific factor labels (for example, MR1/MR2) inside `fit`.
-  # Public nomologR outputs use neutral F1...Fk labels without reordering or
-  # flipping the solution, so presentation does not leak extraction-engine names.
-  factor_names <- paste0("F", seq_len(ncol(pattern)))
-  colnames(pattern) <- factor_names
-
-  phi <- fit$Phi
-  if (is.null(phi)) {
-    phi <- diag(ncol(pattern))
-    dimnames(phi) <- list(colnames(pattern), colnames(pattern))
-    oblique <- FALSE
-  } else {
-    phi <- as.matrix(phi)
-    dimnames(phi) <- list(colnames(pattern), colnames(pattern))
-    oblique <- TRUE
-  }
+  solution <- nomo_efa_solution(fit, items)
+  pattern <- solution$pattern
+  phi <- solution$phi
+  oblique <- solution$oblique
+  h2 <- solution$communality
+  uniqueness <- solution$uniqueness
 
   structure <- if (!is.null(fit$Structure)) {
     as.matrix(unclass(fit$Structure))
@@ -554,33 +511,13 @@ nomo_efa <- function(data,
   rownames(structure) <- items
   colnames(structure) <- colnames(pattern)
 
-  h2 <- if (!is.null(fit$communality)) {
-    as.numeric(fit$communality)
-  } else if (!is.null(fit$communalities)) {
-    as.numeric(fit$communalities)
-  } else {
-    rowSums((pattern %*% phi) * pattern)
-  }
-  uniqueness <- if (!is.null(fit$uniquenesses)) {
-    as.numeric(fit$uniquenesses)
-  } else {
-    1 - h2
-  }
   complexity <- if (!is.null(fit$complexity)) {
     as.numeric(fit$complexity)
   } else {
     nomo_efa_complexity(pattern)
   }
 
-  # A communality of 1 or more leaves a unique variance of 0 or less: an
-  # improper (Heywood) solution, which psych only warns about (#145, efa-1).
-  # psych's minres, uls, ols, and ml extractions keep the unique variances
-  # they optimize at .005 or above, but the communalities they report come
-  # from the final loadings, so a Heywood case often shows as a communality
-  # between .995 and 1 rather than at or above 1. A communality of .995 or
-  # more (a unique variance of .005 or less) is treated as a Heywood case for
-  # every extraction, pa included.
-  heywood <- items[is.finite(h2) & (h2 >= 0.995 - 1e-4 | uniqueness <= 0.005 + 1e-4)]
+  heywood <- items[nomo_efa_improper(h2, uniqueness)]
   # The degrees of freedom of a k-factor model of p items (#145, efa-3).
   # Below zero the model has more parameters than correlations; at zero it
   # reproduces them exactly, so a small RMSR says nothing about fit.
@@ -670,6 +607,7 @@ nomo_efa <- function(data,
     pairwise_n = pairwise_n,
     min_pairwise_n = min_pairwise_n,
     missing = missing,
+    smooth_requested = smooth,
     smoothed = smoothed,
     original_min_eigen = original_min_eigen,
     fit = fit,
@@ -695,6 +633,107 @@ nomo_efa <- function(data,
   )
   class(out) <- c("nomo_efa", "list")
   out
+}
+
+
+# Estimation ---------------------------------------------------------------------
+#
+# The pieces of one EFA that nomo_stability() repeats on every resample (#196).
+
+# psych::fa() with the arguments nomo_efa() gives it, and what it reported.
+# psych reports non-convergence and improper solutions only through its
+# warnings and messages, so they are collected and recorded rather than
+# suppressed (#145, efa-1). `n_obs` is NULL without one sample size for the
+# whole matrix.
+nomo_efa_fit <- function(corr, k, rotation, fm, n_obs, np_obs) {
+  fa_args <- list(
+    r = corr,
+    nfactors = k,
+    rotate = rotation,
+    fm = fm,
+    residuals = TRUE,
+    warnings = TRUE
+  )
+  fa_args$n.obs <- n_obs
+  if (fm == "minchi") {
+    # Given a correlation matrix without the pairwise Ns, psych::fa() quietly
+    # replaces minchi with minres.
+    fa_args$np.obs <- np_obs
+  }
+
+  engine_messages <- character()
+  fit <- tryCatch(
+    withCallingHandlers(
+      do.call(psych::fa, fa_args),
+      warning = function(w) {
+        engine_messages <<- c(engine_messages, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      },
+      message = function(m) {
+        engine_messages <<- c(engine_messages, conditionMessage(m))
+        invokeRestart("muffleMessage")
+      }
+    ),
+    error = function(e) {
+      stop(
+        sprintf("EFA estimation failed (fm = \"%s\", rotation = \"%s\"): %s", fm, rotation,
+                conditionMessage(e)),
+        call. = FALSE
+      )
+    }
+  )
+  list(fit = fit, messages = nomo_efa_engine_messages(engine_messages))
+}
+
+
+# The pattern matrix, factor correlations, communalities, and unique variances
+# of a psych::fa() fit. Engine-specific factor labels (for example, MR1/MR2)
+# stay inside `fit`. Public nomologR outputs use neutral F1...Fk labels without
+# reordering or flipping the solution, so presentation does not leak
+# extraction-engine names.
+nomo_efa_solution <- function(fit, items) {
+  pattern <- as.matrix(unclass(fit$loadings))
+  factor_names <- paste0("F", seq_len(ncol(pattern)))
+  dimnames(pattern) <- list(items, factor_names)
+
+  oblique <- !is.null(fit$Phi)
+  phi <- if (oblique) as.matrix(fit$Phi) else diag(ncol(pattern))
+  dimnames(phi) <- list(factor_names, factor_names)
+
+  h2 <- if (!is.null(fit$communality)) {
+    as.numeric(fit$communality)
+  } else if (!is.null(fit$communalities)) {
+    as.numeric(fit$communalities)
+  } else {
+    rowSums((pattern %*% phi) * pattern)
+  }
+  uniqueness <- if (!is.null(fit$uniquenesses)) {
+    as.numeric(fit$uniquenesses)
+  } else {
+    1 - h2
+  }
+  list(pattern = pattern, phi = phi, oblique = oblique, communality = h2,
+       uniqueness = uniqueness)
+}
+
+
+# Which items have an improper (Heywood) communality. A communality of 1 or
+# more leaves a unique variance of 0 or less, which psych only warns about
+# (#145, efa-1). psych's minres, uls, ols, and ml extractions keep the unique
+# variances they optimize at .005 or above, but the communalities they report
+# come from the final loadings, so a Heywood case often shows as a communality
+# between .995 and 1 rather than at or above 1. A communality of .995 or more
+# (a unique variance of .005 or less) is treated as a Heywood case for every
+# extraction, pa included.
+nomo_efa_improper <- function(h2, uniqueness) {
+  is.finite(h2) & (h2 >= 0.995 - 1e-4 | uniqueness <= 0.005 + 1e-4)
+}
+
+
+# Which of psych's messages say that the extraction or the rotation stopped
+# before it converged.
+nomo_efa_nonconverged <- function(messages) {
+  grepl("iteration|converge", messages, ignore.case = TRUE)
 }
 
 
@@ -741,30 +780,53 @@ nomo_efa_complexity <- function(pattern) {
 }
 
 
+# The review references of an EFA: those in `guidance`, or the package's.
+nomo_efa_references <- function(guidance) {
+  list(
+    loading = nomo_null_default(guidance$efa_loading_reference, 0.40),
+    crossloading = nomo_null_default(guidance$efa_crossloading_reference, 0.30),
+    communality = nomo_null_default(guidance$efa_communality_reference, 0.40)
+  )
+}
+
+
+# One item's primary and secondary factor (its largest and next largest
+# absolute loading) and the three marks its attention flag counts.
+nomo_efa_item_marks <- function(vals, communality, references) {
+  ord <- order(abs(vals), decreasing = TRUE)
+  secondary_idx <- if (length(ord) >= 2L) ord[[2L]] else NA_integer_
+  secondary <- if (is.na(secondary_idx)) NA_real_ else vals[[secondary_idx]]
+  list(
+    primary = ord[[1L]],
+    secondary = secondary_idx,
+    weak_primary = abs(vals[[ord[[1L]]]]) < references$loading,
+    cross_loading = !is.na(secondary) && abs(secondary) >= references$crossloading,
+    low_communality = communality < references$communality
+  )
+}
+
+
 nomo_efa_item_summary <- function(pattern,
                                   communality,
                                   uniqueness,
                                   complexity,
                                   guidance) {
-  load_ref <- guidance$efa_loading_reference
-  cross_ref <- guidance$efa_crossloading_reference
-  communality_ref <- guidance$efa_communality_reference
-
-  if (is.null(load_ref)) load_ref <- 0.40
-  if (is.null(cross_ref)) cross_ref <- 0.30
-  if (is.null(communality_ref)) communality_ref <- 0.40
+  references <- nomo_efa_references(guidance)
+  load_ref <- references$loading
+  cross_ref <- references$crossloading
+  communality_ref <- references$communality
 
   rows <- lapply(seq_len(nrow(pattern)), function(i) {
     vals <- pattern[i, ]
-    ord <- order(abs(vals), decreasing = TRUE)
-    primary_idx <- ord[[1L]]
-    secondary_idx <- if (length(ord) >= 2L) ord[[2L]] else NA_integer_
+    marks <- nomo_efa_item_marks(vals, communality[[i]], references)
+    primary_idx <- marks$primary
+    secondary_idx <- marks$secondary
     primary <- vals[[primary_idx]]
     secondary <- if (is.na(secondary_idx)) NA_real_ else vals[[secondary_idx]]
 
-    weak_primary <- abs(primary) < load_ref
-    cross_loading <- !is.na(secondary) && abs(secondary) >= cross_ref
-    low_communality <- communality[[i]] < communality_ref
+    weak_primary <- marks$weak_primary
+    cross_loading <- marks$cross_loading
+    low_communality <- marks$low_communality
     flags <- c(weak_primary, cross_loading, low_communality)
     n_flags <- sum(flags, na.rm = TRUE)
 
@@ -1097,6 +1159,21 @@ nomo_efa_log <- function(k,
       observation = "The observed correlation matrix was explicitly smoothed before EFA.",
       recommendation = "Report the smoothing and investigate redundancy, sparse categories, missingness, or coding."
     )
+  } else if (isTRUE(original_min_eigen <= 1e-08)) {
+    log <- nomo_log_add(
+      log,
+      stage = "efa",
+      object = "correlation_matrix",
+      metric = "smoothing",
+      value = original_min_eigen,
+      reference = "No silent positive-definite repair",
+      severity = "review",
+      observation = paste(
+        "The observed correlation matrix is nearly singular. `smooth = TRUE` let the",
+        "EFA use it as it is, because smoothing would bring it closer to singular."
+      ),
+      recommendation = "Report this and look for an item that is almost a sum or mean of others."
+    )
   }
 
   # Problems with the solution itself (#145, efa-1 and efa-3).
@@ -1139,7 +1216,7 @@ nomo_efa_log <- function(k,
     )
   }
 
-  nonconverged <- grepl("iteration|converge", engine_messages, ignore.case = TRUE)
+  nonconverged <- nomo_efa_nonconverged(engine_messages)
   if (any(nonconverged)) {
     log <- nomo_log_add(
       log,

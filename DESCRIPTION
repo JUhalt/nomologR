@@ -37,8 +37,10 @@ Imports:
     dplyr,
     EFAtools (>= 1.0.0),
     ggplot2,
+    GPArotation,
     lavaan (>= 0.6-21),
     methods,
+    parallel,
     psych,
     semTools (>= 0.5-9),
     tibble,
@@ -46,7 +48,6 @@ Imports:
 Suggests:
     blavaan (>= 0.5-1),
     knitr,
-    parallel,
     rmarkdown,
     rstan,
     testthat (>= 3.1.7)

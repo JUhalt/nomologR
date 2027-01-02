@@ -110,7 +110,10 @@ two or more factors). \code{"minrank"} is not supported, because
 correlation matrix blocks factor-retention analysis, and the error names
 the item pairs that correlate above .99 in absolute value, or else the
 items that carry the smallest eigenvalue. If \code{TRUE}, smoothing is
-explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}.}
+explicit, recorded, and performed with \code{\link[psych:cor.smooth]{psych::cor.smooth()}}. A nearly
+singular matrix, whose smallest eigenvalue is from 1e-10 to 1e-08, is then
+used as it is, because smoothing would bring it closer to singular; that is
+recorded too.}
 
 \item{guidance}{Guidance settings from \code{\link[=nomo_defaults]{nomo_defaults()}}.
 A list holding only the settings to change is completed from the defaults;
@@ -284,6 +287,7 @@ conditions. \emph{Psychological Methods, 17}(3), 354-373.
 \seealso{
 Other item audit and exploratory structure:
 \code{\link[=nomo_efa]{nomo_efa()}},
-\code{\link[=nomo_screen]{nomo_screen()}}
+\code{\link[=nomo_screen]{nomo_screen()}},
+\code{\link[=nomo_stability]{nomo_stability()}}
 }
 \concept{item audit and exploratory structure}
