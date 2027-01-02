@@ -11,6 +11,30 @@
   calls it that, not "not positive definite", and says what `smooth = TRUE` does
   with it.
 
+## No HTMT for items that were never answered together (#207)
+
+- With planned missing data, two items can have no case in common. Under full
+  information and pairwise deletion, `nomo_validity()` used a correlation of 0
+  for them, which is what `lavaan` gives. HTMT2 was then 0.00 for two constructs
+  with such items, and was called evidence of separation; HTMT was too low. With
+  both items in the same construct, HTMT2 was infinite and HTMT too high. Such a
+  pair of constructs now has no HTMT2 or HTMT. The output names the items, and
+  the pair's flag in `summary()` and `nomo_table()` rests on the latent
+  correlation. **If you used `nomo_validity()` with a planned-missing design, run
+  it again.** Other pairs keep their values.
+- The output also says when the latent correlation is no safe substitute: the CFA
+  used pairwise deletion, in which `lavaan` takes the unknown correlation as 0
+  too, or no one answered items of both constructs. In the second case the pair
+  tables leave the latent correlation out.
+- Bootstrap intervals leave those pairs out, and a resample no longer fails
+  because of them. Before, such a design got no intervals at all.
+- An infinite HTMT2, which a correlation of exactly zero within a construct
+  gives, was marked a concern in `x$discriminant`, but `print()`, `summary()`,
+  and `nomo_table()` took the pair's flag from HTMT and could say "Separation
+  flags: none". It is now a concern in all of them, and they show it. So do the
+  plot, the APA table, the report, and `nomo_compare()`, and the output says why
+  it is infinite. An undefined HTMT2, zero divided by zero, is flagged as well.
+
 # nomologR 1.1.0
 
 Everything here is additive, apart from how some numbers and tables print and

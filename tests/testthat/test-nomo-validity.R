@@ -1305,3 +1305,360 @@ test_that("a correlation fixed in some groups or levels is left out only there (
   expect_false(grepl("NA,", shown(summary(grouped)), fixed = TRUE))
   expect_identical(nomologR:::nomo_lavaan_group_label(c(2, 1), c("a", "b")), c("b", "a"))
 })
+
+
+# Items never answered by the same person, and infinite ratios (#207) -----------
+
+test_that("two items that no case has both of leave their pair of constructs without HTMT (#207)", {
+  skip_on_cran()
+  # The fault: lavaan gives their correlation as 0, and HTMT2 is then 0 too.
+  r <- suppressWarnings(lavaan::lavCor(apart_data(), missing = "fiml"))
+  expect_identical(r[["a1", "b1"]], 0)
+  direct <- function(missing, htmt2, data = apart_data()) {
+    suppressWarnings(semTools::htmt(apart_model, data = data, missing = missing, htmt2 = htmt2))
+  }
+  expect_identical(direct("fiml", TRUE)[["A", "B"]], 0)
+
+  # A pairwise CFA uses the 0 too, and its latent correlation is no safe guide.
+  pairwise_note <- paste(
+    "The CFA used pairwise deletion, in which lavaan takes an unknown correlation as 0 as",
+    "well, so the latent correlation can be off. For continuous items, fit the CFA with",
+    "`missing = \"fiml\"` instead."
+  )
+  expect_identical(
+    lavaan::lavInspect(apart_fit(missing = "pairwise")$fit, "sampstat")$cov[["a1", "b1"]], 0
+  )
+  for (missing in c("fiml", "pairwise")) {
+    val <- apart_validity(apart_fit(missing = missing))
+    for (method in c("HTMT2", "HTMT")) {
+      field <- tolower(method)
+      tab <- val[[field]]
+      given <- val[[paste0(field, "_matrix")]]
+      expected <- direct(missing, method == "HTMT2")
+      expected[cbind(c("A", "B"), c("B", "A"))] <- NA
+      # The other pairs, and the diagonal, keep their values exactly.
+      expect_identical(given, expected)
+      expect_identical(tab$estimate[tab$construct_1 == "B"], NA_real_)
+      rows <- val$discriminant[val$discriminant$method == method, ]
+      expect_identical(rows$estimate, tab$estimate)
+      expect_identical(rows$attention, c("review", "info", "info"))
+      expect_identical(rows$interpretation[[1L]], paste0(
+        "No ", method, " value is given, because items a1 and b1 were never answered by the ",
+        "same person, so their correlation is unknown. ", method, " needs every correlation ",
+        "between the two constructs' items and within each construct. Read the latent ",
+        "correlation instead, where the model estimates one.",
+        if (missing == "pairwise") paste0(" ", pairwise_note)
+      ))
+    }
+    expect_true(all(val$htmt_status$available))
+    # The pairwise count is the smallest behind a value that is given, not 0.
+    expect_identical(val$htmt_status$n, rep(if (missing == "fiml") 400L else 200L, 2L))
+  }
+  expect_match(val$decision_log$observation[val$decision_log$metric == "htmt_missing_data"],
+               "for any pair of indicators behind a value that is given", fixed = TRUE)
+
+  # One row of the log for the pair, and its latent correlation as evidence.
+  log <- val$decision_log[val$decision_log$object == "A vs B", ]
+  expect_identical(log$metric, c("latent_correlation", "htmt_no_joint_cases"))
+  expect_identical(log$severity, c("info", "review"))
+  expect_identical(log$value[[2L]], 1)
+  expect_identical(log$observation[[2L]], paste(
+    "No HTMT2 or HTMT value is given for this pair, because items a1 and b1 were never",
+    "answered by the same person, so their correlation is unknown.", pairwise_note
+  ))
+  expect_match(gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " ")),
+               paste("The flag rests on the latent correlation.", pairwise_note), fixed = TRUE)
+  expect_match(log$recommendation[[2L]], "Report that this pair has no HTMT-family value",
+               fixed = TRUE)
+
+  # The table's flag is the latent correlation's.
+  tab <- nomo_table(val, "discriminant")
+  expect_identical(is.na(tab$HTMT2), c(TRUE, FALSE, FALSE))
+  expect_identical(is.na(tab$HTMT), c(TRUE, FALSE, FALSE))
+  expect_identical(tab$signal, rep("info", 3L))
+  expect_identical(
+    nomo_table(apart_validity(apart_fit(), guidance = list(htmt_reference = .6)),
+               "discriminant")$signal,
+    c("review", "info", "info")
+  )
+})
+
+
+test_that("print, summary, the APA table, and the plot say why a pair has no ratio (#207)", {
+  skip_on_cran()
+  local_reproducible_output(width = 80)
+  val <- apart_validity(apart_fit())
+  note <- paste(
+    "No HTMT2 or HTMT value is given for A vs. B: it would need the correlation of items",
+    "that were never answered by the same person. The flag rests on the latent correlation."
+  )
+  printed <- gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " "))
+  expect_match(printed, note, fixed = TRUE)
+  expect_match(printed, "Separation flags: none (3 pairs)", fixed = TRUE)
+  summarized <- capture.output(print(summary(val)))
+  expect_match(gsub("\\s+", " ", paste(summarized, collapse = " ")), note, fixed = TRUE)
+  expect_match(summarized, "^  A +B +\\.[0-9]+ +\\[.*\\] +-- +--$", all = FALSE)
+  expect_false("HTMT-family values not computed" %in% summarized)
+
+  apa <- nomo_apa_table(val)
+  expect_identical(apa$body$HTMT2[[1L]], "\u2014")
+  notes <- gsub("\\s+", " ", paste(apa$notes$general, collapse = " "))
+  expect_match(notes, paste(
+    "No ratio is given for A with B, because it would need the correlation of indicators",
+    "that no case has both of."
+  ), fixed = TRUE)
+  expect_match(notes, "\u2014 = not computed.", fixed = TRUE)
+
+  p <- plot(val, type = "discriminant")
+  expect_identical(levels(p$data$pair), rev(c("A vs. B (latent r)", "A vs. C", "B vs. C")))
+
+  # A result saved before this was checked prints as it did.
+  val$htmt_apart <- NULL
+  expect_no_match(capture.output(print(val)), "never answered", fixed = TRUE)
+})
+
+
+test_that("two items of one construct never answered together affect all of its pairs (#207)", {
+  skip_on_cran()
+  # The fault: HTMT2 was infinite.
+  expect_identical(
+    suppressWarnings(semTools::htmt(apart_model, data = apart_data("a1", "a2"),
+                                    missing = "fiml"))[["A", "B"]],
+    Inf
+  )
+  val <- apart_validity(apart_fit("a1", "a2"))
+  tab <- nomo_table(val, "discriminant")
+  expect_identical(is.na(tab$HTMT2), c(TRUE, TRUE, FALSE))
+  expect_identical(is.na(tab$HTMT), c(TRUE, TRUE, FALSE))
+  expect_identical(tab$signal, rep("info", 3L))
+  row <- val$decision_log[val$decision_log$metric == "htmt_no_joint_cases", ]
+  expect_identical(nrow(row), 1L)
+  expect_identical(row$object, "A vs B, A vs C")
+  expect_match(row$observation,
+               "for these 2 pairs of constructs, because items a1 and a2 were never", fixed = TRUE)
+  expect_match(row$recommendation, "these pairs have no HTMT-family value", fixed = TRUE)
+  expect_match(
+    gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " ")),
+    "for A vs. B, A vs. C: each would need the correlation of items that were never answered by the same person. Their flags rest on the latent correlation.",
+    fixed = TRUE
+  )
+})
+
+
+test_that("when every pair is affected, the method is unavailable and says why (#207)", {
+  skip_on_cran()
+  local_reproducible_output(width = 80)
+  two <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3"
+  val <- apart_validity(apart_fit(model = two))
+  expect_identical(val$htmt_status$available, c(FALSE, FALSE))
+  expect_identical(val$htmt_status$n, c(NA_integer_, NA_integer_))
+  expect_identical(unique(val$htmt_status$reason), paste(
+    "No pair of constructs has a value, because items a1 and b1 were never answered by the",
+    "same person, so their correlation is unknown."
+  ))
+  # The rows stay, and the log has one row for both methods.
+  expect_identical(val$discriminant$estimate, c(NA_real_, NA_real_))
+  expect_identical(val$discriminant$attention, c("review", "review"))
+  expect_identical(intersect(c("HTMT2", "HTMT"), val$decision_log$metric), character())
+  expect_identical(sum(val$decision_log$metric == "htmt_no_joint_cases"), 1L)
+  expect_false("htmt_missing_data" %in% val$decision_log$metric)
+  expect_false(any(c("htmt", "htmt2") %in% nomo_methods(val)$id))
+
+  printed <- gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " "))
+  expect_match(printed, "No HTMT2 or HTMT value is given for A vs. B:", fixed = TRUE)
+  expect_no_match(printed, "could not be computed", fixed = TRUE)
+  # The columns stay, as the note explains their "--", and it is given once.
+  summarized <- capture.output(print(summary(val)))
+  expect_match(summarized, "HTMT2 +HTMT$", all = FALSE)
+  expect_match(summarized, " -- +--$", all = FALSE)
+  expect_false("HTMT-family values not computed" %in% summarized)
+  # Only the requested one.
+  one <- capture.output(print(summary(apart_validity(apart_fit(model = two), htmt = "htmt"))))
+  expect_match(one, "95% CI  HTMT$", all = FALSE)
+
+  apa <- nomo_apa_table(val)
+  expect_identical(names(apa$body), c("Construct", "*r* [95% CI]"))
+  notes <- paste(apa$notes$general, collapse = " ")
+  expect_match(notes, "No ratio is given for A with B", fixed = TRUE)
+  expect_no_match(notes, "were not computed for this model", fixed = TRUE)
+  expect_identical(plot(val, type = "discriminant")$labels$title,
+                   "Construct separation: latent r")
+})
+
+
+test_that("a latent correlation that no one's answers inform is not evidence either (#207)", {
+  skip_on_cran()
+  local_reproducible_output(width = 80)
+  # A is on one form and B on the other, so lavaan leaves their correlation at 0.
+  fit <- apart_fit(paste0("a", 1:3), paste0("b", 1:3), missing = "pairwise")
+  val <- apart_validity(fit)
+  expect_lt(abs(val$latent_correlations$correlation[[1L]]), 1e-5)
+  expect_match(val$discriminant$interpretation[[1L]], paste(
+    "because 9 pairs of items were never answered by the same person, so their correlations",
+    "are unknown: a1 and b1; a1 and b2; a1 and b3; and 6 more."
+  ), fixed = TRUE)
+  said <- paste(
+    "For A vs. B, no one answered items of both constructs, so the latent correlation is",
+    "unknown too, and the value lavaan gives for it is no evidence."
+  )
+  expect_match(val$discriminant$interpretation[[1L]], said, fixed = TRUE)
+  expect_no_match(val$discriminant$interpretation[[1L]], "Read the latent correlation instead",
+                  fixed = TRUE)
+  log <- val$decision_log[val$decision_log$object == "A vs B", ]
+  expect_identical(log$metric, "htmt_no_joint_cases")
+  expect_match(log$observation, said, fixed = TRUE)
+
+  tab <- nomo_table(val, "discriminant")
+  expect_identical(tab$latent_r[[1L]], NA_real_)
+  expect_identical(tab$signal, c("unavailable", "info", "info"))
+  printed <- gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " "))
+  expect_match(printed, paste(
+    "The flag rests on the latent correlation where there is one; a pair without one has no",
+    "construct-separation evidence.", said
+  ), fixed = TRUE)
+  expect_match(gsub("\\s+", " ", plot(val, type = "discriminant")$labels$caption),
+               "Not drawn: A vs. B, with no value computed.", fixed = TRUE)
+})
+
+
+test_that("listwise deletion has every item in every case, and nothing changes (#207)", {
+  data <- apart_data()
+  inputs <- list(data = data, items = list(A = paste0("a", 1:3), B = paste0("b", 1:3),
+                                           C = paste0("c", 1:3)))
+  # As in a listwise fit that is given the incomplete rows: no pair is affected.
+  found <- nomologR:::nomo_validity_htmt_apart(inputs, "listwise")
+  expect_identical(nrow(found$pairs), 0L)
+  expect_true(all(found$used))
+  found <- nomologR:::nomo_validity_htmt_apart(inputs, "pairwise")
+  expect_identical(found$pairs$construct_1, "A")
+  expect_identical(found$pairs$construct_2, "B")
+  expect_identical(found$pairs$items, list("a1 and b1"))
+  # The correlations of A with B are not used; those within each are, for C.
+  expect_false(any(found$used[paste0("a", 1:3), paste0("b", 1:3)]))
+  expect_true(all(found$used[paste0("a", 1:3), paste0("a", 1:3)]))
+
+  # Cases with both items: 20 of 400 leave a listwise analysis, as before.
+  some <- apart_data(character(), character())
+  some[1:190, "a1"] <- NA
+  some[211:400, "b1"] <- NA
+  val <- nomo_validity(nomo_cfa(apart_model, data = some), htmt = "htmt2")
+  expect_identical(val$htmt2_matrix, semTools::htmt(apart_model, data = some))
+  expect_identical(val$htmt_status$n, 20L)
+  expect_null(val$htmt_apart)
+  # A few joint cases are enough for a value under the other handlings.
+  val <- apart_validity(nomo_cfa(apart_model, data = some, missing = "pairwise"), htmt = "htmt2")
+  expect_identical(val$htmt_status$n, 20L)
+  expect_false(anyNA(val$htmt2$estimate))
+})
+
+
+test_that("ordered items never answered together get no HTMT (#207)", {
+  skip_on_cran()
+  data <- as.data.frame(lapply(apart_data(), function(v) {
+    as.integer(cut(v, c(-Inf, -.7, 0, .7, Inf)))
+  }))
+  fit <- suppressWarnings(lavaan::cfa(apart_model, data = data, ordered = names(data),
+                                      missing = "pairwise", estimator = "ULSMV"))
+  val <- apart_validity(fit, ci = "bootstrap", ci_boot = 20, ci_seed = 1)
+  expect_identical(val$discriminant$attention, rep(c("review", "info", "info"), 2L))
+  expect_identical(is.na(val$discriminant$ci_upper), rep(c(TRUE, FALSE, FALSE), 2L))
+  expect_identical(val$htmt_status$missing, c("pairwise", "pairwise"))
+})
+
+
+test_that("single-indicator constructs and a fixed correlation keep their own notes (#207)", {
+  skip_on_cran()
+  model <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nC =~ c1 + c2\nS =~ c3\nA ~~ 0*B"
+  val <- apart_validity(apart_fit(model = model))
+  single <- val$decision_log$observation[val$decision_log$metric == "htmt_single_indicator"]
+  expect_match(single, "no within-construct correlations.$")
+  # The model fixes the correlation of the pair without a ratio, which then has
+  # no evidence at all.
+  tab <- nomo_table(val, "discriminant")
+  expect_identical(tab$signal[tab$construct_1 == "A" & tab$construct_2 == "B"], "unavailable")
+  expect_match(gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " ")),
+               "a pair without one has no construct-separation evidence.", fixed = TRUE)
+})
+
+
+test_that("an infinite or undefined HTMT2 is flagged and shown wherever it was left out (#207)", {
+  skip_on_cran()
+  local_reproducible_output(width = 80)
+  val <- nomo_validity(zero_fit())
+  tab <- nomo_table(val, "discriminant")
+  expect_identical(tab$HTMT2[1:2], c(NaN, Inf))
+  expect_true(all(is.finite(c(tab$HTMT2[[3L]], tab$HTMT))))
+  # HTMT does not stand in for either, and the flag is the one in `discriminant`.
+  expect_identical(tab$signal, c("concern", "concern", "info"))
+  expect_identical(val$discriminant$attention[1:3], c("concern", "concern", "info"))
+  expect_match(val$discriminant$interpretation[[1L]], "HTMT2 is unavailable or inadmissible",
+               fixed = TRUE)
+  expect_match(val$discriminant$interpretation[[2L]], paste(
+    "HTMT2 is infinite (Inf), because a correlation within a construct is zero. This is no",
+    "evidence that the two constructs are separate."
+  ), fixed = TRUE)
+
+  printed <- gsub("\\s+", " ", paste(capture.output(print(val)), collapse = " "))
+  expect_match(printed, "Separation flags: 2 concern, 0 review (3 pairs)", fixed = TRUE)
+  expect_match(printed, paste(
+    "A vs. B (Concern): HTMT2 is undefined, because correlations both within a construct and",
+    "between the two constructs are zero."
+  ), fixed = TRUE)
+  expect_match(printed, paste(
+    "A vs. C (Concern): HTMT2 is infinite (Inf), because a correlation within a construct is zero."
+  ), fixed = TRUE)
+  summarized <- capture.output(print(summary(val)))
+  expect_match(summarized, "^  A +B .* -- +[0-9.]+  Concern$", all = FALSE)
+  expect_match(summarized, "^  A +C .* Inf +[0-9.]+  Concern$", all = FALSE)
+  # A column of undefined values is kept, for its flag to refer to.
+  undefined <- summary(val)
+  undefined$discriminant <- undefined$discriminant[1L, ]
+  expect_match(capture.output(print(undefined)), "95% CI  HTMT2  HTMT  Flag$", all = FALSE)
+
+  apa <- nomo_apa_table(val)
+  expect_identical(apa$body$HTMT2[1:2], c("\u2014", "\u221e"))
+  notes <- gsub("\\s+", " ", paste(apa$notes$general, collapse = " "))
+  expect_match(notes, "A ratio of \u221e is infinite, because a correlation within a construct is zero",
+               fixed = TRUE)
+  expect_match(notes, "\u2014 = undefined (zero divided by zero) or not computed.", fixed = TRUE)
+
+  # Drawn at the edge of the panel, labeled, and explained; the undefined one is
+  # named in the caption.
+  p <- plot(val, type = "discriminant")
+  expect_identical(levels(p$data$pair), c("B vs. C", "A vs. C (HTMT2 = Inf)"))
+  expect_identical(as.character(p$data$flag), c("concern", "none"))
+  expect_true(all(is.finite(p$coordinates$limits$x)))
+  expect_identical(p$coordinates$clip, "off")
+  caption <- gsub("\\s+", " ", p$labels$caption)
+  expect_match(caption, "A point at the right edge: HTMT2 is infinite (Inf), because", fixed = TRUE)
+  expect_match(caption, "Not drawn: A vs. B, whose HTMT2 is undefined.", fixed = TRUE)
+  expect_no_error(ggplot2::ggplot_build(p))
+
+  # A latent correlation beside either is information: the ratio sets the flag.
+  low <- nomo_validity(zero_fit(), guidance = list(htmt_reference = .05), htmt = "htmt2")
+  log <- low$decision_log[low$decision_log$metric == "latent_correlation", ]
+  expect_identical(unique(log$severity), "info")
+  expect_match(log$observation[log$object == "A vs B"],
+               "HTMT2 is undefined, and the HTMT-family value sets this pair's flag.", fixed = TRUE)
+  expect_match(log$observation[log$object == "A vs C"],
+               "HTMT2 (Inf) is above the reference as well, and", fixed = TRUE)
+})
+
+
+test_that("a ratio's text, flag, and format tell infinite, undefined, and missing apart (#207)", {
+  text <- nomologR:::nomo_validity_not_finite_text
+  expect_identical(text("HTMT2", Inf),
+                   "is infinite (Inf), because a correlation within a construct is zero")
+  expect_identical(text("HTMT", Inf),
+                   "is infinite (Inf), because every correlation within a construct is zero")
+  flag <- nomologR:::nomo_validity_separation_flag
+  expect_identical(
+    flag(c(Inf, NaN, NA, NA), c(.4, .4, Inf, NA), rep("info", 4L), .85),
+    c("concern", "concern", "concern", "info")
+  )
+  expect_identical(nomologR:::nomo_present_stat(c(Inf, .5, NA, NaN), "htmt", reference = .85),
+                   c("Inf", "0.50", "--", "--"))
+  expect_identical(nomologR:::nomo_present_stat(Inf, "r"), "--")
+  expect_identical(nomologR:::nomo_validity_up_to_three(letters[1:3]), "a, b, c")
+  expect_identical(nomologR:::nomo_validity_up_to_three(letters[1:5]), "a, b, c, and 2 more")
+})

@@ -40,6 +40,9 @@ the fitted model, so HTMT rests on the same cases as the CFA: \code{"fiml"}
 when the CFA used full-information maximum likelihood, \code{"pairwise"} when
 it used pairwise deletion, and \code{"listwise"} otherwise. Other supported
 values are \code{"listwise"}, \code{"pairwise"}, \code{"direct"}, \code{"ml"}, and \code{"fiml"}.
+Under all but \code{"listwise"}, a pair of constructs with two items that no
+case has both of gets no value; see \strong{Items never answered by the same
+person}.
 The handling used and the number of cases appear in \code{htmt_status} and the
 decision log.}
 
@@ -90,25 +93,32 @@ constraint, not an estimate, and so no evidence that two constructs are
 separate: \code{print()}, \code{summary()}, \code{plot()}, \code{\link[=nomo_table]{nomo_table()}}, and
 \code{\link[=nomo_apa_table]{nomo_apa_table()}} leave it out, and the summary names the pair as
 fixed.
-\item \code{htmt2} and \code{htmt}: heterotrait-monotrait ratios per pair.
+\item \code{htmt2} and \code{htmt}: heterotrait-monotrait ratios per pair. An estimate
+is \code{NA} for a pair with items that were never answered by the same
+person, and \code{Inf} when a correlation within a construct is exactly zero
+(for HTMT, when all of them are).
 \item \code{discriminant}: each pair's separation evidence with its reference and
-interpretation. When \code{ci = "bootstrap"} gave intervals, this table,
-\code{htmt2}, and \code{htmt} end with the columns \code{ci_lower}, \code{ci_upper}, and
-\code{ci_n_success}, the number of resamples that gave a value. \code{ci_upper}
-can be \code{Inf}, as \strong{Bootstrap intervals for HTMT2 and HTMT} explains.
+interpretation. An infinite value is a concern, and a pair without one
+is for review, because its evidence has to come from elsewhere. When
+\code{ci = "bootstrap"} gave intervals, this table, \code{htmt2}, and \code{htmt} end
+with the columns \code{ci_lower}, \code{ci_upper}, and \code{ci_n_success}, the number
+of resamples that gave a value. \code{ci_upper} can be \code{Inf}, as \strong{Bootstrap
+intervals for HTMT2 and HTMT} explains.
 \item \code{htmt_status}: which HTMT variants were computed, and why any was not.
 For a computed variant, \code{missing} is the missing-data handling used and
 \code{n} the number of cases: the complete cases under listwise deletion, the
-smallest pairwise count under pairwise deletion, and every case with an
-indicator observed otherwise. HTMT is not defined with one construct or
-for a construct with one indicator, which has no within-construct
+smallest pairwise count behind a value that is given under pairwise
+deletion, and every case with an indicator observed otherwise. A variant
+is not available when every pair has items that were never answered by
+the same person. HTMT is not defined with one construct or for a
+construct with one indicator, which has no within-construct
 correlations; such pairs are left out, and the decision log records it
 as information rather than as missing evidence.
 \item \code{ci_status}: how the bootstrap intervals were made, one row with the
 columns of the \code{ci_status} of \code{\link[=nomo_reliability]{nomo_reliability()}}. \code{available} is \code{TRUE}
 when every HTMT-family value has an interval, and \code{reason} says why one
-has none and what happened in resamples that failed, gave an infinite
-value, or gave a warning.
+has none, which pairs have no value to give one for, and what happened
+in resamples that failed, gave an infinite value, or gave a warning.
 Where HTMT itself is not computed, as with several groups, one
 construct, or \code{htmt = "none"}, there is no interval either, and \code{reason}
 says why.
@@ -130,9 +140,10 @@ root. See \strong{Conventions in returned tables} in \code{?nomologR}.
 
 In the \code{"discriminant"} table of \code{\link[=nomo_table]{nomo_table()}}, \code{signal} is the
 HTMT-family flag (HTMT2, or HTMT when HTMT2 was not computed). Where
-neither was computed, as with several groups, a cross-loading, or
-\code{htmt = "none"}, it is the latent correlation's \code{attention}, so the pair
-is still evaluated; a latent correlation beyond 1 is a concern either way.
+neither was computed, as with several groups, a cross-loading, items never
+answered by the same person, or \code{htmt = "none"}, it is the latent
+correlation's \code{attention}, so the pair is still evaluated; a latent
+correlation beyond 1 is a concern either way.
 Beside an HTMT-family value, a latent correlation flagged for review is
 recorded in the decision log as information, and the summary names the
 pair.
@@ -171,6 +182,28 @@ not depend on the signs, but a unit-weighted score does. When most of a
 factor's loadings are negative, the concern adds that the factor's
 correlations with other factors change sign.
 }
+\section{Items never answered by the same person}{
+
+In a planned-missing design, two items can be on different forms, so that no
+case has both. Nothing is then known of their correlation, but lavaan gives
+it as exactly 0 under full information and pairwise deletion. With that 0,
+HTMT2 would be 0 for two constructs the items belong to, which looks like
+clear separation, and infinite when the items belong to the same construct.
+So \strong{no HTMT2 or HTMT is given} for a pair of constructs when two of their
+items, from either construct or one from each, have no case in common. The
+pair's row stays, with \code{NA} and the items by name, and its flag in
+\code{summary()} and \code{\link[=nomo_table]{nomo_table()}} rests on the latent correlation. Other pairs
+are not affected. Listwise deletion uses complete cases only, where this
+cannot happen.
+
+The latent correlation is good evidence here when the CFA was fitted with
+\code{missing = "fiml"}, which uses the items each case has. A CFA with pairwise
+deletion takes the unknown correlation as 0 too, so its latent correlations
+can be off. When no case has items of both constructs, the latent
+correlation is unknown as well, and these tables leave it out. The output
+says when either is so.
+}
+
 \section{Bootstrap intervals for HTMT2 and HTMT}{
 
 HTMT2 and HTMT are point estimates. With \code{ci = "bootstrap"}, each one also
@@ -219,7 +252,10 @@ limit, \code{ci_upper} is \code{Inf}, and it is not below the reference.
 
 \strong{Failed resamples.} A resample gives no value when, for example, an
 indicator has no variance in it, or no case in it has both of two
-indicators. \code{ci_n_success} counts the resamples each interval rests on, and
+indicators that an HTMT2 or HTMT in the results rests on. A pair of
+constructs without a value, because it has items that were never observed
+together in the data, has no interval either, and does not make resamples
+fail. \code{ci_n_success} counts the resamples each interval rests on, and
 \code{ci_status} says how many were left out and why. An interval is given only
 when at least half of the resamples gave a value. The ones that fail are not
 a random part of them, so once they are the majority, the rest no longer show

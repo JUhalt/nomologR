@@ -175,6 +175,7 @@ nomo_report_column_labels <- function(names, protected = character()) {
 # the unit as "% missing" does.
 nomo_report_metric_kinds <- c(
   htmt_missing_data = "count", htmt_single_indicator = "count",
+  htmt_no_joint_cases = "count",
   missingness = "pct_sign", all_missing = "pct_sign",
   missing_mechanism = "pct_sign", response_concentration = "pct_sign",
   floor_concentration = "pct_sign", ceiling_concentration = "pct_sign"
@@ -276,8 +277,9 @@ nomo_report_format_numbers <- function(value, name, metric = NULL, reference = N
   }
 
   out <- rep(nomo_report_blank, length(value))
-  # A limit an interval does not have, as opposed to one not computed (#203).
-  out[is.infinite(value) & grepl("_ci_upper$", name)] <- "\u221e"
+  # A limit an interval does not have (#203) and a ratio divided by zero (#207),
+  # as opposed to values not computed.
+  out[is.infinite(value) & (kinds == "htmt" | grepl("_ci_upper$", name))] <- "\u221e"
   for (k in unique(kinds[finite])) {
     i <- finite & kinds == k
     out[i] <- nomo_report_format_kind(value[i], k, digits, signed)

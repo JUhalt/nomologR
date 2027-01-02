@@ -709,6 +709,8 @@ nomo_validity_htmt_inputs <- function(fit_info) {
     reason = "",
     model = model,
     data = dat[, required, drop = FALSE],
+    # In model order, as the output names constructs and items.
+    items = split_items[unique(loads$lhs)],
     ordered = intersect(fit_info$ordered, required),
     single = single
   )
@@ -735,14 +737,138 @@ nomo_validity_htmt_missing <- function(fit) {
 
 # The cases the HTMT correlations rest on under each handling: the complete
 # cases, the smallest pairwise count, or every case with any indicator observed.
-nomo_validity_htmt_n <- function(data, missing) {
+# `used` marks the correlations behind a value that is given (#207), so that a
+# pairwise count of 0 is not reported for values that do not rest on it.
+nomo_validity_htmt_n <- function(data, missing, used = TRUE) {
   observed <- !is.na(as.matrix(data))
   as.integer(switch(
     missing,
     listwise = sum(rowSums(!observed) == 0L),
-    pairwise = min(crossprod(observed)),
+    pairwise = min(crossprod(observed)[used]),
     sum(rowSums(observed) > 0L)
   ))
+}
+
+
+# The pairs of constructs whose ratio would use two indicators that no case has
+# both of (#207). Planned missing data can have such indicators. Nothing is known
+# of their correlation, but lavaan::lavCor() gives it as exactly 0 under full
+# information and pairwise deletion. A 0 between two constructs makes HTMT2 0 and
+# lowers HTMT, and a 0 within one makes HTMT2 infinite and raises HTMT. Listwise
+# deletion uses complete cases, which have every indicator.
+#
+# `pairs` has those pairs in model order, with the indicators by name in `items`.
+# `linked` is FALSE when no case has an indicator of both constructs. The data
+# then say nothing about the latent correlation either, and lavaan leaves it at 0.
+# `used` marks, over the columns of the data, the correlations that the other
+# pairs of constructs rest on.
+nomo_validity_htmt_apart <- function(inputs, missing) {
+  items <- unlist(inputs$items, use.names = FALSE)
+  construct <- rep(names(inputs$items), lengths(inputs$items))
+  joint <- crossprod(!is.na(as.matrix(inputs$data[items])))
+  never <- joint == 0 & lower.tri(joint) & !identical(missing, "listwise")
+  pairs <- utils::combn(names(inputs$items), 2L)
+  used <- diag(TRUE, length(items))
+  dimnames(used) <- dimnames(joint)
+  without <- lapply(seq_len(ncol(pairs)), function(i) {
+    own <- construct %in% pairs[, i]
+    at <- which(never & outer(own, own), arr.ind = TRUE)
+    if (!nrow(at)) used[own, own] <<- TRUE
+    paste(items[at[, "col"]], "and", items[at[, "row"]], recycle0 = TRUE)
+  })
+  linked <- apply(pairs, 2L, function(pair) {
+    any(joint[construct == pair[[1L]], construct == pair[[2L]]] > 0)
+  })
+  apart <- lengths(without) > 0L
+  list(
+    pairs = tibble::tibble(
+      construct_1 = pairs[1L, apart], construct_2 = pairs[2L, apart], items = without[apart],
+      linked = linked[apart]
+    ),
+    used = used[names(inputs$data), names(inputs$data)]
+  )
+}
+
+
+# The row of `apart`, the pairs found above, for each row of a table of pairs,
+# or NA. The HTMT-family tables name a pair in the other order.
+nomo_validity_apart_row <- function(tab, apart) {
+  key <- function(x) {
+    paste(pmin(x$construct_1, x$construct_2), pmax(x$construct_1, x$construct_2), sep = "\r")
+  }
+  match(key(tab), key(apart))
+}
+
+
+# Up to three names and the number of others: "a, b, c, and 4 more".
+nomo_validity_up_to_three <- function(x, sep = ", ") {
+  more <- length(x) - 3L
+  if (more > 0L) x <- c(x[1:3], paste("and", more, "more"))
+  paste(x, collapse = sep)
+}
+
+
+# Why a pair has no ratio, to follow "because".
+nomo_validity_apart_why <- function(items) {
+  if (length(items) == 1L) {
+    return(paste("items", items, "were never answered by the same person, so their",
+                 "correlation is unknown"))
+  }
+  paste(length(items), "pairs of items were never answered by the same person, so their",
+        "correlations are unknown:", nomo_validity_up_to_three(items, "; "))
+}
+
+
+# Whether the CFA used the 0 that lavaan gives for an unknown correlation, as it
+# does when it is fitted to pairwise correlations. Full information and pairwise
+# likelihood (PML) use only the indicators each case has.
+nomo_validity_cfa_zero <- function(fit) {
+  options <- lavaan::lavInspect(fit, "options")
+  identical(options$missing, "pairwise") && !identical(options$estimator, "PML")
+}
+
+
+# What limits the latent correlation as evidence for the pairs in `apart`, the
+# rows of a result's `htmt_apart`, or "".
+nomo_validity_apart_latent <- function(apart) {
+  none <- apart[!apart$linked, , drop = FALSE]
+  paste0(
+    "",
+    if (any(apart$linked & apart$cfa_zero)) {
+      paste(
+        " The CFA used pairwise deletion, in which lavaan takes an unknown correlation as 0",
+        "as well, so the latent correlation can be off. For continuous items, fit the CFA",
+        "with `missing = \"fiml\"` instead."
+      )
+    },
+    if (nrow(none)) {
+      paste0(
+        " For ",
+        nomo_validity_up_to_three(paste(none$construct_1, none$construct_2, sep = " vs. ")),
+        ", no one answered items of both constructs, so the latent correlation is unknown ",
+        "too, and the value lavaan gives for it is no evidence."
+      )
+    }
+  )
+}
+
+
+# Whether a ratio has a value to show. An infinite one does. So does NaN, zero
+# divided by zero: the ratio was computed and is undefined. NA is a ratio not
+# requested, not computed, or not given.
+nomo_validity_has_ratio <- function(x) {
+  !is.na(x) | is.nan(x)
+}
+
+
+# What a ratio that is not a finite number means, to follow its name.
+nomo_validity_not_finite_text <- function(method, value) {
+  if (is.nan(value)) {
+    return(paste("is undefined, because correlations both within a construct and between",
+                 "the two constructs are zero"))
+  }
+  paste("is infinite (Inf), because", if (method == "HTMT2") "a" else "every",
+        "correlation within a construct is zero")
 }
 
 

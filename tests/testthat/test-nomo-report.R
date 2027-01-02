@@ -2846,3 +2846,31 @@ test_that("a file where the report's directory would be is never removed (CRAN)"
   }
   expect_identical(report_listing(root), "notes.txt")
 })
+
+
+test_that("the report shows an infinite HTMT2, and why a pair has none (#207)", {
+  skip_on_cran()
+  table_of <- function(x, type) {
+    nomologR:::nomo_report_display_table(
+      nomologR:::nomo_report_component_table(x, "validity", type)
+    )
+  }
+  val <- nomo_validity(zero_fit())
+  shown <- table_of(val, "discriminant")
+  expect_identical(shown$HTMT2[1:2], c("\u2014", "\u221e"))
+  expect_identical(shown$Flag, c("Concern", "Concern", ""))
+  log <- table_of(val, "decision_log")
+  expect_identical(log$Value[log$Object == "A vs C" & log$Metric == "HTMT2"], "\u221e")
+  expect_match(nomologR:::nomo_report_component_summary_text(val),
+               "HTMT2 is infinite \\(Inf\\), because a correlation within a\\s+construct is zero")
+
+  val <- apart_validity(apart_fit())
+  shown <- table_of(val, "discriminant")
+  expect_identical(shown$HTMT2[[1L]], "\u2014")
+  expect_identical(shown$HTMT[[1L]], "\u2014")
+  log <- table_of(val, "decision_log")
+  # A number of pairs of items, not a ratio.
+  expect_identical(log$Value[log$Metric == "htmt_no_joint_cases"], "1")
+  expect_match(nomologR:::nomo_report_component_summary_text(val),
+               "items a1 and b1 were never answered by the same person", fixed = TRUE)
+})

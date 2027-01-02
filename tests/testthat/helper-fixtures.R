@@ -320,3 +320,77 @@ local_base_r_simulate_data <- function(env = parent.frame()) {
     .package = "lavaan", .env = env
   )
 }
+
+
+# ---- items never answered together, and exact zero correlations (#207) ----
+
+apart_model <- "A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3\nC =~ c1 + c2 + c3"
+
+# Three constructs with three items each, in two halves of 400 cases: `first`
+# is missing in the first half and `second` in the second, so no case has an
+# item of both.
+apart_data <- function(first = "a1", second = "b1") {
+  withr::with_seed(207, {
+    n <- 400L
+    f <- stats::rnorm(n)
+    g <- .5 * f + sqrt(.75) * stats::rnorm(n)
+    h <- .4 * f + sqrt(.84) * stats::rnorm(n)
+    item <- function(factor) .8 * factor + stats::rnorm(n, sd = .6)
+    data <- data.frame(a1 = item(f), a2 = item(f), a3 = item(f),
+                       b1 = item(g), b2 = item(g), b3 = item(g),
+                       c1 = item(h), c2 = item(h), c3 = item(h))
+  })
+  data[1:200, first] <- NA
+  data[201:400, second] <- NA
+  data
+}
+
+# lavaan warns that the coverage of the two items is zero, which is the point.
+apart_fit <- local({
+  cached <- list()
+  function(first = "a1", second = "b1", missing = "fiml", model = apart_model) {
+    key <- paste(c(first, "|", second, missing, model), collapse = " ")
+    if (is.null(cached[[key]])) {
+      cached[[key]] <<- suppressWarnings(
+        nomo_cfa(model, data = apart_data(first, second), missing = missing)
+      )
+    }
+    cached[[key]]
+  }
+})
+
+apart_validity <- function(...) suppressWarnings(nomo_validity(...))
+
+# Complete data in which a1, a2, and b1 are exactly uncorrelated, as in a
+# balanced design of two-category items. HTMT2 is infinite for A and C, whose
+# only zero is within A, and 0/0 for A and B, which also have one between them.
+zero_data <- function() {
+  withr::with_seed(7, {
+    n <- 400L
+    design <- expand.grid(a1 = c(-1, 1), a2 = c(-1, 1), b1 = c(-1, 1))
+    data <- design[rep(1:8, each = n / 8L), ]
+    u <- stats::rnorm(n)
+    h <- .3 * u + stats::rnorm(n)
+    noise <- function() stats::rnorm(n, sd = .6)
+    data$a3 <- .3 * data$a1 + .3 * data$a2 + .8 * u + noise()
+    data$a4 <- .3 * data$a1 + .3 * data$a2 + .8 * u + noise()
+    data$b2 <- .6 * data$b1 + .2 * u + noise()
+    data$b3 <- .6 * data$b1 + .2 * u + noise()
+    data$c1 <- .8 * h + noise()
+    data$c2 <- .8 * h + noise()
+    data$c3 <- .8 * h + noise()
+  })
+  rownames(data) <- NULL
+  data
+}
+
+zero_fit <- local({
+  cached <- NULL
+  function() {
+    if (is.null(cached)) {
+      cached <<- nomo_cfa("A =~ a1 + a2 + a3 + a4\nB =~ b1 + b2 + b3\nC =~ c1 + c2 + c3",
+                          data = zero_data())
+    }
+    cached
+  }
+})

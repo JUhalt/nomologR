@@ -23,10 +23,14 @@
 # keeps its NA values and the reason; one that only warns keeps the warning
 # beside its values.
 #
+# `used` marks the correlations that a ratio with an estimate rests on, over the
+# columns of `data`. A resample fails only when one of these has no case with
+# both indicators. In a planned-missing design, others never have one (#207).
+#
 # Nothing here calls another function of this package, so that a worker needs
 # only lavaan and semTools (nomo_validity_boot_workers()).
 nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods,
-                                    pearson, size) {
+                                    pearson, size, used = TRUE) {
   out <- list(values = rep(NA_real_, size), error = "", warning = "")
   text <- function(condition) {
     x <- sub("^lavaan->[^:]*:", "", conditionMessage(condition))
@@ -37,7 +41,7 @@ nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods
     # For two indicators that no case has both of, lavaan::lavCor() gives a
     # correlation of exactly 0, not none, and HTMT2 would be 0 with it.
     if (!pearson && missing != "listwise" &&
-        any(crossprod(!is.na(as.matrix(resample))) == 0)) {
+        any(crossprod(!is.na(as.matrix(resample))) == 0 & used)) {
       stop("two indicators were never observed together")
     }
     withCallingHandlers(
@@ -50,7 +54,9 @@ nomo_validity_boot_stat <- function(rows, data, model, missing, ordered, methods
         )
       },
       warning = function(w) {
-        out$warning <<- text(w)
+        # Only correlations that are not used have no joint case by now, and
+        # that is known of the data, not news about this resample.
+        if (!grepl("(zero|0%) coverage", text(w))) out$warning <<- text(w)
         invokeRestart("muffleWarning")
       }
     )
@@ -119,7 +125,12 @@ nomo_validity_ci_status <- function(ci, settings, reason, available = FALSE,
 # they are the majority, the rest no longer describe how the ratio varies from
 # sample to sample. With the 20 resamples `ci_boot` requires, half is also
 # the 10 finite draws nomo_reliability() asks for.
-nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
+#
+# `estimated` says which rows of `pairs` have an estimate. The others get no
+# interval and do not count as failures (#207). `used` is from
+# nomo_validity_htmt_apart().
+nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings,
+                                       estimated = rep(TRUE, nrow(pairs)), used = TRUE) {
   n <- nrow(inputs$data)
   R <- settings$R
   # nomo_run() announces its long steps, and listens for this so that it
@@ -155,7 +166,8 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
       ordered = if (length(inputs$ordered)) inputs$ordered,
       methods = unique(pairs$method),
       pearson = pearson,
-      size = nrow(pairs)
+      size = nrow(pairs),
+      used = used
     ),
     error = function(e) e
   )
@@ -174,6 +186,8 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   }
 
   values <- matrix(unlist(lapply(results, `[[`, "values")), nrow = nrow(pairs))
+  # What a resample gave for these rests on a correlation that is unknown.
+  values[!estimated, ] <- NA_real_
   intervals$ci_n_success <- as.integer(rowSums(!is.na(values)))
   given <- intervals$ci_n_success >= R / 2
   tail <- (1 - settings$level) / 2
@@ -185,10 +199,10 @@ nomo_validity_bootstrap_ci <- function(pairs, inputs, missing, settings) {
   }
 
   list(intervals = intervals, status = nomo_validity_ci_status(
-    "bootstrap", settings, available = all(given),
-    min_success = min(intervals$ci_n_success),
+    "bootstrap", settings, available = all(given[estimated]),
+    min_success = min(intervals$ci_n_success[estimated]),
     reason = nomo_validity_boot_reason(
-      values, pairs$method,
+      values[estimated, , drop = FALSE], pairs$method[estimated],
       errors = vapply(results, `[[`, character(1), "error"),
       warnings = vapply(results, `[[`, character(1), "warning")
     )

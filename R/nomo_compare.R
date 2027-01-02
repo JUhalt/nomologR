@@ -693,7 +693,7 @@ nomo_compare_evidence <- function(label, model, guidance) {
         construct = paste(h$construct_1, "vs", h$construct_2),
         metric = "HTMT2",
         estimate = as.numeric(h$estimate),
-        note = ""
+        note = nomo_compare_htmt2_notes(h, val$value$htmt_apart)
       )
     }
   }
@@ -705,6 +705,25 @@ nomo_compare_evidence <- function(label, model, guidance) {
     ))
   }
   dplyr::bind_rows(rows)
+}
+
+
+# Why an HTMT2 is missing, infinite, or undefined, for the pairs in `h` (#207).
+# `apart` is the `htmt_apart` of the model's nomo_validity() result.
+nomo_compare_htmt2_notes <- function(h, apart) {
+  at <- if (NROW(apart)) nomo_validity_apart_row(h, apart) else rep(NA_integer_, nrow(h))
+  vapply(seq_len(nrow(h)), function(i) {
+    pair <- paste(h$construct_1[[i]], "vs.", h$construct_2[[i]])
+    value <- h$estimate[[i]]
+    if (!is.na(at[[i]])) {
+      paste0("No HTMT2 is given for ", pair, ", because ",
+             nomo_validity_apart_why(apart$items[[at[[i]]]]), ".")
+    } else if (nomo_validity_has_ratio(value) && !is.finite(value)) {
+      paste0("HTMT2 for ", pair, " ", nomo_validity_not_finite_text("HTMT2", value), ".")
+    } else {
+      ""
+    }
+  }, character(1))
 }
 
 
