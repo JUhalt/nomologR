@@ -234,9 +234,9 @@ summary(val)
 val$decision_log
 
 \donttest{
-# Bootstrap intervals for HTMT2 and HTMT; use more resamples (for example
+# Bootstrap intervals for HTMT2 and HTMT; use many more resamples (such as
 # 1000) for final reporting.
-val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 50, ci_seed = 2026)
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 20, ci_seed = 2026)
 nomo_table(val_ci, "discriminant")
 val_ci$discriminant$interpretation
 }
