@@ -211,6 +211,15 @@ nomo_bibliography <- function() {
       "10.1207/S15328007SEM0902_5"
     ),
     nomo_bib_entry(
+      "christensen_golino_2021", "Christensen & Golino (2021)",
+      paste(
+        "Christensen, A. P., & Golino, H. (2021). Estimating the stability of",
+        "psychological dimensions via bootstrap exploratory graph analysis: A",
+        "Monte Carlo simulation and tutorial. Psych, 3(3), 479-500."
+      ),
+      "10.3390/psych3030032"
+    ),
+    nomo_bib_entry(
       "clark_watson_1995", "Clark & Watson (1995)",
       paste(
         "Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues",
@@ -1140,6 +1149,15 @@ nomo_bibliography <- function() {
         "categorical outcomes. Psychometrika, 81(4), 1014-1045."
       ),
       "10.1007/s11336-016-9506-0"
+    ),
+    nomo_bib_entry(
+      "zientek_thompson_2007", "Zientek & Thompson (2007)",
+      paste(
+        "Zientek, L. R., & Thompson, B. (2007). Applying the bootstrap to the",
+        "multivariate case: Bootstrap component/factor analysis. Behavior",
+        "Research Methods, 39(2), 318-325."
+      ),
+      "10.3758/BF03193163"
     )
   )
 
@@ -1552,6 +1570,23 @@ nomo_methods_registry <- function() {
       ),
       "nomo_efa()", "nomologR",
       c("costello_osborne_2005")
+    ),
+    nomo_method_entry(
+      "bootstrap_stability", "efa",
+      "Bootstrap stability of the factor count and the structure",
+      "emerging", "supporting",
+      paste(
+        "The share of bootstrap resamples of the cases that agree with the full",
+        "sample on the number of factors and on each item's primary factor, and",
+        "the bootstrap standard error of each loading."
+      ),
+      paste(
+        "Treats the sample as the population, so it shows sampling variation",
+        "only. Null eigenvalues of parallel analysis come from the full sample.",
+        "No share is a cutoff."
+      ),
+      "nomo_stability()", "psych, GPArotation",
+      c("zientek_thompson_2007", "christensen_golino_2021")
     ),
 
     # Stage 4: confirmatory measurement model --------------------------------
@@ -2565,6 +2600,7 @@ nomo_methods_history <- function() {
     c("orthogonal_rotation", "kaiser_1958", "oblique_rotation"),
     c("orthogonal_rotation_other", NA, "oblique_rotation"),
     c("loading_reference", NA, "loading_diagnostics"),
+    c("bootstrap_stability", NA, NA),
     c("item_total_reference", NA, "item_rest_correlation"),
     c("icc_retest", NA, NA),
     c("sem_sdc", NA, NA),

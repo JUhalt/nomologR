@@ -1272,13 +1272,7 @@ nomo_factors_parallel_null <- function(x,
     crawford = as.numeric(reference_crawford)
   )
 
-  stopping_count <- function(reference) {
-    exceeds <- observed > reference
-    first_failure <- which(!exceeds)[1L]
-    if (is.na(first_failure)) length(exceeds) else first_failure - 1L
-  }
-
-  counts <- vapply(references, stopping_count, integer(1))
+  counts <- vapply(references, nomo_factors_stopping_count, integer(1), observed = observed)
   selected_reference <- references[[parallel_rule]]
   n_factors <- counts[[parallel_rule]]
   exceeds_reference <- observed > selected_reference
@@ -1314,6 +1308,16 @@ nomo_factors_parallel_null <- function(x,
     quantile = as.numeric(quantile),
     seed = as.integer(seed)
   )
+}
+
+
+# The number of factors parallel analysis retains: those before the first
+# eigenvalue that does not exceed its null reference, or all of them when every
+# one does. nomo_stability() applies the rule to each resample.
+nomo_factors_stopping_count <- function(reference, observed) {
+  exceeds <- observed > reference
+  first_failure <- which(!exceeds)[1L]
+  if (is.na(first_failure)) length(exceeds) else first_failure - 1L
 }
 
 

@@ -1,5 +1,26 @@
 # nomologR (development version)
 
+## How stable is an exploratory analysis? (#196)
+
+- `nomo_stability()` (experimental) draws new samples from your cases, with
+  replacement, and repeats the exploratory analysis on each. It reports how
+  often each criterion suggests each number of factors, how often each item
+  keeps its primary factor and its `nomo_efa()` marks, how often the whole
+  structure comes back, and the bootstrap standard error of every loading.
+  Each share has its Monte Carlo standard error.
+- Resamples use the settings of the full-sample `nomo_efa()` and
+  `nomo_factors()` results. The null eigenvalues of parallel analysis are
+  computed once, from the full sample. Criteria that simulate their own data,
+  such as NEST, are not repeated.
+- Shares for items and structure come from each resample's own rotation, with
+  its factors matched to the full sample's. Standard errors come from a rotation
+  toward the full-sample loadings, which would make the shares look too good.
+- Resamples that fail are counted with the reason. Improper (Heywood) solutions
+  are counted and kept. No share is called stable, and no item is removed.
+- The same seed gives the same result on one process or several (`workers`).
+- `GPArotation` and `parallel` are now imported. `psych` already needed both, so
+  nothing new is installed.
+
 ## Fit indices have two decimals (#201)
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in

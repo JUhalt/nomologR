@@ -46,6 +46,8 @@ reference:
       - nomo_efa
       - summary.nomo_efa
       - plot.nomo_efa
+      - nomo_stability
+      - plot.nomo_stability
   - title: '3\. Confirmatory measurement model'
     contents:
       - nomo_method_variance

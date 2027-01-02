@@ -241,6 +241,16 @@ residual diagnostics; and item guidance with explanations, flagging an item for
 review or concern and never for deletion. Orthogonal rotation is allowed but
 recorded as a choice that needs justification.
 
+**Stability.** `nomo_stability()` repeats the factor count and the EFA on
+bootstrap resamples of the cases. Zientek and Thompson (2007) rotate every
+resample's solution toward a common target before computing the standard errors
+of its loadings, and the package does the same. Item stability and structural
+consistency were defined by Christensen and Golino (2021) for exploratory graph
+analysis. They are computed here before the rotation toward the target, which
+would make them look better than they are. The range of about .65 to .75 that
+those authors discuss was not derived for factor analysis, so no cutoff is
+applied. The function is experimental.
+
 # 4. Confirmatory measurement model — `nomo_cfa()`
 
 **Historical practice.** Treating the chi-square exact-fit test as the sole
@@ -540,11 +550,9 @@ Graham, 2002), agreement between strategies is reported as insensitivity, not
 as evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Candidate (1.x).** **Candidate (1.x).** Multiple imputation as a strategy in `nomo_missing()` is
+**Candidate (1.x).** Multiple imputation as a strategy in `nomo_missing()` is
 proposed for a 1.x release
-([#195](https://github.com/JUhalt/nomologR/issues/195)), and so are bootstrap
-summaries of how stable the number of factors and the exploratory structure
-are ([#196](https://github.com/JUhalt/nomologR/issues/196)).
+([#195](https://github.com/JUhalt/nomologR/issues/195)).
 
 # References
 
@@ -647,6 +655,11 @@ https://doi.org/10.1080/10705510701301834
 Cheung, G. W., & Rensvold, R. B. (2002). Evaluating goodness-of-fit indexes for
 testing measurement invariance. *Structural Equation Modeling, 9*(2), 233–255.
 https://doi.org/10.1207/S15328007SEM0902_5
+
+Christensen, A. P., & Golino, H. (2021). Estimating the stability of
+psychological dimensions via bootstrap exploratory graph analysis: A Monte Carlo
+simulation and tutorial. *Psych, 3*(3), 479–500.
+https://doi.org/10.3390/psych3030032
 
 Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in
 objective scale development. *Psychological Assessment, 7*(3), 309–319.
@@ -1115,3 +1128,7 @@ models of different levels of invariance for ordered categorical outcomes.
 Yung, Y.-F., Thissen, D., & McLeod, L. D. (1999). On the relationship between
 the higher-order factor model and the hierarchical factor model.
 *Psychometrika, 64*(2), 113–128. https://doi.org/10.1007/BF02294531
+
+Zientek, L. R., & Thompson, B. (2007). Applying the bootstrap to the
+multivariate case: Bootstrap component/factor analysis. *Behavior Research
+Methods, 39*(2), 318–325. https://doi.org/10.3758/BF03193163

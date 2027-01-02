@@ -341,6 +341,34 @@ Residuals are diagnostic evidence. `nomologR` does not search for a better
 model, add correlated residuals, change the factor count, or remove indicators
 behind the user's back.
 
+# Would another sample give the same answer?
+
+The number of factors and the loadings above come from one sample.
+`nomo_stability()` draws new samples from the same cases, with replacement, and
+repeats both analyses on each with the settings you chose. Twenty resamples keep
+this article quick; use at least 200, the default, for results you report.
+
+```{r stability}
+stability <- nomo_stability(
+  nomo_demo_continuous,
+  efa,
+  counts = fac,
+  resamples = 20,
+  seed = 2026
+)
+stability
+```
+
+Read the shares as descriptions. An item that changes factor in many resamples
+may measure both constructs, or may be measured too weakly for this sample to
+place it. Here `a5` was built to load on both factors, so it is the item to
+watch. A count of factors that comes back in half of the resamples is weaker
+evidence than one that comes back in nearly all. No share is a pass mark, and
+`nomologR` marks none as stable.
+
+The bootstrap treats this sample as the population. It cannot show that the
+cases or the items were well chosen, and it does not replace a new sample.
+
 # Researcher control remains explicit
 
 The default is common-factor MINRES extraction with oblimin rotation.
@@ -403,6 +431,8 @@ eigenvalues greater than one, orthogonal rotation, and mechanical deletion — a
 recommended common-factor models, evidence-based retention, and oblique rotation
 when factors may correlate (Fabrigar et al., 1999; Conway & Huffcutt, 2003;
 Browne, 2001; Watkins, 2018). Parallel analysis originates with Horn (1965); the
-eigenvalue-greater-than-one rule with Guttman (1954) and Kaiser (1960). See the
+eigenvalue-greater-than-one rule with Guttman (1954) and Kaiser (1960). The
+stability of items and structure over resamples follows Christensen and Golino
+(2021), and the standard errors of the loadings Zientek and Thompson (2007). See the
 [research basis](research-basis.html) article for full references and the
 broader historical-to-contemporary map.

@@ -8,7 +8,8 @@
 %   R/nomo_network_presentation.R, R/nomo_partial.R, R/nomo_power.R,
 %   R/nomo_reliability_presentation.R, R/nomo_retest.R,
 %   R/nomo_run_presentation.R, R/nomo_scores_presentation.R,
-%   R/nomo_single_indicator.R, R/nomo_split.R, R/nomo_validity_presentation.R
+%   R/nomo_single_indicator.R, R/nomo_split.R, R/nomo_stability.R,
+%   R/nomo_validity_presentation.R
 \name{printing}
 \alias{printing}
 \alias{print.nomo_apa_table}
@@ -50,6 +51,8 @@
 \alias{print.summary_nomo_scores}
 \alias{print.nomo_single_indicator}
 \alias{print.nomo_split}
+\alias{print.nomo_stability}
+\alias{print.summary_nomo_stability}
 \alias{print.nomo_validity}
 \alias{print.summary_nomo_validity}
 \title{Print a result or its summary}
@@ -131,6 +134,10 @@
 \method{print}{nomo_single_indicator}(x, digits = NULL, ...)
 
 \method{print}{nomo_split}(x, digits = NULL, ...)
+
+\method{print}{nomo_stability}(x, digits = NULL, ...)
+
+\method{print}{summary_nomo_stability}(x, digits = NULL, ...)
 
 \method{print}{nomo_validity}(x, digits = NULL, ...)
 

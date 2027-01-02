@@ -87,6 +87,7 @@ h <- nomo_hypotheses(
 scr <- nomo_screen(cont)
 fac <- nomo_factors(cont, seed = 2026)
 efa <- nomo_efa(cont, factors = fac)
+stab <- nomo_stability(cont, efa, fac, resamples = 30, seed = 2026)
 cfa <- nomo_cfa(nomo_model(ab), data = cont)
 rel <- nomo_reliability(cfa)
 val <- nomo_validity(cfa)
@@ -309,7 +310,8 @@ show("validity ordered summary", print(summary(val_ord)))
 # method is passed over, so a method added later is drawn without an edit here.
 plot_size <- c(width = 7, height = 5)
 objects <- list(
-  nomo_screen = scr, nomo_factors = fac, nomo_efa = efa, nomo_cfa = cfa,
+  nomo_screen = scr, nomo_factors = fac, nomo_efa = efa,
+  nomo_stability = stab, nomo_cfa = cfa,
   nomo_reliability = rel, nomo_validity = val, nomo_compare = cmp,
   nomo_invariance = inv, nomo_invariance_longitudinal = long, nomo_network = net_val,
   nomo_hierarchical = hier, nomo_scores = sc, nomo_missing = mis,
