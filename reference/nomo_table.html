@@ -90,9 +90,10 @@ for an invariance analysis without releases or <code>"replication"</code> for a
 network without validation data, has no rows and the table's usual
 columns. A table that was not computed is an error, with a message that
 names the argument to set: <code>"effort"</code> for a <code>nomo_screen</code> object run
-without <code>effort = TRUE</code>, and <code>"reliability"</code> for a <code>nomo_missing</code> object
+without <code>effort = TRUE</code>, <code>"reliability"</code> for a <code>nomo_missing</code> object
 whose reliability comparison was not made, because <code>reliability = FALSE</code>
-was given or the fit is not a <code>nomo_cfa</code> object.</p>
+was given or the fit is not a <code>nomo_cfa</code> object, and <code>"imputation"</code> or
+<code>"imputation_variables"</code> for one without multiple imputation.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -150,8 +151,9 @@ internal <code>constraint</code> label and adds a human-readable
 <li><p><code>nomo_compare</code>: <code>"comparisons"</code> (default), <code>"models"</code>, <code>"loadings"</code>,
 <code>"evidence"</code>, <code>"decision_log"</code>; see <code><a href="nomo_compare.html">nomo_compare()</a></code>.</p></li>
 <li><p><code>nomo_missing</code>: <code>"strategies"</code> (default), <code>"estimates"</code>, <code>"fit"</code>,
-<code>"reliability"</code>, <code>"pattern"</code>, <code>"variables"</code>, <code>"decision_log"</code>; see
-<code><a href="nomo_missing.html">nomo_missing()</a></code>.</p></li>
+<code>"reliability"</code>, <code>"pattern"</code>, <code>"variables"</code>, <code>"decision_log"</code>, and, when
+multiple imputation was carried out, <code>"imputation"</code> and
+<code>"imputation_variables"</code>; see <code><a href="nomo_missing.html">nomo_missing()</a></code>.</p></li>
 <li><p><code>nomo_hierarchical</code>: <code>"indices"</code> (default), <code>"subscales"</code>, <code>"factors"</code>,
 <code>"loadings"</code>, <code>"notes"</code>, <code>"decision_log"</code>; see <code><a href="nomo_hierarchical.html">nomo_hierarchical()</a></code>.</p></li>
 <li><p><code>nomo_run</code>: <code>"stages"</code> (default), <code>"requests"</code>, <code>"decisions"</code>,

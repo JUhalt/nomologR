@@ -627,6 +627,24 @@ proof that either strategy is unbiased. See [From CFA to a defensible
 measurement
 model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
 
+Multiple imputation can join the comparison. It needs the suggested
+packages `mice` and `lavaan.mi` and lavaan 0.7-4 or later, and
+`auxiliary` names columns that help to predict the missing values
+without entering the model:
+
+``` r
+
+library(lavaan.mi)
+nomo_missing(
+  demo_cfa, data = nomo_demo_continuous,
+  strategies = c("ml", "mi"), seed = 195
+)
+```
+
+The output records how the values were imputed, how many imputed data
+sets were used and why, and how many were left out because the model did
+not converge. Multiple imputation is experimental.
+
 #### Calibration and validation samples
 
 [`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md)
@@ -1478,9 +1496,11 @@ submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Extensions such as multiple imputation
-([\#195](https://github.com/JUhalt/nomologR/issues/195)),
-content-informed priors
+Merged on `master` and not yet released: multiple imputation in
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
+([\#195](https://github.com/JUhalt/nomologR/issues/195)).
+
+Extensions such as content-informed priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
 Bayesian estimates for the paths of a network, and formative models, are
 candidates for `1.x`. They are additive, so they can arrive within the
@@ -1636,8 +1656,9 @@ the next.
   [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
   [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
   [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
-  and
-  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md),
+  and multiple imputation in
+  [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
   are experimental and may change during 1.x without a deprecation
   period, with changes listed in NEWS.
 

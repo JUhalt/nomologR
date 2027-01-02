@@ -177,9 +177,9 @@ of a table, meaning its headings, number formats, and notes, may still
 be corrected where it departs from APA style, with the correction
 described in NEWS.
 
-**Experimental.** Five functions are experimental. They may change
-during 1.x without a deprecation period, with each change described in
-NEWS:
+**Experimental.** Five functions, and one strategy of a sixth, are
+experimental. They may change during 1.x without a deprecation period,
+with each change described in NEWS:
 
 - [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md).
   Its arguments and output may change as it is tried on more kinds of
@@ -200,6 +200,11 @@ NEWS:
 - [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md).
   The metric of its estimates and its summaries may be refined as it is
   extended beyond complete continuous data.
+
+- `"mi"`, multiple imputation, in
+  [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md).
+  Its settings, pooling, and output may change as it is tried on more
+  kinds of data. The other strategies are not experimental.
 
 **The contentvalidR handoff.** The exchange object is versioned by its
 producer. Within a schema version, fields are only added, and nomologR
@@ -231,8 +236,8 @@ levels fitted by
 and
 [`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md),
 the refits of
-[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md),
-the models of
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
+and the imputations and fits of its multiple imputation, the models of
 [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
 and the sensitivity refits of a
 [`nomo_network()`](https://juhalt.github.io/nomologR/reference/nomo_network.md)

@@ -136,7 +136,7 @@ computational engine, and references.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">methods</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 106</span></span>
+<span><span class="co">#&gt; [1] 108</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">methods</span><span class="op">$</span><span class="va">stage</span>, <span class="va">methods</span><span class="op">$</span><span class="va">lineage</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              </span></span>
 <span><span class="co">#&gt;               contemporary emerging historical</span></span>
@@ -150,7 +150,7 @@ computational engine, and references.</p>
 <span><span class="co">#&gt;   scores                 4        0          3</span></span>
 <span><span class="co">#&gt;   screen                10        0          1</span></span>
 <span><span class="co">#&gt;   validity               4        0          2</span></span>
-<span><span class="co">#&gt;   workflow               6        0          2</span></span></code></pre></div>
+<span><span class="co">#&gt;   workflow               8        0          2</span></span></code></pre></div>
 <p>The <code>role</code> column records how the evidence is used. A
 <strong>context</strong> method is shown so that a reader can recognize
 it in published work, and it takes no part in any synthesis or
@@ -212,7 +212,7 @@ question it answered. The tables below are drawn from
 <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code>, so they cannot drift from what the package
 computes.</p>
 <p>A method is dated only from the publication that introduced it, and
-only when the registry cites that publication. 55 of the 106 methods are
+only when the registry cites that publication. 57 of the 108 methods are
 not yet dated, because the registry cites a later review or critique
 instead of the original. Adding those originating references is ongoing
 work.</p>
@@ -1124,8 +1124,35 @@ variability alone can exceed it. Because MAR cannot in general be tested
 from the data at hand (Schafer &amp; Graham, 2002), agreement between
 strategies is reported as insensitivity, not as evidence that either is
 unbiased. Mean substitution is explained and not offered.</p>
-<p><strong>Candidate (1.x).</strong> Multiple imputation as a strategy
-in <code><a href="../reference/nomo_missing.html">nomo_missing()</a></code> is proposed for a 1.x release (<a href="https://github.com/JUhalt/nomologR/issues/195" class="external-link">#195</a>).</p>
+<p>With <code>"mi"</code> among its strategies,
+<code><a href="../reference/nomo_missing.html">nomo_missing()</a></code> adds multiple imputation for a measurement
+model. mice (van Buuren &amp; Groothuis-Oudshoorn, 2011) imputes the
+items, lavaan.mi (Jorgensen, 2026) fits the model to each imputed data
+set, and the estimates are pooled by Rubin’s (1987) rules. Continuous
+items are imputed by normal theory: in Jia’s (2024) simulations the
+pooled test often rejected a correct model too rarely after predictive
+mean matching, depending on the estimator and on why values were
+missing. A model fitted with MLR is refitted with MLM, whose test held
+its error rate better there. The test is pooled with D4 (Chan &amp;
+Meng, 2022), which Grund et al. (2023) found at least as reliable as D3.
+With nonnormal items, Jia et al. (2026) found that D4 and D3 kept closer
+to the nominal error rate than D2. All three rejected a correct model
+too often when the values most likely to be missing were those in the
+long tail of a skewed item, and all three gave a misspecified model an
+RMSEA that was too low on average. For ordered items the test is pooled
+with D2, from the scaled statistics. With ordinal items, D2 often
+rejected a correct model too often when every item had missing values,
+and was near the nominal error rate or conservative in most conditions
+when the model also held complete items (Liu &amp; Sriutaisuk, 2020).
+With 40% of the values missing it had low power (Sriutaisuk et al.,
+2025). CFI, TLI, and RMSEA are computed from it and share its error.</p>
+<p>von Hippel’s (2020) two-stage rule sets the number of imputations,
+which is never below the 20 that Grund et al. (2023) recommend. FIML
+works through the fitted model and does not use auxiliary variables. The
+imputations use them, and do not assume the model’s factor structure.
+When the two disagree, the output therefore names two possible causes:
+what the auxiliary variables add, if there are any, and misfit of the
+model.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
@@ -1197,6 +1224,9 @@ discriminant validation by the multitrait-multimethod matrix.
 <em>Psychological Bulletin, 56</em>(2), 81–105. <a href="https://doi.org/10.1037/h0046016" class="external-link uri">https://doi.org/10.1037/h0046016</a></p>
 <p>Cattell, R. B. (1966). The scree test for the number of factors.
 <em>Multivariate Behavioral Research, 1</em>(2), 245–276. <a href="https://doi.org/10.1207/s15327906mbr0102_10" class="external-link uri">https://doi.org/10.1207/s15327906mbr0102_10</a></p>
+<p>Chan, K. W., &amp; Meng, X.-L. (2022). Multiple improvements of
+multiple imputation likelihood ratio tests. <em>Statistica Sinica,
+32</em>, 1489–1514. <a href="https://doi.org/10.5705/ss.202019.0314" class="external-link uri">https://doi.org/10.5705/ss.202019.0314</a></p>
 <p>Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of
 measurement invariance. <em>Structural Equation Modeling, 14</em>(3),
 464–504. <a href="https://doi.org/10.1080/10705510701301834" class="external-link uri">https://doi.org/10.1080/10705510701301834</a></p>
@@ -1279,6 +1309,9 @@ scores using structural equation modeling: An alternative to coefficient
 alpha. <em>Psychometrika, 74</em>(1), 155–167. <a href="https://doi.org/10.1007/s11336-008-9099-3" class="external-link uri">https://doi.org/10.1007/s11336-008-9099-3</a></p>
 <p>Grice, J. W. (2001). Computing and evaluating factor scores.
 <em>Psychological Methods, 6</em>(4), 430–450. <a href="https://doi.org/10.1037/1082-989X.6.4.430" class="external-link uri">https://doi.org/10.1037/1082-989X.6.4.430</a></p>
+<p>Grund, S., Lüdtke, O., &amp; Robitzsch, A. (2023). Pooling methods
+for likelihood ratio tests in multiply imputed data sets.
+<em>Psychological Methods, 28</em>(5), 1207–1221. <a href="https://doi.org/10.1037/met0000556" class="external-link uri">https://doi.org/10.1037/met0000556</a></p>
 <p>Guttman, L. (1954). Some necessary conditions for common-factor
 analysis. <em>Psychometrika, 19</em>(2), 149–161. <a href="https://doi.org/10.1007/BF02289162" class="external-link uri">https://doi.org/10.1007/BF02289162</a></p>
 <p>Hancock, G. R. (2001). Effect size, power, and sample size
@@ -1320,10 +1353,20 @@ research. <em>Journal of Consulting and Clinical Psychology, 59</em>(1),
 critical review of construct indicators and measurement model
 misspecification in marketing and consumer research. <em>Journal of
 Consumer Research, 30</em>(2), 199–218. <a href="https://doi.org/10.1086/376806" class="external-link uri">https://doi.org/10.1086/376806</a></p>
+<p>Jia, F. (2024). Pooling test statistics across multiply imputed
+datasets for nonnormal items. <em>Behavior Research Methods, 56</em>(3),
+1229–1243. <a href="https://doi.org/10.3758/s13428-023-02088-3" class="external-link uri">https://doi.org/10.3758/s13428-023-02088-3</a></p>
+<p>Jia, F., Jorgensen, T. D., &amp; Wu, W. (2026). Obtaining robust
+practical fit indices with multiply imputed nonnormal data in structural
+equation modeling. <em>Behavior Research Methods, 58</em>(5), Article
+113. <a href="https://doi.org/10.3758/s13428-026-02974-6" class="external-link uri">https://doi.org/10.3758/s13428-026-02974-6</a></p>
 <p>Jöreskog, K. G. (1969). A general approach to confirmatory maximum
 likelihood factor analysis. <em>Psychometrika, 34</em>(2), 183–202. <a href="https://doi.org/10.1007/BF02289343" class="external-link uri">https://doi.org/10.1007/BF02289343</a></p>
 <p>Jöreskog, K. G. (1971). Simultaneous factor analysis in several
 populations. <em>Psychometrika, 36</em>(4), 409–426. <a href="https://doi.org/10.1007/BF02291366" class="external-link uri">https://doi.org/10.1007/BF02291366</a></p>
+<p>Jorgensen, T. D. (2026). <em>lavaan.mi: Fit structural equation
+models to multiply imputed data</em> (Version 0.1-1) [Computer
+software]. <a href="https://doi.org/10.32614/CRAN.package.lavaan.mi" class="external-link uri">https://doi.org/10.32614/CRAN.package.lavaan.mi</a></p>
 <p>Kaiser, H. F. (1958). The varimax criterion for analytic rotation in
 factor analysis. <em>Psychometrika, 23</em>(3), 187–200. <a href="https://doi.org/10.1007/BF02289233" class="external-link uri">https://doi.org/10.1007/BF02289233</a></p>
 <p>Kaiser, H. F. (1960). The application of electronic computers to
@@ -1355,6 +1398,9 @@ Applied Psychology, 86</em>(1), 114–121. <a href="https://doi.org/10.1037/0021
 Grimm, K. J. (2017). Testing measurement invariance in longitudinal data
 with ordered-categorical measures. <em>Psychological Methods,
 22</em>(3), 486–506. <a href="https://doi.org/10.1037/met0000075" class="external-link uri">https://doi.org/10.1037/met0000075</a></p>
+<p>Liu, Y., &amp; Sriutaisuk, S. (2020). Evaluation of model fit in
+structural equation models with ordinal missing data: An examination of
+the D2 method. <em>Structural Equation Modeling, 27</em>(4), 561–583. <a href="https://doi.org/10.1080/10705511.2019.1662307" class="external-link uri">https://doi.org/10.1080/10705511.2019.1662307</a></p>
 <p>Lorenzo-Seva, U., Timmerman, M. E., &amp; Kiers, H. A. L. (2011). The
 Hull method for selecting the number of common factors. <em>Multivariate
 Behavioral Research, 46</em>(2), 340–364. <a href="https://doi.org/10.1080/00273171.2011.564527" class="external-link uri">https://doi.org/10.1080/00273171.2011.564527</a></p>
@@ -1462,6 +1508,8 @@ modeling. <em>Journal of Statistical Software, 48</em>(2), 1–36. <a href="http
 <p>Rosseel, Y., &amp; Loh, W. W. (2024). A structural after measurement
 approach to structural equation modeling. <em>Psychological Methods,
 29</em>(3), 561–588. <a href="https://doi.org/10.1037/met0000503" class="external-link uri">https://doi.org/10.1037/met0000503</a></p>
+<p>Rubin, D. B. (1987). <em>Multiple imputation for nonresponse in
+surveys</em>. Wiley. <a href="https://doi.org/10.1002/9780470316696" class="external-link uri">https://doi.org/10.1002/9780470316696</a></p>
 <p>Ruscio, J., &amp; Roche, B. (2012). Determining the number of factors
 to retain in an exploratory factor analysis using comparison data of
 known factorial structure. <em>Psychological Assessment, 24</em>(2),
@@ -1504,10 +1552,17 @@ and analysis allows presenting anything as significant.
 <p>Spearman, C. (1904). The proof and measurement of association between
 two things. <em>The American Journal of Psychology, 15</em>(1), 72–101.
 <a href="https://doi.org/10.2307/1412159" class="external-link uri">https://doi.org/10.2307/1412159</a></p>
+<p>Sriutaisuk, S., Liu, Y., Chung, S., Kim, H., &amp; Gu, F. (2025).
+Evaluating imputation-based fit statistics in structural equation
+modeling with ordinal data: The MI2S approach. <em>Educational and
+Psychological Measurement, 85</em>(1), 82–113. <a href="https://doi.org/10.1177/00131644241261271" class="external-link uri">https://doi.org/10.1177/00131644241261271</a></p>
 <p>Svetina, D., Rutkowski, L., &amp; Rutkowski, D. (2020).
 Multiple-group invariance with categorical outcomes using updated
 guidelines: An illustration using Mplus and the lavaan/semTools
 packages. <em>Structural Equation Modeling, 27</em>(1), 111–130. <a href="https://doi.org/10.1080/10705511.2019.1602776" class="external-link uri">https://doi.org/10.1080/10705511.2019.1602776</a></p>
+<p>van Buuren, S., &amp; Groothuis-Oudshoorn, K. (2011). mice:
+Multivariate imputation by chained equations in R. <em>Journal of
+Statistical Software, 45</em>(3), 1–67. <a href="https://doi.org/10.18637/jss.v045.i03" class="external-link uri">https://doi.org/10.18637/jss.v045.i03</a></p>
 <p>Vandenberg, R. J., &amp; Lance, C. E. (2000). A review and synthesis
 of the measurement invariance literature: Suggestions, practices, and
 recommendations for organizational research. <em>Organizational Research
@@ -1524,6 +1579,9 @@ evaluation of alternative procedures for determining the number of
 factors or components. In R. D. Goffin &amp; E. Helmes (Eds.),
 <em>Problems and solutions in human assessment</em> (pp. 41–71).
 Springer. <a href="https://doi.org/10.1007/978-1-4615-4397-8_3" class="external-link uri">https://doi.org/10.1007/978-1-4615-4397-8_3</a></p>
+<p>von Hippel, P. T. (2020). How many imputations do you need? A
+two-stage calculation using a quadratic rule. <em>Sociological Methods
+&amp; Research, 49</em>(3), 699–718. <a href="https://doi.org/10.1177/0049124117747303" class="external-link uri">https://doi.org/10.1177/0049124117747303</a></p>
 <p>Voorhees, C. M., Brady, M. K., Calantone, R., &amp; Ramirez, E.
 (2016). Discriminant validity testing in marketing: An analysis, causes
 for concern, and proposed remedies. <em>Journal of the Academy of

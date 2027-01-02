@@ -164,7 +164,10 @@ using a method the researcher names; nomologR does not choose one.</p></li>
 <li><p><code>list(missing = list())</code> compares missing-data strategies with
 <code><a href="nomo_missing.html">nomo_missing()</a></code>. <code>strategies</code>, lavaan <code>missing</code> options such as
 <code>"listwise"</code> or <code>"ml"</code>, and <code>reliability</code> may be given. The comparison
-covers the network too when one is requested.</p></li>
+covers the network too when one is requested. <code>"mi"</code> in <code>strategies</code>
+adds multiple imputation for the measurement model only, with
+<code>imputations</code>, <code>auxiliary</code>, and <code>seed</code> if given; it needs lavaan 0.7-4
+or later, and <code>lavaan.mi</code> attached first.</p></li>
 </ul><p>Both run after convergent and discriminant evidence, so they are in view
 when the researcher decides whether to carry the model forward. Neither is
 a stage of its own. Requested evidence that cannot be computed is recorded

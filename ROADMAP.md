@@ -593,10 +593,10 @@ latent interactions, and multitrait-multimethod models to this list.
 What was finished since is under
 [v1.1.0](#v110--stability-intervals-and-fit-cutoffs).
 
-Multiple-imputation integration
-([\#195](https://github.com/JUhalt/nomologR/issues/195)).
+Multiple imputation in
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
-covers listwise, FIML, and pairwise sensitivity meanwhile.
+for a `nomo_cfa`, with `mice` and `lavaan.mi`
+([\#195](https://github.com/JUhalt/nomologR/issues/195)).
 
 No HTMT value for a pair of constructs with two items that no case
 answered together

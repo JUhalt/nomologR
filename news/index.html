@@ -67,6 +67,20 @@
 <li>An infinite HTMT2, which a correlation of exactly zero within a construct gives, was marked a concern in <code>x$discriminant</code>, but <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and <code><a href="../reference/nomo_table.html">nomo_table()</a></code> took the pair’s flag from HTMT and could say “Separation flags: none”. It is now a concern in all of them, and they show it. So do the plot, the APA table, the report, and <code><a href="../reference/nomo_compare.html">nomo_compare()</a></code>, and the output says why it is infinite. An undefined HTMT2, zero divided by zero, is flagged as well. A correlation that is zero up to rounding now counts as zero, as it did in the bootstrap. Before, it gave an HTMT2 in the thousands.</li>
 <li>The discriminant plot keeps its pairs in order when only some have an interval.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="multiple-imputation-in-nomo_missing-development-version">Multiple imputation in <code>nomo_missing()</code> (<a href="https://github.com/JUhalt/nomologR/issues/195" class="external-link">#195</a>)<a class="anchor" aria-label="anchor" href="#multiple-imputation-in-nomo_missing-development-version"></a></h3>
+<ul><li>
+<code>strategies</code> may now name <code>"mi"</code> (experimental) for a <code>nomo_cfa</code>. <code>mice</code> imputes the items, <code>lavaan.mi</code> fits the model to each imputed data set, and the estimates are pooled by Rubin’s rules and compared with the other strategies’. Nothing changes unless <code>"mi"</code> is asked for.</li>
+<li>Continuous items are imputed by normal theory and the test is pooled with D4. A model fitted with MLR is refitted with MLM. Ordered items are imputed as categories and keep their estimator. Their test is pooled with D2, and the output says that it, and the CFI, TLI, and RMSEA computed from it, may make fit look better or worse than it is. With continuous items, it says that RMSEA can look too good.</li>
+<li>
+<code>imputations</code> sets the number of imputed data sets. By default a pilot of 20 and von Hippel’s (2020) rule set it. <code>auxiliary</code> names columns that inform the imputations without entering the model, and <code>seed</code> makes a run repeatable.</li>
+<li>
+<code>mice</code> runs 50 iterations for continuous items and 20 for ordered ones. Its default of 5 is too few when a whole scale is missing for the same cases.</li>
+<li>A new <code>"imputation"</code> table records the settings, the pilot’s fraction of missing information, and how many imputed data sets were left out because the model did not converge. <code>"imputation_variables"</code> gives the method for each variable and whether mice used it.</li>
+<li>When multiple imputation and FIML disagree, the output names what may be the cause: misfit of the model rather than the missing data, or auxiliary variables, which FIML does not use.</li>
+<li>
+<code>mice</code> and <code>lavaan.mi</code> are suggested, not required. Attach the second with <code><a href="https://github.com/TDJorgensen/lavaan.mi" class="external-link">library(lavaan.mi)</a></code> first. Multiple imputation also needs lavaan 0.7-4 or later and asks for it; nomologR’s own minimum stays 0.6-21. A <code>nomo_network</code> is not supported yet.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="nomologr-110">nomologR 1.1.0<a class="anchor" aria-label="anchor" href="#nomologr-110"></a></h2>

@@ -54,7 +54,7 @@ computational engine, and references.
 
 methods <- nomo_methods()
 nrow(methods)
-#> [1] 106
+#> [1] 108
 table(methods$stage, methods$lineage)
 #>              
 #>               contemporary emerging historical
@@ -68,7 +68,7 @@ table(methods$stage, methods$lineage)
 #>   scores                 4        0          3
 #>   screen                10        0          1
 #>   validity               4        0          2
-#>   workflow               6        0          2
+#>   workflow               8        0          2
 ```
 
 The `role` column records how the evidence is used. A **context** method
@@ -139,7 +139,7 @@ question it answered. The tables below are drawn from
 so they cannot drift from what the package computes.
 
 A method is dated only from the publication that introduced it, and only
-when the registry cites that publication. 55 of the 106 methods are not
+when the registry cites that publication. 57 of the 108 methods are not
 yet dated, because the registry cites a later review or critique instead
 of the original. Adding those originating references is ongoing work.
 
@@ -721,10 +721,37 @@ agreement between strategies is reported as insensitivity, not as
 evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Candidate (1.x).** Multiple imputation as a strategy in
+With `"mi"` among its strategies,
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
-is proposed for a 1.x release
-([\#195](https://github.com/JUhalt/nomologR/issues/195)).
+adds multiple imputation for a measurement model. mice (van Buuren &
+Groothuis-Oudshoorn, 2011) imputes the items, lavaan.mi (Jorgensen,
+2026) fits the model to each imputed data set, and the estimates are
+pooled by Rubin’s (1987) rules. Continuous items are imputed by normal
+theory: in Jia’s (2024) simulations the pooled test often rejected a
+correct model too rarely after predictive mean matching, depending on
+the estimator and on why values were missing. A model fitted with MLR is
+refitted with MLM, whose test held its error rate better there. The test
+is pooled with D4 (Chan & Meng, 2022), which Grund et al. (2023) found
+at least as reliable as D3. With nonnormal items, Jia et al. (2026)
+found that D4 and D3 kept closer to the nominal error rate than D2. All
+three rejected a correct model too often when the values most likely to
+be missing were those in the long tail of a skewed item, and all three
+gave a misspecified model an RMSEA that was too low on average. For
+ordered items the test is pooled with D2, from the scaled statistics.
+With ordinal items, D2 often rejected a correct model too often when
+every item had missing values, and was near the nominal error rate or
+conservative in most conditions when the model also held complete items
+(Liu & Sriutaisuk, 2020). With 40% of the values missing it had low
+power (Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are computed from
+it and share its error.
+
+von Hippel’s (2020) two-stage rule sets the number of imputations, which
+is never below the 20 that Grund et al. (2023) recommend. FIML works
+through the fitted model and does not use auxiliary variables. The
+imputations use them, and do not assume the model’s factor structure.
+When the two disagree, the output therefore names two possible causes:
+what the auxiliary variables add, if there are any, and misfit of the
+model.
 
 ## References
 
@@ -826,6 +853,10 @@ Bulletin, 56*(2), 81–105. <https://doi.org/10.1037/h0046016>
 Cattell, R. B. (1966). The scree test for the number of factors.
 *Multivariate Behavioral Research, 1*(2), 245–276.
 <https://doi.org/10.1207/s15327906mbr0102_10>
+
+Chan, K. W., & Meng, X.-L. (2022). Multiple improvements of multiple
+imputation likelihood ratio tests. *Statistica Sinica, 32*, 1489–1514.
+<https://doi.org/10.5705/ss.202019.0314>
 
 Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of
 measurement invariance. *Structural Equation Modeling, 14*(3), 464–504.
@@ -944,6 +975,10 @@ Grice, J. W. (2001). Computing and evaluating factor scores.
 *Psychological Methods, 6*(4), 430–450.
 <https://doi.org/10.1037/1082-989X.6.4.430>
 
+Grund, S., Lüdtke, O., & Robitzsch, A. (2023). Pooling methods for
+likelihood ratio tests in multiply imputed data sets. *Psychological
+Methods, 28*(5), 1207–1221. <https://doi.org/10.1037/met0000556>
+
 Guttman, L. (1954). Some necessary conditions for common-factor
 analysis. *Psychometrika, 19*(2), 149–161.
 <https://doi.org/10.1007/BF02289162>
@@ -1001,6 +1036,15 @@ review of construct indicators and measurement model misspecification in
 marketing and consumer research. *Journal of Consumer Research, 30*(2),
 199–218. <https://doi.org/10.1086/376806>
 
+Jia, F. (2024). Pooling test statistics across multiply imputed datasets
+for nonnormal items. *Behavior Research Methods, 56*(3), 1229–1243.
+<https://doi.org/10.3758/s13428-023-02088-3>
+
+Jia, F., Jorgensen, T. D., & Wu, W. (2026). Obtaining robust practical
+fit indices with multiply imputed nonnormal data in structural equation
+modeling. *Behavior Research Methods, 58*(5), Article 113.
+<https://doi.org/10.3758/s13428-026-02974-6>
+
 Jöreskog, K. G. (1969). A general approach to confirmatory maximum
 likelihood factor analysis. *Psychometrika, 34*(2), 183–202.
 <https://doi.org/10.1007/BF02289343>
@@ -1008,6 +1052,10 @@ likelihood factor analysis. *Psychometrika, 34*(2), 183–202.
 Jöreskog, K. G. (1971). Simultaneous factor analysis in several
 populations. *Psychometrika, 36*(4), 409–426.
 <https://doi.org/10.1007/BF02291366>
+
+Jorgensen, T. D. (2026). *lavaan.mi: Fit structural equation models to
+multiply imputed data* (Version 0.1-1) \[Computer software\].
+<https://doi.org/10.32614/CRAN.package.lavaan.mi>
 
 Kaiser, H. F. (1958). The varimax criterion for analytic rotation in
 factor analysis. *Psychometrika, 23*(3), 187–200.
@@ -1054,6 +1102,11 @@ Liu, Y., Millsap, R. E., West, S. G., Tein, J.-Y., Tanaka, R., & Grimm,
 K. J. (2017). Testing measurement invariance in longitudinal data with
 ordered-categorical measures. *Psychological Methods, 22*(3), 486–506.
 <https://doi.org/10.1037/met0000075>
+
+Liu, Y., & Sriutaisuk, S. (2020). Evaluation of model fit in structural
+equation models with ordinal missing data: An examination of the D2
+method. *Structural Equation Modeling, 27*(4), 561–583.
+<https://doi.org/10.1080/10705511.2019.1662307>
 
 Lorenzo-Seva, U., Timmerman, M. E., & Kiers, H. A. L. (2011). The Hull
 method for selecting the number of common factors. *Multivariate
@@ -1214,6 +1267,9 @@ Rosseel, Y., & Loh, W. W. (2024). A structural after measurement
 approach to structural equation modeling. *Psychological Methods,
 29*(3), 561–588. <https://doi.org/10.1037/met0000503>
 
+Rubin, D. B. (1987). *Multiple imputation for nonresponse in surveys*.
+Wiley. <https://doi.org/10.1002/9780470316696>
+
 Ruscio, J., & Roche, B. (2012). Determining the number of factors to
 retain in an exploratory factor analysis using comparison data of known
 factorial structure. *Psychological Assessment, 24*(2), 282–292.
@@ -1272,11 +1328,20 @@ Spearman, C. (1904). The proof and measurement of association between
 two things. *The American Journal of Psychology, 15*(1), 72–101.
 <https://doi.org/10.2307/1412159>
 
+Sriutaisuk, S., Liu, Y., Chung, S., Kim, H., & Gu, F. (2025). Evaluating
+imputation-based fit statistics in structural equation modeling with
+ordinal data: The MI2S approach. *Educational and Psychological
+Measurement, 85*(1), 82–113. <https://doi.org/10.1177/00131644241261271>
+
 Svetina, D., Rutkowski, L., & Rutkowski, D. (2020). Multiple-group
 invariance with categorical outcomes using updated guidelines: An
 illustration using Mplus and the lavaan/semTools packages. *Structural
 Equation Modeling, 27*(1), 111–130.
 <https://doi.org/10.1080/10705511.2019.1602776>
+
+van Buuren, S., & Groothuis-Oudshoorn, K. (2011). mice: Multivariate
+imputation by chained equations in R. *Journal of Statistical Software,
+45*(3), 1–67. <https://doi.org/10.18637/jss.v045.i03>
 
 Vandenberg, R. J., & Lance, C. E. (2000). A review and synthesis of the
 measurement invariance literature: Suggestions, practices, and
@@ -1298,6 +1363,10 @@ evaluation of alternative procedures for determining the number of
 factors or components. In R. D. Goffin & E. Helmes (Eds.), *Problems and
 solutions in human assessment* (pp. 41–71). Springer.
 <https://doi.org/10.1007/978-1-4615-4397-8_3>
+
+von Hippel, P. T. (2020). How many imputations do you need? A two-stage
+calculation using a quadratic rule. *Sociological Methods & Research,
+49*(3), 699–718. <https://doi.org/10.1177/0049124117747303>
 
 Voorhees, C. M., Brady, M. K., Calantone, R., & Ramirez, E. (2016).
 Discriminant validity testing in marketing: An analysis, causes for

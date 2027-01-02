@@ -151,9 +151,9 @@ new decision-log rows. Address fields by name, not position.</p>
 of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.</p>
-<p><strong>Experimental.</strong> Five functions are experimental. They may
-change during 1.x without a deprecation period, with each change described in
-NEWS:</p><ul><li><p><code><a href="nomo_stability.html">nomo_stability()</a></code>. Its arguments and output may change as it is tried on
+<p><strong>Experimental.</strong> Five functions, and one strategy of a sixth, are
+experimental. They may change during 1.x without a deprecation period, with
+each change described in NEWS:</p><ul><li><p><code><a href="nomo_stability.html">nomo_stability()</a></code>. Its arguments and output may change as it is tried on
 more kinds of data.</p></li>
 <li><p><code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.</p></li>
@@ -163,6 +163,9 @@ small samples and extended to structural models.</p></li>
 extended beyond continuous items.</p></li>
 <li><p><code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>. The metric of its estimates and its summaries may
 be refined as it is extended beyond complete continuous data.</p></li>
+<li><p><code>"mi"</code>, multiple imputation, in <code><a href="nomo_missing.html">nomo_missing()</a></code>. Its settings, pooling, and
+output may change as it is tried on more kinds of data. The other strategies
+are not experimental.</p></li>
 </ul><p><strong>The contentvalidR handoff.</strong> The exchange object is versioned by its
 producer. Within a schema version, fields are only added, and nomologR
 ignores fields it does not know. Anything else is a new schema version,
@@ -182,10 +185,11 @@ bootstrap resamples of <code><a href="nomo_stability.html">nomo_stability()</a><
 <code><a href="nomo_validity.html">nomo_validity()</a></code> when they
 are analyzed in this session rather than on workers, the levels fitted by
 <code><a href="nomo_invariance.html">nomo_invariance()</a></code>
-and <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="nomo_missing.html">nomo_missing()</a></code>, the
-models of <code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>, and the sensitivity refits of a
-<code><a href="nomo_network.html">nomo_network()</a></code> with single indicators. The guided workflow, <code><a href="nomo_run.html">nomo_run()</a></code>,
-shows the same bars when it reaches those analyses.</p>
+and <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="nomo_missing.html">nomo_missing()</a></code> and the
+imputations and fits of its multiple imputation, the models of
+<code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>, and the sensitivity refits of a <code><a href="nomo_network.html">nomo_network()</a></code>
+with single indicators. The guided workflow, <code><a href="nomo_run.html">nomo_run()</a></code>, shows the same
+bars when it reaches those analyses.</p>
 <p>The bars are drawn by the <code>cli</code> package, and only in a console that can
 redraw a line in place, as <code><a href="https://cli.r-lib.org/reference/is_dynamic_tty.html" class="external-link">cli::is_dynamic_tty()</a></code> reports, such as the
 RStudio console or a terminal. They are not drawn while <code>knitr</code> renders a

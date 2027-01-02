@@ -277,10 +277,10 @@ help page lists its references.
 [`contentvalidR`](https://github.com/JUhalt/contentvalidR), which covers
 the content-review stage before this package’s. From 1.0.0, the
 interfaces of both packages are stable, and the handoff between them is
-a supported contract. Larger extensions, such as IRT, multiple
-imputation, and formative models, are candidates for 1.x releases. See
-the [roadmap](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md)
-and the [open issues](https://github.com/JUhalt/nomologR/issues).
+a supported contract. Larger extensions, such as IRT and formative
+models, are candidates for 1.x releases. See the
+[roadmap](https://github.com/JUhalt/nomologR/blob/master/ROADMAP.md) and
+the [open issues](https://github.com/JUhalt/nomologR/issues).
 
 ## Citing nomologR
 
