@@ -31,7 +31,8 @@ on its own:
 \enumerate{
 \item Item and data audit: \code{\link[=nomo_screen]{nomo_screen()}}.
 \item Dimensionality and exploratory structure: \code{\link[=nomo_factors]{nomo_factors()}}, then
-\code{\link[=nomo_efa]{nomo_efa()}}. Article: \code{vignette("exploratory-workflow")}.
+\code{\link[=nomo_efa]{nomo_efa()}}. \code{\link[=nomo_stability]{nomo_stability()}} shows how often both results come back
+when the cases are resampled. Article: \code{vignette("exploratory-workflow")}.
 \item Confirmatory measurement model: \code{\link[=nomo_model]{nomo_model()}} writes the model and
 \code{\link[=nomo_cfa]{nomo_cfa()}} fits it. \code{\link[=nomo_split]{nomo_split()}} holds out validation cases and
 \code{\link[=nomo_compare]{nomo_compare()}} compares rival models. \code{\link[=nomo_esem]{nomo_esem()}} checks the model
@@ -108,10 +109,12 @@ of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.
 
-\strong{Experimental.} Four functions are experimental. They may
+\strong{Experimental.} Five functions are experimental. They may
 change during 1.x without a deprecation period, with each change described in
 NEWS:
 \itemize{
+\item \code{\link[=nomo_stability]{nomo_stability()}}. Its arguments and output may change as it is tried on
+more kinds of data.
 \item \code{\link[=nomo_method_variance]{nomo_method_variance()}}. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.
 \item \code{\link[=nomo_bayes_cfa]{nomo_bayes_cfa()}}. Its priors and output may change as it is tested on

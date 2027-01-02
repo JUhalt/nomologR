@@ -475,6 +475,24 @@ than inferred from integer storage alone:
 efa_ord <- nomo_efa(likert, factors = 2, types = ordinal_types)
 ```
 
+#### How much the result depends on these cases
+
+`nomo_stability()` draws new samples from your cases, with replacement,
+and repeats the analysis on each. It reports how often each criterion
+suggests each number of factors, how often each item keeps its primary
+factor, and the standard error of every loading.
+
+``` r
+stability <- nomo_stability(dat2, efa, counts = fac, seed = 2026)   # 200 resamples
+stability
+plot(stability)
+```
+
+Use the shares to see which items and factors hold up less well than the
+others. A share is not the chance that a new sample would agree with
+yours, and none is called stable or unstable. The function is
+experimental.
+
 The full walkthrough is [From item audit to exploratory
 structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html).
 
@@ -866,6 +884,16 @@ Values above the configured HTMT-family review reference prompt
 investigation of theoretical distinctiveness, item wording/content,
 cross-loadings, and construct overlap. They do **not** automatically
 merge constructs or delete indicators.
+
+HTMT2 and HTMT can have bootstrap intervals, as reliability can:
+
+``` r
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 1000, ci_seed = 2026)
+```
+
+The estimate alone still decides whether a pair is flagged. The interval
+is shown beside it, and the output says whether its upper limit is below
+the reference.
 
 The package also refuses to manufacture simple-structure evidence when
 the estimand is ambiguous. Cross-loaded models, mixed indicator
@@ -1329,15 +1357,18 @@ Merged on `master` and not yet released: progress bars for long runs
 simulated for your own model with `nomo_fit_cutoffs()`
 ([\#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA
 beside maximum likelihood with `nomo_bayes_cfa()`
-([\#192](https://github.com/JUhalt/nomologR/issues/192)), one rule for
+([\#192](https://github.com/JUhalt/nomologR/issues/192)), bootstrap
+stability of the number of factors and the exploratory structure with
+`nomo_stability()`
+([\#196](https://github.com/JUhalt/nomologR/issues/196)), bootstrap
+intervals for HTMT2 and HTMT in `nomo_validity()`
+([\#203](https://github.com/JUhalt/nomologR/issues/203)), one rule for
 tables on a narrow console
 ([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
 indices with two decimals
 ([\#201](https://github.com/JUhalt/nomologR/pull/201)).
 
-Bootstrap stability of the number of factors and the exploratory
-structure ([\#196](https://github.com/JUhalt/nomologR/issues/196)) has
-an approved scope. Other extensions, such as multiple imputation
+Other extensions, such as multiple imputation
 ([\#195](https://github.com/JUhalt/nomologR/issues/195)),
 content-informed priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
@@ -1479,9 +1510,9 @@ the next.
   are covered; a table’s formatting may still be corrected toward APA
   style.
 - **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
-  `nomo_fit_cutoffs()`, and `nomo_bayes_cfa()` are experimental and may
-  change during 1.x without a deprecation period, with changes listed in
-  NEWS.
+  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, and `nomo_stability()` are
+  experimental and may change during 1.x without a deprecation period,
+  with changes listed in NEWS.
 
 The full policy is on the package help page, `?nomologR`. The
 `contentvalidR` handoff is versioned by schema. Within a version, fields

@@ -18,6 +18,9 @@
 #'   `"residuals"`, `"decision_log"`. The pattern and factor-correlation
 #'   matrices are returned as tables with the item or factor in the first
 #'   column; see [nomo_efa()].
+#' * `nomo_stability`: `"factor_counts"` (default), `"structure"`, `"items"`,
+#'   `"loadings"`, `"diagnostics"`, `"replications"`, `"decision_log"`; see
+#'   [nomo_stability()].
 #' * `nomo_cfa`: `"fit"`, `"loadings"`, `"factor_correlations"`, `"heywood"`,
 #'   `"residuals"`, `"modification_indices"`, `"decision_log"`; see
 #'   [nomo_cfa()].

@@ -212,6 +212,7 @@ practice. \emph{Journal of Black Psychology, 44}(3), 219-246.
 \seealso{
 Other item audit and exploratory structure:
 \code{\link[=nomo_factors]{nomo_factors()}},
-\code{\link[=nomo_screen]{nomo_screen()}}
+\code{\link[=nomo_screen]{nomo_screen()}},
+\code{\link[=nomo_stability]{nomo_stability()}}
 }
 \concept{item audit and exploratory structure}

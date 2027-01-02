@@ -284,6 +284,7 @@ conditions. \emph{Psychological Methods, 17}(3), 354-373.
 \seealso{
 Other item audit and exploratory structure:
 \code{\link[=nomo_efa]{nomo_efa()}},
-\code{\link[=nomo_screen]{nomo_screen()}}
+\code{\link[=nomo_screen]{nomo_screen()}},
+\code{\link[=nomo_stability]{nomo_stability()}}
 }
 \concept{item audit and exploratory structure}

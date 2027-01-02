@@ -589,6 +589,21 @@ test_that("a review with no construct mapping can be screened", {
 })
 
 
+test_that("an item the panel agreed against is held back in contentvalidR's words", {
+  # contentvalidR 1.4.0 adds this decision for its optional two-sided rule
+  # (JUhalt/contentvalidR#143). The status is one nomologR already knows.
+  h <- handoff_fixture("delphi", "0.7.0")
+  h$item_evidence$recommendation[h$item_evidence$item == "S4"] <- "Consensus against"
+  out <- nomo_screen(handoff_responses(paste0("S", 1:5)), items = h)
+
+  expect_identical(out$items, c("S1", "S2", "S3", "S5"))
+  expect_identical(
+    out$decision_log$observation[out$decision_log$metric == "held_back_item"],
+    "S4 was held back by content review: status \"Review\", recommendation \"Consensus against\"."
+  )
+})
+
+
 # The guided workflow -----------------------------------------------------------
 
 test_that("nomo_run takes its scales and their provenance from the handoff", {

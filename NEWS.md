@@ -1,5 +1,34 @@
 # nomologR (development version)
 
+## How stable is an exploratory analysis? (#196)
+
+- `nomo_stability()` (experimental) draws new samples from your cases, with
+  replacement, and repeats the exploratory analysis on each. It reports how
+  often each criterion suggests each number of factors, how often each item
+  keeps its primary factor and its `nomo_efa()` marks, how often the whole
+  structure comes back, and the bootstrap standard error of every loading.
+  Each share has its Monte Carlo standard error.
+- Resamples use the settings of the full-sample `nomo_efa()` and
+  `nomo_factors()` results. The null eigenvalues of parallel analysis are
+  computed once, from the full sample. Criteria that simulate their own data,
+  such as NEST, are not repeated.
+- A share is not the chance that a new sample would agree. Resamples repeat
+  cases, so parallel analysis and the empirical Kaiser criterion tend to suggest
+  more factors in them than in new samples, and MAP fewer. The output says so, and
+  the help page gives the size of the difference in simulated data.
+- Shares for items and structure come from each resample's own rotation, with
+  its factors matched to the full sample's. Standard errors come from a rotation
+  toward the full-sample loadings, which would make the shares look too good. For
+  an item that loads on more than one factor, they are somewhat too small.
+- Resamples that fail are counted with the reason. Improper (Heywood) solutions
+  are counted and kept. With `smooth = TRUE` in `nomo_efa()`, a resample whose
+  correlation matrix is not positive definite is smoothed, counted, and kept. No
+  share is called stable, and no item is removed.
+- The same seed gives the same result on one process or several (`workers`), and
+  with any `RNGkind()`.
+- `GPArotation` and `parallel` are now imported. `psych` already needed both, so
+  nothing new is installed.
+
 ## Bootstrap intervals for HTMT2 and HTMT (#203)
 
 - `nomo_validity(ci = "bootstrap")` gives each HTMT2 and HTMT value a
@@ -33,6 +62,17 @@
   number requested.
 - The level of an interval has at most two decimals in headings and text. A
   level adjusted for three pairs, `1 - 0.10 / 3`, reads 96.67%, not 96.66667%.
+
+## A singular correlation matrix is always smoothed (#205)
+
+- With `smooth = TRUE`, `nomo_factors()` and `nomo_efa()` could say that they
+  had smoothed a singular correlation matrix when it was unchanged, as when one
+  item is the sum of others. `psych::cor.smooth()` acts only when the smallest
+  eigenvalue is not above zero, and rounding can leave it just above. The
+  empirical Kaiser criterion was then not available. Such a matrix is now always
+  smoothed. Matrices that were smoothed before give the same results, apart from
+  rounding, and `nomo_factors()` no longer passes on psych's warning about it. The
+  decision log records the smoothing, as before.
 
 ## Fit indices have two decimals (#201)
 
@@ -112,8 +152,9 @@ of `nomo_table()` changes.
   column." A dropped column that shares its heading with another is named
   after the column it follows, as in "95% CI for Change".
 - When nothing more can be dropped, long row names are shortened in the
-  middle, keeping their start and end, and a line says so. This happens only
-  if the table then fits and the names stay distinct.
+  middle, keeping their start and end, and a line says so. Names are shortened
+  only when that makes the table fit and no two different names come to look
+  alike. A name that already repeats may still repeat.
 - Intervals, counts such as "18/20", percentages, and "< .001" are
   right-aligned, as numbers are.
 - A table keeps a p value's test statistic and df beside it, and each table

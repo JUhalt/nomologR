@@ -535,6 +535,15 @@ nomo_methods_used.nomo_bayes_cfa <- function(x, ...) {
 }
 
 
+# Stability --------------------------------------------------------------------------
+
+# The criteria and the EFA it repeats are credited by their full-sample results.
+#' @export
+nomo_methods_used.nomo_stability <- function(x, ...) {
+  "bootstrap_stability"
+}
+
+
 # Fit cutoffs --------------------------------------------------------------------
 
 #' @export

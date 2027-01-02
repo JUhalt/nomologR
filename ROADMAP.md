@@ -39,7 +39,10 @@ fit cutoffs ([#23](https://github.com/JUhalt/nomologR/issues/23)), and Bayesian 
 likelihood ([#192](https://github.com/JUhalt/nomologR/issues/192)). Two changes to printed output followed on 2026-12-27: one rule for tables on a
 narrow console, shared with `contentvalidR`
 ([#198](https://github.com/JUhalt/nomologR/issues/198)), and fit indices with
-two decimals ([#201](https://github.com/JUhalt/nomologR/pull/201)). R-universe
+two decimals ([#201](https://github.com/JUhalt/nomologR/pull/201)). Bootstrap
+stability of an exploratory analysis
+([#196](https://github.com/JUhalt/nomologR/issues/196)) and bootstrap intervals for
+HTMT ([#203](https://github.com/JUhalt/nomologR/issues/203)) followed on 2027-01-02. R-universe
 builds only GitHub releases, so it installs 1.0.1 until the next one.
 **Distribution:** [R-universe](https://juhalt.r-universe.dev), which builds each
 GitHub release. The package is not on CRAN yet: CRAN returned `v0.3.0` with
@@ -362,8 +365,8 @@ added formative models, measurement invariance by alignment, latent
 interactions, and multitrait-multimethod models to this list.
 
 - [ ] Multiple-imputation integration ([#195](https://github.com/JUhalt/nomologR/issues/195)). `nomo_missing()` covers listwise, FIML, and pairwise sensitivity meanwhile.
-- [ ] Bootstrap stability of the number of factors and the EFA structure ([#196](https://github.com/JUhalt/nomologR/issues/196)); scope approved 2026-12-24.
-- [ ] Bootstrap intervals for HTMT in `nomo_validity()`, a separate change split from [#196](https://github.com/JUhalt/nomologR/issues/196).
+- [x] Bootstrap stability of the number of factors and the EFA structure, `nomo_stability()` ([#196](https://github.com/JUhalt/nomologR/issues/196)).
+- [x] Bootstrap intervals for HTMT2 and HTMT in `nomo_validity()` ([#203](https://github.com/JUhalt/nomologR/issues/203)).
 - [ ] Criterion/predictive evidence beyond network outcomes.
 - [ ] IRT as a complementary item-level framework, and DIF.
 - [ ] Content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)), stage 3 of the Bayesian plan in [#192](https://github.com/JUhalt/nomologR/issues/192); it starts with the simulation study whose design is posted in #49. Also Bayesian estimates for the directed paths of `nomo_network()`, which `nomo_bayes_cfa()` leaves out.

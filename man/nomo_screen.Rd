@@ -321,6 +321,7 @@ McGraw-Hill.
 \seealso{
 Other item audit and exploratory structure:
 \code{\link[=nomo_efa]{nomo_efa()}},
-\code{\link[=nomo_factors]{nomo_factors()}}
+\code{\link[=nomo_factors]{nomo_factors()}},
+\code{\link[=nomo_stability]{nomo_stability()}}
 }
 \concept{item audit and exploratory structure}

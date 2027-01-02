@@ -39,6 +39,9 @@ Supported objects and \code{type} values. The first value listed is the default.
 \code{"residuals"}, \code{"decision_log"}. The pattern and factor-correlation
 matrices are returned as tables with the item or factor in the first
 column; see \code{\link[=nomo_efa]{nomo_efa()}}.
+\item \code{nomo_stability}: \code{"factor_counts"} (default), \code{"structure"}, \code{"items"},
+\code{"loadings"}, \code{"diagnostics"}, \code{"replications"}, \code{"decision_log"}; see
+\code{\link[=nomo_stability]{nomo_stability()}}.
 \item \code{nomo_cfa}: \code{"fit"}, \code{"loadings"}, \code{"factor_correlations"}, \code{"heywood"},
 \code{"residuals"}, \code{"modification_indices"}, \code{"decision_log"}; see
 \code{\link[=nomo_cfa]{nomo_cfa()}}.
