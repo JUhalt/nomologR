@@ -705,10 +705,14 @@ agreement between strategies is reported as insensitivity, not as
 evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Candidate (1.x).** Multiple-imputation integration is proposed for a
-1.x release. The reasons for deferring it are recorded in
-[\#38](https://github.com/JUhalt/nomologR/issues/38) and
-[\#113](https://github.com/JUhalt/nomologR/issues/113).
+**Candidate (1.x).** **Candidate (1.x).** Multiple imputation as a
+strategy in
+[`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
+is proposed for a 1.x release
+([\#195](https://github.com/JUhalt/nomologR/issues/195)), and so are
+bootstrap summaries of how stable the number of factors and the
+exploratory structure are
+([\#196](https://github.com/JUhalt/nomologR/issues/196)).
 
 ## References
 

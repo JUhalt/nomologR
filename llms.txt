@@ -323,7 +323,10 @@ Parallel analysis then estimates one polychoric matrix for each of its
 `n_iter` null data sets (100 by default), which can take many minutes
 for a large item set;
 [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
-says so in a message, and a smaller `n_iter` shortens it.
+says so in a message, and a smaller `n_iter` shortens it. In an
+interactive console, this and the package’s other long analyses show a
+progress bar with the time left; `options(nomologR.progress = FALSE)`
+turns the bars off.
 
 #### Researcher control with documented guardrails
 
@@ -729,7 +732,7 @@ CFI that tell the two apart (McNeish & Wolf, 2023).
 
 ``` r
 
-cutoffs <- nomo_fit_cutoffs(fit, seed = 2026)   # 500 samples per level
+cutoffs <- nomo_fit_cutoffs(cfa, seed = 2026)   # 500 samples per level
 cutoffs
 plot(cutoffs)
 ```
@@ -750,7 +753,8 @@ it reports the posterior probability of each predicted region.
 
 ``` r
 
-bayes <- nomo_bayes_cfa(fit, hypotheses = h, seed = 2026)   # needs blavaan
+h <- nomo_hypotheses("F1 <-> F2" = positive(min = .20))
+bayes <- nomo_bayes_cfa(cfa, hypotheses = h, seed = 2026)   # needs blavaan
 bayes
 ```
 
@@ -1417,10 +1421,29 @@ submitted to CRAN is `v1.0.1`.
 
 ### Next: `1.x`
 
-Larger extensions, such as IRT/DIF, Bayesian SEM, multiple imputation,
-and formative models, are candidates for `1.x`. They are additive, so
-they can arrive within the stability promise. None was rejected, and
-none is a commitment until selected.
+Merged on `master` and not yet released: progress bars for long runs
+([\#186](https://github.com/JUhalt/nomologR/issues/186)), fit cutoffs
+simulated for your own model with
+[`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md)
+([\#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA
+beside maximum likelihood with
+[`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+([\#192](https://github.com/JUhalt/nomologR/issues/192)), one rule for
+tables on a narrow console
+([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
+indices with two decimals
+([\#201](https://github.com/JUhalt/nomologR/pull/201)).
+
+Bootstrap stability of the number of factors and the exploratory
+structure ([\#196](https://github.com/JUhalt/nomologR/issues/196)) has
+an approved scope. Other extensions, such as multiple imputation
+([\#195](https://github.com/JUhalt/nomologR/issues/195)),
+content-informed priors
+([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
+Bayesian estimates for the paths of a network, and formative models, are
+candidates for `1.x`. They are additive, so they can arrive within the
+stability promise. None was rejected, and none is a commitment until
+selected.
 
 ### Earlier releases
 
@@ -1518,9 +1541,10 @@ error: the 0.6.0 handoffs have no `note`, `keying`, `response_min`, or
 `response_max`. A schema version nomologR does not read is refused, with
 both packages’ versions named. The reader is tested against handoffs
 from `contentvalidR` 0.6.0 through 1.0.0, `contentvalidR`’s own output
-stored with the commit each was made from and its checksum.
-`contentvalidR` 1.0.1 writes the same handoffs as 1.0.0, apart from the
-version they record. Neither package depends on the other.
+stored with the commit each was made from and its checksum. Later 1.x
+releases of `contentvalidR`, through 1.3.0, keep schema version 1 and
+the same fields and columns; from 1.3.0, `interval_method` can also read
+“Jeffreys”. Neither package depends on the other.
 
 | nomologR          | Handoff it reads                                   |
 |-------------------|----------------------------------------------------|
@@ -1594,7 +1618,7 @@ the two packages ([\#46](https://github.com/JUhalt/nomologR/issues/46)).
 Use `citation("nomologR")` for the installed package version. The
 default-branch
 [`CITATION.cff`](https://github.com/JUhalt/nomologR/blob/master/CITATION.cff)
-describes the current development source; each release tag retains the
+describes the current stable release; each release tag retains the
 citation metadata appropriate to that release.
 
 ## License
@@ -1615,8 +1639,9 @@ artifacts.
 
 ## Package overview and conventions
 
-The workflow by stage, the stability policy, the conventions of the
-returned tables and decision logs, and the status words shared with
+The workflow by stage, the stability policy, the progress bars of long
+analyses and how to turn them off, the conventions of the returned
+tables and decision logs, and the status words shared with
 contentvalidR.
 
 - [`nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
@@ -1692,9 +1717,7 @@ and contemporary practice, and the literature behind it.
   : The methods registry: what nomologR computes, and where it comes
   from
 
-## 
-
-Item and data audit
+## 1. Item and data audit
 
 - [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
   : Audit item-level data before factor modeling
@@ -1707,9 +1730,7 @@ Item and data audit
 - [`plot(`*`<nomo_screen>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_screen.md)
   : Plot a nomo_screen audit
 
-## 
-
-Dimensionality and exploratory structure
+## 2. Dimensionality and exploratory structure
 
 - [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
   : Evaluate evidence about the number of latent factors
@@ -1728,9 +1749,7 @@ Dimensionality and exploratory structure
 - [`plot(`*`<nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_efa.md)
   : Plot exploratory factor-analysis evidence
 
-## 
-
-Confirmatory measurement model
+## 3. Confirmatory measurement model
 
 - [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md)
   : Method variance from a marker variable: the comprehensive CFA marker
@@ -1771,9 +1790,7 @@ Confirmatory measurement model
 - [`plot(`*`<nomo_missing>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_missing.md)
   : Plot missing-data sensitivity
 
-## 
-
-Reliability and construct-validity evidence
+## 4. Reliability and construct-validity evidence
 
 - [`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md)
   : Test-retest reliability, measurement error, and reliable change
@@ -1794,9 +1811,7 @@ Reliability and construct-validity evidence
 - [`plot(`*`<nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_validity.md)
   : Plot convergent or discriminant validity evidence
 
-## 
-
-Measurement invariance
+## 5. Measurement invariance
 
 - [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
   : Evaluate measurement invariance across groups
@@ -1807,18 +1822,14 @@ Measurement invariance
 - [`plot(`*`<nomo_invariance>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_invariance.md)
   : Plot measurement-invariance evidence
 
-## 
-
-Scoring
+## 6. Scoring
 
 - [`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md)
   : Score a measurement model, with the evidence for the scoring choice
 - [`plot(`*`<nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_scores.md)
   : Plot the validity of scores
 
-## 
-
-Theory-specified nomological network
+## 7. Theory-specified nomological network
 
 - [`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
   : Specify a priori expectations for a nomological network

@@ -67,6 +67,8 @@ and its content can still be reviewed with `contentvalidR`.
 | 2\. Dimensionality | How many latent dimensions deserve investigation? | [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md) | [From item audit to exploratory structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md) |
 | 3\. Exploratory structure | What does a requested factor solution look like? | [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md) | [From item audit to exploratory structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md) |
 | 4\. Confirmatory measurement model | Does a prespecified model reproduce the data, and where is there strain, such as cross-loadings or shared method? | [`nomo_model()`](https://juhalt.github.io/nomologR/reference/nomo_model.md), [`nomo_split()`](https://juhalt.github.io/nomologR/reference/nomo_split.md), [`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md), [`nomo_esem()`](https://juhalt.github.io/nomologR/reference/nomo_esem.md), [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
+| Fit cutoffs for the model | What would the fit indices be if this model were correct, and if it left something out? | [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
+| Bayesian refit | Do the estimates depend on the priors, and how probable is each predicted factor correlation? | [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
 | Comparing models | Does a competing model fit the same data better, and was it planned or suggested by the results? | [`nomo_compare()`](https://juhalt.github.io/nomologR/reference/nomo_compare.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
 | Missing data | Does a result depend on how missing data were handled? | [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
 | 5\. Reliability and construct-validity evidence | How precise and how stable are scores, and are constructs distinguishable? | [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md), [`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md), [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md) | [From CFA to a defensible measurement model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md) |
@@ -164,6 +166,13 @@ fac
 the default 100, so that this article builds quickly. A reported
 analysis should keep the default or use more.
 
+In an interactive console, an analysis that runs for more than a second
+or two shows a progress bar with the time left.
+`options(nomologR.progress = FALSE)` turns the bars off; **Progress
+bars** in
+[`?nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+lists the analyses that have one.
+
 The population model for these data has two factors, and the retention
 evidence points to investigating two. Notice the wording: the evidence
 supports *investigating* a two-factor solution; it does not prove that
@@ -216,10 +225,11 @@ the scale “has” two factors.
     — screening, factor retention, and EFA.
 2.  [From CFA to a defensible measurement
     model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.md)
-    — confirmatory fit, model comparison, missing data, reliability, and
-    convergent and discriminant evidence; then ESEM beside the CFA,
-    test-retest reliability, method variance from a marker variable, and
-    sample-size planning.
+    — confirmatory fit, fit cutoffs simulated for the model, a Bayesian
+    fit beside maximum likelihood, model comparison, missing data,
+    reliability, and convergent and discriminant evidence; then ESEM
+    beside the CFA, test-retest reliability, method variance from a
+    marker variable, and sample-size planning.
 3.  [Total and subscale scores: bifactor and higher-order
     models](https://juhalt.github.io/nomologR/articles/hierarchical-models.md)
     — whether a total score is defensible and what each subscale adds,
@@ -278,7 +288,7 @@ and the [open issues](https://github.com/JUhalt/nomologR/issues).
 citation("nomologR")
 #> To cite nomologR in publications, please use:
 #> 
-#>   Uhalt, J. (2026). nomologR: Guided scale development and construct
+#>   Uhalt, J. (2027). nomologR: Guided scale development and construct
 #>   validation (Version 1.0.1.9000) [Computer software].
 #>   https://github.com/JUhalt/nomologR
 #> 
@@ -287,7 +297,7 @@ citation("nomologR")
 #>   @Manual{,
 #>     title = {{nomologR}: Guided Scale Development and Construct Validation},
 #>     author = {Joshua Uhalt},
-#>     year = {2026},
+#>     year = {2027},
 #>     note = {(Version 1.0.1.9000) [Computer software]},
 #>     url = {https://github.com/JUhalt/nomologR},
 #>   }

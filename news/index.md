@@ -2,7 +2,7 @@
 
 ## nomologR (development version)
 
-### Fit indices have two decimals
+### Fit indices have two decimals ([\#201](https://github.com/JUhalt/nomologR/issues/201))
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not
   three, in the console, plots, reports, and
@@ -69,6 +69,10 @@
   [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)’s
   parallel analysis, the replications of
   [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
+  the samples of
+  [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
+  the prior sets of
+  [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
   the bootstrap resamples of
   [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
   (not on workers), the levels of

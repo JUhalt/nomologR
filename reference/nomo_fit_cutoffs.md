@@ -167,7 +167,9 @@ Other confirmatory measurement model:
 ``` r
 model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
 fit <- nomo_cfa(model, nomo_demo_continuous)
-# Twenty samples run quickly and show the result; they are far too few to
+
+# \donttest{
+# Twenty samples show the result in a second or two; they are far too few to
 # judge a model by.
 quick <- nomo_fit_cutoffs(fit, reps = 20, seed = 2026)
 nomo_table(quick)
@@ -179,7 +181,6 @@ nomo_table(quick)
 #> 3     1 cfi   0.935  95/5      0.925   0.940                  0.95
 #> # ℹ 1 more variable: correct_flagged <dbl>
 
-# \donttest{
 # Use 500 samples, the default, for results you report.
 cutoffs <- nomo_fit_cutoffs(fit, reps = 100, seed = 2026)
 cutoffs

@@ -54,7 +54,12 @@ returned on 2026-10-08 with two requests, both since met;
 ([\#186](https://github.com/JUhalt/nomologR/issues/186)), model-specific
 fit cutoffs ([\#23](https://github.com/JUhalt/nomologR/issues/23)), and
 Bayesian CFA beside maximum likelihood
-([\#192](https://github.com/JUhalt/nomologR/issues/192)). R-universe
+([\#192](https://github.com/JUhalt/nomologR/issues/192)). Two changes to
+printed output followed on 2026-12-27: one rule for tables on a narrow
+console, shared with `contentvalidR`
+([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
+indices with two decimals
+([\#201](https://github.com/JUhalt/nomologR/pull/201)). R-universe
 builds only GitHub releases, so it installs 1.0.1 until the next one.
 **Distribution:** [R-universe](https://juhalt.r-universe.dev), which
 builds each GitHub release. The package is not on CRAN yet: CRAN
@@ -66,7 +71,7 @@ submitted on 2026-12-21
 
 The complete v0.1 milestone specifications, exit gates, and
 certification records are preserved verbatim in
-[`dev/roadmap-v0.1-record.md`](https://juhalt.github.io/nomologR/dev/roadmap-v0.1-record.md).
+[`dev/roadmap-v0.1-record.md`](https://github.com/JUhalt/nomologR/blob/master/dev/roadmap-v0.1-record.md).
 Those records are historical; they are not new verification results.
 
 ------------------------------------------------------------------------
@@ -98,7 +103,7 @@ four-group design.
 `nomologR` and `contentvalidR` are partners: one workflow from content
 review to empirical validation, joined by the handoff
 ([\#46](https://github.com/JUhalt/nomologR/issues/46)). They are kept on
-the same page about the handoff before and after 1.0, release 1.0.0
+the same page about the handoff before and after 1.0, released 1.0.0
 together ([\#53](https://github.com/JUhalt/nomologR/issues/53)), and
 move major versions together whenever the shared contract changes.
 `solomonR` is a separate project: it takes no part in the handoff or the
@@ -157,7 +162,7 @@ closeout issues \#12–#16; release PR \#18; closeout PR \#21).
 
 Detailed scope, tests, coverage closeouts, and exit gates for each
 milestone are in
-[`dev/roadmap-v0.1-record.md`](https://juhalt.github.io/nomologR/dev/roadmap-v0.1-record.md).
+[`dev/roadmap-v0.1-record.md`](https://github.com/JUhalt/nomologR/blob/master/dev/roadmap-v0.1-record.md).
 
 ------------------------------------------------------------------------
 
@@ -408,9 +413,9 @@ the maintainer on 2026-11-20). Both packages tagged it `v1.0.0-rc.1` on
 2026-11-21, and its tag was the interface freeze. 1.0.0 followed the
 same day: the candidate with its version changed, tested against
 `contentvalidR` 1.0.0’s handoffs. It is released on GitHub and
-R-universe first. The CRAN submission comes after that, once every
-finding of the audit that is still open is fixed (decided by the
-maintainer on 2026-11-21). The scope is set in
+R-universe first. The CRAN submission came after that, with 1.0.1 on
+2026-12-21, once the findings of the audit that 1.0.0 left open were
+fixed (decided by the maintainer on 2026-11-21). The scope is set in
 [\#113](https://github.com/JUhalt/nomologR/issues/113), where the
 maintainer delegated decisions to what the literature says. On
 2026-09-28 the maintainer asked that the gaps social-science scale
@@ -485,10 +490,10 @@ default write paths, and no changes to the global environment. Both are
 met. The version submitted, on 2026-12-21, is 1.0.1 (see
 [v1.0.1](#v101--patch-release-and-first-cran-version)). The resubmission
 is 1.0.0 or later, after its release on GitHub and R-universe, on the
-maintainer’s go-ahead. It waits until every finding of the audit
-([\#145](https://github.com/JUhalt/nomologR/issues/145)) that is still
-open is fixed, so that the first version CRAN accepts has none (decided
-2026-11-21).
+maintainer’s go-ahead. It waited until every finding of the audit
+([\#145](https://github.com/JUhalt/nomologR/issues/145)) that 1.0.0 left
+open was fixed, so that the first version CRAN accepts has none of them
+(decided 2026-11-21).
 
 [\#53](https://github.com/JUhalt/nomologR/issues/53) Release candidates,
 fixtures from contentvalidR’s RC, the compatibility table, and a
@@ -523,7 +528,9 @@ design for global fit; citations, with each factor-score reference
 credited to the work that states it.
 
 [\#183](https://github.com/JUhalt/nomologR/issues/183) The fresh audit
-of 1.0.0: help pages, articles and README, and use on real data.
+of 1.0.0: help pages, articles and README, and use on real data. 53 of
+its 54 findings are fixed in 1.0.1. The issue stays open for the last:
+the README names CRAN as an install route once CRAN accepts the package.
 
 [\#185](https://github.com/JUhalt/nomologR/issues/185) R 4.5.0 or later,
 the minimum for every R package by the same maintainer (decided
@@ -556,8 +563,14 @@ Multiple-imputation integration
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
 covers listwise, FIML, and pairwise sensitivity meanwhile.
 
-Bootstrap stability summaries
-([\#196](https://github.com/JUhalt/nomologR/issues/196)).
+Bootstrap stability of the number of factors and the EFA structure
+([\#196](https://github.com/JUhalt/nomologR/issues/196)); scope approved
+2026-12-24.
+
+Bootstrap intervals for HTMT in
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md),
+a separate change split from
+[\#196](https://github.com/JUhalt/nomologR/issues/196).
 
 Criterion/predictive evidence beyond network outcomes.
 
@@ -598,6 +611,12 @@ Multitrait-multimethod models.
 
 Progress bars for long runs
 ([\#186](https://github.com/JUhalt/nomologR/issues/186)).
+
+Tables on a narrow console follow one rule shared with `contentvalidR`
+([\#198](https://github.com/JUhalt/nomologR/issues/198)).
+
+Fit indices print with two decimals, and changes in fit with three
+([\#201](https://github.com/JUhalt/nomologR/pull/201)).
 
 ------------------------------------------------------------------------
 
@@ -645,13 +664,14 @@ Potential research contributions arising from `nomologR` itself:
 2.  **Cutoff sensitivity**
     - How sensitive are substantive conclusions to common loading, AVE,
       HTMT, and fit-index cutoffs?
-    - [Provisional proposal
-      \#23](https://github.com/JUhalt/nomologR/issues/23): evaluate
-      model-specific CFA fit diagnostics with reproducible simulation
-      provenance, drawing on McNeish and Wolf (2023),
-      [doi:10.1037/met0000425](https://doi.org/10.1037/met0000425). This
-      extends the teaching layer; it is not an automatic validity
-      verdict or a committed release feature.
+    - Model-specific CFA fit cutoffs with reproducible simulation
+      provenance ([\#23](https://github.com/JUhalt/nomologR/issues/23)),
+      following McNeish and Wolf (2023),
+      [doi:10.1037/met0000425](https://doi.org/10.1037/met0000425), are
+      merged as
+      [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
+      which is experimental. This extends the teaching layer; it is not
+      an automatic validity verdict.
 3.  **Nomological concordance**
     - Develop formal summaries of how well an empirical structural
       network matches an a priori theoretical network.
@@ -681,7 +701,7 @@ For every workstream:
 
 4.  Add DOI-verified references and update the reference documentation,
     relevant vignette, and [research
-    basis](https://juhalt.github.io/nomologR/vignettes/research-basis.Rmd)
+    basis](https://juhalt.github.io/nomologR/articles/research-basis.html)
     article.
 
 5.  Run:

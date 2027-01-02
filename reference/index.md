@@ -2,8 +2,9 @@
 
 ## Package overview and conventions
 
-The workflow by stage, the stability policy, the conventions of the
-returned tables and decision logs, and the status words shared with
+The workflow by stage, the stability policy, the progress bars of long
+analyses and how to turn them off, the conventions of the returned
+tables and decision logs, and the status words shared with
 contentvalidR.
 
 - [`nomologR`](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
@@ -79,9 +80,7 @@ and contemporary practice, and the literature behind it.
   : The methods registry: what nomologR computes, and where it comes
   from
 
-## 
-
-Item and data audit
+## 1. Item and data audit
 
 - [`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
   : Audit item-level data before factor modeling
@@ -94,9 +93,7 @@ Item and data audit
 - [`plot(`*`<nomo_screen>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_screen.md)
   : Plot a nomo_screen audit
 
-## 
-
-Dimensionality and exploratory structure
+## 2. Dimensionality and exploratory structure
 
 - [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
   : Evaluate evidence about the number of latent factors
@@ -115,9 +112,7 @@ Dimensionality and exploratory structure
 - [`plot(`*`<nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_efa.md)
   : Plot exploratory factor-analysis evidence
 
-## 
-
-Confirmatory measurement model
+## 3. Confirmatory measurement model
 
 - [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md)
   : Method variance from a marker variable: the comprehensive CFA marker
@@ -158,9 +153,7 @@ Confirmatory measurement model
 - [`plot(`*`<nomo_missing>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_missing.md)
   : Plot missing-data sensitivity
 
-## 
-
-Reliability and construct-validity evidence
+## 4. Reliability and construct-validity evidence
 
 - [`nomo_retest()`](https://juhalt.github.io/nomologR/reference/nomo_retest.md)
   : Test-retest reliability, measurement error, and reliable change
@@ -181,9 +174,7 @@ Reliability and construct-validity evidence
 - [`plot(`*`<nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_validity.md)
   : Plot convergent or discriminant validity evidence
 
-## 
-
-Measurement invariance
+## 5. Measurement invariance
 
 - [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
   : Evaluate measurement invariance across groups
@@ -194,18 +185,14 @@ Measurement invariance
 - [`plot(`*`<nomo_invariance>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_invariance.md)
   : Plot measurement-invariance evidence
 
-## 
-
-Scoring
+## 6. Scoring
 
 - [`nomo_scores()`](https://juhalt.github.io/nomologR/reference/nomo_scores.md)
   : Score a measurement model, with the evidence for the scoring choice
 - [`plot(`*`<nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_scores.md)
   : Plot the validity of scores
 
-## 
-
-Theory-specified nomological network
+## 7. Theory-specified nomological network
 
 - [`nomo_hypotheses()`](https://juhalt.github.io/nomologR/reference/nomo_hypotheses.md)
   : Specify a priori expectations for a nomological network

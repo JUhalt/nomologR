@@ -37,5 +37,7 @@ level's cutoff, and the dashed line is the value of the fitted model.
 ``` r
 model <- nomo_model(list(A = paste0("a", 1:4), B = paste0("b", 1:4)))
 fit <- nomo_cfa(model, nomo_demo_continuous)
+# \donttest{
 p <- plot(nomo_fit_cutoffs(fit, reps = 20, seed = 2026))
+# }
 ```

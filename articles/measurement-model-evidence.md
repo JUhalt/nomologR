@@ -571,11 +571,16 @@ nomo_fit_cutoffs(cfa, reps = 100, seed = 2026)
 #> distributions.
 ```
 
-Read the levels as yardsticks. A model “between levels 1 and 2” misfits
-about as much as one that leaves out between one and two cross-loadings.
-It need not leave out those cross-loadings, and no level is a pass mark:
-where the model misfits, and whether that matters for how the scale is
-used, is still for you to judge from the residuals and the theory.
+Read the levels as yardsticks. This model has two factors, so there is
+one level, a single cross-loading left out; a model with more factors
+can have more levels, up to one fewer than its factors. Here all three
+indices are “no worse than level 1”: the model misfits by no more than
+one that leaves out that cross-loading. With more levels, “between
+levels 1 and 2” means a misfit about as large as leaving out between one
+and two cross-loadings. A model at a level need not leave out those
+cross-loadings, and no level is a pass mark: where the model misfits,
+and whether that matters for how the scale is used, is still for you to
+judge from the residuals and the theory.
 
 The simulation assumes continuous, normally distributed items and
 complete data. Models for ordered categories are refused, because their
@@ -1413,5 +1418,6 @@ The [research
 basis](https://juhalt.github.io/nomologR/articles/research-basis.md)
 article places each of these methods between historical and contemporary
 practice, and
-`nomo_methods(stage = c("cfa", "compare", "reliability", "validity"))`
-returns the same information as a table, with full references.
+`nomo_methods(stage = c("cfa", "compare", "reliability", "validity", "workflow"), references = TRUE)`
+returns the same information as a table, with full references; the
+missing-data methods are under `"workflow"`.
