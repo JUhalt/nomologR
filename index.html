@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">nomologR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -981,7 +981,7 @@
 <li>A decision is never re-derived by comparing a statistic with its criterion, or by branching on the version that produced the handoff.</li>
 <li>A <code>keying</code> of <code>NA</code> means nobody said, never that an item is forward-worded.</li>
 </ul>
-<p><strong>Versions.</strong> The handoff is schema version 1. Within it, fields are only added, and nomologR ignores fields it does not know. A column added after a handoff was written is treated as absent in it, never as an error: the 0.6.0 handoffs have no <code>note</code>, <code>keying</code>, <code>response_min</code>, or <code>response_max</code>. A schema version nomologR does not read is refused, with both packages’ versions named. The reader is tested against handoffs from <code>contentvalidR</code> 0.6.0 through 1.0.0, <code>contentvalidR</code>’s own output stored with the commit each was made from and its checksum. Later 1.x releases of <code>contentvalidR</code>, through 1.3.0, keep schema version 1 and the same fields and columns; from 1.3.0, <code>interval_method</code> can also read “Jeffreys”. Neither package depends on the other.</p>
+<p><strong>Versions.</strong> The handoff is schema version 1. Within it, fields are only added, and nomologR ignores fields it does not know. A column added after a handoff was written is treated as absent in it, never as an error: the 0.6.0 handoffs have no <code>note</code>, <code>keying</code>, <code>response_min</code>, or <code>response_max</code>. A schema version nomologR does not read is refused, with both packages’ versions named. The reader is tested against handoffs from <code>contentvalidR</code> 0.6.0 through 1.0.0 and from 1.4.0, <code>contentvalidR</code>’s own output stored with the commit each was made from and its checksum. Every 1.x release of <code>contentvalidR</code> through 1.4.0 keeps schema version 1 and the same fields and columns. From 1.3.0, <code>interval_method</code> can also read “Jeffreys”; from 1.4.0, a Delphi with a two-sided rule can recommend “Consensus against”, and such an item is held back. Neither package depends on the other.</p>
 <table class="table">
 <colgroup>
 <col width="26%">

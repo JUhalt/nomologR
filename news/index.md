@@ -1,5 +1,23 @@
 # Changelog
 
+## nomologR (development version)
+
+- The handoff reader is tested against contentvalidR 1.4.0, whose Delphi
+  can reach consensus against an item. Such an item is held back, and
+  the decision log gives the recommendation as contentvalidR words it.
+  The reader did not change.
+- [`print()`](https://rdrr.io/r/base/print.html) and
+  [`summary()`](https://rdrr.io/r/base/summary.html) of a
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md)
+  result say when the correlation matrix was smoothed, or was nearly
+  singular and used as it is. Only the decision log said so before.
+- For a nearly singular matrix, the error of
+  [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+  and
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md)
+  calls it that, not “not positive definite”, and says what
+  `smooth = TRUE` does with it.
+
 ## nomologR 1.1.0
 
 Everything here is additive, apart from how some numbers and tables

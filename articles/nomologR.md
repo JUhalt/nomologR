@@ -290,7 +290,7 @@ citation("nomologR")
 #> To cite nomologR in publications, please use:
 #> 
 #>   Uhalt, J. (2027). nomologR: Guided scale development and construct
-#>   validation (Version 1.1.0) [Computer software].
+#>   validation (Version 1.1.0.9000) [Computer software].
 #>   https://github.com/JUhalt/nomologR
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -299,7 +299,7 @@ citation("nomologR")
 #>     title = {{nomologR}: Guided Scale Development and Construct Validation},
 #>     author = {Joshua Uhalt},
 #>     year = {2027},
-#>     note = {(Version 1.1.0) [Computer software]},
+#>     note = {(Version 1.1.0.9000) [Computer software]},
 #>     url = {https://github.com/JUhalt/nomologR},
 #>   }
 ```
