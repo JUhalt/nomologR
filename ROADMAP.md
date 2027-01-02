@@ -36,8 +36,8 @@ with two requests, both since met; [0.2.1](https://github.com/JUhalt/nomologR/re
 [0.2.0](https://github.com/JUhalt/nomologR/releases/tag/v0.2.0) (September 19,
 2026). The earlier [0.1.0](https://github.com/JUhalt/nomologR/releases/tag/v0.1.0)
 release (September 9, 2026) keeps its original MIT license.
-**Next release:** a 1.x release. Its candidates, all additive, are under
-[1.x](#1x--modern-extensions) below.
+**Next release:** a 1.x release. Its candidates, all additive apart from one
+fix, are under [1.x](#1x--modern-extensions) below.
 **Distribution:** [R-universe](https://juhalt.r-universe.dev), which builds each
 GitHub release. The package is not on CRAN yet: CRAN returned `v0.3.0` with
 two requests, both since met
@@ -365,7 +365,8 @@ CRAN while 1.0.1 is there. Everything is additive under the stability policy in
 
 # 1.x — Modern Extensions
 
-**Status:** Candidates for releases after 1.0.0, all additive. They were
+**Status:** Candidates for releases after 1.0.0, all additive apart from one
+fix ([#207](https://github.com/JUhalt/nomologR/issues/207)). They were
 deferred from v0.3.0 ([#38](https://github.com/JUhalt/nomologR/issues/38)) and
 again from 1.0.0 ([#113](https://github.com/JUhalt/nomologR/issues/113)). None
 was rejected. Candidates are not commitments until selected. ESEM,
