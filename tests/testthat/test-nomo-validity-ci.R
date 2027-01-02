@@ -747,6 +747,18 @@ test_that("the HTMT reference prints with the decimals it was given", {
                "The review reference for the ratios is 0.545.", fixed = TRUE)
   expect_match(plot(out, type = "discriminant")$labels$subtitle, "review reference (0.545)",
                fixed = TRUE)
+  # A latent correlation is read against the same reference, as a correlation.
+  rows <- out$decision_log[out$decision_log$metric == "latent_correlation", ]
+  expect_match(rows$reference, "configured review reference = .545,", fixed = TRUE)
+  alone <- suppressWarnings(nomo_validity(htmt_ci_fit(), htmt = "none",
+                                          guidance = list(htmt_reference = .415)))
+  expect_match(squash(printed(alone)), "could exceed .415", fixed = TRUE)
+  expect_match(alone$latent_correlations$interpretation, "review reference (.415)", fixed = TRUE,
+               all = FALSE)
+  expect_match(plot(alone, type = "discriminant")$labels$subtitle, "review reference (.415)",
+               fixed = TRUE)
+  expect_identical(nomo_present_stat(.85, "r", given = TRUE), ".85")
+  expect_identical(nomo_present_stat(.415, "r"), ".42")
 })
 
 

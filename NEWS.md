@@ -36,8 +36,9 @@ version submitted to CRAN is 1.0.1.
   an item that loads on more than one factor, they are somewhat too small.
 - Resamples that fail are counted with the reason. Improper (Heywood) solutions
   are counted and kept. With `smooth = TRUE` in `nomo_efa()`, a resample whose
-  correlation matrix is not positive definite is smoothed, counted, and kept. No
-  share is called stable, and no item is removed.
+  correlation matrix is not positive definite is smoothed, counted, and kept; one
+  that is only nearly singular is used as it is. No share is called stable, and no
+  item is removed.
 - The same seed gives the same result on one process or several (`workers`), and
   with any `RNGkind()`.
 - `GPArotation` and `parallel` are now imported. `psych` already needed both, so
