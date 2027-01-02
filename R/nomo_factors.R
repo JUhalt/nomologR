@@ -482,7 +482,7 @@ nomo_factors <- function(data,
         call. = FALSE
       )
     }
-    corr <- psych::cor.smooth(corr)
+    corr <- nomo_factors_smooth(corr)
     smoothed <- TRUE
   }
 
@@ -989,6 +989,25 @@ nomo_factors_choose_correlation <- function(requested, model_types) {
 }
 
 
+# A correlation matrix that is not positive definite, smoothed by
+# psych::cor.smooth(). That function acts only when the smallest eigenvalue is
+# below about 2e-16. The smallest eigenvalue of a singular matrix is zero apart
+# from rounding, which can leave it just above that limit, and the matrix would
+# come back unchanged on one computer and smoothed on another. Lowering every
+# eigenvalue slightly puts it below the limit. Every caller records the
+# smoothing, so psych's warning about it is not passed on to the console.
+nomo_factors_smooth <- function(corr) {
+  smooth <- function(x) suppressWarnings(psych::cor.smooth(x))
+  smoothed <- smooth(corr)
+  if (identical(smoothed, corr)) {
+    lowest <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+    smoothed <- smooth(stats::cov2cor(corr - diag(lowest + 1e-09, ncol(corr))))
+  }
+  # Rounding can leave the two halves slightly different, which EFAtools refuses.
+  (smoothed + t(smoothed)) / 2
+}
+
+
 nomo_factors_correlation <- function(x, model_types, method, use) {
   use_cor <- if (use == "pairwise") {
     "pairwise.complete.obs"
@@ -1206,10 +1225,8 @@ nomo_factors_parallel_null <- function(x,
     }
 
     if (min(eig) <= 1e-08) {
-      # The count is recorded in `n_smoothed_null`, so psych's warning for each
-      # smoothed null matrix is not passed on to the console.
-      r_null <- tryCatch(suppressWarnings(psych::cor.smooth(r_null)),
-                         error = function(e) NULL)
+      # The count is recorded in `n_smoothed_null`.
+      r_null <- tryCatch(nomo_factors_smooth(r_null), error = function(e) NULL)
       if (is.null(r_null)) {
         next
       }

@@ -29,6 +29,17 @@
 - `GPArotation` and `parallel` are now imported. `psych` already needed both, so
   nothing new is installed.
 
+## A singular correlation matrix is always smoothed (#205)
+
+- With `smooth = TRUE`, `nomo_factors()` and `nomo_efa()` could say that they
+  had smoothed a singular correlation matrix when it was unchanged, as when one
+  item is the sum of others. `psych::cor.smooth()` acts only when the smallest
+  eigenvalue is not above zero, and rounding can leave it just above. The
+  empirical Kaiser criterion was then not available. Such a matrix is now always
+  smoothed. Matrices that were smoothed before give the same results, apart from
+  rounding, and `nomo_factors()` no longer passes on psych's warning about it. The
+  decision log records the smoothing, as before.
+
 ## Fit indices have two decimals (#201)
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not three, in

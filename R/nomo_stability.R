@@ -522,7 +522,7 @@ nomo_stability_correlate <- function(x, setup) {
   smoothed <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values) <= 1e-08
   if (smoothed) {
     if (!setup$smooth) stop(nomo_stability_npd)
-    corr <- suppressWarnings(psych::cor.smooth(corr))
+    corr <- nomo_factors_smooth(corr)
   }
   list(corr = corr, pairs = pairs, smoothed = smoothed)
 }

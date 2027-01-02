@@ -346,6 +346,34 @@ test_that("a resample without correlations is left out with the reason", {
 })
 
 
+test_that("a singular matrix is smoothed whichever side of zero rounding leaves it", {
+  # Seven cases give seven items a singular matrix. psych leaves some of these
+  # as they are, which ones depending on the computer.
+  data <- as.matrix(stability_example()$data)
+  lowest <- function(corr) min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+  for (first in seq(1, 197, by = 7)) {
+    corr <- stats::cor(data[rep(first + 0:6, 30L), ])
+    expect_lt(abs(lowest(corr)), 1e-08)
+    smoothed <- nomo_factors_smooth(corr)
+    expect_gt(lowest(smoothed), 5e-11)
+    expect_equal(smoothed, corr, tolerance = 1e-06)
+    expect_identical(dimnames(smoothed), dimnames(corr))
+    expect_identical(smoothed, t(smoothed))
+    expect_true(nomo_factors_ekc(smoothed, 250)$available)
+  }
+
+  # Just above the limit, whatever the computer.
+  corr <- matrix(1 - 1e-09, 2, 2, dimnames = list(c("a", "b"), c("a", "b")))
+  diag(corr) <- 1
+  expect_identical(suppressWarnings(psych::cor.smooth(corr)), corr)
+  expect_lt(lowest(nomo_factors_smooth(corr)), 5e-10)
+  # A matrix psych smooths is left to psych, apart from rounding.
+  corr <- matrix(c(1, .9, -.9, .9, 1, .9, -.9, .9, 1), 3)
+  expect_equal(nomo_factors_smooth(corr), suppressWarnings(psych::cor.smooth(corr)),
+               tolerance = 1e-14)
+})
+
+
 test_that("smoothing is carried over when it was asked for and not needed", {
   skip_on_cran()
   example <- stability_example()

@@ -477,7 +477,7 @@ nomo_efa <- function(data,
         call. = FALSE
       )
     }
-    corr <- suppressWarnings(psych::cor.smooth(corr))
+    corr <- nomo_factors_smooth(corr)
     smoothed <- TRUE
   }
 

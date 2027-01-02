@@ -257,6 +257,8 @@ test_that("non-positive-definite matrices are never silently smoothed", {
   )
   expect_true(out$smoothed)
   expect_true(any(out$decision_log$metric == "correlation_smoothing"))
+  # It says so only of a matrix that was changed (#205).
+  expect_gt(min(eigen(out$correlation_matrix, symmetric = TRUE)$values), 5e-11)
 })
 
 
