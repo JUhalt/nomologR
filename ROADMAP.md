@@ -8,8 +8,12 @@
 >
 > **Core principle:** Flag, explain, and document. Never silently delete.
 
-**Current stable release:** [1.0.1](https://github.com/JUhalt/nomologR/releases/tag/v1.0.1)
-(December 21, 2026), GPL-3.0-only — a patch release that fixes the findings of
+**Current stable release:** [1.1.0](https://github.com/JUhalt/nomologR/releases/tag/v1.1.0)
+(January 2, 2027), GPL-3.0-only — the first minor release after 1.0.0, on GitHub
+and R-universe; see
+[v1.1.0](#v110--stability-intervals-and-fit-cutoffs) below. It follows
+[1.0.1](https://github.com/JUhalt/nomologR/releases/tag/v1.0.1)
+(December 21, 2026), a patch release that fixes the findings of
 two audits, submitted to CRAN the same day; see
 [v1.0.1](#v101--patch-release-and-first-cran-version) below. It follows
 [1.0.0](https://github.com/JUhalt/nomologR/releases/tag/v1.0.0)
@@ -33,17 +37,7 @@ with two requests, both since met; [0.2.1](https://github.com/JUhalt/nomologR/re
 2026). The earlier [0.1.0](https://github.com/JUhalt/nomologR/releases/tag/v0.1.0)
 release (September 9, 2026) keeps its original MIT license.
 **Next release:** a 1.x release. Its candidates, all additive, are under
-[1.x](#1x--modern-extensions) below. Three are merged on `master`
-(2026-12-24): progress bars ([#186](https://github.com/JUhalt/nomologR/issues/186)), model-specific
-fit cutoffs ([#23](https://github.com/JUhalt/nomologR/issues/23)), and Bayesian CFA beside maximum
-likelihood ([#192](https://github.com/JUhalt/nomologR/issues/192)). Two changes to printed output followed on 2026-12-27: one rule for tables on a
-narrow console, shared with `contentvalidR`
-([#198](https://github.com/JUhalt/nomologR/issues/198)), and fit indices with
-two decimals ([#201](https://github.com/JUhalt/nomologR/pull/201)). Bootstrap
-stability of an exploratory analysis
-([#196](https://github.com/JUhalt/nomologR/issues/196)) and bootstrap intervals for
-HTMT ([#203](https://github.com/JUhalt/nomologR/issues/203)) followed on 2027-01-02. R-universe
-builds only GitHub releases, so it installs 1.0.1 until the next one.
+[1.x](#1x--modern-extensions) below.
 **Distribution:** [R-universe](https://juhalt.r-universe.dev), which builds each
 GitHub release. The package is not on CRAN yet: CRAN returned `v0.3.0` with
 two requests, both since met
@@ -351,7 +345,23 @@ Progress bars for long runs were prepared for 1.0.1 and moved to the 1.x
 candidates ([#186](https://github.com/JUhalt/nomologR/issues/186)) under the
 rule for scope creep: they are a new feature, and 1.0.1 answers the audit's
 finding with messages that say when a long step starts. They were merged on
-`master` on 2026-12-24 ([#188](https://github.com/JUhalt/nomologR/pull/188)).
+`master` on 2026-12-24 ([#188](https://github.com/JUhalt/nomologR/pull/188)) and
+released in 1.1.0.
+
+# v1.1.0 — Stability, Intervals, and Fit Cutoffs
+
+**Status:** Released 2027-01-02 on GitHub and R-universe. It is not submitted to
+CRAN while 1.0.1 is there. Everything is additive under the stability policy in
+`?nomologR`, apart from how some numbers and tables print and one fix.
+
+- [x] Bootstrap stability of the number of factors and the EFA structure, `nomo_stability()` ([#196](https://github.com/JUhalt/nomologR/issues/196)).
+- [x] Bootstrap intervals for HTMT2 and HTMT in `nomo_validity()` ([#203](https://github.com/JUhalt/nomologR/issues/203)).
+- [x] Model-specific fit cutoffs, `nomo_fit_cutoffs()`, for continuous items ([#23](https://github.com/JUhalt/nomologR/issues/23)).
+- [x] Bayesian CFA beside ML, `nomo_bayes_cfa()`, with prior sensitivity and the posterior probability of predicted factor correlations ([#192](https://github.com/JUhalt/nomologR/issues/192)).
+- [x] Progress bars for long runs ([#186](https://github.com/JUhalt/nomologR/issues/186)).
+- [x] Tables on a narrow console follow one rule shared with `contentvalidR` ([#198](https://github.com/JUhalt/nomologR/issues/198)).
+- [x] Fit indices print with two decimals, and changes in fit with three ([#201](https://github.com/JUhalt/nomologR/pull/201)).
+- [x] With `smooth = TRUE`, a singular correlation matrix is always smoothed ([#205](https://github.com/JUhalt/nomologR/pull/205)).
 
 # 1.x — Modern Extensions
 
@@ -362,25 +372,20 @@ was rejected. Candidates are not commitments until selected. ESEM,
 longitudinal invariance, and sample-size planning moved into 1.0.0 with the gap
 review ([#129](https://github.com/JUhalt/nomologR/issues/129)), which also
 added formative models, measurement invariance by alignment, latent
-interactions, and multitrait-multimethod models to this list.
+interactions, and multitrait-multimethod models to this list. What was
+finished since is under [v1.1.0](#v110--stability-intervals-and-fit-cutoffs).
 
 - [ ] Multiple-imputation integration ([#195](https://github.com/JUhalt/nomologR/issues/195)). `nomo_missing()` covers listwise, FIML, and pairwise sensitivity meanwhile.
-- [x] Bootstrap stability of the number of factors and the EFA structure, `nomo_stability()` ([#196](https://github.com/JUhalt/nomologR/issues/196)).
-- [x] Bootstrap intervals for HTMT2 and HTMT in `nomo_validity()` ([#203](https://github.com/JUhalt/nomologR/issues/203)).
+- [ ] No HTMT value for a pair of constructs with two items that no case answered together ([#207](https://github.com/JUhalt/nomologR/issues/207)), a fix.
 - [ ] Criterion/predictive evidence beyond network outcomes.
 - [ ] IRT as a complementary item-level framework, and DIF.
 - [ ] Content-validity evidence as informative priors ([#49](https://github.com/JUhalt/nomologR/issues/49)), stage 3 of the Bayesian plan in [#192](https://github.com/JUhalt/nomologR/issues/192); it starts with the simulation study whose design is posted in #49. Also Bayesian estimates for the directed paths of `nomo_network()`, which `nomo_bayes_cfa()` leaves out.
 - [ ] Additional equivalence/SESOI functionality beyond v0.1's researcher-specified negligible regions. No SESOI is invented by the package.
-- [x] Model-specific fit cutoffs, `nomo_fit_cutoffs()`, for continuous items ([#23](https://github.com/JUhalt/nomologR/issues/23)).
-- [x] Bayesian CFA beside ML, `nomo_bayes_cfa()`, with prior sensitivity and the posterior probability of predicted factor correlations ([#192](https://github.com/JUhalt/nomologR/issues/192)).
 - [ ] Formative (causal-indicator) measurement models. Until then, the scope
   note in Get started says why the reflective tools do not apply to them.
 - [ ] Measurement invariance across many groups by alignment.
 - [ ] Latent interactions.
 - [ ] Multitrait-multimethod models.
-- [x] Progress bars for long runs ([#186](https://github.com/JUhalt/nomologR/issues/186)).
-- [x] Tables on a narrow console follow one rule shared with `contentvalidR` ([#198](https://github.com/JUhalt/nomologR/issues/198)).
-- [x] Fit indices print with two decimals, and changes in fit with three ([#201](https://github.com/JUhalt/nomologR/pull/201)).
 
 ***
 # Distribution — R-universe, and CRAN after 1.0.0
