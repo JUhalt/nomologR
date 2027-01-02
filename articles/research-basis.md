@@ -54,7 +54,7 @@ computational engine, and references.
 
 methods <- nomo_methods()
 nrow(methods)
-#> [1] 105
+#> [1] 106
 table(methods$stage, methods$lineage)
 #>              
 #>               contemporary emerging historical
@@ -67,7 +67,7 @@ table(methods$stage, methods$lineage)
 #>   reliability           12        0          2
 #>   scores                 4        0          3
 #>   screen                10        0          1
-#>   validity               3        0          2
+#>   validity               4        0          2
 #>   workflow               6        0          2
 ```
 
@@ -139,7 +139,7 @@ question it answered. The tables below are drawn from
 so they cannot drift from what the package computes.
 
 A method is dated only from the publication that introduced it, and only
-when the registry cites that publication. 55 of the 105 methods are not
+when the registry cites that publication. 55 of the 106 methods are not
 yet dated, because the registry cites a later review or critique instead
 of the original. Adding those originating references is ongoing work.
 
@@ -197,6 +197,7 @@ knitr::kable(
 | 2013 | Omega hierarchical subscale | reliability | contemporary |
 | 2015 | Inter-item standard deviation | screen | contemporary |
 | 2015 | Heterotrait-monotrait ratio | validity | contemporary |
+| 2015 | Bootstrap confidence intervals for HTMT2 and HTMT | validity | contemporary |
 | 2016 | Identification-aware sequence for ordered indicators | invariance | contemporary |
 | 2017 | Empirical Kaiser criterion | factors | contemporary |
 | 2017 | Next Eigenvalue Sufficiency Test (NEST) | factors | emerging |

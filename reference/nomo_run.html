@@ -232,10 +232,11 @@ parameters automatically, and network results never collapse to a one-number
 validity score.</p>
 <p>A long step says that it has started, with a message such as "Fitting the
 CFA model...". The steps are factor-retention evidence for each scale, the
-CFA, bootstrap intervals for reliability, the invariance models, the
-network, and the missing-data refits. <code><a href="nomo_factors.html">nomo_factors()</a></code> adds a message before
-parallel analysis with polychoric or mixed correlations, which can take
-minutes. Wrap the call in <code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code> to silence them.</p>
+CFA, bootstrap intervals for reliability and for HTMT2 and HTMT, the
+invariance models, the network, and the missing-data refits.
+<code><a href="nomo_factors.html">nomo_factors()</a></code> adds a message before parallel analysis with polychoric or
+mixed correlations, which can take minutes. Wrap the call in
+<code><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages()</a></code> to silence them.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

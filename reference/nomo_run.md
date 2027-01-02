@@ -210,8 +210,8 @@ never collapse to a one-number validity score.
 
 A long step says that it has started, with a message such as "Fitting
 the CFA model...". The steps are factor-retention evidence for each
-scale, the CFA, bootstrap intervals for reliability, the invariance
-models, the network, and the missing-data refits.
+scale, the CFA, bootstrap intervals for reliability and for HTMT2 and
+HTMT, the invariance models, the network, and the missing-data refits.
 [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
 adds a message before parallel analysis with polychoric or mixed
 correlations, which can take minutes. Wrap the call in

@@ -16,7 +16,12 @@ nomo_validity(
   htmt = c("both", "htmt2", "htmt", "none"),
   htmt_missing = "default",
   fornell_larcker = FALSE,
-  guidance = nomo_defaults()
+  guidance = nomo_defaults(),
+  ci = c("none", "bootstrap"),
+  ci_level = 0.95,
+  ci_boot = 1000L,
+  ci_seed = NULL,
+  ci_ncpus = 1L
 )
 ```
 
@@ -73,6 +78,35 @@ nomo_validity(
   defaults; a name that is not a setting is an error. The AVE and HTMT
   references are review prompts rather than universal pass/fail cutoffs.
 
+- ci:
+
+  Character. `"none"` (default) returns HTMT2 and HTMT as point
+  estimates. `"bootstrap"` adds a percentile confidence interval to
+  each; see **Bootstrap intervals for HTMT2 and HTMT**.
+
+- ci_level:
+
+  Confidence level for the bootstrap intervals. Default is `0.95`. The
+  intervals of the latent correlations are `lavaan`'s and stay at 95%.
+
+- ci_boot:
+
+  Number of bootstrap resamples when `ci = "bootstrap"`, a whole number
+  of at least 20. Default is `1000`.
+
+- ci_seed:
+
+  Optional integer seed for reproducible bootstrap intervals. The
+  session's random-number state is restored afterwards.
+
+- ci_ncpus:
+
+  Number of worker processes for the bootstrap. The default, `1`, runs
+  serially. The resamples are drawn before the work is shared out, so
+  the intervals are the same on any number of workers. More workers are
+  not always faster, because each one must start and load its packages.
+  Workers must be able to load lavaan and semTools from the library.
+
 ## Value
 
 A `nomo_validity` object. The fields to read are:
@@ -101,7 +135,10 @@ A `nomo_validity` object. The fields to read are:
 - `htmt2` and `htmt`: heterotrait-monotrait ratios per pair.
 
 - `discriminant`: each pair's separation evidence with its reference and
-  interpretation.
+  interpretation. When `ci = "bootstrap"` gave intervals, this table,
+  `htmt2`, and `htmt` end with the columns `ci_lower`, `ci_upper`, and
+  `ci_n_success`, the number of resamples that gave a value. `ci_upper`
+  can be `Inf`, as **Bootstrap intervals for HTMT2 and HTMT** explains.
 
 - `htmt_status`: which HTMT variants were computed, and why any was not.
   For a computed variant, `missing` is the missing-data handling used
@@ -112,6 +149,15 @@ A `nomo_validity` object. The fields to read are:
   within-construct correlations; such pairs are left out, and the
   decision log records it as information rather than as missing
   evidence.
+
+- `ci_status`: how the bootstrap intervals were made, one row with the
+  columns of the `ci_status` of
+  [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md).
+  `available` is `TRUE` when every HTMT-family value has an interval,
+  and `reason` says why one has none and what happened in resamples that
+  failed, gave an infinite value, or gave a warning. Where HTMT itself
+  is not computed, as with several groups, one construct, or
+  `htmt = "none"`, there is no interval either, and `reason` says why.
 
 - `fornell_larcker_pairs`: the historical comparison, when requested.
 
@@ -170,6 +216,78 @@ as a concern: AVE and HTMT do not depend on the signs, but a
 unit-weighted score does. When most of a factor's loadings are negative,
 the concern adds that the factor's correlations with other factors
 change sign.
+
+## Bootstrap intervals for HTMT2 and HTMT
+
+HTMT2 and HTMT are point estimates. With `ci = "bootstrap"`, each one
+also gets a percentile interval: whole cases are resampled, and the
+correlations and both ratios are computed again in every resample, for
+the same model and with the same missing-data handling and ordered
+indicators as the estimate. Cases are taken to be independent, so a
+model fitted with lavaan's `cluster` argument gets no intervals, and
+`ci_status` says so.
+
+**The interval does not change a flag.** A pair is flagged when its
+estimate is above `htmt_reference` in `guidance`, as it is without
+intervals. The interval is shown beside it, and the pair's
+`interpretation`, [`print()`](https://rdrr.io/r/base/print.html), and
+[`summary()`](https://rdrr.io/r/base/summary.html) say whether the
+interval's upper limit is below the reference. An upper limit below it
+is stronger evidence that two constructs are separate than an estimate
+below it, because it allows for sampling error. An estimate below the
+reference whose upper limit is not is worth reporting as such, although
+nothing flags it. (A latent correlation is read by its interval, as
+Rönkkö and Cho, 2022, recommend.)
+
+**Henseler et al. (2015)** use such an interval as a test of whether
+HTMT is below 1. They take a 90% interval, because the test has one side
+and a 5% error rate, and adjust it for the number of pairs (Bonferroni).
+For *k* pairs that is `ci_level = 1 - 0.10 / k`. Two things differ here:
+the limits are percentiles of the resamples, where their simulation used
+a normal approximation, and they are compared with the review reference,
+.85 by default, which asks more of the data than a limit below 1. No
+adjustment is made for the number of pairs.
+
+**Correlations near zero.** Both ratios use absolute correlations, so
+they cannot fall below zero, and resampling raises the correlations that
+are near it. Between two constructs that are almost unrelated this
+raises the ratio, and the interval lies too high, which does not make
+the constructs look more separate than they are. When a correlation
+*within* a construct is near zero it lowers the ratio, and **the
+interval can lie too low**: its upper limit can then be below the
+reference too often. Either way the interval may leave out the estimate,
+which the `interpretation` points out. HTMT2 uses geometric means, so a
+single correlation near zero pulls it towards 0 (between constructs) or
+makes it very large (within a construct), and its interval can be wide
+for items with two categories.
+
+**Infinite values.** HTMT2 is infinite in a resample in which a
+correlation within a construct is exactly zero, as happens with items of
+two categories, and HTMT when all of a construct's correlations are.
+Such a value counts as the largest there is. When there are enough of
+them to reach the upper limit, `ci_upper` is `Inf`, and it is not below
+the reference.
+
+**Failed resamples.** A resample gives no value when, for example, an
+indicator has no variance in it, or no case in it has both of two
+indicators. `ci_n_success` counts the resamples each interval rests on,
+and `ci_status` says how many were left out and why. An interval is
+given only when at least half of the resamples gave a value. The ones
+that fail are not a random part of them, so once they are the majority,
+the rest no longer show how the value varies from sample to sample.
+
+**Time.** The correlations take most of it, and full information and
+ordered indicators can be slow. Measured as processor time on one
+computer that was busy with other work, 1,000 resamples of nine items
+and 301 cases took about 20 seconds for complete continuous items, 2 to
+5 minutes under full information with 5% of the values missing, and 5 to
+7 minutes for ordered items with five categories. With 18 items and 600
+cases, the last two took 8 to 12 and 11 to 20 minutes. `ci_ncpus` shares
+the work among processes. In this session, a progress bar counts the
+resamples; `options(nomologR.progress = FALSE)` turns bars off, and
+**Progress bars** in
+[nomologR-package](https://juhalt.github.io/nomologR/reference/nomologR-package.md)
+says when a bar is shown.
 
 ## References
 
@@ -288,4 +406,27 @@ val$decision_log
 #> 11 validity visual… HTMT     0.424 configur… info     "HTMT (0.4… Interpret thi…
 #> 12 validity measur… htmt_… 301     semTools… info     "HTMT-fami… No action nee…
 #> # ℹ 2 more variables: decision <chr>, rationale <chr>
+
+# \donttest{
+# Bootstrap intervals for HTMT2 and HTMT; use many more resamples (such as
+# 1000) for final reporting.
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 20, ci_seed = 2026)
+nomo_table(val_ci, "discriminant")
+#> # A tibble: 3 × 15
+#>   construct_1 construct_2 block   latent_r latent_r_ci_lower latent_r_ci_upper
+#>   <chr>       <chr>       <chr>      <dbl>             <dbl>             <dbl>
+#> 1 visual      textual     overall    0.459             0.334             0.584
+#> 2 visual      speed       overall    0.471             0.328             0.613
+#> 3 textual     speed       overall    0.283             0.148             0.418
+#> # ℹ 9 more variables: HTMT2 <dbl>, HTMT <dbl>, signal <chr>,
+#> #   HTMT2_ci_lower <dbl>, HTMT2_ci_upper <dbl>, HTMT2_ci_n_success <int>,
+#> #   HTMT_ci_lower <dbl>, HTMT_ci_upper <dbl>, HTMT_ci_n_success <int>
+val_ci$discriminant$interpretation
+#> [1] "HTMT2 (0.28) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.11, 0.41]; the upper limit (0.41) is below the reference (0.85)."
+#> [2] "HTMT2 (0.39) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.27, 0.48]; the upper limit (0.48) is below the reference (0.85)."
+#> [3] "HTMT2 (0.38) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.25, 0.48]; the upper limit (0.48) is below the reference (0.85)."
+#> [4] "HTMT (0.29) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.17, 0.42]; the upper limit (0.42) is below the reference (0.85)." 
+#> [5] "HTMT (0.47) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.40, 0.61]; the upper limit (0.61) is below the reference (0.85)." 
+#> [6] "HTMT (0.42) does not exceed the configured review reference (0.85). This contributes evidence of empirical separation but is not a declaration that discriminant validity has been established. Its 95% percentile bootstrap interval is [0.34, 0.51]; the upper limit (0.51) is below the reference (0.85)." 
+# }
 ```

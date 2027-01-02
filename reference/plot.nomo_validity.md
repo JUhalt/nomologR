@@ -20,7 +20,9 @@ plot(x, type = c("ave", "discriminant"), ...)
   Plot type: `"ave"` or `"discriminant"`. The discriminant plot draws
   each pair at the value that sets its flag: HTMT2, HTMT when HTMT2 was
   not computed, and the latent correlation with its interval when
-  neither was.
+  neither was. HTMT2 and HTMT have their bootstrap interval when
+  [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+  was given `ci = "bootstrap"`.
 
 - ...:
 

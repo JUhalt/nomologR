@@ -437,6 +437,15 @@ indicators.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">overlap_val</span>, type <span class="op">=</span> <span class="st">"discriminant"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="measurement-model-evidence_files/figure-html/overlap-plot-1.png" class="r-plt" alt="" width="672"></p>
+<p>HTMT2 and HTMT are estimates, and another sample would give other
+values.
+<code>nomo_validity(overlap_cfa, ci = "bootstrap", ci_seed = 2026)</code>
+adds a percentile bootstrap interval to each and says whether its upper
+limit is below the review reference, which is stronger evidence of
+separation than an estimate below it. The estimate still decides the
+flag. Henseler et al. (2015) use such an interval to test whether HTMT
+is below 1; <code><a href="../reference/nomo_validity.html">?nomo_validity</a></code> explains how the two comparisons
+differ.</p>
 </div>
 <div class="section level2">
 <h2 id="ordered-indicators-keep-the-score-scale-explicit">Ordered indicators: keep the score scale explicit<a class="anchor" aria-label="anchor" href="#ordered-indicators-keep-the-score-scale-explicit"></a>

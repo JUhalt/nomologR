@@ -398,6 +398,16 @@ plot(overlap_val, type = "discriminant")
 
 ![](measurement-model-evidence_files/figure-html/overlap-plot-1.png)
 
+HTMT2 and HTMT are estimates, and another sample would give other
+values. `nomo_validity(overlap_cfa, ci = "bootstrap", ci_seed = 2026)`
+adds a percentile bootstrap interval to each and says whether its upper
+limit is below the review reference, which is stronger evidence of
+separation than an estimate below it. The estimate still decides the
+flag. Henseler et al. (2015) use such an interval to test whether HTMT
+is below 1;
+[`?nomo_validity`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+explains how the two comparisons differ.
+
 ## Ordered indicators: keep the score scale explicit
 
 For ordered Likert-type indicators,

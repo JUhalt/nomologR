@@ -136,7 +136,7 @@ computational engine, and references.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">methods</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_methods.html">nomo_methods</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">methods</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 105</span></span>
+<span><span class="co">#&gt; [1] 106</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">methods</span><span class="op">$</span><span class="va">stage</span>, <span class="va">methods</span><span class="op">$</span><span class="va">lineage</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              </span></span>
 <span><span class="co">#&gt;               contemporary emerging historical</span></span>
@@ -149,7 +149,7 @@ computational engine, and references.</p>
 <span><span class="co">#&gt;   reliability           12        0          2</span></span>
 <span><span class="co">#&gt;   scores                 4        0          3</span></span>
 <span><span class="co">#&gt;   screen                10        0          1</span></span>
-<span><span class="co">#&gt;   validity               3        0          2</span></span>
+<span><span class="co">#&gt;   validity               4        0          2</span></span>
 <span><span class="co">#&gt;   workflow               6        0          2</span></span></code></pre></div>
 <p>The <code>role</code> column records how the evidence is used. A
 <strong>context</strong> method is shown so that a reader can recognize
@@ -212,7 +212,7 @@ question it answered. The tables below are drawn from
 <code><a href="../reference/nomo_methods.html">nomo_methods()</a></code>, so they cannot drift from what the package
 computes.</p>
 <p>A method is dated only from the publication that introduced it, and
-only when the registry cites that publication. 55 of the 105 methods are
+only when the registry cites that publication. 55 of the 106 methods are
 not yet dated, because the registry cites a later review or critique
 instead of the original. Adding those originating references is ongoing
 work.</p>
@@ -490,55 +490,61 @@ variance</td>
 <td align="left">contemporary</td>
 </tr>
 <tr class="even">
+<td align="right">2015</td>
+<td align="left">Bootstrap confidence intervals for HTMT2 and HTMT</td>
+<td align="left">validity</td>
+<td align="left">contemporary</td>
+</tr>
+<tr class="odd">
 <td align="right">2016</td>
 <td align="left">Identification-aware sequence for ordered
 indicators</td>
 <td align="left">invariance</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="right">2017</td>
 <td align="left">Empirical Kaiser criterion</td>
 <td align="left">factors</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="right">2017</td>
 <td align="left">Next Eigenvalue Sufficiency Test (NEST)</td>
 <td align="left">factors</td>
 <td align="left">emerging</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="right">2018</td>
 <td align="left">A priori versus post hoc prediction provenance</td>
 <td align="left">network</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="right">2020</td>
 <td align="left">Test of the constraints unit weighting assumes</td>
 <td align="left">scores</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="right">2021</td>
 <td align="left">Bayesian CFA under several default priors</td>
 <td align="left">cfa</td>
 <td align="left">emerging</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="right">2021</td>
 <td align="left">HTMT2</td>
 <td align="left">validity</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="right">2022</td>
 <td align="left">Latent correlations with confidence intervals</td>
 <td align="left">validity</td>
 <td align="left">contemporary</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="right">2023</td>
 <td align="left">Fit cutoffs simulated for the fitted model</td>
 <td align="left">cfa</td>

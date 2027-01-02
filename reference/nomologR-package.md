@@ -221,9 +221,9 @@ the samples of
 the prior sets of
 [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
 the bootstrap resamples of
-[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
-and
 [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
+and
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
 when they are analyzed in this session rather than on workers, the
 levels fitted by
 [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)

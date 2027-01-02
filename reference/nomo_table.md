@@ -68,8 +68,12 @@ default.
   [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md).
 
 - `nomo_validity`: `"convergent"`, `"discriminant"`, `"htmt_status"`,
-  `"decision_log"`. `"discriminant"` has one row per construct pair,
-  with the latent correlation and the HTMT-family values together; see
+  `"decision_log"`, `"ci_status"`. `"discriminant"` has one row per
+  construct pair, with the latent correlation and the HTMT-family values
+  together. With `ci = "bootstrap"` its last columns hold the limits of
+  each HTMT-family interval and the number of resamples it rests on:
+  `HTMT2_ci_lower`, `HTMT2_ci_upper`, `HTMT2_ci_n_success`, and the same
+  for `HTMT`. `"ci_status"` describes those intervals; see
   [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md).
 
 - `nomo_scores`: `"scores"`, `"diagnostics"`, `"unit_weighting"`,

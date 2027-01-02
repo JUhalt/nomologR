@@ -136,8 +136,10 @@ estimated.
 constructs one row: the latent correlation with its 95% confidence
 interval (Rönkkö & Cho, 2022), and the heterotrait-monotrait ratios
 HTMT2 (Roemer et al., 2021) and HTMT (Henseler et al., 2015) when they
-were computed. It does not print the correlation matrix with the square
-root of AVE on its diagonal, because that comparison often misses
+were computed, with their bootstrap intervals when
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+was asked for them. It does not print the correlation matrix with the
+square root of AVE on its diagonal, because that comparison often misses
 discriminant-validity problems (Henseler et al., 2015). AVE is
 convergent evidence and has its own `"convergent"` table.
 

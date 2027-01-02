@@ -941,6 +941,17 @@ investigation of theoretical distinctiveness, item wording/content,
 cross-loadings, and construct overlap. They do **not** automatically
 merge constructs or delete indicators.
 
+HTMT2 and HTMT can have bootstrap intervals, as reliability can:
+
+``` r
+
+val_ci <- nomo_validity(cfa, ci = "bootstrap", ci_boot = 1000, ci_seed = 2026)
+```
+
+The estimate alone still decides whether a pair is flagged. The interval
+is shown beside it, and the output says whether its upper limit is below
+the reference.
+
 The package also refuses to manufacture simple-structure evidence when
 the estimand is ambiguous. Cross-loaded models, mixed indicator
 composites, and multi-group/multilevel HTMT requests are surfaced with
@@ -1451,7 +1462,10 @@ beside maximum likelihood with
 ([\#192](https://github.com/JUhalt/nomologR/issues/192)), bootstrap
 stability of the number of factors and the exploratory structure with
 [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
-([\#196](https://github.com/JUhalt/nomologR/issues/196)), one rule for
+([\#196](https://github.com/JUhalt/nomologR/issues/196)), bootstrap
+intervals for HTMT2 and HTMT in
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+([\#203](https://github.com/JUhalt/nomologR/issues/203)), one rule for
 tables on a narrow console
 ([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
 indices with two decimals

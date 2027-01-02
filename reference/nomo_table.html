@@ -113,9 +113,12 @@ column; see <code><a href="nomo_efa.html">nomo_efa()</a></code>.</p></li>
 <li><p><code>nomo_reliability</code>: <code>"coefficients"</code>, <code>"alpha_status"</code>, <code>"ci_status"</code>,
 <code>"decision_log"</code>; see <code><a href="nomo_reliability.html">nomo_reliability()</a></code>.</p></li>
 <li><p><code>nomo_validity</code>: <code>"convergent"</code>, <code>"discriminant"</code>, <code>"htmt_status"</code>,
-<code>"decision_log"</code>. <code>"discriminant"</code> has one row per construct pair, with
-the latent correlation and the HTMT-family values together; see
-<code><a href="nomo_validity.html">nomo_validity()</a></code>.</p></li>
+<code>"decision_log"</code>, <code>"ci_status"</code>. <code>"discriminant"</code> has one row per
+construct pair, with the latent correlation and the HTMT-family values
+together. With <code>ci = "bootstrap"</code> its last columns hold the limits of each
+HTMT-family interval and the number of resamples it rests on:
+<code>HTMT2_ci_lower</code>, <code>HTMT2_ci_upper</code>, <code>HTMT2_ci_n_success</code>, and the same for
+<code>HTMT</code>. <code>"ci_status"</code> describes those intervals; see <code><a href="nomo_validity.html">nomo_validity()</a></code>.</p></li>
 <li><p><code>nomo_scores</code>: <code>"scores"</code>, <code>"diagnostics"</code>, <code>"unit_weighting"</code>,
 <code>"notes"</code>; see <code><a href="nomo_scores.html">nomo_scores()</a></code>.</p></li>
 <li><p><code>nomo_power</code>: <code>"power"</code> from <code><a href="nomo_power_rmsea.html">nomo_power_rmsea()</a></code>; <code>"summary"</code> (default)

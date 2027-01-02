@@ -61,7 +61,9 @@ console, shared with `contentvalidR`
 indices with two decimals
 ([\#201](https://github.com/JUhalt/nomologR/pull/201)). Bootstrap
 stability of an exploratory analysis
-([\#196](https://github.com/JUhalt/nomologR/issues/196)) followed on
+([\#196](https://github.com/JUhalt/nomologR/issues/196)) and bootstrap
+intervals for HTMT
+([\#203](https://github.com/JUhalt/nomologR/issues/203)) followed on
 2027-01-02. R-universe builds only GitHub releases, so it installs 1.0.1
 until the next one. **Distribution:**
 [R-universe](https://juhalt.r-universe.dev), which builds each GitHub
@@ -570,10 +572,9 @@ Bootstrap stability of the number of factors and the EFA structure,
 [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
 ([\#196](https://github.com/JUhalt/nomologR/issues/196)).
 
-Bootstrap intervals for HTMT in
-[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md),
-a separate change split from
-[\#196](https://github.com/JUhalt/nomologR/issues/196).
+Bootstrap intervals for HTMT2 and HTMT in
+[`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
+([\#203](https://github.com/JUhalt/nomologR/issues/203)).
 
 Criterion/predictive evidence beyond network outcomes.
 
