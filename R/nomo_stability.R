@@ -22,15 +22,27 @@ nomo_stability_criteria <- c("parallel", "map_original", "map_revised", "ekc")
 # The marks nomo_efa() puts on an item, as columns of its item summary.
 nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 
+# Said wherever the factor-count shares are read. A criterion allows for the
+# noise of one sample, and a resample has that of its sample and its own.
+nomo_stability_counts_note <- paste(
+  "Resamples repeat cases, so their correlations are noisier than a new",
+  "sample's. Parallel analysis and the empirical Kaiser criterion tend to",
+  "suggest more factors in them, and MAP fewer, so the number of factors can",
+  "look less certain than it is."
+)
+
+# The reason a resample without smoothing is lost, which the log looks for.
+nomo_stability_npd <- "The correlation matrix is not positive definite."
+
 
 #' Bootstrap stability of an exploratory factor analysis
 #'
-#' `nomo_stability()` asks how much the number of factors and the pattern of
-#' loadings would vary from sample to sample. It draws new samples from your
-#' cases, with replacement, and repeats the exploratory analysis on each: the
-#' factor-count criteria, and the EFA with the settings you chose. It reports
-#' how often the results agree with those of the full sample, and the standard
-#' error of every loading.
+#' `nomo_stability()` asks how much an exploratory analysis depends on the cases
+#' that happened to be in the sample. It draws new samples from your cases, with
+#' replacement, and repeats the analysis on each: the factor-count criteria, and
+#' the EFA with the settings you chose. It reports how often the number of
+#' factors and the structure agree with those of the full sample, and the
+#' standard error of every loading.
 #'
 #' @details
 #' **Experimental.** This function is experimental. Its arguments and output
@@ -42,7 +54,9 @@ nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 #' analysis and uses its choices: the number of factors, the extraction and
 #' rotation, the type of each item, the type of correlation, and the handling of
 #' missing data. A resample in which nobody chose one of an item's categories is
-#' still analyzed with the full sample's type of correlation. With
+#' still analyzed with the full sample's type of correlation. A correlation
+#' matrix that is not positive definite is smoothed if [nomo_efa()] was called
+#' with `smooth = TRUE`, even when the full sample's matrix did not need it. With
 #' `missing = "complete"`, the complete cases are resampled. Every random number
 #' is drawn before the work starts, including the starting positions of each
 #' rotation, so the same `seed` gives the same result with any number of
@@ -55,6 +69,18 @@ nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 #' them. Criteria that simulate their own comparison data, NEST and comparison
 #' data, are not repeated, because that would multiply the run time. The Hull
 #' method and the eigenvalue-greater-than-one rule are not repeated either.
+#'
+#' **The criteria disagree more in resamples than in new samples.** A resample
+#' repeats some cases and leaves out others, so its correlations have the
+#' sampling error of your sample and that of the resampling, while each
+#' criterion allows for that of one sample. Parallel analysis and the empirical
+#' Kaiser criterion then tend to suggest more factors, and MAP fewer. In
+#' simulated samples of 250 cases with three factors and loadings of .45 to .60,
+#' parallel analysis suggested three factors in .99 of new samples but in .69 of
+#' resamples, and the empirical Kaiser criterion in .98 and .59. The difference
+#' was small with loadings of .60 to .70 and 200 cases or more. A share below 1
+#' can therefore come from the resampling, and is not by itself a reason to doubt
+#' the number of factors.
 #'
 #' **The structure.** The order and the direction of the factors are arbitrary
 #' in every solution, so each resample's solution is aligned with the full
@@ -69,40 +95,55 @@ nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 #'
 #' **The loadings come from step 2.** Zientek and Thompson (2007) show why a
 #' mean or a standard error of a loading needs solutions that were all rotated
-#' to a common target.
+#' to a common target. These standard errors estimate how much a loading varies
+#' from sample to sample. The target rotation also removes the variation that
+#' comes from each sample's own rotation, so for an item that loads on more than
+#' one factor the standard error and the interval are too small as a description
+#' of what [nomo_efa()] shows: by about 15% for the item in the simulated samples
+#' described next.
 #'
 #' **The shares for items and structure come from step 1**, which is the
 #' solution [nomo_efa()] would have shown you for that sample, with its factors
 #' put in order. A target rotation pulls every resample toward the full sample,
-#' so shares taken after it look better than the analysis is. In four simulated
-#' data sets of 200 cases with an item that loaded equally on two factors, that
-#' item kept its primary factor in .85 of the resamples on average before the
-#' target rotation and in .89 after it. When one factor too many was extracted
-#' from three of them, every item kept its factor in .18 of the resamples before
-#' it and in .31 after it.
+#' so shares taken after it look better than the analysis is. In 12 simulated
+#' samples of 200 cases with an item that loaded equally on two factors, that
+#' item kept its primary factor in .72 of the resamples on average before the
+#' target rotation and in .75 after it. When one factor too many was extracted
+#' from eight more such samples, every item kept its factor in .17 of the
+#' resamples before it and in .47 after it.
 #'
-#' **Resamples that fail.** A resample can have an item without variation, a
-#' correlation matrix that is not positive definite, or an EFA that does not
-#' converge. It is left out of the results it has no value for, and `diagnostics`
-#' gives the reason and the count. Shares are over the resamples that did give a
-#' value, so many failures make them look better than they should. A solution with
-#' an improper (Heywood) communality is counted in `diagnostics` but kept. It is a
-#' solution you could have met, and leaving it out would describe only the
-#' samples that behaved well.
+#' **Resamples that fail.** A resample can have an item without variation, an
+#' ordinal item with too few cases in its highest category for a polychoric
+#' correlation, a correlation matrix that is not positive definite, or an EFA
+#' that does not converge. It is left out of the results it has no value for, and
+#' `diagnostics` gives the reason and the count. Shares are over the resamples
+#' that did give a value, so many failures make them look better than they should.
+#' If sparse categories are the reason, consider merging them before the
+#' analysis. If matrices are not positive definite, look for redundant items and
+#' sparse categories; `smooth = TRUE` in [nomo_efa()] keeps those resamples and
+#' counts them. A solution with an improper (Heywood) communality is counted in
+#' `diagnostics` but kept. It is a solution you could have met, and leaving it
+#' out would describe only the samples that behaved well.
 #'
-#' **Reading the shares.** They are shares of resamples, each with a Monte Carlo
-#' standard error for the number of resamples: at most .04 with 200. It is 0 for
-#' a share of 0 or 1, which does not mean that the share is certain. No value is
-#' marked as stable or unstable. For a related method, exploratory graph
-#' analysis, Christensen and Golino (2021) found that items become less stable
-#' below about .65 to .75. That range was not derived for factor analysis, and
-#' is given here only as context. With one factor, every item keeps its primary
-#' factor by definition, and only the counts, the marks, and the loadings are
-#' informative.
+#' **Reading the shares.** A share is not the chance that a new sample would
+#' agree with yours. In the simulated samples with three factors, every item kept
+#' its primary factor in .76 of the resamples, but in .97 of pairs of new samples.
+#' An item that loads equally on two factors errs the other way: it kept its
+#' primary factor in .72 of the resamples, and two new samples agreed on it in
+#' .53. Use the shares to see which items and factors hold up less well than the
+#' others.
 #'
-#' The bootstrap treats your sample as the population. It shows sampling
-#' variation, not whether the items or the cases were well chosen, and it does
-#' not replace a new sample.
+#' Each share has a Monte Carlo standard error for the number of resamples: at
+#' most .04 with 200. It is 0 for a share of 0 or 1, which does not mean that the
+#' share is certain. No value is marked as stable or unstable. For a related
+#' method, exploratory graph analysis, Christensen and Golino (2021) found that
+#' items become less stable below about .65 to .75. That range was not derived for
+#' factor analysis, and is given here only as context. With one factor, every item
+#' keeps its primary factor by definition, and only the counts, the marks, and
+#' the loadings are informative.
+#'
+#' The bootstrap treats your sample as the population. It cannot show whether the
+#' items or the cases were well chosen, and it does not replace a new sample.
 #'
 #' **Run time.** An EFA with several factors takes a noticeable part of a second,
 #' and polychoric correlations take longer, so 200 resamples can take minutes.
@@ -117,10 +158,12 @@ nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 #' @param counts Optional full-sample [nomo_factors()] result for the same items,
 #'   whose criteria and settings are used in every resample. Without one,
 #'   [nomo_factors()] is run once with its defaults, and the decision log says
-#'   so.
+#'   so. With ordinal items that can take minutes; a result made with a smaller
+#'   `n_iter` shortens it.
 #' @param resamples Number of resamples, at least 10. Default 200.
-#' @param seed Optional integer seed, for a reproducible result. The session's
-#'   random-number state is restored afterwards.
+#' @param seed Optional integer seed, for a reproducible result. It is used with
+#'   R's default random-number generators, whatever [RNGkind()] the session has.
+#'   The session's random-number state is restored afterwards.
 #' @param workers Number of processes to divide the resamples among. Default 1.
 #'   More than one starts R processes that load the installed nomologR, and
 #'   shows no progress bar. The result does not depend on it.
@@ -146,9 +189,9 @@ nomo_stability_marks <- c("weak_primary", "cross_loading", "low_communality")
 #'   the `mean`, standard deviation (`se`, the bootstrap standard error), and
 #'   2.5th and 97.5th percentiles (`low` and `high`) over the resamples.
 #' * `diagnostics`: what went wrong in any resample, how often, and what it was
-#'   left out of.
+#'   left out of. `"kept"` marks a problem that left it out of nothing.
 #' * `replications`: one row per resample, with the number of factors each
-#'   criterion suggested and whether the structure was kept.
+#'   criterion suggested, whether the structure was kept, and any problem.
 #'
 #' `n_cases`, `n_items`, `n_factors`, `resamples`, `seed` (`NA` without one),
 #' `workers`, and `decision_log` record how the result was made. [nomo_table()]
@@ -210,11 +253,7 @@ nomo_stability <- function(data, efa, counts = NULL, resamples = 200, seed = NUL
   if (supplied) {
     nomo_stability_check_counts(counts, efa)
   } else {
-    counts <- nomo_factors(
-      data, items = efa$items, correlation = efa$correlation_method,
-      types = stats::setNames(efa$item_types$model_type, efa$item_types$item),
-      missing = efa$missing, smooth = efa$smoothed, guidance = efa$guidance
-    )
+    counts <- nomo_stability_default_counts(data, efa, setup$smooth)
   }
   setup <- c(setup, nomo_stability_count_setup(counts))
 
@@ -244,7 +283,7 @@ nomo_stability <- function(data, efa, counts = NULL, resamples = 200, seed = NUL
     counts_supplied = supplied
   )
   out <- c(out, nomo_stability_results(runs, setup, efa))
-  out$decision_log <- nomo_stability_log(out, counts)
+  out$decision_log <- nomo_stability_log(out, counts, efa)
   class(out) <- c("nomo_stability", "list")
   out
 }
@@ -280,7 +319,10 @@ nomo_stability_setup <- function(data, efa) {
 
   setup <- list(
     data = x, items = efa$items, model_types = efa$item_types$model_type,
-    method = efa$correlation_method, use = efa$missing, smooth = isTRUE(efa$smoothed),
+    method = efa$correlation_method, use = efa$missing,
+    # What was asked for, since a resample can need smoothing when the full
+    # sample did not. A result of an earlier version records only its use.
+    smooth = isTRUE(efa$smooth_requested) || isTRUE(efa$smoothed),
     # Without one sample size for the whole matrix, psych::fa() is given none.
     n_obs = if (complete) nrow(x),
     k = efa$n_factors, rotation = efa$rotation, fm = efa$fm, oblique = isTRUE(efa$oblique),
@@ -292,6 +334,28 @@ nomo_stability_setup <- function(data, efa) {
          "Pass the data that `efa` was fitted to, unchanged.", call. = FALSE)
   }
   setup
+}
+
+
+# The full-sample factor counts when none were given. nomo_factors() may advise
+# a smaller `n_iter`, an argument nomo_stability() does not have.
+nomo_stability_default_counts <- function(data, efa, smooth) {
+  withCallingHandlers(
+    # nomo_factors() has a seed of its own; this one names the generator.
+    nomo_stability_seeded(1L, nomo_factors(
+      data, items = efa$items, correlation = efa$correlation_method,
+      types = stats::setNames(efa$item_types$model_type, efa$item_types$item),
+      missing = efa$missing, smooth = smooth, guidance = efa$guidance
+    )),
+    message = function(m) {
+      message(sub(
+        "Lower `n_iter` to shorten it.",
+        "To shorten it, pass `counts` from `nomo_factors()` with a smaller `n_iter`.",
+        conditionMessage(m), fixed = TRUE
+      ), appendLF = FALSE)
+      invokeRestart("muffleMessage")
+    }
+  )
 }
 
 
@@ -336,6 +400,14 @@ nomo_stability_count_setup <- function(counts) {
 
 # The resamples ----------------------------------------------------------------------
 
+# `code` under a seed and R's default generators, so that a seed means the same
+# whatever RNGkind() the session uses, and on a worker, which has the default.
+nomo_stability_seeded <- function(seed, code) {
+  withr::with_seed(seed, code, .rng_kind = "Mersenne-Twister",
+                   .rng_normal_kind = "Inversion", .rng_sample_kind = "Rejection")
+}
+
+
 # The rows of each resample, and a seed for each one's rotation, which psych
 # begins from random starting positions.
 nomo_stability_draw <- function(n, resamples, seed) {
@@ -345,21 +417,16 @@ nomo_stability_draw <- function(n, resamples, seed) {
       starts = sample.int(.Machine$integer.max, resamples)
     )
   }
-  if (is.null(seed)) draw() else withr::with_seed(as.integer(seed), draw())
+  if (is.null(seed)) draw() else nomo_stability_seeded(as.integer(seed), draw())
 }
 
 
-# The resamples in `draws`, one after another. The generator is named, since a
-# worker has R's default one whatever the session uses.
+# The resamples in `draws`, one after another.
 nomo_stability_run <- function(draws, setup, show = FALSE) {
   resamples <- length(draws$starts)
   bar <- if (show) nomo_progress_start(resamples, "Stability: resamples")
   lapply(seq_len(resamples), function(i) {
-    out <- withr::with_seed(
-      draws$starts[[i]], nomo_stability_one(draws$rows[, i], setup),
-      .rng_kind = "Mersenne-Twister", .rng_normal_kind = "Inversion",
-      .rng_sample_kind = "Rejection"
-    )
+    out <- nomo_stability_seeded(draws$starts[[i]], nomo_stability_one(draws$rows[, i], setup))
     nomo_progress_tick(bar)
     out
   })
@@ -397,6 +464,7 @@ nomo_stability_one <- function(rows, setup) {
     out$problems <- c("Correlations" = read)
     return(out)
   }
+  out$smoothed <- read$smoothed
 
   counts <- nomo_stability_count(read, setup)
   failed <- vapply(counts, is.character, logical(1))
@@ -430,25 +498,49 @@ nomo_stability_one <- function(rows, setup) {
 
 # The correlations of the analyzed items with the full sample's type of
 # correlation, or an error that says why this resample has none. A matrix that
-# is not positive definite is smoothed only when the full sample's was.
+# is not positive definite is smoothed only when the researcher asked nomo_efa()
+# for it.
 nomo_stability_correlate <- function(x, setup) {
   constant <- vapply(x, function(v) length(unique(v[!is.na(v)])) < 2L, logical(1))
   if (any(constant)) {
     stop("Every case drawn has the same response to ",
          nomo_present_or(names(x)[constant], "and"), ".")
   }
-  corr <- suppressWarnings(
-    nomo_factors_correlation(x, setup$model_types, setup$method, setup$use)
+  corr <- tryCatch(
+    suppressWarnings(nomo_factors_correlation(x, setup$model_types, setup$method, setup$use)),
+    error = function(e) {
+      sparse <- nomo_stability_sparse(x[setup$model_types != "continuous"])
+      if (!length(sparse)) stop(e)
+      stop("Too few cases in the highest category of ", nomo_present_or(sparse, "and"),
+           " for a polychoric correlation.")
+    }
   )
   pairs <- nomo_factors_pairwise_n(x)
   if (min(pairs) < 3L || any(!is.finite(corr))) {
     stop("Two items have too few cases in common for a correlation.")
   }
-  if (min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values) <= 1e-08) {
-    if (!setup$smooth) stop("The correlation matrix is not positive definite.")
+  smoothed <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values) <= 1e-08
+  if (smoothed) {
+    if (!setup$smooth) stop(nomo_stability_npd)
     corr <- suppressWarnings(psych::cor.smooth(corr))
   }
-  list(corr = corr, pairs = pairs)
+  list(corr = corr, pairs = pairs, smoothed = smoothed)
+}
+
+
+# The items that stop psych::polychoric(). It gives every empty cell of a
+# two-way table half a case without taking it from the others. When that
+# outweighs the cases in an item's highest category, the categories below it
+# hold more than every case, and the last threshold does not exist.
+nomo_stability_sparse <- function(x) {
+  sparse <- vapply(names(x), function(item) {
+    any(vapply(setdiff(names(x), item), function(other) {
+      cells <- table(x[[other]], x[[item]])
+      top <- ncol(cells)
+      sum(cells[, -top] == 0) / 2 > sum(cells[, top])
+    }, logical(1)))
+  }, logical(1))
+  names(x)[sparse]
 }
 
 
@@ -608,6 +700,7 @@ nomo_stability_results <- function(runs, setup, efa) {
   }
 
   improper <- vapply(runs, function(run) isTRUE(run$improper), logical(1))
+  smoothed <- vapply(runs, function(run) isTRUE(run$smoothed), logical(1))
   structure_kept <- rep(NA, length(runs))
   structure_kept[solved] <- every
   counts <- matrix(unlist(lapply(runs, `[[`, "counts")), nrow = length(runs), byrow = TRUE,
@@ -622,10 +715,10 @@ nomo_stability_results <- function(runs, setup, efa) {
     items = items,
     loadings = nomo_stability_loadings(lapply(runs[has("loadings")], `[[`, "loadings"),
                                        setup$target),
-    diagnostics = nomo_stability_diagnostics(problems, sum(improper)),
+    diagnostics = nomo_stability_diagnostics(problems, sum(smoothed), sum(improper)),
     replications = tibble::add_column(
       tibble::as_tibble(counts), resample = seq_along(runs), efa = solved,
-      structure_kept = structure_kept, improper = improper,
+      structure_kept = structure_kept, improper = improper, smoothed = smoothed,
       problem = vapply(runs, function(run) paste(run$problems, collapse = " "), character(1)),
       .before = 1L
     )
@@ -634,13 +727,16 @@ nomo_stability_results <- function(runs, setup, efa) {
 
 
 # The share of resamples in which each criterion suggested each number of
-# factors, over the resamples for which it suggested one.
+# factors, over the resamples for which it suggested one. It is missing for a
+# criterion that suggested none in any.
 nomo_stability_shares <- function(counts, criteria) {
   dplyr::bind_rows(lapply(seq_len(nrow(criteria)), function(i) {
     found <- counts[!is.na(counts[, i]), i]
     full <- criteria$full_sample[[i]]
     numbers <- sort(unique(c(full, found)))
-    share <- vapply(numbers, function(k) mean(found == k), numeric(1))
+    share <- vapply(numbers, function(k) {
+      if (length(found)) mean(found == k) else NA_real_
+    }, numeric(1))
     tibble::tibble(
       criterion = criteria$criterion[[i]], method = criteria$method[[i]],
       n_factors = numbers, full_sample = numbers == full, share = share,
@@ -660,7 +756,7 @@ nomo_stability_loadings <- function(solutions, target) {
     item = rep(rownames(target), ncol(target)),
     factor = rep(colnames(target), each = nrow(target)),
     loading = as.vector(target),
-    mean = rowMeans(values),
+    mean = if (ncol(values)) rowMeans(values) else NA_real_,
     se = apply(values, 1L, stats::sd),
     low = interval[1L, ],
     high = interval[2L, ]
@@ -670,7 +766,7 @@ nomo_stability_loadings <- function(solutions, target) {
 
 
 # What went wrong, how often, and what the resample was left out of.
-nomo_stability_diagnostics <- function(problems, improper) {
+nomo_stability_diagnostics <- function(problems, smoothed, improper) {
   effect <- c(
     "Correlations" = "left out of every result",
     "EFA" = "left out of the structure, items, and loadings",
@@ -681,17 +777,17 @@ nomo_stability_diagnostics <- function(problems, improper) {
   left_out[is.na(left_out)] <- "left out of this criterion"
   out <- tibble::tibble(step = steps, problem = as.character(problems), effect = left_out)
   out <- dplyr::count(out, step, problem, effect, name = "resamples")
-  if (improper > 0L) {
-    out <- dplyr::bind_rows(out, tibble::tibble(
-      step = "EFA", problem = "At least one item has an improper (Heywood) communality.",
-      effect = "kept", resamples = improper
-    ))
-  }
-  out
+  kept <- tibble::tibble(
+    step = c("Correlations", "EFA"),
+    problem = c("The correlation matrix was not positive definite and was smoothed.",
+                "At least one item has an improper (Heywood) communality."),
+    effect = "kept", resamples = c(smoothed, improper)
+  )
+  dplyr::bind_rows(out, kept[kept$resamples > 0L, ])
 }
 
 
-nomo_stability_log <- function(x, counts) {
+nomo_stability_log <- function(x, counts, efa) {
   log <- nomo_log_add(
     nomo_log_new(), "efa", "Stability", "resamples", value = x$resamples, severity = "info",
     observation = sprintf(
@@ -700,8 +796,9 @@ nomo_stability_log <- function(x, counts) {
       if (is.na(x$seed)) ", without a seed" else sprintf(" (seed %d)", x$seed)
     ),
     recommendation = paste(
-      "Report the number of resamples and the seed. The shares describe how the",
-      "results vary from sample to sample; no value marks them as stable."
+      "Report the number of resamples and the seed. The shares describe how often",
+      "resamples of these cases agree with the full sample; no value marks a result",
+      "as stable."
     )
   )
   log <- nomo_log_add(
@@ -710,7 +807,7 @@ nomo_stability_log <- function(x, counts) {
     observation = sprintf(
       paste(
         "%s repeated in each resample. Parallel analysis compared every resample",
-        "with the null eigenvalues of the full sample (%s rule)."
+        "with the null eigenvalues of the full sample (%s rule).", nomo_stability_counts_note
       ),
       nomo_stability_sentence(unique(x$factor_counts$method), "was", "were"), x$parallel_rule
     ),
@@ -747,6 +844,26 @@ nomo_stability_log <- function(x, counts) {
     )
   )
 
+  # Every resample is compared with the full-sample solution.
+  trouble <- c(
+    if (length(efa$heywood)) {
+      sprintf("has an improper (Heywood) communality for %s", nomo_present_or(efa$heywood, "and"))
+    },
+    if (any(nomo_efa_nonconverged(efa$engine_warnings))) "did not converge"
+  )
+  if (length(trouble)) {
+    log <- nomo_log_add(
+      log, "efa", "Full-sample solution", "full_sample", value = length(trouble), reference = "0",
+      severity = "review",
+      observation = sprintf("The full-sample EFA, with which every resample is compared, %s",
+                            paste(trouble, collapse = " and ")),
+      recommendation = paste(
+        "Agreement with it is not evidence for the structure. Settle the full-sample",
+        "solution first; see the decision log of `efa`."
+      )
+    )
+  }
+
   failed <- x$diagnostics[x$diagnostics$effect != "kept", , drop = FALSE]
   incomplete <- sum(nzchar(x$replications$problem))
   if (incomplete > 0L) {
@@ -757,9 +874,30 @@ nomo_stability_log <- function(x, counts) {
         "%d of %d resamples could not be analyzed in full. Most often: %s",
         incomplete, x$resamples, failed$problem[[which.max(failed$resamples)]]
       ),
+      recommendation = paste0(
+        "Each share is over the resamples that gave a value for it, and may look ",
+        "better than it should. nomo_table(x, \"diagnostics\") gives every reason and ",
+        "what each resample was left out of.",
+        if (nomo_stability_npd %in% failed$problem) {
+          paste(" To smooth a matrix that is not positive definite, fit `efa` with",
+                "`smooth = TRUE`.")
+        }
+      )
+    )
+  }
+  smoothed <- sum(x$replications$smoothed)
+  if (smoothed > 0L) {
+    log <- nomo_log_add(
+      log, "efa", "Smoothed correlations", "smoothing", value = smoothed, reference = "0",
+      severity = "review",
+      observation = sprintf(
+        paste("%d of %d resamples had a correlation matrix that was not positive definite;",
+              "it was smoothed, as `efa` asked"),
+        smoothed, x$resamples
+      ),
       recommendation = paste(
-        "The shares are over the other resamples and may look better than they",
-        "should. nomo_table(x, \"diagnostics\") gives every reason."
+        "Report the smoothing, and look for redundant items, sparse categories, and",
+        "missing data."
       )
     )
   }
@@ -852,18 +990,23 @@ nomo_stability_present <- function(x, detail = FALSE) {
   numbers <- sort(unique(x$factor_counts$n_factors))
   rows <- split(x$factor_counts, factor(x$factor_counts$method, unique(x$factor_counts$method)))
   shown <- dplyr::bind_rows(lapply(rows, function(d) {
-    at <- match(numbers, d$n_factors)
-    cells <- share(ifelse(is.na(at), 0, d$share[at]))
+    # A number that no resample suggested has a share of 0, unless the
+    # criterion suggested none at all.
+    found <- d$share[match(numbers, d$n_factors)]
+    if (d$resamples[[1L]] > 0L) found[is.na(found)] <- 0
+    cells <- share(found)
     data.frame(method = d$method[[1L]], full = d$n_factors[d$full_sample],
                as.list(stats::setNames(cells, paste0("n", numbers))))
   }))
+  # Each criterion's own suggestion in the full sample is what its row is about.
   nomo_present_table(
     shown,
     c("Criterion" = "method", "Full sample" = "full",
       stats::setNames(paste0("n", numbers), numbers)),
-    more = "nomo_table(x)", keep = c("Full sample", numbers[numbers == x$n_factors])
+    more = "nomo_table(x)", keep = c("Full sample", intersect(numbers, c(x$n_factors, shown$full)))
   )
-  nomo_present_text("Share of resamples that suggested each number of factors.", indent = 2L)
+  nomo_present_text("Share of resamples that suggested each number of factors. ",
+                    nomo_stability_counts_note, indent = 2L)
 
   nomo_present_section("Structure")
   if (x$n_factors == 1L) {
@@ -885,32 +1028,36 @@ nomo_stability_present <- function(x, detail = FALSE) {
   nomo_present_section("Items")
   items <- x$items
   # A space takes the place of a missing star, so the decimals line up.
-  starred <- lapply(stats::setNames(nm = nomo_stability_marks), function(mark) {
+  star <- lapply(stats::setNames(nm = nomo_stability_marks), function(mark) {
     full <- items[[paste0(mark, "_full")]]
     function(v) paste0(share(v), ifelse(full, "*", " "))
   })
-  nomo_present_table(
+  marks <- c("Weak primary" = "weak_primary", "Cross-loading" = "cross_loading",
+             "Low communality" = "low_communality")
+  hidden <- nomo_present_table(
     items,
     c("Item" = "item", "Factor" = "primary_factor", "Same factor" = "same_primary",
-      if (detail) c("SE" = "same_primary_mc_se"), "Weak primary" = "weak_primary",
-      "Cross-loading" = "cross_loading", "Low communality" = "low_communality"),
-    formats = c(list(same_primary = share, same_primary_mc_se = share), starred),
+      if (detail) c("SE" = "same_primary_mc_se"), marks),
+    formats = c(list(same_primary = share, same_primary_mc_se = share), star),
     more = "nomo_table(x, \"items\")", keep = c("Factor", "Same factor")
   )
+  # A narrow console may hide some or all of the marks.
+  starred <- vapply(setdiff(names(marks), hidden), function(label) {
+    any(items[[paste0(marks[[label]], "_full")]])
+  }, logical(1))
   nomo_present_text(
-    "Share of resamples in which the item loaded most on the same factor, and in ",
-    "which it had each mark of nomo_efa(). ",
-    if (any(unlist(items[paste0(nomo_stability_marks, "_full")]))) {
-      "* The item has this mark in the full sample."
-    }, indent = 2L
+    "Share of resamples in which the item loaded most on the same factor",
+    if (length(starred)) ", and in which it had each mark of nomo_efa()", ".",
+    if (any(starred)) " * The item has this mark in the full sample.", indent = 2L
   )
   if (detail) nomo_stability_detail(x)
 
   nomo_present_flagged(x$decision_log, recommendation = TRUE)
   cat("\n")
   nomo_present_text(
-    "The shares show how much these results vary from sample to sample. No value ",
-    "marks a result as stable, and no item was removed."
+    "The shares show how often resamples of these cases agree with the full ",
+    "sample, which is not how often a new sample would. No value marks a result ",
+    "as stable, and no item was removed."
   )
   nomo_present_pointer(
     c(if (!detail) "summary(x)", "plot(x)"),
@@ -948,7 +1095,9 @@ nomo_stability_detail <- function(x) {
     "SE of a share" = "Monte Carlo standard error, given the number of resamples",
     "Mean, SE, 95% interval" = paste(
       "Mean, standard deviation, and 2.5th and 97.5th percentiles of the loading",
-      "over the resamples, after rotation toward the full-sample pattern"
+      "over the resamples, after rotation toward the full-sample pattern. For an",
+      "item that loads on more than one factor, the SE and the interval are",
+      "somewhat too small"
     )
   ))
 }
@@ -967,7 +1116,8 @@ nomo_stability_detail <- function(x) {
 #' @return A `ggplot2` object. In `"items"`, a line spans one Monte Carlo
 #'   standard error on each side of the share, and the panels are the
 #'   full-sample factors. In `"factor_counts"`, the number suggested in the full
-#'   sample is darker, and the panels are the criteria. No threshold is drawn.
+#'   sample is darker, and the panels are the criteria; the panel of a criterion
+#'   that gave no value in any resample is empty. No threshold is drawn.
 #'
 #' @examples
 #' items <- paste0("a", 1:5)
@@ -1006,19 +1156,24 @@ plot.nomo_stability <- function(x, type = c("items", "factor_counts"), ...) {
     )
   }
   dat <- x$factor_counts
+  behind <- unique(range(dat$resamples))
   dat$method <- factor(dat$method, levels = unique(dat$method))
+  # A criterion that suggested nothing in any resample has an empty panel.
+  dat <- dat[dat$resamples > 0L, ]
   dat$source <- factor(ifelse(dat$full_sample, "Yes", "No"), levels = c("Yes", "No"))
   ggplot2::ggplot(dat, ggplot2::aes(x = factor(n_factors), y = share, fill = source)) +
     ggplot2::geom_col(width = 0.7) +
-    ggplot2::facet_wrap(ggplot2::vars(method)) +
+    ggplot2::facet_wrap(ggplot2::vars(method), drop = FALSE) +
     ggplot2::scale_fill_manual(name = "Suggested in the full sample",
                                values = c(Yes = "grey30", No = "grey75")) +
     ggplot2::scale_y_continuous(limits = c(0, 1), labels = nomo_plot_bounded_labels) +
     nomo_plot_labs(
       title = "How often each number of factors was suggested",
-      subtitle = sprintf("%d resamples of %d cases.", x$resamples, x$n_cases),
+      subtitle = sprintf("%s resamples of %d cases.", paste(behind, collapse = " to "),
+                         x$n_cases),
       x = "Number of factors", y = "Share of resamples",
-      caption = "Parallel analysis uses the null eigenvalues of the full sample."
+      caption = paste("Parallel analysis uses the null eigenvalues of the full sample.",
+                      nomo_stability_counts_note)
     ) +
     ggplot2::theme_minimal() +
     ggplot2::theme(legend.position = "bottom")

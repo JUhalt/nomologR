@@ -249,7 +249,9 @@ consistency were defined by Christensen and Golino (2021) for exploratory graph
 analysis. They are computed here before the rotation toward the target, which
 would make them look better than they are. The range of about .65 to .75 that
 those authors discuss was not derived for factor analysis, so no cutoff is
-applied. The function is experimental.
+applied. Resamples repeat cases, so the factor-count criteria disagree more in
+them than in new samples; the output says so, and the help page gives the size of
+the difference in simulated data. The function is experimental.
 
 # 4. Confirmatory measurement model — `nomo_cfa()`
 

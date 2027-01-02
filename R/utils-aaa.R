@@ -23,8 +23,8 @@
 #'
 #' 1. Item and data audit: [nomo_screen()].
 #' 2. Dimensionality and exploratory structure: [nomo_factors()], then
-#'    [nomo_efa()]. [nomo_stability()] shows how much both results vary from
-#'    sample to sample. Article: `vignette("exploratory-workflow")`.
+#'    [nomo_efa()]. [nomo_stability()] shows how often both results come back
+#'    when the cases are resampled. Article: `vignette("exploratory-workflow")`.
 #' 3. Confirmatory measurement model: [nomo_model()] writes the model and
 #'    [nomo_cfa()] fits it. [nomo_split()] holds out validation cases and
 #'    [nomo_compare()] compares rival models. [nomo_esem()] checks the model

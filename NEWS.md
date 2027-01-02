@@ -12,12 +12,20 @@
   `nomo_factors()` results. The null eigenvalues of parallel analysis are
   computed once, from the full sample. Criteria that simulate their own data,
   such as NEST, are not repeated.
+- A share is not the chance that a new sample would agree. Resamples repeat
+  cases, so parallel analysis and the empirical Kaiser criterion tend to suggest
+  more factors in them than in new samples, and MAP fewer. The output says so, and
+  the help page gives the size of the difference in simulated data.
 - Shares for items and structure come from each resample's own rotation, with
   its factors matched to the full sample's. Standard errors come from a rotation
-  toward the full-sample loadings, which would make the shares look too good.
+  toward the full-sample loadings, which would make the shares look too good. For
+  an item that loads on more than one factor, they are somewhat too small.
 - Resamples that fail are counted with the reason. Improper (Heywood) solutions
-  are counted and kept. No share is called stable, and no item is removed.
-- The same seed gives the same result on one process or several (`workers`).
+  are counted and kept. With `smooth = TRUE` in `nomo_efa()`, a resample whose
+  correlation matrix is not positive definite is smoothed, counted, and kept. No
+  share is called stable, and no item is removed.
+- The same seed gives the same result on one process or several (`workers`), and
+  with any `RNGkind()`.
 - `GPArotation` and `parallel` are now imported. `psych` already needed both, so
   nothing new is installed.
 

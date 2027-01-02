@@ -1581,9 +1581,10 @@ nomo_methods_registry <- function() {
         "the bootstrap standard error of each loading."
       ),
       paste(
-        "Treats the sample as the population, so it shows sampling variation",
-        "only. Null eigenvalues of parallel analysis come from the full sample.",
-        "No share is a cutoff."
+        "Treats the sample as the population. Resamples repeat cases, so the",
+        "factor-count criteria disagree more in them than in new samples, and a",
+        "share is not the chance that a new sample would agree. Null eigenvalues",
+        "of parallel analysis come from the full sample. No share is a cutoff."
       ),
       "nomo_stability()", "psych, GPArotation",
       c("zientek_thompson_2007", "christensen_golino_2021")

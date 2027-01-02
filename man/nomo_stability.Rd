@@ -22,12 +22,14 @@ every resample, and its pattern matrix is the one they are compared with.}
 \item{counts}{Optional full-sample \code{\link[=nomo_factors]{nomo_factors()}} result for the same items,
 whose criteria and settings are used in every resample. Without one,
 \code{\link[=nomo_factors]{nomo_factors()}} is run once with its defaults, and the decision log says
-so.}
+so. With ordinal items that can take minutes; a result made with a smaller
+\code{n_iter} shortens it.}
 
 \item{resamples}{Number of resamples, at least 10. Default 200.}
 
-\item{seed}{Optional integer seed, for a reproducible result. The session's
-random-number state is restored afterwards.}
+\item{seed}{Optional integer seed, for a reproducible result. It is used with
+R's default random-number generators, whatever \code{\link[=RNGkind]{RNGkind()}} the session has.
+The session's random-number state is restored afterwards.}
 
 \item{workers}{Number of processes to divide the resamples among. Default 1.
 More than one starts R processes that load the installed nomologR, and
@@ -55,9 +57,9 @@ whether the item has it in the full sample.
 the \code{mean}, standard deviation (\code{se}, the bootstrap standard error), and
 2.5th and 97.5th percentiles (\code{low} and \code{high}) over the resamples.
 \item \code{diagnostics}: what went wrong in any resample, how often, and what it was
-left out of.
+left out of. \code{"kept"} marks a problem that left it out of nothing.
 \item \code{replications}: one row per resample, with the number of factors each
-criterion suggested and whether the structure was kept.
+criterion suggested, whether the structure was kept, and any problem.
 }
 
 \code{n_cases}, \code{n_items}, \code{n_factors}, \code{resamples}, \code{seed} (\code{NA} without one),
@@ -69,12 +71,12 @@ change between releases and are not part of the stable interface (see
 \code{?nomologR}).
 }
 \description{
-\code{nomo_stability()} asks how much the number of factors and the pattern of
-loadings would vary from sample to sample. It draws new samples from your
-cases, with replacement, and repeats the exploratory analysis on each: the
-factor-count criteria, and the EFA with the settings you chose. It reports
-how often the results agree with those of the full sample, and the standard
-error of every loading.
+\code{nomo_stability()} asks how much an exploratory analysis depends on the cases
+that happened to be in the sample. It draws new samples from your cases, with
+replacement, and repeats the analysis on each: the factor-count criteria, and
+the EFA with the settings you chose. It reports how often the number of
+factors and the structure agree with those of the full sample, and the
+standard error of every loading.
 }
 \details{
 \strong{Experimental.} This function is experimental. Its arguments and output
@@ -86,7 +88,9 @@ page, \code{?nomologR}, for the stability policy.
 analysis and uses its choices: the number of factors, the extraction and
 rotation, the type of each item, the type of correlation, and the handling of
 missing data. A resample in which nobody chose one of an item's categories is
-still analyzed with the full sample's type of correlation. With
+still analyzed with the full sample's type of correlation. A correlation
+matrix that is not positive definite is smoothed if \code{\link[=nomo_efa]{nomo_efa()}} was called
+with \code{smooth = TRUE}, even when the full sample's matrix did not need it. With
 \code{missing = "complete"}, the complete cases are resampled. Every random number
 is drawn before the work starts, including the starting positions of each
 rotation, so the same \code{seed} gives the same result with any number of
@@ -99,6 +103,18 @@ once, from the full sample, and every resample's eigenvalues are compared with
 them. Criteria that simulate their own comparison data, NEST and comparison
 data, are not repeated, because that would multiply the run time. The Hull
 method and the eigenvalue-greater-than-one rule are not repeated either.
+
+\strong{The criteria disagree more in resamples than in new samples.} A resample
+repeats some cases and leaves out others, so its correlations have the
+sampling error of your sample and that of the resampling, while each
+criterion allows for that of one sample. Parallel analysis and the empirical
+Kaiser criterion then tend to suggest more factors, and MAP fewer. In
+simulated samples of 250 cases with three factors and loadings of .45 to .60,
+parallel analysis suggested three factors in .99 of new samples but in .69 of
+resamples, and the empirical Kaiser criterion in .98 and .59. The difference
+was small with loadings of .60 to .70 and 200 cases or more. A share below 1
+can therefore come from the resampling, and is not by itself a reason to doubt
+the number of factors.
 
 \strong{The structure.} The order and the direction of the factors are arbitrary
 in every solution, so each resample's solution is aligned with the full
@@ -114,40 +130,55 @@ of rotation you chose.
 
 \strong{The loadings come from step 2.} Zientek and Thompson (2007) show why a
 mean or a standard error of a loading needs solutions that were all rotated
-to a common target.
+to a common target. These standard errors estimate how much a loading varies
+from sample to sample. The target rotation also removes the variation that
+comes from each sample's own rotation, so for an item that loads on more than
+one factor the standard error and the interval are too small as a description
+of what \code{\link[=nomo_efa]{nomo_efa()}} shows: by about 15\% for the item in the simulated samples
+described next.
 
 \strong{The shares for items and structure come from step 1}, which is the
 solution \code{\link[=nomo_efa]{nomo_efa()}} would have shown you for that sample, with its factors
 put in order. A target rotation pulls every resample toward the full sample,
-so shares taken after it look better than the analysis is. In four simulated
-data sets of 200 cases with an item that loaded equally on two factors, that
-item kept its primary factor in .85 of the resamples on average before the
-target rotation and in .89 after it. When one factor too many was extracted
-from three of them, every item kept its factor in .18 of the resamples before
-it and in .31 after it.
+so shares taken after it look better than the analysis is. In 12 simulated
+samples of 200 cases with an item that loaded equally on two factors, that
+item kept its primary factor in .72 of the resamples on average before the
+target rotation and in .75 after it. When one factor too many was extracted
+from eight more such samples, every item kept its factor in .17 of the
+resamples before it and in .47 after it.
 
-\strong{Resamples that fail.} A resample can have an item without variation, a
-correlation matrix that is not positive definite, or an EFA that does not
-converge. It is left out of the results it has no value for, and \code{diagnostics}
-gives the reason and the count. Shares are over the resamples that did give a
-value, so many failures make them look better than they should. A solution with
-an improper (Heywood) communality is counted in \code{diagnostics} but kept. It is a
-solution you could have met, and leaving it out would describe only the
-samples that behaved well.
+\strong{Resamples that fail.} A resample can have an item without variation, an
+ordinal item with too few cases in its highest category for a polychoric
+correlation, a correlation matrix that is not positive definite, or an EFA
+that does not converge. It is left out of the results it has no value for, and
+\code{diagnostics} gives the reason and the count. Shares are over the resamples
+that did give a value, so many failures make them look better than they should.
+If sparse categories are the reason, consider merging them before the
+analysis. If matrices are not positive definite, look for redundant items and
+sparse categories; \code{smooth = TRUE} in \code{\link[=nomo_efa]{nomo_efa()}} keeps those resamples and
+counts them. A solution with an improper (Heywood) communality is counted in
+\code{diagnostics} but kept. It is a solution you could have met, and leaving it
+out would describe only the samples that behaved well.
 
-\strong{Reading the shares.} They are shares of resamples, each with a Monte Carlo
-standard error for the number of resamples: at most .04 with 200. It is 0 for
-a share of 0 or 1, which does not mean that the share is certain. No value is
-marked as stable or unstable. For a related method, exploratory graph
-analysis, Christensen and Golino (2021) found that items become less stable
-below about .65 to .75. That range was not derived for factor analysis, and
-is given here only as context. With one factor, every item keeps its primary
-factor by definition, and only the counts, the marks, and the loadings are
-informative.
+\strong{Reading the shares.} A share is not the chance that a new sample would
+agree with yours. In the simulated samples with three factors, every item kept
+its primary factor in .76 of the resamples, but in .97 of pairs of new samples.
+An item that loads equally on two factors errs the other way: it kept its
+primary factor in .72 of the resamples, and two new samples agreed on it in
+.53. Use the shares to see which items and factors hold up less well than the
+others.
 
-The bootstrap treats your sample as the population. It shows sampling
-variation, not whether the items or the cases were well chosen, and it does
-not replace a new sample.
+Each share has a Monte Carlo standard error for the number of resamples: at
+most .04 with 200. It is 0 for a share of 0 or 1, which does not mean that the
+share is certain. No value is marked as stable or unstable. For a related
+method, exploratory graph analysis, Christensen and Golino (2021) found that
+items become less stable below about .65 to .75. That range was not derived for
+factor analysis, and is given here only as context. With one factor, every item
+keeps its primary factor by definition, and only the counts, the marks, and
+the loadings are informative.
+
+The bootstrap treats your sample as the population. It cannot show whether the
+items or the cases were well chosen, and it does not replace a new sample.
 
 \strong{Run time.} An EFA with several factors takes a noticeable part of a second,
 and polychoric correlations take longer, so 200 resamples can take minutes.

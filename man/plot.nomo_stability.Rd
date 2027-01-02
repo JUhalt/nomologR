@@ -19,7 +19,8 @@ often each criterion suggested each number of factors.}
 A \code{ggplot2} object. In \code{"items"}, a line spans one Monte Carlo
 standard error on each side of the share, and the panels are the
 full-sample factors. In \code{"factor_counts"}, the number suggested in the full
-sample is darker, and the panels are the criteria. No threshold is drawn.
+sample is darker, and the panels are the criteria; the panel of a criterion
+that gave no value in any resample is empty. No threshold is drawn.
 }
 \description{
 Plot bootstrap stability

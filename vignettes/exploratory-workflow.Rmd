@@ -341,7 +341,7 @@ Residuals are diagnostic evidence. `nomologR` does not search for a better
 model, add correlated residuals, change the factor count, or remove indicators
 behind the user's back.
 
-# Would another sample give the same answer?
+# How much do the results depend on these cases?
 
 The number of factors and the loadings above come from one sample.
 `nomo_stability()` draws new samples from the same cases, with replacement, and
@@ -362,9 +362,15 @@ stability
 Read the shares as descriptions. An item that changes factor in many resamples
 may measure both constructs, or may be measured too weakly for this sample to
 place it. Here `a5` was built to load on both factors, so it is the item to
-watch. A count of factors that comes back in half of the resamples is weaker
-evidence than one that comes back in nearly all. No share is a pass mark, and
-`nomologR` marks none as stable.
+watch. No share is a pass mark, and `nomologR` marks none as stable.
+
+Do not read a share as the chance that a new sample would agree. A resample
+repeats some cases, so its correlations are noisier than a new sample's, and the
+criteria for the number of factors disagree more often. Parallel analysis and the
+empirical Kaiser criterion tend to suggest more factors than they would in a new
+sample, and MAP fewer, most of all in small samples with modest loadings. A share
+below 1 for the full-sample count is therefore not by itself a reason to doubt
+it. `?nomo_stability` shows how large the difference was in simulated data.
 
 The bootstrap treats this sample as the population. It cannot show that the
 cases or the items were well chosen, and it does not replace a new sample.

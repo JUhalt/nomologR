@@ -31,8 +31,8 @@ on its own:
 \enumerate{
 \item Item and data audit: \code{\link[=nomo_screen]{nomo_screen()}}.
 \item Dimensionality and exploratory structure: \code{\link[=nomo_factors]{nomo_factors()}}, then
-\code{\link[=nomo_efa]{nomo_efa()}}. \code{\link[=nomo_stability]{nomo_stability()}} shows how much both results vary from
-sample to sample. Article: \code{vignette("exploratory-workflow")}.
+\code{\link[=nomo_efa]{nomo_efa()}}. \code{\link[=nomo_stability]{nomo_stability()}} shows how often both results come back
+when the cases are resampled. Article: \code{vignette("exploratory-workflow")}.
 \item Confirmatory measurement model: \code{\link[=nomo_model]{nomo_model()}} writes the model and
 \code{\link[=nomo_cfa]{nomo_cfa()}} fits it. \code{\link[=nomo_split]{nomo_split()}} holds out validation cases and
 \code{\link[=nomo_compare]{nomo_compare()}} compares rival models. \code{\link[=nomo_esem]{nomo_esem()}} checks the model

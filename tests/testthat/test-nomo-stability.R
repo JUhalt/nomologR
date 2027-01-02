@@ -161,6 +161,29 @@ test_that("a resample is analyzed with R's default generator whatever the sessio
 })
 
 
+test_that("a seed means the same under any generator the session uses", {
+  skip_on_cran()
+  example <- stability_example()
+  # The outer seed is there for withr to go back to, as above.
+  other <- function(code) {
+    withr::with_seed(5, withr::with_seed(5, code, .rng_kind = "L'Ecuyer-CMRG"))
+  }
+  other(before <- nomo_test_rng_state())
+  other({
+    again <- stability_again()
+    expect_identical(nomo_test_rng_state(), before)
+  })
+  expect_identical(stability_fields(again), stability_fields(example$result))
+
+  # So do the null eigenvalues when no `counts` were given.
+  efa <- example$efa
+  efa$guidance$factor_parallel_iterations <- 10L
+  default <- nomo_stability_default_counts(example$data, efa, FALSE)
+  other(counts <- nomo_stability_default_counts(example$data, efa, FALSE))
+  expect_identical(counts$parallel$table, default$parallel$table)
+})
+
+
 # Workers ----------------------------------------------------------------------------
 
 test_that("the work is divided among workers, which are stopped afterwards", {
@@ -308,16 +331,90 @@ test_that("a resample without correlations is left out with the reason", {
   # Five cases cannot give seven items a positive definite matrix.
   few <- nomo_stability_one(rep(1:5, 50L), setup)
   expect_identical(few$problems, c(Correlations = "The correlation matrix is not positive definite."))
-  # It is smoothed when the full sample's matrix was.
+  expect_null(few$smoothed)
+  # It is smoothed when that was asked for.
   setup$smooth <- TRUE
   smoothed <- nomo_stability_correlate(example$data[rep(1:5, 50L), ], setup)
   expect_gt(min(eigen(smoothed$corr)$values), 0)
+  expect_true(smoothed$smoothed)
 
   # Two items that no case answered together.
   apart <- example$data
   apart$a1[1:125] <- NA
   apart$a2[126:250] <- NA
   expect_error(nomo_stability_correlate(apart, setup), "too few cases in common", fixed = TRUE)
+})
+
+
+test_that("smoothing is carried over when it was asked for and not needed", {
+  skip_on_cran()
+  example <- stability_example()
+  # The first three resamples repeat seven cases, too few for seven items.
+  draw <- nomo_stability_draw
+  testthat::local_mocked_bindings(nomo_stability_draw = function(...) {
+    out <- draw(...)
+    out$rows[, 1:3] <- rep_len(1:7, 250L)
+    out
+  })
+  asked <- stability_efa(example$data, smooth = TRUE)
+  expect_false(asked$smoothed)
+  expect_true(asked$smooth_requested)
+  x <- stability_again(efa = asked, resamples = 10)
+  row <- x$diagnostics[grepl("smoothed", x$diagnostics$problem), ]
+  expect_identical(row$step, "Correlations")
+  expect_identical(row$effect, "kept")
+  expect_identical(row$resamples, 3L)
+  expect_identical(which(x$replications$smoothed), 1:3)
+  expect_identical(unique(x$factor_counts$resamples), 10L)
+  log <- x$decision_log[x$decision_log$metric == "smoothing", ]
+  expect_identical(log$severity, "review")
+  expect_match(log$observation, "3 of 10 resamples had a correlation matrix", fixed = TRUE)
+
+  # Without it those resamples are lost, and the flag says how to keep them.
+  expect_false(example$efa$smooth_requested)
+  x <- stability_again(resamples = 10)
+  expect_identical(x$diagnostics$problem, "The correlation matrix is not positive definite.")
+  expect_identical(x$diagnostics$resamples, 3L)
+  expect_false(any(x$replications$smoothed))
+  expect_false("smoothing" %in% x$decision_log$metric)
+  log <- x$decision_log[x$decision_log$metric == "failed", ]
+  expect_match(log$recommendation, "fit `efa` with `smooth = TRUE`", fixed = TRUE)
+  # The plot counts the resamples behind its shares, not those drawn.
+  expect_identical(plot(x, type = "factor_counts")$labels$subtitle, "7 resamples of 250 cases.")
+  expect_identical(plot(x)$labels$subtitle, "7 resamples of 250 cases.")
+
+  # An object made before `smooth_requested` existed records only the use.
+  old <- example$efa
+  old$smooth_requested <- NULL
+  expect_false(nomo_stability_setup(example$data, old)$smooth)
+  old$smoothed <- TRUE
+  expect_true(nomo_stability_setup(example$data, old)$smooth)
+})
+
+
+test_that("a category with too few cases is named as the reason", {
+  skip_on_cran()
+  data <- stats::na.omit(nomo_demo_ordinal[c("a1", "a2", "a3", "a4")])[1:150, ]
+  x <- as.data.frame(lapply(data, as.numeric))
+  # Three cases stay in the highest category of a1, and the resample has one.
+  top <- which(x$a1 == 5)
+  x$a1[top[-(1:3)]] <- 4
+  rows <- replace(1:150, top[2:3], top[[4L]])
+  setup <- list(model_types = rep("ordinal", 4L), method = "polychoric", use = "pairwise",
+                smooth = FALSE)
+  expect_false(nomo_stability_correlate(x, setup)$smoothed)
+  expect_identical(nomo_stability_sparse(x), character())
+  expect_error(nomo_stability_correlate(x[rows, ], setup),
+               "Too few cases in the highest category of a1 for a polychoric correlation.",
+               fixed = TRUE)
+  # Continuous items have no categories to be sparse in.
+  expect_identical(nomo_stability_sparse(x[0L]), character())
+
+  # Any other error keeps its own message.
+  testthat::local_mocked_bindings(
+    nomo_factors_correlation = function(...) stop("Another reason.", call. = FALSE)
+  )
+  expect_error(nomo_stability_correlate(x, setup), "^Another reason[.]$")
 })
 
 
@@ -347,6 +444,11 @@ test_that("an EFA that fails keeps the factor counts of its resample", {
   expect_identical(failed$severity, "review")
   expect_match(failed$observation, "5 of 12 resamples could not be analyzed in full", fixed = TRUE)
   expect_match(failed$observation, "did not converge", fixed = TRUE)
+  # The factor counts do include those resamples, so the flag must not say that
+  # every share leaves them out.
+  expect_match(failed$recommendation, "Each share is over the resamples that gave a value for it",
+               fixed = TRUE)
+  expect_no_match(failed$recommendation, "smooth = TRUE", fixed = TRUE)
   expect_output(print(x), "With an EFA solution: 7", fixed = TRUE)
   expect_output(print(summary(x)), "Problems in the resamples", fixed = TRUE)
   expect_output(print(summary(x)), "EFA, 1 resample, left out", fixed = TRUE)
@@ -370,10 +472,26 @@ test_that("a criterion or a target rotation that fails costs only its own result
   expect_setequal(x$diagnostics$effect, c("left out of this criterion", "left out of the loadings"))
   ekc <- x$factor_counts[x$factor_counts$criterion == "ekc", ]
   expect_identical(ekc$resamples, 0L)
-  expect_true(is.na(ekc$share))
+  # Missing, not the NaN of a mean of nothing.
+  expect_identical(c(ekc$share, ekc$mc_se), c(NA_real_, NA_real_))
   expect_identical(unique(x$structure$resamples), 10L)
-  expect_true(all(is.na(x$loadings$mean)))
+  expect_identical(unique(x$loadings$mean), NA_real_)
   expect_false(anyNA(x$loadings$loading))
+
+  # No number of factors is shown as suggested by none of no resamples. A second
+  # number is added, so that the criterion has one to be silent about.
+  x$factor_counts <- dplyr::bind_rows(
+    x$factor_counts, dplyr::mutate(x$factor_counts[1L, ], n_factors = 5L, full_sample = FALSE,
+                                   share = 0)
+  )
+  printed <- capture.output(print(x))
+  expect_match(grep("^  Empirical Kaiser", printed, value = TRUE), "criterion +2( +--)+$")
+  # Its panel is empty, and nothing is dropped with a warning.
+  drawn <- plot(x, type = "factor_counts")
+  expect_identical(drawn$labels$subtitle, "0 to 10 resamples of 250 cases.")
+  expect_no_warning(built <- ggplot2::ggplot_build(drawn))
+  expect_identical(nrow(built$layout$layout), 4L)
+  expect_false(anyNA(built$data[[1L]]$y))
 })
 
 
@@ -408,6 +526,26 @@ test_that("an improper solution is counted, flagged, and kept", {
   flagged <- x$decision_log[x$decision_log$metric == "heywood", ]
   expect_match(flagged$observation, "4 of 10 solutions", fixed = TRUE)
   expect_identical(flagged$severity, "review")
+})
+
+
+test_that("a full-sample solution with a problem is flagged", {
+  example <- stability_example()
+  flag <- function(efa) {
+    log <- nomo_stability_log(example$result, example$counts, efa)
+    log[log$metric == "full_sample", ]
+  }
+  efa <- example$efa
+  expect_identical(nrow(flag(efa)), 0L)
+  efa$heywood <- c("a1", "b2")
+  improper <- flag(efa)
+  expect_identical(improper$severity, "review")
+  expect_match(improper$observation,
+               "compared, has an improper (Heywood) communality for a1 and b2", fixed = TRUE)
+  efa$engine_warnings <- "maximum iteration exceeded"
+  expect_match(flag(efa)$observation, "for a1 and b2 and did not converge", fixed = TRUE)
+  efa$heywood <- character()
+  expect_match(flag(efa)$observation, "compared, did not converge", fixed = TRUE)
 })
 
 
@@ -489,6 +627,21 @@ test_that("the counts use the full sample's settings, or nomo_factors() is run",
 })
 
 
+test_that("the advice to lower `n_iter` names where it is set", {
+  example <- stability_example()
+  testthat::local_mocked_bindings(nomo_factors = function(...) {
+    nomo_factors_parallel_message("polychoric", 100L, 4L, 500L)
+    "the counts"
+  })
+  expect_message(
+    counts <- nomo_stability_default_counts(example$data, example$efa, FALSE),
+    "minutes. To shorten it, pass `counts` from `nomo_factors()` with a smaller `n_iter`.\n",
+    fixed = TRUE
+  )
+  expect_identical(counts, "the counts")
+})
+
+
 test_that("the extraction that needs pairwise Ns is given them", {
   skip_on_cran()
   data <- stability_data(items = c("a1", "a2", "a3", "b1", "b2", "b3"))
@@ -564,7 +717,11 @@ test_that("print() shows the shares and summary() adds the loadings", {
   expect_match(text, "All factors", fixed = TRUE)
   expect_match(text, "[.][0-9]{2}[*]")
   expect_match(text, "30 resamples were drawn, fewer than 200", fixed = TRUE)
-  expect_match(text, "No value\\s+marks a result as stable")
+  expect_match(text, "No value\\s+marks\\s+a\\s+result\\s+as\\s+stable")
+  expect_match(text, "not\\s+how\\s+often\\s+a\\s+new\\s+sample\\s+would")
+  # A share is not a forecast of a new sample, and the counts least of all.
+  expect_no_match(text, "sample\\s+to\\s+sample")
+  expect_match(text, "tend\\s+to\\s+suggest\\s+more\\s+factors\\s+in\\s+them")
   expect_no_match(text, "Primary loadings", fixed = TRUE)
   # Shares and standard errors have two decimals.
   expect_no_match(text, "[.][0-9]{3}")
@@ -576,6 +733,7 @@ test_that("print() shows the shares and summary() adds the loadings", {
   expect_match(text, "Primary loadings", fixed = TRUE)
   expect_match(text, "95% interval", fixed = TRUE)
   expect_match(text, "SE of a share", fixed = TRUE)
+  expect_match(text, "the\\s+SE\\s+and\\s+the\\s+interval\\s+are\\s+somewhat\\s+too\\s+small")
   expect_no_match(text, "Problems in the resamples", fixed = TRUE)
 
   # No seed is said to be none, and no mark leaves the star unexplained.
@@ -588,10 +746,47 @@ test_that("print() shows the shares and summary() adds the loadings", {
 })
 
 
+test_that("a narrow console keeps what the notes explain", {
+  shown <- function(x) gsub("\\s+", " ", paste(capture.output(print(x)), collapse = " "))
+  x <- stability_example()$result
+  expect_true(any(x$items$cross_loading_full))
+  withr::local_options(width = 80)
+  expect_match(shown(x), "each mark of nomo_efa(). * The item has this mark in the full sample.",
+               fixed = TRUE)
+  withr::local_options(width = 50)
+  # Long names leave no room for the marks, so the note does not explain them.
+  x$items$item <- paste0("perceived_organizational_support_item_", x$items$item)
+  expect_match(shown(x), "Not shown for width: Weak primary, Cross-loading, Low communality.",
+               fixed = TRUE)
+  expect_match(shown(x), "the item loaded most on the same factor. Flagged", fixed = TRUE)
+  expect_no_match(shown(x), "*", fixed = TRUE)
+
+  # The number each criterion suggested in the full sample is never dropped.
+  many <- x$factor_counts[rep(1L, 11L), ]
+  many$n_factors <- 0:10
+  many$full_sample <- many$n_factors == 7L
+  many$share <- c(rep(.05, 7L), .61, .02, .01, .01)
+  x$factor_counts <- dplyr::bind_rows(many, x$factor_counts[x$factor_counts$criterion != "parallel", ])
+  printed <- capture.output(print(x))
+  expect_match(grep("^  Parallel analysis +7", printed, value = TRUE), " .61", fixed = TRUE)
+  expect_match(printed[grep("^  Criterion", printed)], " 2 .* 7$")
+})
+
+
+test_that("the factor-count shares are never given as a forecast of a new sample", {
+  x <- stability_example()$result
+  log <- x$decision_log
+  expect_match(log$observation[log$metric == "criteria"], nomo_stability_counts_note, fixed = TRUE)
+  expect_no_match(paste(log$observation, log$recommendation), "sample to sample", fixed = TRUE)
+  caption <- gsub("\n", " ", plot(x, type = "factor_counts")$labels$caption, fixed = TRUE)
+  expect_match(caption, nomo_stability_counts_note, fixed = TRUE)
+})
+
+
 test_that("no flag about the number of resamples is raised at 200", {
   x <- stability_example()$result
   x$resamples <- 200L
-  log <- nomo_stability_log(x, stability_example()$counts)
+  log <- nomo_stability_log(x, stability_example()$counts, stability_example()$efa)
   expect_false("Number of resamples" %in% log$object)
   expect_true(all(log$severity == "info"))
 })
