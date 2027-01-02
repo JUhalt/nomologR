@@ -297,7 +297,9 @@ test_that("every plot method has a help page that shows each type", {
 
 
 test_that("DESCRIPTION asks for the testthat the tests use", {
-  description <- read.dcf(help_source_file("DESCRIPTION"), fields = "Suggests")[[1L]]
+  # An installed DESCRIPTION wraps its fields, which can split a requirement.
+  description <- gsub("\\s+", " ",
+                      read.dcf(help_source_file("DESCRIPTION"), fields = "Suggests")[[1L]])
   expect_match(description, "testthat (>= 3.1.7)", fixed = TRUE)
   # local_mocked_bindings() needs testthat 3.1.7, so no test checks for it.
   files <- list.files(testthat::test_path(), pattern = "^test.*[.]R$", full.names = TRUE)
