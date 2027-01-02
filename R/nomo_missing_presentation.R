@@ -36,7 +36,8 @@ nomo_missing_units <- c(
   estimate_difference = "Estimates",
   concordance_changed = "Concordance",
   nonconvergence = "Convergence",
-  inadmissible_solution = "Admissibility"
+  inadmissible_solution = "Admissibility",
+  imputation_predictors = "Imputation"
 )
 
 
@@ -77,7 +78,7 @@ nomo_missing_complete <- function(x) {
 nomo_missing_present_strategies <- function(x) {
   nomo_present_section("Strategies")
   nomo_present_table(
-    x$strategies,
+    nomo_missing_lavaan_option(x$strategies),
     nomo_present_drop_constant(
       c("Strategy" = "label", "lavaan" = "lavaan_missing", "Needs" = "requires",
         "Role" = "role", "Available" = "available", "N" = "n_used",
@@ -92,6 +93,15 @@ nomo_missing_present_strategies <- function(x) {
   s <- x$strategies
   unfitted <- s[!(s$available %in% TRUE) & !is.na(s$note) & nzchar(s$note), , drop = FALSE]
   if (nrow(unfitted)) nomo_present_bullets(paste0(unfitted$label, ": ", unfitted$note))
+}
+
+
+# The strategies table as a reader sees it. Its `lavaan_missing` column is what
+# lavaan was given for the missing values, which for multiple imputation is
+# nothing: it fitted completed data sets. In the table itself the cell is "mi".
+nomo_missing_lavaan_option <- function(strategies) {
+  strategies$lavaan_missing[strategies$strategy == "mi"] <- NA_character_
+  strategies
 }
 
 
@@ -273,6 +283,8 @@ print.summary_nomo_missing <- function(x, digits = NULL, ...) {
                    SRMR = formats$srmr),
     more = "nomo_table(x, \"fit\")"
   )
+  note <- nomo_missing_mi_fit_note(x$imputation)
+  if (!is.null(note)) nomo_present_text(note, indent = 2L)
 
   nomo_missing_present_differences(
     x, "Differences from the reference (standardized estimates)"

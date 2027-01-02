@@ -8,17 +8,21 @@
   changes unless `"mi"` is asked for.
 - Continuous items are imputed by normal theory and the test is pooled with D4.
   A model fitted with MLR is refitted with MLM. Ordered items are imputed as
-  categories and keep their estimator; the test is pooled with D2 and may be
-  too liberal or too conservative, which the output says.
+  categories and keep their estimator. Their test is pooled with D2, and the
+  output says that it, and the CFI, TLI, and RMSEA computed from it, may make fit
+  look better or worse than it is.
 - `imputations` sets the number of imputed data sets. By default a pilot of 20
   and von Hippel's (2020) rule set it. `auxiliary` names columns that inform the
   imputations without entering the model, and `seed` makes a run repeatable.
+- `mice` runs 50 iterations for continuous items and 20 for ordered ones. Its
+  default of 5 is too few when a whole scale is missing for the same cases.
 - A new `"imputation"` table records the settings, the pilot's fraction of
   missing information, and how many imputed data sets were left out because the
   model did not converge. `"imputation_variables"` gives the method for each
-  variable.
-- When multiple imputation and FIML disagree, the output says that the cause
-  may be misfit of the model rather than the missing data.
+  variable and whether mice used it.
+- When multiple imputation and FIML disagree, the output names what may be the
+  cause: misfit of the model rather than the missing data, or auxiliary
+  variables, which FIML does not use.
 - `mice` and `lavaan.mi` are suggested, not required. Attach the second with
   `library(lavaan.mi)` first. A `nomo_network` is not supported yet.
 

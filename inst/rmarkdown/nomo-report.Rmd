@@ -648,6 +648,7 @@ if (length(run$results$missing)) {
     emit_table(missing_report$differences, empty = missing_report$differences_empty)
     cat("\n### Fit by strategy\n\n")
     emit_table(missing_report$fit, truncate = FALSE)
+    if (!is.null(missing_report$fit_note)) emit_note(missing_report$fit_note)
     if (!is.null(missing_report$reliability) && nrow(missing_report$reliability)) {
       cat("\n### Reliability by strategy\n\n")
       emit_table(missing_report$reliability, truncate = FALSE)

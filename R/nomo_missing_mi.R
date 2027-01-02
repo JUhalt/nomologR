@@ -5,7 +5,7 @@
 # number of imputations, and turn the result into the tables every other
 # strategy has. Nothing in this file runs unless `strategies` names "mi".
 #
-# Three values are not taken from lavaan.mi's own summaries:
+# These values are not taken from lavaan.mi's own summaries:
 #
 # * Standard errors. lavaan.mi's default multiplies the whole within-imputation
 #   covariance matrix by one average relative increase in variance. Rubin's
@@ -16,6 +16,13 @@
 # * SRMR. lavaan.mi (0.1-1) compares the pooled moments with the model as fitted
 #   to the first imputed data set, so its SRMR changes with the order of the
 #   imputed data sets. The mean over them does not.
+# * The p value of D2. lavaan.mi's fit measures take it from the chi-square
+#   distribution, which treats the denominator degrees of freedom of D2's F test
+#   as infinite. With few imputations or much missing information they are few,
+#   and the chi-square p value is then too small.
+# * The scaled RMSEA with ordered items. lavaan can take its correction from the
+#   first imputed data set (with WLSM), so it is computed from the pooled scaled
+#   statistic.
 # * Reliability, which lavaan.mi does not compute: the mean over the imputed
 #   data sets.
 #
@@ -37,13 +44,44 @@ nomo_missing_mi_cv <- 0.05
 nomo_missing_mi_usable <- 0.8
 
 
-# What the results rest on when multiple imputation and FIML disagree. In the
-# log and in print().
-nomo_missing_mi_misfit <- paste(
-  "FIML handles the missing values through the fitted model, and multiple",
-  "imputation fills them in from a model without its factor structure, so the",
-  "cause may be misfit of the fitted model rather than the missing data."
-)
+# The iterations mice runs for each imputed data set. Its default of 5 is too few
+# when the items of a scale are missing for the same cases: the chains start from
+# random draws that are unrelated to each other, and the relations among those
+# items build up slowly. In simulated continuous data that fitted the model (four
+# conditions, five data sets each), the mean factor correlation came out up to
+# 2.1 standard errors below FIML's after 5 iterations, 0.4 after 20, and 0.2
+# after 50 (#195). Grund et al. (2023) ran 50 for their factor model and 20 for
+# their regression models, and Jia (2024) ran mice with 20. Categories take many
+# times longer to impute, so ordered items have 20.
+nomo_missing_mi_iterations <- c(continuous = 50L, ordered = 20L)
+
+
+# What can cause a difference between multiple imputation and FIML, given the
+# settings of the run (`i`, the imputation table). In the log, print(), and the
+# report. FIML does not use auxiliary variables, so with them the two
+# strategies assume different things of the missing data, and that is named
+# before misfit.
+nomo_missing_mi_cause <- function(i) {
+  through <- paste(
+    "FIML handles the missing values through the fitted model, and multiple",
+    "imputation fills them in from a model without its factor structure"
+  )
+  paste(c(
+    if (is.na(i$auxiliary)) {
+      paste0(through, ", so the cause may be misfit of the fitted model rather than the missing data.")
+    } else {
+      paste0(
+        "FIML does not use the auxiliary variables, so the cause may be what they tell about ",
+        "the missing values, which only the imputations had. It may also be misfit of the ",
+        "fitted model: ", through, "."
+      )
+    },
+    if (i$imputations < nomo_missing_mi_pilot) {
+      sprintf("With only %d imputed data sets, random variation between them may contribute too.",
+              i$imputations)
+    }
+  ), collapse = " ")
+}
 
 
 # The request --------------------------------------------------------------------
@@ -53,41 +91,88 @@ nomo_missing_asks_mi <- function(strategies) {
 }
 
 
-# Checks everything `strategies = "mi"` needs before any model is refitted, and
-# returns the settings of the run, or NULL when "mi" was not asked for.
-nomo_missing_mi_request <- function(fit, data, strategies, imputations, auxiliary,
-                                    seed, reliability) {
+# The checks that need no fitted model: TRUE when "mi" was asked for with
+# settings it can use, FALSE when it was not asked for. nomo_run() makes them
+# before its first stage, naming each setting after `prefix`, since a mistake
+# would otherwise show only after every stage had run. Without `data`, the
+# auxiliary variables are checked only for their form.
+nomo_missing_mi_asked <- function(strategies, imputations, auxiliary, seed, data,
+                                  prefix = "") {
+  quoted <- function(name) paste0("`", prefix, name, "`")
   if (!nomo_missing_asks_mi(strategies)) {
     given <- c(imputations = !is.null(imputations), auxiliary = !is.null(auxiliary),
                seed = !is.null(seed))
     if (any(given)) {
       stop(
         sprintf(
-          "%s %s only for multiple imputation. Add \"mi\" to `strategies`, or leave %s out.",
-          nomo_present_or(paste0("`", names(given)[given], "`"), "and"),
-          nomo_present_noun(sum(given), "is", "are"), nomo_present_noun(sum(given), "it", "them")
+          "%s %s only for multiple imputation. Add \"mi\" to %s, or leave %s out.",
+          nomo_present_or(quoted(names(given)[given]), "and"),
+          nomo_present_noun(sum(given), "is", "are"), quoted("strategies"),
+          nomo_present_noun(sum(given), "it", "them")
         ),
         call. = FALSE
       )
     }
-    return(NULL)
+    return(FALSE)
   }
+
+  if (!is.null(imputations) && (!nomo_is_whole_number(imputations) || imputations < 2)) {
+    stop(
+      quoted("imputations"), " must be NULL, for the two-stage rule, or one whole number ",
+      "of at least 2.", call. = FALSE
+    )
+  }
+  nomo_missing_mi_columns(auxiliary, data, quoted("auxiliary"))
+  if (!is.null(seed) && !nomo_is_whole_number(seed)) {
+    stop(quoted("seed"), " must be NULL or one whole number within R's integer range.", call. = FALSE)
+  }
+  TRUE
+}
+
+
+nomo_missing_mi_columns <- function(auxiliary, data, name) {
+  if (is.null(auxiliary)) return(invisible(NULL))
+  if (!is.character(auxiliary) || !length(auxiliary) || anyNA(auxiliary)) {
+    stop(name, " must be NULL or the names of columns in `data`.", call. = FALSE)
+  }
+  if (is.null(data)) return(invisible(NULL))
+  absent <- setdiff(auxiliary, names(data))
+  if (length(absent)) {
+    stop(name, " names column(s) `data` does not have: ", paste(absent, collapse = ", "), ".",
+         call. = FALSE)
+  }
+  usable <- vapply(data[auxiliary], function(v) is.numeric(v) || is.logical(v) || is.factor(v),
+                   logical(1))
+  if (!all(usable)) {
+    stop(name, " columns must be numeric, logical, or factors. Convert or leave out: ",
+         paste(auxiliary[!usable], collapse = ", "), ".", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+
+# Checks everything `strategies = "mi"` needs before any model is refitted, and
+# returns the settings of the run, or NULL when "mi" was not asked for.
+nomo_missing_mi_request <- function(fit, data, strategies, imputations, auxiliary,
+                                    seed, reliability) {
+  if (!nomo_missing_mi_asked(strategies, imputations, auxiliary, seed, data)) return(NULL)
 
   variables <- as.character(lavaan::lavNames(fit$fit, type = "ov"))
   ordered <- length(fit$ordered) > 0L
   estimator <- nomo_missing_mi_estimator(fit$estimator, ordered)
-  if (!is.null(imputations) && (!nomo_is_whole_number(imputations) || imputations < 2)) {
+  auxiliary <- unique(as.character(auxiliary))
+  modeled <- intersect(auxiliary, variables)
+  if (length(modeled)) {
     stop(
-      paste(
-        "`imputations` must be NULL, for the two-stage rule, or one whole number",
-        "of at least 2."
+      sprintf(
+        paste(
+          "`auxiliary` names variable(s) of the model: %s. They are in the imputation",
+          "model already; `auxiliary` is for columns that are not in the model."
+        ),
+        paste(modeled, collapse = ", ")
       ),
       call. = FALSE
     )
-  }
-  auxiliary <- nomo_missing_mi_auxiliary(auxiliary, data, variables)
-  if (!is.null(seed) && !nomo_is_whole_number(seed)) {
-    stop("`seed` must be NULL or one whole number within R's integer range.", call. = FALSE)
   }
   nomo_missing_mi_engine()
 
@@ -102,6 +187,7 @@ nomo_missing_mi_request <- function(fit, data, strategies, imputations, auxiliar
     fitted_estimator = fit$estimator,
     imputations = if (is.null(imputations)) NULL else as.integer(imputations),
     pilot = nomo_missing_mi_pilot,
+    iterations = nomo_missing_mi_iterations[[if (ordered) "ordered" else "continuous"]],
     auxiliary = auxiliary,
     # Without a seed one is drawn from the session's random numbers, which are
     # then put back, as they are after the run.
@@ -135,33 +221,6 @@ nomo_missing_mi_estimator <- function(estimator, ordered) {
     )
   }
   if (identical(estimator, "MLR")) "MLM" else estimator
-}
-
-
-nomo_missing_mi_auxiliary <- function(auxiliary, data, variables) {
-  if (is.null(auxiliary)) return(character())
-  if (!is.character(auxiliary) || !length(auxiliary) || anyNA(auxiliary)) {
-    stop("`auxiliary` must be NULL or the names of columns in `data`.", call. = FALSE)
-  }
-  auxiliary <- unique(auxiliary)
-  refuse <- function(names, text) {
-    if (length(names)) stop(sprintf(text, paste(names, collapse = ", ")), call. = FALSE)
-  }
-  refuse(setdiff(auxiliary, names(data)), "`auxiliary` names column(s) `data` does not have: %s.")
-  refuse(
-    intersect(auxiliary, variables),
-    paste(
-      "`auxiliary` names variable(s) of the model: %s. They are in the imputation",
-      "model already; `auxiliary` is for columns that are not in the model."
-    )
-  )
-  usable <- vapply(data[auxiliary], function(v) is.numeric(v) || is.logical(v) || is.factor(v),
-                   logical(1))
-  refuse(
-    auxiliary[!usable],
-    "`auxiliary` columns must be numeric, logical, or factors. Convert or leave out: %s."
-  )
-  auxiliary
 }
 
 
@@ -241,9 +300,9 @@ nomo_missing_mi_data <- function(data, spec) {
 
 
 # mice's method for each column with missing values. Normal-theory imputation
-# ("norm") for numbers: Jia (2024) found that predictive mean matching, mice's
-# default, left the pooled test little power to detect misfit. mice's defaults
-# for categories.
+# ("norm") for numbers: in Jia's (2024) simulations the pooled test often
+# rejected a correct model too rarely after predictive mean matching, mice's
+# default. mice's defaults for categories.
 nomo_missing_mi_methods <- function(d) {
   vapply(d, function(v) {
     if (!anyNA(v)) {
@@ -278,30 +337,99 @@ nomo_missing_mi_listen <- function(code) {
 # numbers the run was seeded with. It must not be given a seed of its own: two
 # calls with the same seed impute the same values, and mice::ibind() would join
 # copies.
-nomo_missing_mi_impute <- function(d, m, earlier = NULL, bar = NULL) {
+nomo_missing_mi_impute <- function(d, spec, m, earlier = NULL, bar = NULL) {
   methods <- nomo_missing_mi_methods(d)
   sets <- earlier$sets
-  notes <- earlier$notes
+  heard <- earlier$heard
+  # mice's own record of what it changed. ibind() keeps only the first object's,
+  # so it is read from each call, and each event is kept once.
+  events <- earlier$events
   for (i in seq_len(m)) {
     one <- nomo_missing_mi_listen(
-      mice::mice(d, m = 1L, method = methods, printFlag = FALSE)
+      mice::mice(d, m = 1L, maxit = spec$iterations, method = methods, printFlag = FALSE)
     )
-    # mice also warns of the number of its events, which are listed themselves.
-    heard <- one$heard[!grepl("^Number of logged events", one$heard)]
-    notes <- unique(c(notes, heard, nomo_missing_mi_events(one$value$loggedEvents)))
+    if (is.null(sets)) nomo_missing_mi_complete(one$value, spec$variables)
+    # mice also warns of the number of its events, which are reported themselves.
+    heard <- unique(c(heard, one$heard[!grepl("^Number of logged events", one$heard)]))
+    events <- unique(rbind(events, one$value$loggedEvents[, c("dep", "meth", "out")]))
     sets <- if (is.null(sets)) one$value else mice::ibind(sets, one$value)
     nomo_progress_tick(bar)
   }
-  list(sets = sets, notes = notes)
+  list(sets = sets, heard = heard, events = events)
 }
 
 
-# mice's own record of what it changed, such as a predictor it left out because
-# it is constant or collinear. ibind() keeps only the first object's events, so
-# they are read from each call.
-nomo_missing_mi_events <- function(events) {
-  if (is.null(events)) return(character())
-  unique(sprintf("mice event \"%s\" for %s", events$meth, events$out))
+# Stops when an item still has missing values after imputation. mice does not
+# impute a variable that correlates .999 or more with one that has fewer missing
+# values, such as an item beside a fuller copy of it in `auxiliary`, and says so
+# only in its record of events. lavaan would then delete those cases.
+nomo_missing_mi_complete <- function(one, items) {
+  left <- colSums(is.na(mice::complete(one, 1L)[items]))
+  if (!any(left > 0L)) return(invisible(NULL))
+  item <- names(which.max(left))
+  r <- suppressWarnings(
+    abs(stats::cor(data.matrix(one$data), use = "pairwise.complete.obs"))[item, ]
+  )
+  close <- setdiff(names(r)[r >= .999 & !is.na(r)], item)
+  auxiliary <- setdiff(close, items)
+  stop(
+    sprintf(
+      paste(
+        "mice did not impute %s, because it correlates .999 or more with %s, and the",
+        "model would have lost %s. Leave %s."
+      ),
+      item, nomo_present_or(close, "and"), nomo_present_count(max(left), "case"),
+      if (length(auxiliary)) {
+        paste(nomo_present_or(auxiliary, "and"), "out of `auxiliary`")
+      } else {
+        "one of them out of the model"
+      }
+    ),
+    call. = FALSE
+  )
+}
+
+
+# The variables mice left out of the imputation model before it began, by name,
+# each with mice's word for the reason: "constant" or "collinear".
+nomo_missing_mi_dropped <- function(events) {
+  setup <- events$meth %in% c("constant", "collinear")
+  stats::setNames(events$meth[setup], events$out[setup])
+}
+
+
+# The items for which mice had too many predictors: it then estimates the
+# regression with a single degree of freedom.
+nomo_missing_mi_crowded <- function(events) {
+  unique(events$dep[grepl("^df set to", events$out)])
+}
+
+
+# The other events, one sentence for each item: the predictors mice left out in
+# some steps, which it gives as a list of names, and anything else in its words.
+nomo_missing_mi_steps <- function(events) {
+  events <- events[!events$meth %in% c("constant", "collinear") &
+                     !grepl("^df set to", events$out), ]
+  sentence <- "^(ridge penalty|All predictors are|no predictors)"
+  unlist(lapply(unique(events$dep), function(item) {
+    out <- unique(events$out[events$dep == item])
+    said <- grepl(sentence, out)
+    left <- unique(unlist(strsplit(out[!said], ", ", fixed = TRUE)))
+    c(
+      if (length(left)) {
+        sprintf("mice left these predictors out of some steps when imputing %s: %s", item,
+                nomo_missing_mi_some(left))
+      },
+      if (any(said)) sprintf("mice reported, when imputing %s, \"%s\"", item, out[said])
+    )
+  }))
+}
+
+
+# At most five of several names or notes, and how many more there are.
+nomo_missing_mi_some <- function(x, separator = ", ") {
+  shown <- paste(utils::head(x, 5L), collapse = separator)
+  if (length(x) > 5L) sprintf("%s%sand %d more", shown, separator, length(x) - 5L) else shown
 }
 
 
@@ -324,12 +452,28 @@ nomo_missing_mi_values <- function(obj, spec) {
   list(
     standardized = as.data.frame(lavaan::standardizedSolution(obj)),
     srmr = as.numeric(lavaan::fitMeasures(obj, "srmr")),
+    # With ordered items the indices of the pooled statistic can mislead, so the
+    # mean of each imputed data set's own is reported beside them.
+    indices = if (length(spec$ordered)) nomo_missing_mi_indices(obj, spec$guidance),
     admissible = isTRUE(suppressWarnings(lavaan::lavInspect(obj, "post.check"))),
     # A note semTools prints would be printed once for each imputed data set.
     reliability = if (spec$reliability) {
       suppressMessages(nomo_missing_reliability(obj, spec$guidance))
     }
   )
+}
+
+
+# The CFI, TLI, and RMSEA of one fitted model, in the version the pooled results
+# have.
+nomo_missing_mi_indices <- function(obj, guidance) {
+  measures <- nomo_missing_mi_unrobust(nomo_fit_measures_read(obj))
+  evidence <- nomo_cfa_fit_evidence(measures, guidance)
+  evidence$value[match(c("CFI", "TLI", "RMSEA"), evidence$metric)]
+}
+
+nomo_missing_mi_unrobust <- function(measures) {
+  measures[!endsWith(names(measures), ".robust")]
 }
 
 
@@ -360,7 +504,7 @@ nomo_missing_mi_stage <- function(d, spec, m, earlier = NULL, name = "") {
   bar <- nomo_progress_start(
     add + m, paste0("Multiple imputation", name, ": imputations and fits"), show_now = TRUE
   )
-  imputed <- nomo_missing_mi_impute(d, add, earlier, bar)
+  imputed <- nomo_missing_mi_impute(d, spec, add, earlier, bar)
   fitted <- nomo_missing_mi_fit(imputed$sets, spec, bar)
   nomo_progress_done(bar)
   if (length(fitted$values) < 2L) {
@@ -375,8 +519,8 @@ nomo_missing_mi_stage <- function(d, spec, m, earlier = NULL, name = "") {
       call. = FALSE
     )
   }
-  list(sets = imputed$sets, notes = unique(c(imputed$notes, fitted$notes)),
-       fit = fitted$fit, values = fitted$values)
+  list(sets = imputed$sets, events = imputed$events,
+       heard = unique(c(imputed$heard, fitted$notes)), fit = fitted$fit, values = fitted$values)
 }
 
 
@@ -459,7 +603,8 @@ nomo_missing_mi_reliability <- function(tables) {
 # The pooled test and fit indices. With ordered items lavaan cannot compute a
 # robust CFI or TLI from pooled statistics and returns NA with a warning, but it
 # does return a robust RMSEA. The three would then rest on different
-# corrections, so the scaled version of each is used.
+# corrections, so the scaled version of each is used, here and for the other
+# strategies (nomo_missing_mi_evidence()).
 nomo_missing_mi_fit_measures <- function(fit, spec, srmr) {
   ordered <- length(spec$ordered) > 0L
   heard <- nomo_missing_mi_listen(
@@ -469,18 +614,53 @@ nomo_missing_mi_fit_measures <- function(fit, spec, srmr) {
   header <- attr(measures, "header")
   measures <- stats::setNames(as.numeric(measures), names(measures))
   measures[["srmr"]] <- srmr
+  df2 <- NA_real_
+  if (ordered) {
+    measures <- nomo_missing_mi_unrobust(measures)
+    test <- nomo_missing_mi_f_test(fit)
+    measures[[if (test$scaled) "pvalue.scaled" else "pvalue"]] <- test$p
+    df2 <- test$df2
+    if (test$scaled) {
+      measures[["rmsea.scaled"]] <- nomo_missing_mi_rmsea(
+        measures[["chisq.scaled"]], measures[["df.scaled"]], test$n
+      )
+    }
+  }
   # A model with no degrees of freedom has no test: lavaan gives no p value, and
   # lavaan.mi gives 1.
-  if (measures[["df"]] == 0) measures[grepl("^pvalue", names(measures))] <- NA
-  scaled <- ordered && "cfi.robust" %in% names(measures) && is.na(measures[["cfi.robust"]])
-  if (scaled) measures <- measures[!grepl("\\.robust$", names(measures))]
+  if (measures[["df"]] == 0) {
+    measures[grepl("^pvalue", names(measures))] <- NA
+    df2 <- NA_real_
+  }
+  evidence <- nomo_cfa_fit_evidence(measures, spec$guidance)
+  version <- sub("^cfi\\.?", "", evidence$variant[evidence$metric == "CFI"])
   list(
-    evidence = nomo_cfa_fit_evidence(measures, spec$guidance),
+    evidence = evidence,
     method = attr(header, "pool.method"),
     robust = attr(header, "pool.robust"),
-    scaled = scaled,
-    notes = heard$heard[!(scaled & grepl("robust fit indices", heard$heard, ignore.case = TRUE))]
+    df2 = df2,
+    version = if (version %in% "") "standard" else version,
+    notes = heard$heard[!(ordered & grepl("robust fit indices", heard$heard, ignore.case = TRUE))]
   )
+}
+
+
+# D2 as the F test it is. lavaan.mi's fit measures have the same statistic, times
+# its first degrees of freedom, with the p value of a chi-square.
+nomo_missing_mi_f_test <- function(fit) {
+  test <- lavaan.mi::lavTestLRT.mi(fit, asANOVA = FALSE, asymptotic = FALSE,
+                                   pool.method = "D2", pool.robust = TRUE)
+  scaled <- "pvalue.scaled" %in% names(test)
+  value <- function(name) as.numeric(test[[if (scaled) paste0(name, ".scaled") else name]])
+  list(p = value("pvalue"), df2 = value("df2"), n = as.numeric(test[["ntotal"]]), scaled = scaled)
+}
+
+
+# lavaan's RMSEA of a scaled statistic, with the N - 1 it uses for least-squares
+# estimators, so that the other strategies' RMSEA has the same scale.
+nomo_missing_mi_rmsea <- function(chisq, df, n) {
+  if (df == 0) return(0)
+  sqrt(max(0, (chisq / df - 1) / (n - 1)))
 }
 
 
@@ -490,7 +670,12 @@ nomo_missing_mi_pool <- function(stage, d, spec, pilot = NULL) {
   standardized <- nomo_missing_mi_standardized(part("standardized"))
   measures <- nomo_missing_mi_fit_measures(stage$fit, spec, mean(unlist(part("srmr"))))
   admissible <- unlist(part("admissible"))
-  methods <- nomo_missing_mi_methods(d)
+  # As mice ran it, not as it was asked to: it drops some variables itself.
+  methods <- stage$sets$method[names(d)]
+  dropped <- nomo_missing_mi_dropped(stage$events)
+  used <- setdiff(spec$auxiliary, names(dropped))
+  indices <- if (length(spec$ordered)) rowMeans(do.call(cbind, part("indices"))) else rep(NA_real_, 3L)
+  listed <- function(x) if (length(x)) paste(x, collapse = ", ") else NA_character_
   m <- as.integer(stage$sets$m)
 
   structure(
@@ -511,17 +696,20 @@ nomo_missing_mi_pool <- function(stage, d, spec, pilot = NULL) {
         pilot_fmi = if (is.null(pilot)) NA_real_ else pilot$fmi,
         pilot_fmi_upper = if (is.null(pilot)) NA_real_ else pilot$upper,
         pilot_parameter = if (is.null(pilot)) NA_character_ else pilot$parameter,
+        iterations = spec$iterations,
         n_pooled = length(values),
         n_left_out = m - length(values),
         n_inadmissible = sum(!admissible),
         estimator = spec$estimator,
         pool_method = measures$method,
         pool_robust = measures$robust,
-        auxiliary = if (length(spec$auxiliary)) {
-          paste(spec$auxiliary, collapse = ", ")
-        } else {
-          NA_character_
-        },
+        pool_df2 = measures$df2,
+        fit_indices = measures$version,
+        mean_cfi = indices[[1L]],
+        mean_tli = indices[[2L]],
+        mean_rmsea = indices[[3L]],
+        auxiliary = listed(used),
+        auxiliary_unused = listed(setdiff(spec$auxiliary, used)),
         seed = spec$seed,
         mice_version = utils::packageDescription("mice", fields = "Version"),
         lavaan_mi_version = utils::packageDescription("lavaan.mi", fields = "Version")
@@ -530,11 +718,13 @@ nomo_missing_mi_pool <- function(stage, d, spec, pilot = NULL) {
         variable = names(d),
         role = ifelse(names(d) %in% spec$auxiliary, "auxiliary", "item"),
         n_missing = as.integer(colSums(is.na(d))),
-        method = ifelse(nzchar(methods), methods, NA_character_)
+        method = unname(ifelse(nzchar(methods), methods, NA_character_)),
+        used = !names(d) %in% names(dropped)
       ),
       fitted_estimator = spec$fitted_estimator,
-      scaled_indices = measures$scaled,
-      notes = unique(c(stage$notes, measures$notes)),
+      dropped = dropped,
+      crowded = nomo_missing_mi_crowded(stage$events),
+      notes = unique(c(nomo_missing_mi_steps(stage$events), stage$heard, measures$notes)),
       fit = stage$fit,
       imputed = stage$sets
     ),
@@ -549,6 +739,23 @@ nomo_missing_mi_pool <- function(stage, d, spec, pilot = NULL) {
 nomo_missing_mi_reader <- function(fun, part) {
   force(fun)
   function(obj) if (inherits(obj, "nomo_missing_mi")) obj[[part]] else fun(obj)
+}
+
+
+# The fit indices of every strategy. When multiple imputation has the scaled
+# versions, so do the others: robust indices beside scaled ones would show a
+# difference in fit where there is none.
+nomo_missing_mi_evidence <- function(fun, mi) {
+  force(fun)
+  if (!identical(mi[["imputation"]]$fit_indices, "scaled")) {
+    return(nomo_missing_mi_reader(fun, "fit_evidence"))
+  }
+  nomo_missing_mi_reader(
+    function(obj) {
+      nomo_cfa_fit_evidence(nomo_missing_mi_unrobust(obj$fit_measures_all), obj$guidance)
+    },
+    "fit_evidence"
+  )
 }
 
 
@@ -586,19 +793,30 @@ nomo_missing_mi_log <- function(log, mi, n_cases) {
     )
   }
 
-  auxiliary <- v$variable[v$role == "auxiliary"]
+  auxiliary <- v$variable[v$role == "auxiliary" & v$used]
   log <- add(
     log, "imputation_model",
-    sprintf(
-      "The imputation model contained the %s of the model and %s; no other column of the data was used.",
-      nomo_present_count(sum(v$role == "item"), "item"),
-      if (length(auxiliary)) {
-        sprintf("the auxiliary %s %s", nomo_present_noun(length(auxiliary), "variable"),
-                nomo_present_or(auxiliary, "and"))
-      } else {
-        "no auxiliary variable"
+    paste(c(
+      sprintf(
+        "The imputation model contained the %s of the model and %s; no other column of the data was used.",
+        nomo_present_count(sum(v$role == "item"), "item"),
+        if (length(auxiliary)) {
+          sprintf("the auxiliary %s %s", nomo_present_noun(length(auxiliary), "variable"),
+                  nomo_present_or(auxiliary, "and"))
+        } else {
+          "no auxiliary variable"
+        }
+      ),
+      if (length(mi$dropped)) {
+        sprintf(
+          "mice did not use %s.",
+          nomo_present_or(sprintf(
+            "%s (%s)", names(mi$dropped),
+            ifelse(mi$dropped == "constant", "constant", "nearly a copy of another variable")
+          ), "or")
+        )
       }
-    ),
+    ), collapse = " "),
     paste(
       "A column that predicts an item or its missingness, or that marks groups,",
       "informs the imputations only when `auxiliary` names it. Auxiliary variables",
@@ -622,20 +840,26 @@ nomo_missing_mi_log <- function(log, mi, n_cases) {
   log <- nomo_missing_mi_log_number(log, i, add)
   log <- nomo_missing_mi_log_methods(log, mi, i, v, add)
 
-  if (length(mi$notes)) {
-    shown <- utils::head(mi$notes, 5L)
+  if (length(mi$crowded)) {
     log <- add(
-      log, "imputation_notes",
+      log, "imputation_predictors",
       sprintf(
-        "While imputing and fitting, the engines reported: %s%s.",
-        paste(sub("\\.$", "", shown), collapse = "; "),
-        if (length(mi$notes) > 5L) sprintf("; and %d more", length(mi$notes) - 5L) else ""
+        "mice had too many predictors for the cases observed when imputing %s, so these imputations are unreliable.",
+        nomo_present_or(mi$crowded, "and")
       ),
       paste(
-        "Each is given once, however many imputed data sets it came from. A mice",
-        "event \"constant\" or \"collinear\" names a variable mice did not use as a",
-        "predictor."
+        "Leave out of `auxiliary` any column with many categories, such as a case",
+        "identifier: each category counts as a predictor."
       ),
+      value = length(mi$crowded), severity = "review"
+    )
+  }
+  if (length(mi$notes)) {
+    log <- add(
+      log, "imputation_notes",
+      sprintf("While imputing and fitting, the engines reported: %s.",
+              nomo_missing_mi_some(sub("\\.$", "", mi$notes), "; ")),
+      "Each is given once, however many imputed data sets it came from.",
       value = length(mi$notes)
     )
   }
@@ -698,11 +922,12 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
     paste(c(
       if ("norm" %in% used) {
         paste(
-          "\"norm\" is normal-theory imputation. Jia (2024) found that predictive mean",
-          "matching, mice's default for numbers, left the pooled test with an error",
-          "rate near zero and so likely little power to detect misfit. \"norm\" can",
-          "impute values outside an item's response range, and the model is fitted to",
-          "them as they are."
+          "\"norm\" is normal-theory imputation. With predictive mean matching, mice's",
+          "default for numbers, Jia (2024) found that the pooled test often rejected a",
+          "correct model too rarely, depending on the estimator and on why values were",
+          "missing; with MLMV its error rate was near zero, which suggests little power",
+          "to detect misfit. \"norm\" can impute values outside an item's response range,",
+          "and the model is fitted to them as they are."
         )
       },
       if (any(used %in% c("polr", "logreg", "polyreg"))) {
@@ -710,6 +935,28 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
       }
     ), collapse = " "),
     reference = if ("norm" %in% used) "Jia (2024)" else ""
+  )
+
+  ordered <- identical(i$pool_method, "D2")
+  log <- add(
+    log, "imputation_iterations",
+    sprintf("mice ran %d iterations for each imputed data set.", i$iterations),
+    paste(
+      "mice's default of 5 is too few when the items of a scale are missing for the",
+      "same cases: the correlations with that scale can then come out too low.",
+      if (ordered) {
+        paste(
+          "Jia (2024) and, for regression models, Grund et al. (2023) ran mice with 20.",
+          "Ordered items have fewer than the 50 for continuous ones because categories take",
+          "much longer to impute. With a long scale missing as a whole, a correlation can",
+          "still be somewhat low."
+        )
+      } else {
+        "Grund et al. (2023) ran 50 for their factor model."
+      }
+    ),
+    value = i$iterations,
+    reference = if (ordered) "Jia (2024); Grund et al. (2023)" else "Grund et al. (2023)"
   )
 
   if (!identical(mi$fitted_estimator, i$estimator)) {
@@ -729,13 +976,22 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
 
   log <- add(
     log, "imputation_pooling",
-    sprintf("The test statistic was pooled with %s%s.", i$pool_method,
-            if (isTRUE(i$pool_robust)) ", from the scaled statistic of each imputed data set" else ""),
+    sprintf(
+      "The test statistic was pooled with %s%s%s.", i$pool_method,
+      if (isTRUE(i$pool_robust)) ", from the scaled statistic of each imputed data set" else "",
+      if (is.finite(i$pool_df2)) {
+        sprintf(", and its p value is from an F distribution with %.1f denominator degrees of freedom",
+                i$pool_df2)
+      } else {
+        ""
+      }
+    ),
     if (identical(i$pool_method, "D4")) {
       paste(c(
         paste(
           "D4 (Chan & Meng, 2022) pools likelihood-ratio tests. Grund et al. (2023)",
-          "found it at least as reliable as D3, and D2 usually the least reliable."
+          "found it at least as reliable as D3, and D2 usually the least reliable in",
+          "small samples, with much missing data, and with many parameters tested."
         ),
         if (!identical(i$estimator, "ML")) {
           paste(
@@ -746,11 +1002,13 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
       ), collapse = " ")
     } else {
       paste(
-        "With ordered items the pooled test may be too liberal or too conservative.",
+        nomo_missing_mi_caution,
         "D2 is the only method available without maximum likelihood. Grund et al.",
         "(2023) found it sometimes too liberal in other models, and Sriutaisuk et al.",
         "(2025) found it conservative with ordinal items, with low power at 40% missing",
-        "data. Do not rest a conclusion about fit on this test alone."
+        "data. Do not rest a conclusion about fit on these values alone. lavaan.mi's fit",
+        "measures take the p value from the chi-square distribution instead, which makes",
+        "it too small with few imputations or much missing information."
       )
     },
     reference = if (identical(i$pool_method, "D4")) {
@@ -763,11 +1021,7 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
   add(
     log, "imputation_fit_indices",
     paste0(
-      if (isTRUE(mi$scaled_indices)) {
-        "CFI, TLI, and RMSEA are the scaled versions, because lavaan does not compute the robust ones from pooled statistics with ordered items. "
-      } else {
-        ""
-      },
+      paste(c(nomo_missing_mi_fit_note(i), ""), collapse = " "),
       "SRMR is the mean over the imputed data sets",
       if (nrow(mi$reliability)) {
         ", and so is each reliability coefficient, which has no interval"
@@ -776,12 +1030,56 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
       },
       "."
     ),
-    paste(
-      "SRMR is averaged because lavaan.mi compares the pooled moments with the model",
-      "as fitted to the first imputed data set, which makes its SRMR depend on their",
-      "order."
-    )
+    paste(c(
+      if (identical(i$pool_method, "D2")) {
+        paste(
+          "D2 lowers the statistic when much information is missing, while RMSEA still",
+          "counts every case, so RMSEA in particular can look too good. With ordinal",
+          "items, Shi, Lee, et al. (2020, as Shi et al., 2024, report) found the means of",
+          "CFI and TLI over the imputed data sets generally close to the complete-data",
+          "values, and the mean RMSEA generally too high."
+        )
+      },
+      paste(
+        "SRMR is averaged because lavaan.mi compares the pooled moments with the model",
+        "as fitted to the first imputed data set, which makes its SRMR depend on their",
+        "order."
+      )
+    ), collapse = " "),
+    reference = if (identical(i$pool_method, "D2")) "Shi et al. (2024)" else ""
   )
+}
+
+
+# In the log and print() for ordered items.
+nomo_missing_mi_caution <- paste(
+  "With ordered items the pooled test, and the CFI, TLI, and RMSEA computed from",
+  "it, may make fit look better or worse than it is."
+)
+
+
+# What a reader of the fit table needs to know when the test was pooled with D2,
+# or NULL: under the table in summary() and the report, and in the log.
+nomo_missing_mi_fit_note <- function(i) {
+  if (!identical(i$pool_method, "D2")) return(NULL)
+  formats <- nomo_cfa_fit_formats()
+  paste(c(
+    if (identical(i$fit_indices, "scaled")) {
+      paste(
+        "CFI, TLI, and RMSEA are the scaled versions under every strategy, so that they",
+        "can be compared: lavaan does not compute robust CFI and TLI from pooled",
+        "statistics with ordered items. nomo_cfa() reports the robust versions."
+      )
+    },
+    sprintf(
+      paste(
+        "Under multiple imputation they come from the pooled test and share its error;",
+        "their means over the imputed data sets are %s for CFI, %s for TLI, and %s for",
+        "RMSEA."
+      ),
+      formats$cfi(i$mean_cfi), formats$tli(i$mean_tli), formats$rmsea(i$mean_rmsea)
+    )
+  ), collapse = " ")
 }
 
 
@@ -833,12 +1131,21 @@ nomo_missing_mi_log_solutions <- function(log, mi, i, add) {
 
 # Why a difference between two strategies arises when one of them is multiple
 # imputation, or NULL when neither is.
-nomo_missing_mi_attribution <- function(inline, engine, reference) {
+nomo_missing_mi_attribution <- function(inline, engine, reference, mi = NULL) {
   if (identical(engine, "mi") && reference %in% c("ml", "ml.x")) {
+    i <- mi$imputation
     return(paste(
       "FIML and multiple imputation both suit data missing at random.",
-      nomo_missing_mi_misfit,
-      "Check where the model misfits before preferring either."
+      nomo_missing_mi_cause(i),
+      if (is.na(i$auxiliary)) {
+        "Check where the model misfits before preferring either."
+      } else {
+        paste(
+          "If the auxiliary variables predict the missing values, data missing at random",
+          "is the more plausible assumption under multiple imputation. Check too where the",
+          "model misfits."
+        )
+      }
     ))
   }
   if (!identical(reference, "mi")) return(NULL)
@@ -849,6 +1156,29 @@ nomo_missing_mi_attribution <- function(inline, engine, reference) {
     "imputations do not assume its factor structure. Half a standard error is the",
     "size of bias Schafer and Graham (2002) treat as practically important; applied",
     "to a difference within one sample it is a reference for review."
+  )
+}
+
+
+# Whether the two strategies analyze the same cases when one is multiple
+# imputation, or NULL when neither is. It keeps a case with no item observed
+# when an auxiliary variable is, which FIML leaves out, and pairwise deletion
+# uses for each pair of items only the cases with both.
+nomo_missing_mi_cases <- function(engines, n, labels) {
+  if (!"mi" %in% engines || "pairwise" %in% engines) return(NULL)
+  if (n[[1L]] == n[[2L]]) {
+    return(paste(
+      "Both strategies analyze the same cases. The random draws of the imputations",
+      "add some variation, which more imputations reduce."
+    ))
+  }
+  sprintf(
+    paste(
+      "Multiple imputation also uses %s with no item observed, which %s leaves out,",
+      "because an auxiliary variable was observed, so part of any difference is",
+      "sampling variability."
+    ),
+    nomo_present_count(abs(n[[1L]] - n[[2L]]), "case"), labels[engines != "mi"]
   )
 }
 
@@ -900,18 +1230,15 @@ nomo_missing_present_mi <- function(x) {
     sprintf("Estimator: %s", i$estimator),
     sprintf("Pooled test: %s", i$pool_method),
     sprintf("Auxiliary variables: %s", if (is.na(i$auxiliary)) "none" else i$auxiliary),
+    if (!is.na(i$auxiliary_unused)) sprintf("Left out by mice: %s", i$auxiliary_unused),
     sprintf("Seed: %d", i$seed)
   ), indent = 2L)
-  if (isTRUE(x$ordered)) {
-    nomo_present_text(
-      "With ordered items the pooled test may be too liberal or too conservative.", indent = 2L
-    )
-  }
+  if (isTRUE(x$ordered)) nomo_present_text(nomo_missing_mi_caution, indent = 2L)
   if (nomo_missing_mi_disagrees(x)) {
     nomo_present_text(
       "An estimate under multiple imputation is more than half a standard error from ",
       "FIML's. ",
-      nomo_missing_mi_misfit, indent = 2L
+      nomo_missing_mi_cause(i), indent = 2L
     )
   }
   invisible(NULL)
@@ -923,8 +1250,11 @@ nomo_missing_present_mi_variables <- function(x) {
   nomo_present_section("Imputation model")
   nomo_present_table(
     x$imputation_variables,
-    c("Variable" = "variable", "Role" = "role", "Missing" = "n_missing",
-      "mice method" = "method"),
+    nomo_present_drop_constant(
+      c("Variable" = "variable", "Role" = "role", "Missing" = "n_missing",
+        "mice method" = "method", "Used" = "used"),
+      "Used", x$imputation_variables$used
+    ),
     more = "nomo_table(x, \"imputation_variables\")"
   )
 }
@@ -943,13 +1273,18 @@ nomo_missing_mi_settings <- function(i) {
       sprintf("%s, upper limit %s (%s)", nomo_present_stat(i$pilot_fmi, "proportion"),
               nomo_present_stat(i$pilot_fmi_upper, "proportion"), i$pilot_parameter)
     },
+    "Iterations for each imputed data set" = as.character(i$iterations),
     "Imputed data sets pooled" = as.character(i$n_pooled),
     "Imputed data sets left out" = as.character(i$n_left_out),
     "Inadmissible solutions pooled" = as.character(i$n_inadmissible),
     "Estimator" = i$estimator,
     "Pooled test" = sprintf("%s, from the %s statistics", i$pool_method,
                             if (i$pool_robust) "scaled" else "unscaled"),
+    "Denominator degrees of freedom of the pooled test" = if (is.finite(i$pool_df2)) {
+      sprintf("%.1f", i$pool_df2)
+    },
     "Auxiliary variables" = if (is.na(i$auxiliary)) "none" else i$auxiliary,
+    "Auxiliary variables mice left out" = if (!is.na(i$auxiliary_unused)) i$auxiliary_unused,
     "Seed" = as.character(i$seed),
     "Software" = sprintf("mice %s, lavaan.mi %s", i$mice_version, i$lavaan_mi_version)
   )

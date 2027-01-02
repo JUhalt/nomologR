@@ -544,16 +544,20 @@ With `"mi"` among its strategies, `nomo_missing()` adds multiple imputation for 
 measurement model. mice (van Buuren & Groothuis-Oudshoorn, 2011) imputes the
 items, lavaan.mi (Jorgensen, 2026) fits the model to each imputed data set, and
 the estimates are pooled by Rubin's (1987) rules. Continuous items are imputed by
-normal theory, because predictive mean matching left the pooled test with an
-error rate near zero in Jia's (2024) simulations. A model fitted with MLR is
-refitted with MLM, whose test held its error rate better there. The test is
-pooled with D4 (Chan & Meng, 2022), which Grund et al. (2023) found at least as
-reliable as D3. For ordered items it is pooled with D2, which can be too liberal
-(Grund et al., 2023) or too conservative (Sriutaisuk et al., 2025). von Hippel's
-(2020) two-stage rule sets the number of imputations, which is never below the
-20 that Grund et al. (2023) recommend. FIML works through the fitted model and
-the imputations do not, so when the two disagree the output says that the cause
-may be misfit of the model.
+normal theory: in Jia's (2024) simulations the pooled test often rejected a
+correct model too rarely after predictive mean matching, depending on the
+estimator and on why values were missing. A model fitted with MLR is refitted with
+MLM, whose test held its error rate better there. The test is pooled with D4
+(Chan & Meng, 2022), which Grund et al. (2023) found at least as reliable as D3.
+For ordered items it is pooled with D2, which was sometimes too liberal in other
+models (Grund et al., 2023) and too conservative with ordinal items (Sriutaisuk
+et al., 2025); CFI, TLI, and RMSEA are computed from it and share its error. von
+Hippel's (2020) two-stage rule sets the number of imputations, which is never
+below the 20 that Grund et al. (2023) recommend. FIML works through the fitted
+model and does not use auxiliary variables. The imputations use them, and do not
+assume the model's factor structure. When the two disagree, the output therefore
+names two possible causes: what the auxiliary variables add, if there are any, and
+misfit of the model.
 
 **Candidate (1.x).** Bootstrap summaries of how stable the number of factors and
 the exploratory structure are have been proposed for a 1.x release

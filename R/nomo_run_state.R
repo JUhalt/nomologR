@@ -400,9 +400,14 @@ nomo_run_validate_settings <- function(settings, scales, roles = NULL) {
         call. = FALSE
       )
     }
-    # Before any stage runs: a package that is missing or not attached would
-    # otherwise show only once the CFA had been fitted.
-    if ("mi" %in% strategies) nomo_missing_mi_engine()
+    # Before any stage runs: a mistake in the settings of multiple imputation, or
+    # a package that is missing or not attached, would otherwise show only once
+    # every stage had run.
+    asked <- settings$missing
+    if (nomo_missing_mi_asked(strategies, asked$imputations, asked$auxiliary, asked$seed,
+                              roles$confirmatory, prefix = "settings$missing$")) {
+      nomo_missing_mi_engine()
+    }
     reliability <- settings$missing$reliability
     if (!is.null(reliability) &&
           (!is.logical(reliability) || length(reliability) != 1L || is.na(reliability))) {

@@ -135,10 +135,15 @@ test_that("the number of imputations, the auxiliary variables, and the seed are 
 
 
 test_that("a network and an estimator it does not cover are refused", {
+  network <- structure(list(), class = "nomo_network")
   expect_error(
-    nomo_missing(structure(list(), class = "nomo_network"), mi_data, strategies = c("ml", "MI")),
-    "is available for `nomo_cfa` objects, not for a `nomo_network`", fixed = TRUE
+    nomo_missing(network, mi_data, strategies = c("ml", "MI")),
+    paste("is available for `nomo_cfa` objects, not for a `nomo_network`. Compare the",
+          "measurement model, or leave out \"mi\" in `strategies`."), fixed = TRUE
   )
+  # Its settings are refused too, and not ignored.
+  expect_error(nomo_missing(network, mi_data, imputations = 20, seed = 1),
+               "or leave out `imputations` and `seed`.", fixed = TRUE)
   expect_error(
     nomo_missing(nomo_cfa(mi_small, mi_data, estimator = "GLS"), mi_data, strategies = "mi"),
     "fitted with ML, MLR, MLM, or MLMV, not GLS.", fixed = TRUE
@@ -174,6 +179,30 @@ test_that("a missing package is named, and lavaan.mi has to be attached", {
              settings = list(missing = list(strategies = "mi"))),
     "Run library(lavaan.mi) first", fixed = TRUE
   )
+})
+
+
+test_that("the guided workflow checks the settings before its first stage", {
+  run <- function(...) {
+    nomo_run(nomo_demo_continuous, scales = list(A = paste0("a", 1:5)),
+             settings = list(missing = list(...)))
+  }
+  expect_error(run(strategies = "mi", imputations = "lots"),
+               "`settings$missing$imputations` must be NULL, for the two-stage rule,", fixed = TRUE)
+  expect_error(run(strategies = c("ml", "mi"), auxiliary = "nope"),
+               "`settings$missing$auxiliary` names column(s) `data` does not have: nope.",
+               fixed = TRUE)
+  expect_error(run(strategies = "mi", seed = 1.5), "`settings$missing$seed` must be NULL", fixed = TRUE)
+  expect_error(
+    run(imputations = 20, seed = 1),
+    paste("`settings$missing$imputations` and `settings$missing$seed` are only for multiple",
+          "imputation. Add \"mi\" to `settings$missing$strategies`, or leave them out."),
+    fixed = TRUE
+  )
+  # Without the data, the names are taken as they are.
+  local_mocked_bindings(nomo_missing_mi_engine = function() invisible(TRUE))
+  asked <- list(missing = list(strategies = "mi", auxiliary = "nope", imputations = 30))
+  expect_identical(nomologR:::nomo_run_validate_settings(asked, list())$missing, asked$missing)
 })
 
 
@@ -246,6 +275,79 @@ test_that("the name of lavaan's argument follows its version", {
   fun <- nomologR:::nomo_missing_mi_fun
   expect_identical(fun(package_version("0.6-21")), "FUN")
   expect_identical(fun(package_version("0.7-1")), "fun")
+})
+
+
+# mice's record of events ---------------------------------------------------------
+
+test_that("mice's events are put in words, each once", {
+  events <- data.frame(
+    dep = c("", "", "x7", "x7", "x7", "x8", "x8"),
+    meth = c("constant", "collinear", "norm", "norm", "norm", "norm", "norm"),
+    out = c("k", "copy", "df set to 1. # observed cases: 269  # predictors: 306", "x1, x2",
+            "x2, id3", "ridge penalty applied: predictors (nearly) multi-collinear",
+            "id1, id2, id3, id4, id5, id6, id7")
+  )
+  expect_identical(nomologR:::nomo_missing_mi_dropped(events), c(k = "constant", copy = "collinear"))
+  expect_identical(nomologR:::nomo_missing_mi_crowded(events), "x7")
+  expect_identical(nomologR:::nomo_missing_mi_steps(events), c(
+    "mice left these predictors out of some steps when imputing x7: x1, x2, id3",
+    "mice left these predictors out of some steps when imputing x8: id1, id2, id3, id4, id5, and 2 more",
+    "mice reported, when imputing x8, \"ridge penalty applied: predictors (nearly) multi-collinear\""
+  ))
+  for (read in c("dropped", "crowded", "steps")) {
+    expect_null(getFromNamespace(paste0("nomo_missing_mi_", read), "nomologR")(NULL))
+  }
+})
+
+
+test_that("the events are the ones mice writes", {
+  skip_if_not_installed("mice")
+  # One category for each case but two leaves fewer cases than predictors.
+  d <- withr::with_seed(2, data.frame(x = stats::rnorm(30), y = stats::rnorm(30)))
+  d$id <- factor(pmin(seq_len(30), 28))
+  d$k <- 1
+  d$copy <- d$x * 2
+  d$y[1:4] <- NA
+  spec <- list(variables = c("x", "y"), iterations = 2L)
+  made <- withr::with_seed(3, nomologR:::nomo_missing_mi_impute(d, spec, 1L))
+  expect_identical(nomologR:::nomo_missing_mi_crowded(made$events), "y")
+  expect_identical(nomologR:::nomo_missing_mi_dropped(made$events),
+                   c(k = "constant", copy = "collinear"))
+  expect_match(nomologR:::nomo_missing_mi_steps(made$events)[[1L]],
+               "^mice left these predictors out of some steps when imputing y: ")
+  # mice's count of its events is not reported as a warning.
+  expect_length(made$heard, 0L)
+})
+
+
+test_that("what a difference from FIML may mean depends on the settings", {
+  cause <- function(auxiliary = NA_character_, imputations = 20L) {
+    nomologR:::nomo_missing_mi_cause(list(auxiliary = auxiliary, imputations = imputations))
+  }
+  expect_match(cause(), "so the cause may be misfit of the fitted model rather than the missing data.",
+               fixed = TRUE)
+  expect_no_match(cause(), "auxiliary|random variation")
+  # FIML does not use auxiliary variables, so they come first.
+  named <- cause("ageyr")
+  expect_match(named, "^FIML does not use the auxiliary variables, so the cause may be what they tell")
+  expect_match(named, "It may also be misfit of the fitted model", fixed = TRUE)
+  expect_no_match(named, "rather than the missing data", fixed = TRUE)
+  expect_match(cause(imputations = 5L),
+               "With only 5 imputed data sets, random variation between them may contribute too.",
+               fixed = TRUE)
+})
+
+
+test_that("two strategies are said to analyze the same cases only when they do", {
+  cases <- nomologR:::nomo_missing_mi_cases
+  label <- c("multiple imputation", "FIML")
+  expect_match(cases(c("mi", "ml"), c(301, 301), label), "^Both strategies analyze the same cases.")
+  expect_match(cases(c("mi", "ml"), c(301, 271), label),
+               "^Multiple imputation also uses 30 cases with no item observed, which FIML leaves out")
+  # Pairwise deletion uses the cases with both items of each pair.
+  expect_null(cases(c("pairwise", "mi"), c(301, 301), label))
+  expect_null(cases(c("listwise", "ml"), c(301, 301), label))
 })
 
 
@@ -336,6 +438,35 @@ test_that("the settings are recorded, and the imputation model holds what was na
   expect_length(mi_log(x, "imputation_estimator"), 0L)
   expect_match(mi_log(x, "missing_mechanism", "recommendation"),
                "Multiple imputation, like FIML, suits data that are MAR", fixed = TRUE)
+})
+
+
+test_that("a scale missing as a whole is imputed close to FIML when the model is correct", {
+  skip_on_cran()
+  mi_engines()
+  # Every y item is missing for the same cases, as after dropout. With mice's
+  # default of 5 iterations the factor correlation came out about 2 standard
+  # errors low in data like these, and with 50 about 0.1.
+  n <- 1000
+  d <- withr::with_seed(11, {
+    f <- stats::rnorm(n)
+    g <- .5 * f + sqrt(.75) * stats::rnorm(n)
+    item <- function(by) .9 * by + sqrt(.19) * stats::rnorm(n)
+    d <- data.frame(x1 = item(f), x2 = item(f), x3 = item(f), x4 = item(f),
+                    y1 = item(g), y2 = item(g), y3 = item(g), y4 = item(g))
+    z <- as.numeric(scale(rowSums(d[, 1:4])))
+    d[stats::runif(n) < stats::plogis(-.5 - .8 * z), 5:8] <- NA
+    d
+  })
+  model <- "fx =~ x1 + x2 + x3 + x4\nfy =~ y1 + y2 + y3 + y4"
+  x <- nomo_missing(nomo_cfa(model, d, missing = "ml"), d, strategies = c("ml", "mi"),
+                    reliability = FALSE, imputations = 5, seed = 2)
+  mi <- x$estimates[x$estimates$strategy == "mi", ]
+  expect_lt(max(abs(mi$difference_in_se)), 1)
+  expect_identical(nomo_table(x, "imputation")$iterations, 50L)
+  expect_equal(x$fits$mi$imputed$iteration, 50)
+  expect_identical(mi_log(x, "imputation_iterations"),
+                   "mice ran 50 iterations for each imputed data set.")
 })
 
 
@@ -437,7 +568,47 @@ test_that("ordered items are imputed as categories, pooled with D2, and fitted a
   expect_match(mi_log(x, "imputation_fit_indices"), "CFI, TLI, and RMSEA are the scaled versions",
                fixed = TRUE)
 
-  caution <- "With ordered items the pooled test may be too liberal or too conservative."
+  expect_equal(c(i$iterations, x$fits$mi$imputed$iteration), c(20, 20))
+  expect_match(mi_log(x, "imputation_iterations", "recommendation"),
+               "because categories take much longer to impute", fixed = TRUE)
+  # The other strategies have the same version, so that the rows can be compared.
+  other <- lavaan::fitMeasures(x$fits$pairwise$fit,
+                               c("cfi.scaled", "tli.scaled", "rmsea.scaled", "cfi.robust"))
+  pairwise <- x$fit[x$fit$strategy == "pairwise", ]
+  expect_equal(c(pairwise$CFI, pairwise$TLI, pairwise$RMSEA), as.numeric(other[1:3]))
+  expect_false(isTRUE(all.equal(pairwise$CFI, other[["cfi.robust"]])))
+  expect_identical(i$fit_indices, "scaled")
+  note <- "the scaled versions under every strategy, so that they can be compared"
+  long <- gsub("\\s+", " ", paste(capture.output(print(summary(x))), collapse = " "))
+  expect_match(long, note, fixed = TRUE)
+  expect_match(nomologR:::nomo_report_missing(x)$fit_note, note, fixed = TRUE)
+
+  # D2's p value is from its F distribution: by hand, from the scaled statistic
+  # of each imputed data set.
+  fits <- lapply(seq_len(3L), function(k) {
+    suppressWarnings(
+      lavaan::cfa(mi_small, mice::complete(x$fits$mi$imputed, k), ordered = names(mi_ordered),
+                  estimator = "WLSMV")
+    )
+  })
+  w <- vapply(fits, lavaan::fitMeasures, 0, fit.measures = "chisq.scaled")
+  r <- (1 + 1 / 3) * stats::var(sqrt(w))
+  statistic <- max(0, (mean(w) / 8 - 2 * r) / (1 + r))
+  df2 <- 8^(-3 / 3) * 2 * (1 + 1 / r)^2
+  expect_equal(fit$chi_square, statistic * 8, tolerance = 1e-5)
+  expect_equal(i$pool_df2, df2, tolerance = 1e-4)
+  expect_equal(fit$p_value, stats::pf(statistic, 8, df2, lower.tail = FALSE), tolerance = 1e-5)
+  expect_match(mi_log(x, "imputation_pooling"),
+               sprintf("its p value is from an F distribution with %.1f denominator degrees", df2),
+               fixed = TRUE)
+  # The mean of each imputed data set's own indices is given beside them.
+  own <- vapply(fits, lavaan::fitMeasures, numeric(3L),
+                fit.measures = c("cfi.scaled", "tli.scaled", "rmsea.scaled"))
+  expect_equal(c(i$mean_cfi, i$mean_tli, i$mean_rmsea), as.numeric(rowMeans(own)), tolerance = 1e-5)
+  expect_match(mi_log(x, "imputation_fit_indices", "recommendation"),
+               "RMSEA in particular can look too good", fixed = TRUE)
+
+  caution <- "With ordered items the pooled test, and the CFI, TLI, and RMSEA computed from it,"
   expect_match(mi_log(x, "imputation_pooling", "recommendation"), caution, fixed = TRUE)
   expect_match(mi_log(x, "imputation_methods", "recommendation"), "an imputed value is one that was observed",
                fixed = TRUE)
@@ -449,6 +620,53 @@ test_that("ordered items are imputed as categories, pooled with D2, and fitted a
   expect_match(advice[[1L]], "this difference estimates the bias listwise deletion introduces",
                fixed = TRUE)
   expect_match(advice[[1L]], "It may also show misfit of the fitted model", fixed = TRUE)
+})
+
+
+test_that("the scaled RMSEA does not depend on the order of the imputed data sets", {
+  skip_on_cran()
+  mi_engines()
+  sets <- mi_run("ordered")$fits$mi$imputed
+  data <- lapply(seq_len(3L), function(k) mice::complete(sets, k))
+  # One factor for two, so that the RMSEA is not 0.
+  model <- "g =~ x1 + x2 + x3 + x7 + x8 + x9"
+  pooled <- function(data, estimator) {
+    spec <- list(ordered = names(mi_ordered), guidance = nomo_defaults())
+    fit <- suppressWarnings(
+      lavaan.mi::cfa.mi(model, data, ordered = names(mi_ordered), estimator = estimator)
+    )
+    got <- nomologR:::nomo_missing_mi_fit_measures(fit, spec, srmr = 0)
+    c(got$evidence$value[got$evidence$metric == "RMSEA"],
+      suppressWarnings(lavaan::fitMeasures(fit, pool.method = "D2", pool.robust = TRUE)[["rmsea.scaled"]]))
+  }
+  # With WLSM, lavaan takes the correction from the first imputed data set.
+  given <- pooled(data, "WLSM")
+  reversed <- pooled(rev(data), "WLSM")
+  expect_gt(given[[1L]], 0)
+  expect_equal(given[[1L]], reversed[[1L]])
+  expect_false(isTRUE(all.equal(given[[2L]], reversed[[2L]])))
+  # With WLSMV it does not, and the two agree.
+  mean_and_variance <- pooled(data, "WLSMV")
+  expect_equal(mean_and_variance[[1L]], mean_and_variance[[2L]])
+  expect_identical(nomologR:::nomo_missing_mi_rmsea(0, 0, 301), 0)
+})
+
+
+test_that("without a scaled test the standard statistic is pooled, and its indices stay", {
+  skip_on_cran()
+  mi_engines()
+  x <- nomo_missing(nomo_cfa(mi_small, mi_ordered, ordered = names(mi_ordered), estimator = "DWLS"),
+                    mi_ordered, strategies = c("pairwise", "mi"), reliability = FALSE,
+                    imputations = 2, seed = 4)
+  i <- nomo_table(x, "imputation")
+  expect_identical(i$fit_indices, "standard")
+  expect_false(i$pool_robust)
+  fit <- x$fit[x$fit$strategy == "mi", ]
+  expect_equal(fit$p_value, stats::pf(fit$chi_square / fit$df, fit$df, i$pool_df2, lower.tail = FALSE))
+  expect_identical(x$fit$CFI[x$fit$strategy == "pairwise"],
+                   x$fits$pairwise$fit_evidence$value[x$fits$pairwise$fit_evidence$metric == "CFI"])
+  note <- nomologR:::nomo_missing_mi_fit_note(i)
+  expect_match(note, "^Under multiple imputation they come from the pooled test")
 })
 
 
@@ -592,6 +810,17 @@ test_that("the other entries of the log read as they should", {
   log <- mi_changed(notes = c("one.", "two", "three", "four", "five", "six", "seven"))
   expect_match(log$observation[log$metric == "imputation_notes"],
                "the engines reported: one; two; three; four; five; and 2 more.", fixed = TRUE)
+  log <- mi_changed(crowded = c("x7", "x8"))
+  crowded <- log[log$metric == "imputation_predictors", ]
+  expect_match(crowded$observation, "too many predictors for the cases observed when imputing x7 and x8",
+               fixed = TRUE)
+  expect_identical(crowded$severity, "review")
+  # Jia's (2024) result is given with its conditions.
+  expect_match(mi_log(mi_run("continuous"), "imputation_methods", "recommendation"),
+               "depending on the estimator and on why values were missing", fixed = TRUE)
+  expect_match(mi_log(mi_run("continuous"), "imputation_pooling", "recommendation"),
+               "the least reliable in small samples, with much missing data, and with many",
+               fixed = TRUE)
 })
 
 
@@ -599,7 +828,8 @@ test_that("the values of a fit are kept only when lavaan.mi would pool it", {
   spec <- list(reliability = FALSE)
   values <- nomologR:::nomo_missing_mi_values
   good <- mi_fit()$fit
-  expect_named(values(good, spec), c("standardized", "srmr", "admissible", "reliability"))
+  expect_named(values(good, spec),
+               c("standardized", "srmr", "indices", "admissible", "reliability"))
   stopped <- suppressWarnings(
     lavaan::cfa(mi_small, lavaan::HolzingerSwineford1939, control = list(iter.max = 1))
   )
@@ -652,7 +882,61 @@ test_that("with fewer than two usable fits the strategy is unavailable, with the
 })
 
 
-test_that("auxiliary variables of each type are used, and mice's own events are reported", {
+test_that("an item mice would not impute stops the strategy, and no case is lost in silence", {
+  skip_on_cran()
+  mi_engines()
+  d <- mi_data
+  # The complete x7 in another unit: mice imputes x8 and x9, and leaves x7 out.
+  d$x7_full <- lavaan::HolzingerSwineford1939$x7 * 10
+  x <- nomo_missing(mi_fit(), d, strategies = c("ml", "mi"), reliability = FALSE,
+                    imputations = 2, auxiliary = "x7_full", seed = 3)
+  row <- x$strategies[x$strategies$strategy == "mi", ]
+  expect_false(row$available)
+  expect_match(row$note, sprintf(
+    paste("mice did not impute x7, because it correlates .999 or more with x7_full, and the",
+          "model would have lost %d cases. Leave x7_full out of `auxiliary`."),
+    sum(is.na(d$x7))
+  ), fixed = TRUE)
+  # Two items of the model that repeat each other.
+  twins <- data.frame(one = c(1, 5, 3, NA, 2, 6), two = 2 * c(1, 5, 3, 4, 2, 6),
+                      three = c(2, NA, 1, 5, 3, 4))
+  spec <- list(variables = names(twins), iterations = 2L)
+  expect_error(nomologR:::nomo_missing_mi_impute(twins, spec, 1L),
+               "correlates .999 or more with two, and the model would have lost 1 case. Leave one of them out of the model.",
+               fixed = TRUE)
+})
+
+
+test_that("cases kept for an auxiliary variable, and what it adds, are named in the log", {
+  skip_on_cran()
+  mi_engines()
+  # Everyone low on an earlier speed score has no later one, which only the
+  # auxiliary variable tells, and 30 of them have no item at all.
+  d <- lavaan::HolzingerSwineford1939
+  d$earlier <- withr::with_seed(4, as.numeric(scale(rowMeans(d[, c("x7", "x8", "x9")]))) +
+                                  stats::rnorm(nrow(d), sd = .3))
+  low <- which(d$earlier < -.3)
+  d[low, c("x7", "x8", "x9")] <- NA
+  d[low[1:30], c("x1", "x2", "x3")] <- NA
+  x <- nomo_missing(suppressWarnings(nomo_cfa(mi_small, d, missing = "ml")), d,
+                    strategies = c("ml", "mi"), reliability = FALSE, imputations = 3,
+                    auxiliary = "earlier", seed = 1)
+  expect_identical(x$strategies$n_used[x$strategies$strategy == "mi"] -
+                     x$strategies$n_used[x$strategies$strategy == "ml"], 30)
+  expect_gt(max(abs(x$estimates$difference_in_se), na.rm = TRUE), 0.5)
+  advice <- mi_log(x, "estimate_difference", "recommendation")
+  expect_match(advice, "Multiple imputation also uses 30 cases with no item observed", fixed = TRUE)
+  expect_no_match(advice, "the same cases", fixed = TRUE)
+  expect_match(advice, "FIML does not use the auxiliary variables", fixed = TRUE)
+  expect_match(advice, "the more plausible assumption under multiple imputation", fixed = TRUE)
+  shown <- gsub("\\s+", " ", paste(capture.output(print(x)), collapse = " "))
+  expect_match(shown, "FIML does not use the auxiliary variables", fixed = TRUE)
+  expect_match(nomologR:::nomo_report_missing(x)$summary, "FIML does not use the auxiliary variables",
+               fixed = TRUE)
+})
+
+
+test_that("auxiliary variables of each type are used, and the ones mice left out are named", {
   skip_on_cran()
   mi_engines()
   d <- mi_data
@@ -660,15 +944,32 @@ test_that("auxiliary variables of each type are used, and mice's own events are 
   d$form <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
   d$form[1:9] <- NA
   d$first <- d$school == "Pasteur"
+  # A copy of x7, missing where x7 is: mice imputes the item and not the copy.
+  d$copy <- d$x7 * 2
+  asked <- c("constant", "form", "first", "copy")
   x <- nomo_missing(mi_fit(), d, strategies = c("ml", "mi"), reliability = FALSE,
-                    imputations = 2, auxiliary = c("constant", "form", "first"), seed = 7)
+                    imputations = 2, auxiliary = asked, seed = 7)
   v <- nomo_table(x, "imputation_variables")
-  expect_identical(v$method[match(c("constant", "form", "first"), v$variable)],
-                   c(NA, "polyreg", NA))
-  expect_identical(x$fits$mi$notes, "mice event \"constant\" for constant")
-  expect_match(mi_log(x, "imputation_notes"), "mice event \"constant\" for constant", fixed = TRUE)
-  expect_match(mi_log(x, "imputation_model"),
-               "the auxiliary variables constant, form, and first", fixed = TRUE)
+  v <- v[match(c(asked, "x7"), v$variable), ]
+  # The methods are the ones mice used, not the ones it was asked for.
+  expect_identical(v$method, c(NA, "polyreg", NA, NA, "norm"))
+  expect_identical(v$used, c(FALSE, TRUE, TRUE, FALSE, TRUE))
+  i <- nomo_table(x, "imputation")
+  expect_identical(c(i$auxiliary, i$auxiliary_unused), c("form, first", "constant, copy"))
+  model <- mi_log(x, "imputation_model")
+  expect_match(model, "the auxiliary variables form and first; no other column", fixed = TRUE)
+  expect_match(model, paste("mice did not use constant (constant) or copy (nearly a copy of",
+                            "another variable)."), fixed = TRUE)
+  expect_match(mi_log(x, "imputation_methods"), "\"norm\" for x7, x8, x9; \"polyreg\" for form.",
+               fixed = TRUE)
+  expect_length(mi_log(x, "imputation_notes"), 0L)
+  expect_match(paste(capture.output(print(x)), collapse = "\n"), "Left out by mice: constant, copy",
+               fixed = TRUE)
+  settings <- nomologR:::nomo_missing_mi_settings(i)
+  expect_identical(settings$value[settings$setting == "Auxiliary variables mice left out"],
+                   "constant, copy")
+  long <- paste(capture.output(print(summary(x))), collapse = "\n")
+  expect_match(long, "mice method +Used\n")
 })
 
 
@@ -696,6 +997,9 @@ test_that("print() and summary() show the settings and the imputation model", {
   expect_match(shown, "\nMultiple imputation\n  Imputed data sets: 5 (as requested) | Pooled: 5\n",
                fixed = TRUE)
   expect_match(shown, "Auxiliary variables: ageyr", fixed = TRUE)
+  # lavaan was given completed data, so there is no option of its to name.
+  expect_match(shown, "\n  Multiple imputation  --  ")
+  expect_true(is.na(nomologR:::nomo_report_missing(x)$strategies$lavaan_missing[[3L]]))
   expect_match(shown, "D4 -- Chan and Meng's (2022) method", fixed = TRUE)
   expect_no_match(shown, "FMI", fixed = TRUE)
   expect_no_match(shown, "Imputation model", fixed = TRUE)
@@ -720,6 +1024,12 @@ test_that("the methods used and the report's tables name it", {
                    "D2, from the scaled statistics")
   expect_identical(report$imputation$value[report$imputation$setting == "Auxiliary variables"], "none")
   expect_identical(report$imputation_variables, x$imputation_variables)
+  # Each abbreviation of the report's tables and log is in its glossary.
+  shown <- nomologR:::nomo_report_abbreviations(
+    text = c(report$imputation$value, mi_log(mi_run("continuous"), "imputation_pooling"),
+             "1 + (limit / CV)^2 / 2")
+  )
+  expect_true(all(c("CV", "D2", "D4") %in% shown$abbreviation))
   named <- nomologR:::nomo_missing_mi_settings(mi_run("continuous")$imputation)
   expect_identical(named$value[named$setting == "Auxiliary variables"], "ageyr")
   # The reliability comparison is reported as it is for every strategy.

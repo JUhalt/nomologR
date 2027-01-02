@@ -634,14 +634,20 @@ the imputations and stay out of the model. No other column is used, and the
 decision log lists what was.
 
 The number of imputations comes from a pilot of 20 and von Hippel's (2020)
-two-stage rule, unless `imputations` sets it. With ordered items the pooled test
-may be too liberal or too conservative (Grund et al., 2023; Sriutaisuk et al.,
-2025), so do not rest a conclusion about fit on it alone.
+two-stage rule, unless `imputations` sets it. mice runs more iterations than its
+default, which is too few when a whole scale is missing for the same cases.
+
+With ordered items the test is pooled with D2, which was sometimes too liberal in
+other models (Grund et al., 2023) and too conservative with ordinal items
+(Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are computed from it and share its
+error, so do not rest a conclusion about fit on these values alone.
 
 FIML and multiple imputation both suit data that are missing at random, and they
-can still disagree. FIML handles the missing values through the fitted model,
-while the imputations come from a model without its factor structure. When the
-two differ, look for misfit first: the cause may be the model rather than the
+can still disagree, for two main reasons. If you named auxiliary variables, only
+the imputations used them: when they predict the missing values, the difference
+may show what FIML lacked. If you named none, look for misfit first. FIML handles
+the missing values through the fitted model, while the imputations come from a
+model without its factor structure, so the cause may be the model rather than the
 missing data.
 
 # Stability across occasions

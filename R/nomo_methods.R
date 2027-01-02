@@ -1008,6 +1008,15 @@ nomo_bibliography <- function() {
       "10.1214/aos/1176344136"
     ),
     nomo_bib_entry(
+      "shi_2024", "Shi et al. (2024)",
+      paste(
+        "Shi, D., Zhang, B., Liu, R., & Jiang, Z. (2024). Evaluating close fit in",
+        "ordinal factor analysis models with multiply imputed data. Educational",
+        "and Psychological Measurement, 84(1), 171-189."
+      ),
+      "10.1177/00131644231158854"
+    ),
+    nomo_bib_entry(
       "shrout_fleiss_1979", "Shrout & Fleiss (1979)",
       paste(
         "Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: Uses in",
@@ -2557,8 +2566,9 @@ nomo_methods_registry <- function() {
       ),
       paste(
         "Assumes data are missing at random given the variables of the imputation",
-        "model. Its difference from FIML can show misfit of the fitted model",
-        "rather than an effect of the missing data."
+        "model. Its difference from FIML can show misfit of the fitted model, or",
+        "what auxiliary variables tell about the missing values, which FIML does",
+        "not use."
       ),
       "nomo_missing()", "mice and lavaan.mi",
       c("rubin_1987", "vanbuuren_2011", "vonhippel_2020", "jia_2024")
@@ -2572,11 +2582,11 @@ nomo_methods_registry <- function() {
         "scaled statistic pooled with D2, and the fit indices computed from it."
       ),
       paste(
-        "With ordered indicators the pooled test may be too liberal or too",
-        "conservative."
+        "With ordered indicators the pooled test, and the CFI, TLI, and RMSEA",
+        "computed from it, may make fit look better or worse than it is."
       ),
       "nomo_missing()", "lavaan.mi",
-      c("chan_meng_2022", "grund_2023", "jia_2024", "sriutaisuk_2025")
+      c("chan_meng_2022", "grund_2023", "jia_2024", "shi_2024", "sriutaisuk_2025")
     ),
     nomo_method_entry(
       "missing_sensitivity", "workflow",
