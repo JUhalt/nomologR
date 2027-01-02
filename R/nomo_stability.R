@@ -519,11 +519,10 @@ nomo_stability_correlate <- function(x, setup) {
   if (min(pairs) < 3L || any(!is.finite(corr))) {
     stop("Two items have too few cases in common for a correlation.")
   }
-  smoothed <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values) <= 1e-08
-  if (smoothed) {
-    if (!setup$smooth) stop(nomo_stability_npd)
-    corr <- nomo_factors_smooth(corr)
-  }
+  lowest <- min(eigen(corr, symmetric = TRUE, only.values = TRUE)$values)
+  if (lowest <= 1e-08 && !setup$smooth) stop(nomo_stability_npd)
+  smoothed <- lowest < nomo_factors_smooth_to
+  if (smoothed) corr <- nomo_factors_smooth(corr)
   list(corr = corr, pairs = pairs, smoothed = smoothed)
 }
 

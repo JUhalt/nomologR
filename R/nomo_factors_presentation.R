@@ -53,6 +53,11 @@ print.nomo_factors <- function(x, digits = NULL, ...) {
       "The correlation matrix was explicitly smoothed because it was not ",
       "positive definite."
     )
+  } else if (isTRUE(x$original_min_eigen <= 1e-08)) {
+    nomo_present_text(
+      "The correlation matrix is nearly singular. It was used as it is, because ",
+      "smoothing would bring it closer to singular."
+    )
   }
   nomo_screen_present_non_items(x$decision_log)
   nomo_present_text(paste(

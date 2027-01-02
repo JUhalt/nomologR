@@ -363,10 +363,11 @@ test_that("a singular matrix is smoothed whichever side of zero rounding leaves 
   }
 
   # Just above the limit, whatever the computer.
-  corr <- matrix(1 - 1e-09, 2, 2, dimnames = list(c("a", "b"), c("a", "b")))
-  diag(corr) <- 1
-  expect_identical(suppressWarnings(psych::cor.smooth(corr)), corr)
-  expect_lt(lowest(nomo_factors_smooth(corr)), 5e-10)
+  pair <- function(off) {
+    matrix(c(1, 1 - off, 1 - off, 1), 2, dimnames = list(c("a", "b"), c("a", "b")))
+  }
+  expect_identical(suppressWarnings(psych::cor.smooth(pair(1e-12))), pair(1e-12))
+  expect_gt(lowest(nomo_factors_smooth(pair(1e-12))), 5e-11)
   # A matrix psych smooths is left to psych, apart from rounding.
   corr <- matrix(c(1, .9, -.9, .9, 1, .9, -.9, .9, 1), 3)
   expect_equal(nomo_factors_smooth(corr), suppressWarnings(psych::cor.smooth(corr)),

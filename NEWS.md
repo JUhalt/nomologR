@@ -76,6 +76,10 @@
   smoothed. Matrices that were smoothed before give the same results, apart from
   rounding, and `nomo_factors()` no longer passes on psych's warning about it. The
   decision log records the smoothing, as before.
+- A nearly singular matrix, whose smallest eigenvalue is from 1e-10 to 1e-08,
+  still needs `smooth = TRUE` and is still used as it is, because smoothing would
+  bring it closer to singular. The output now says that; it used to say that the
+  matrix had been smoothed. `smoothed` is then `FALSE`.
 
 ## Fit indices have two decimals (#201)
 
