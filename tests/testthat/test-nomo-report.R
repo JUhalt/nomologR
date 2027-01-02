@@ -2033,7 +2033,7 @@ test_that("a network estimate reads alike wherever the report shows it (#145)", 
       strategy = "listwise", role = "comparison",
       estimate = c(0.712, 0.451, 0.456, 0.151),
       reference_estimate = c(0.708, 0.449, 0.450, 0.149),
-      difference_in_se = c(0.4, 0.3, 0.2, 0.1)
+      difference_in_se = c(0.4, 0.3, 0.2, 0.1), beyond_half_se = FALSE
     ),
     reference = "ml", fit = tibble::tibble(), reliability = NULL,
     decision_log = tibble::tibble(),

@@ -598,8 +598,9 @@ measurement
 model](https://juhalt.github.io/nomologR/articles/measurement-model-evidence.html).
 
 Multiple imputation can join the comparison. It needs the suggested
-packages `mice` and `lavaan.mi`, and `auxiliary` names columns that help
-to predict the missing values without entering the model:
+packages `mice` and `lavaan.mi` and lavaan 0.7-4 or later, and
+`auxiliary` names columns that help to predict the missing values
+without entering the model:
 
 ``` r
 library(lavaan.mi)

@@ -126,7 +126,8 @@ FIML the most efficient. Under MAR, FIML remained unbiased, while listwise
 and pairwise deletion were biased. FIML also assumes multivariate normality,
 as complete-data maximum likelihood does. Multiple imputation, like FIML,
 suits data that are MAR (Jia, 2024), and it also rests on the imputation
-model.
+model. With skewed items, MAR is not always enough for its pooled test; see
+\strong{Continuous indicators} below.
 
 \strong{What a comparison cannot show.} Whether data are MAR cannot in general be
 tested from the data at hand (Schafer & Graham, 2002). Agreement between
@@ -193,9 +194,11 @@ imputation has bars of its own, which count the imputations and the fits.
 Multiple imputation needs two suggested packages: mice (van Buuren &
 Groothuis-Oudshoorn, 2011) imputes the values, and lavaan.mi (Jorgensen,
 2026) fits the model to each imputed data set and pools the test. Attach the
-second with \code{library(lavaan.mi)} first, as its author asks. Estimates and
-standard errors are pooled by Rubin's (1987) rules. The \code{imputation} table
-records the settings, and the decision log gives the reason for each.
+second with \code{library(lavaan.mi)} first, as its author asks. Multiple
+imputation also needs lavaan 0.7-4 or later, a newer version than nomologR
+itself asks for. Estimates and standard errors are pooled by Rubin's (1987)
+rules. The \code{imputation} table records the settings, and the decision log gives
+the reason for each.
 
 \strong{The imputation model} holds the model's items and the columns named in
 \code{auxiliary}, and no other column of \code{data}. Auxiliary variables do not enter
@@ -234,35 +237,69 @@ still be somewhat low.
 data with ML. One fitted with MLR is fitted with MLM: the imputed data sets
 are complete, so MLR's handling of missing values brings nothing, and Jia
 (2024) found that with nonnormal items its test rejected a correct model too
-often even with complete data. The test is pooled with D4 (Chan & Meng, 2022),
+often even with complete data. Jia et al. (2026) recommend MLM or MLMV, and
+not MLR, after imputation. The test is pooled with D4 (Chan & Meng, 2022),
 which Grund et al. (2023) found at least as reliable as D3. A robust
-statistic is computed from the pooled one with the average scaling. Jia,
-Jorgensen, and Wu (2026) extended D3 and D4 to robust fit indices and found
-the two comparable, and both better than D2.
+statistic is computed from the pooled one with the average scaling.
+
+Jia et al. (2026) evaluated this with nonnormal continuous items and one
+three-factor model. D4 and D3 performed alike, and their tests kept closer to
+the nominal error rate than D2's, with somewhat less power in smaller samples.
+Two of their results call for caution:
+\itemize{
+\item When the values most likely to be missing were those in the long tail of a
+skewed item, the test rejected a correct model too often, and more often in
+larger samples, although the data were MAR.
+\item For a misspecified model, RMSEA was too low on average, so it can make fit
+look better than it is. This was worst with few cases and many missing
+values. CFI was closer to its population value in most conditions.
+}
+
+Both held whichever method pooled the test. In their example RMSEA was lower
+after imputation than with robust FIML, so a lower RMSEA under multiple
+imputation is not by itself a sign of better fit.
 
 \strong{Ordered indicators.} The model keeps its own estimator, and the test is
 pooled with D2, the only one of these methods that does not need maximum
-likelihood. It is pooled from the scaled statistics, the version that
-lavaan.mi's manual names as the one investigated with ordinal data, although
-the manual otherwise recommends pooling the unscaled ones. Sriutaisuk et al.
-(2025) report the same conclusions about D2 for both versions. Its p value is
-from an F distribution, whose denominator degrees of freedom the decision log
-gives. Liu and Sriutaisuk (2020) found D2 adequate unless every item in the
-model had missing values, and it worked when the model also held variables
-with little missing data that correlate with the incomplete items (both as
-Jia, 2024, reports). Sriutaisuk et al. (2025) found it conservative, with low
-power at 40\% missing data.
+likelihood. It is pooled from the scaled statistics, as Liu and Sriutaisuk
+(2020) did with ordinal items; they tentatively prefer those of WLSMV and
+ULSMV to those of WLSM and ULSM. lavaan.mi's manual otherwise recommends
+pooling the unscaled ones. Sriutaisuk et al. (2025) report the same
+conclusions about D2 for both versions. Its p value is from an F distribution,
+whose denominator degrees of freedom the decision log gives.
+
+D2 can be too liberal or too conservative. What mattered most in Liu and
+Sriutaisuk's (2020) simulations, which had 10\% to 30\% missing values, was how
+many of the model's items were incomplete and how much was missing:
+\itemize{
+\item When every item had missing values, D2 often rejected a correct model too
+often, mostly with 20\% or more missing, and most severely with two
+categories.
+\item When the model also held complete items that correlate with the incomplete
+ones, the error rate was mostly near the nominal one or below it, with
+exceptions at 20\% to 30\% missing.
+}
+
+They conclude that D2 may be reasonable when the fitted model also holds
+variables with little or no missing data that correlate with the incomplete
+items. Variables named in \code{auxiliary} do not serve that purpose, because they
+are not in the fitted model. D2 also has little power when much is missing:
+Sriutaisuk et al. (2025) found it conservative, with low power at 40\% missing
+data.
 
 CFI, TLI, and RMSEA are computed from the same pooled statistic, so they too
 may make fit look better or worse than it is. RMSEA in particular can look too
 good: D2 lowers the statistic when much information is missing, while RMSEA
-still counts every case. The output therefore also gives the mean of each
-index over the imputed data sets. Shi, Lee, et al. (2020, as Shi et al., 2024,
-report) found such means of CFI and TLI generally close to the complete-data
-values with ordinal items, and the mean RMSEA generally too high. lavaan does
-not compute robust CFI and TLI from pooled statistics with ordered items, so
-the fit table gives the scaled versions, for every strategy compared.
-\code{\link[=nomo_cfa]{nomo_cfa()}} reports the robust versions.
+still counts every case. The indices can also look too bad: when every item
+was incomplete and much was missing, D2 was too high on average for a correct
+model (Liu & Sriutaisuk, 2020, who did not study the indices themselves). The
+output therefore also gives the mean of each index over the imputed data sets.
+Shi, Lee, et al. (2020, as Shi et al., 2024, report) found such means of CFI
+and TLI generally close to the complete-data values with ordinal items, and
+the mean RMSEA generally too high. lavaan does not compute robust CFI and TLI
+from pooled statistics with ordered items, so the fit table gives the scaled
+versions, for every strategy compared. \code{\link[=nomo_cfa]{nomo_cfa()}} reports the robust
+versions.
 
 \strong{Number of imputations.} By default a pilot of 20 imputed data sets
 estimates the largest fraction of missing information among the free
@@ -313,7 +350,8 @@ nomo_table(sensitivity, "strategies")
 # Multiple imputation beside FIML. Leave `imputations` out to have the
 # two-stage rule set the number.
 if (requireNamespace("mice", quietly = TRUE) &&
-    requireNamespace("lavaan.mi", quietly = TRUE)) {
+    requireNamespace("lavaan.mi", quietly = TRUE) &&
+    utils::packageVersion("lavaan") >= "0.7-4") {
   library(lavaan.mi)
   imputed <- nomo_missing(fit, data = nomo_demo_continuous,
                           strategies = c("ml", "mi"), reliability = FALSE,

@@ -531,6 +531,15 @@ nomo_bibliography <- function() {
       "10.3758/s13428-023-02088-3"
     ),
     nomo_bib_entry(
+      "jia_2026", "Jia et al. (2026)",
+      paste(
+        "Jia, F., Jorgensen, T. D., & Wu, W. (2026). Obtaining robust practical",
+        "fit indices with multiply imputed nonnormal data in structural equation",
+        "modeling. Behavior Research Methods, 58(5), Article 113."
+      ),
+      "10.3758/s13428-026-02974-6"
+    ),
+    nomo_bib_entry(
       "joreskog_1969", "J\u00f6reskog (1969)",
       paste(
         "J\u00f6reskog, K. G. (1969). A general approach to confirmatory maximum",
@@ -638,6 +647,15 @@ nomo_bibliography <- function() {
         "486-506."
       ),
       "10.1037/met0000075"
+    ),
+    nomo_bib_entry(
+      "liu_sriutaisuk_2020", "Liu & Sriutaisuk (2020)",
+      paste(
+        "Liu, Y., & Sriutaisuk, S. (2020). Evaluation of model fit in structural",
+        "equation models with ordinal missing data: An examination of the D2",
+        "method. Structural Equation Modeling, 27(4), 561-583."
+      ),
+      "10.1080/10705511.2019.1662307"
     ),
     nomo_bib_entry(
       "lorenzoseva_2011", "Lorenzo-Seva et al. (2011)",
@@ -2633,10 +2651,13 @@ nomo_methods_registry <- function() {
       ),
       paste(
         "With ordered indicators the pooled test, and the CFI, TLI, and RMSEA",
-        "computed from it, may make fit look better or worse than it is."
+        "computed from it, may make fit look better or worse than it is. With",
+        "continuous indicators RMSEA can make a misspecified model look better",
+        "than it is."
       ),
       "nomo_missing()", "lavaan.mi",
-      c("chan_meng_2022", "grund_2023", "jia_2024", "shi_2024", "sriutaisuk_2025")
+      c("chan_meng_2022", "grund_2023", "jia_2024", "jia_2026", "liu_sriutaisuk_2020",
+        "shi_2024", "sriutaisuk_2025")
     ),
     nomo_method_entry(
       "missing_sensitivity", "workflow",

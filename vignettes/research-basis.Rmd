@@ -561,10 +561,18 @@ correct model too rarely after predictive mean matching, depending on the
 estimator and on why values were missing. A model fitted with MLR is refitted with
 MLM, whose test held its error rate better there. The test is pooled with D4
 (Chan & Meng, 2022), which Grund et al. (2023) found at least as reliable as D3.
-For ordered items it is pooled with D2, which was sometimes too liberal in other
-models (Grund et al., 2023) and too conservative with ordinal items (Sriutaisuk
-et al., 2025); CFI, TLI, and RMSEA are computed from it and share its error. von
-Hippel's (2020) two-stage rule sets the number of imputations, which is never
+With nonnormal items, Jia et al. (2026) found that D4 and D3 kept closer to the
+nominal error rate than D2. All three rejected a correct model too often when the
+values most likely to be missing were those in the long tail of a skewed item, and
+all three gave a misspecified model an RMSEA that was too low on average. For
+ordered items the test is pooled with D2, from the scaled statistics. With ordinal
+items, D2 often rejected a correct model too often when every item had missing
+values, and was near the nominal error rate or conservative in most conditions
+when the model also held complete items (Liu & Sriutaisuk, 2020). With 40% of the
+values missing it had low power (Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are
+computed from it and share its error.
+
+von Hippel's (2020) two-stage rule sets the number of imputations, which is never
 below the 20 that Grund et al. (2023) recommend. FIML works through the fitted
 model and does not use auxiliary variables. The imputations use them, and do not
 assume the model's factor structure. When the two disagree, the output therefore
@@ -839,6 +847,11 @@ Jia, F. (2024). Pooling test statistics across multiply imputed datasets for
 nonnormal items. *Behavior Research Methods, 56*(3), 1229–1243.
 https://doi.org/10.3758/s13428-023-02088-3
 
+Jia, F., Jorgensen, T. D., & Wu, W. (2026). Obtaining robust practical fit
+indices with multiply imputed nonnormal data in structural equation modeling.
+*Behavior Research Methods, 58*(5), Article 113.
+https://doi.org/10.3758/s13428-026-02974-6
+
 Jöreskog, K. G. (1969). A general approach to confirmatory maximum likelihood
 factor analysis. *Psychometrika, 34*(2), 183–202.
 https://doi.org/10.1007/BF02289343
@@ -891,6 +904,11 @@ Liu, Y., Millsap, R. E., West, S. G., Tein, J.-Y., Tanaka, R., & Grimm, K. J.
 (2017). Testing measurement invariance in longitudinal data with
 ordered-categorical measures. *Psychological Methods, 22*(3), 486–506.
 https://doi.org/10.1037/met0000075
+
+Liu, Y., & Sriutaisuk, S. (2020). Evaluation of model fit in structural equation
+models with ordinal missing data: An examination of the D2 method. *Structural
+Equation Modeling, 27*(4), 561–583.
+https://doi.org/10.1080/10705511.2019.1662307
 
 Lorenzo-Seva, U., Timmerman, M. E., & Kiers, H. A. L. (2011). The Hull method
 for selecting the number of common factors. *Multivariate Behavioral Research,

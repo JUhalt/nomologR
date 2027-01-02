@@ -1,13 +1,14 @@
 # Multiple imputation as a strategy of nomo_missing() (#195) -------------------
 #
-# The tests that impute need mice and lavaan.mi, and attach lavaan.mi
-# themselves, as nomo_missing() asks the user to. They use few imputed data sets
-# and share their runs, because each run fits a model to every one. Arguments,
-# messages, and arithmetic are tested without either package.
+# The tests that impute need mice, lavaan.mi, and lavaan 0.7-4, and attach
+# lavaan.mi themselves, as nomo_missing() asks the user to. They use few imputed
+# data sets and share their runs, because each run fits a model to every one.
+# Arguments, messages, and arithmetic are tested without them.
 
 mi_engines <- function(env = parent.frame()) {
   skip_if_not_installed("mice")
   skip_if_not_installed("lavaan.mi", "0.1-1")
+  skip_if(utils::packageVersion("lavaan") < "0.7-4")
   suppressPackageStartupMessages(withr::local_package("lavaan.mi", .local_envir = env))
 }
 
@@ -170,14 +171,31 @@ test_that("a missing package is named, and lavaan.mi has to be attached", {
                fixed = TRUE)
   local_mocked_bindings(nomo_missing_mi_installed = absent("mice"))
   expect_error(mi_ask(), "needs `mice`. Install with install.packages(\"mice\").", fixed = TRUE)
-  local_mocked_bindings(nomo_missing_mi_installed = absent(character()),
-                        nomo_missing_mi_attached = function() FALSE)
-  expect_error(mi_ask(), "Run library(lavaan.mi) first", fixed = TRUE)
   # The guided workflow says so before its first stage.
   expect_error(
     nomo_run(nomo_demo_continuous, scales = list(A = paste0("a", 1:5)),
              settings = list(missing = list(strategies = "mi"))),
-    "Run library(lavaan.mi) first", fixed = TRUE
+    "needs `mice`. Install with", fixed = TRUE
+  )
+  local_mocked_bindings(nomo_missing_mi_installed = absent(character()),
+                        nomo_missing_mi_attached = function() FALSE)
+  engine <- nomologR:::nomo_missing_mi_engine
+  expect_error(engine(lavaan = package_version("0.7-4")), "Run library(lavaan.mi) first",
+               fixed = TRUE)
+  local_mocked_bindings(nomo_missing_mi_attached = function() TRUE)
+  expect_true(engine(lavaan = package_version("0.7-4")))
+})
+
+
+test_that("a lavaan older than the strategy works with is named, with the remedy", {
+  local_mocked_bindings(nomo_missing_mi_installed = function(package) TRUE,
+                        nomo_missing_mi_attached = function() FALSE)
+  # Said before the advice to attach lavaan.mi, which an update would undo.
+  expect_error(
+    nomologR:::nomo_missing_mi_engine(lavaan = package_version("0.6-21")),
+    paste("Multiple imputation in `nomo_missing()` needs lavaan 0.7-4 or later; this is 0.6.21.",
+          "Update it with install.packages(\"lavaan\"), then restart R."),
+    fixed = TRUE
   )
 })
 
@@ -268,13 +286,6 @@ test_that("each variable gets the method for its type, and an empty case is left
   kept <- nomologR:::nomo_missing_mi_data(data, spec)
   expect_identical(nrow(kept), 5L)
   expect_type(kept$whole, "double")
-})
-
-
-test_that("the name of lavaan's argument follows its version", {
-  fun <- nomologR:::nomo_missing_mi_fun
-  expect_identical(fun(package_version("0.6-21")), "FUN")
-  expect_identical(fun(package_version("0.7-1")), "fun")
 })
 
 
@@ -482,6 +493,10 @@ test_that("a model fitted with MLR is refitted with MLM, and its scaled test is 
                fixed = TRUE)
   expect_match(mi_log(x, "imputation_pooling", "recommendation"),
                "The unscaled statistic is pooled and then given the average scaling", fixed = TRUE)
+  expect_match(mi_log(x, "imputation_pooling", "recommendation"),
+               "its error rate about as well as D3, and better than D2", fixed = TRUE)
+  expect_identical(mi_log(x, "imputation_pooling", "reference"),
+                   "Chan & Meng (2022); Grund et al. (2023); Jia et al. (2026)")
 
   # The pooled naive statistic over the harmonic mean of the scaling factors.
   fit <- x$fits$mi$fit
@@ -572,8 +587,12 @@ test_that("ordered items are imputed as categories, pooled with D2, and fitted a
   expect_match(mi_log(x, "imputation_iterations", "recommendation"),
                "because categories take much longer to impute", fixed = TRUE)
   # The other strategies have the same version, so that the rows can be compared.
-  other <- lavaan::fitMeasures(x$fits$pairwise$fit,
-                               c("cfi.scaled", "tli.scaled", "rmsea.scaled", "cfi.robust"))
+  # For the robust CFI lavaan fits the model once more, to the polychoric
+  # correlations, and warns that a variance of that fit is negative. Here the
+  # tests ask lavaan themselves; nomologR keeps such warnings for its log.
+  measures_of <- function(fit, which) suppressWarnings(lavaan::fitMeasures(fit, which))
+  other <- measures_of(x$fits$pairwise$fit,
+                       c("cfi.scaled", "tli.scaled", "rmsea.scaled", "cfi.robust"))
   pairwise <- x$fit[x$fit$strategy == "pairwise", ]
   expect_equal(c(pairwise$CFI, pairwise$TLI, pairwise$RMSEA), as.numeric(other[1:3]))
   expect_false(isTRUE(all.equal(pairwise$CFI, other[["cfi.robust"]])))
@@ -602,14 +621,21 @@ test_that("ordered items are imputed as categories, pooled with D2, and fitted a
                sprintf("its p value is from an F distribution with %.1f denominator degrees", df2),
                fixed = TRUE)
   # The mean of each imputed data set's own indices is given beside them.
-  own <- vapply(fits, lavaan::fitMeasures, numeric(3L),
-                fit.measures = c("cfi.scaled", "tli.scaled", "rmsea.scaled"))
+  own <- vapply(fits, measures_of, numeric(3L),
+                which = c("cfi.scaled", "tli.scaled", "rmsea.scaled"))
   expect_equal(c(i$mean_cfi, i$mean_tli, i$mean_rmsea), as.numeric(rowMeans(own)), tolerance = 1e-5)
   expect_match(mi_log(x, "imputation_fit_indices", "recommendation"),
                "RMSEA in particular can look too good", fixed = TRUE)
 
   caution <- "With ordered items the pooled test, and the CFI, TLI, and RMSEA computed from it,"
-  expect_match(mi_log(x, "imputation_pooling", "recommendation"), caution, fixed = TRUE)
+  pooling <- mi_log(x, "imputation_pooling", "recommendation")
+  expect_match(pooling, caution, fixed = TRUE)
+  # Liu and Sriutaisuk's (2020) worst case is a model with no complete item, so
+  # the run's own count stands beside it.
+  expect_match(pooling, "too often when every item of the model had missing values", fixed = TRUE)
+  expect_match(pooling, "Here 3 of the model's 6 items had missing values.", fixed = TRUE)
+  expect_identical(mi_log(x, "imputation_pooling", "reference"),
+                   "Liu & Sriutaisuk (2020); Sriutaisuk et al. (2025)")
   expect_match(mi_log(x, "imputation_methods", "recommendation"), "an imputed value is one that was observed",
                fixed = TRUE)
   shown <- gsub("\\s+", " ", paste(capture.output(print(x)), collapse = " "))
@@ -821,6 +847,14 @@ test_that("the other entries of the log read as they should", {
   expect_match(mi_log(mi_run("continuous"), "imputation_pooling", "recommendation"),
                "the least reliable in small samples, with much missing data, and with many",
                fixed = TRUE)
+  # A model fitted with ML has no scaling, which is what Jia et al. (2026) tested.
+  expect_identical(mi_log(mi_run("continuous"), "imputation_pooling", "reference"),
+                   "Chan & Meng (2022); Grund et al. (2023)")
+  # RMSEA can look too good with continuous items too.
+  expect_match(mi_log(mi_run("continuous"), "imputation_fit_indices", "recommendation"),
+               "^RMSEA can look too good. With nonnormal continuous items, Jia et al. \\(2026\\)")
+  expect_identical(mi_log(mi_run("continuous"), "imputation_fit_indices", "reference"),
+                   "Jia et al. (2026)")
 })
 
 

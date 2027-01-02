@@ -90,8 +90,8 @@ using a method the researcher names; nomologR does not choose one.
 \code{"listwise"} or \code{"ml"}, and \code{reliability} may be given. The comparison
 covers the network too when one is requested. \code{"mi"} in \code{strategies}
 adds multiple imputation for the measurement model only, with
-\code{imputations}, \code{auxiliary}, and \code{seed} if given; attach \code{lavaan.mi}
-first.
+\code{imputations}, \code{auxiliary}, and \code{seed} if given; it needs lavaan 0.7-4
+or later, and \code{lavaan.mi} attached first.
 }
 
 Both run after convergent and discriminant evidence, so they are in view

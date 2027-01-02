@@ -229,6 +229,11 @@ nomo_missing_mi_estimator <- function(estimator, ordered) {
 # installed.
 nomo_missing_mi_least <- c(lavaan.mi = "0.1-1")
 
+# The oldest lavaan the strategy is known to work with. With 0.6-21, the
+# package's own minimum, every run stopped with "subscript out of bounds". The
+# versions between the two have not been tried.
+nomo_missing_mi_lavaan <- "0.7-4"
+
 nomo_missing_mi_installed <- function(package) {
   least <- nomo_missing_mi_least[package]
   requireNamespace(package, quietly = TRUE,
@@ -242,7 +247,7 @@ nomo_missing_mi_attached <- function() {
   "package:lavaan.mi" %in% search()
 }
 
-nomo_missing_mi_engine <- function() {
+nomo_missing_mi_engine <- function(lavaan = utils::packageVersion("lavaan")) {
   needed <- c("mice", "lavaan.mi")
   missing <- needed[!vapply(needed, nomo_missing_mi_installed, logical(1))]
   if (length(missing)) {
@@ -260,6 +265,18 @@ nomo_missing_mi_engine <- function() {
         } else {
           sprintf("c(%s)", paste0("\"", missing, "\"", collapse = ", "))
         }
+      ),
+      call. = FALSE
+    )
+  }
+  if (lavaan < nomo_missing_mi_lavaan) {
+    stop(
+      sprintf(
+        paste(
+          "Multiple imputation in `nomo_missing()` needs lavaan %s or later; this is %s.",
+          "Update it with install.packages(\"lavaan\"), then restart R."
+        ),
+        nomo_missing_mi_lavaan, format(lavaan)
       ),
       call. = FALSE
     )
@@ -435,12 +452,6 @@ nomo_missing_mi_some <- function(x, separator = ", ") {
 
 # The fits -----------------------------------------------------------------------
 
-# lavaan 0.7-1 renamed the argument that takes the function to run on each fit.
-nomo_missing_mi_fun <- function(lavaan = utils::packageVersion("lavaan")) {
-  if (lavaan >= "0.7-1") "fun" else "FUN"
-}
-
-
 # What is kept of the fit to one imputed data set, or NULL when lavaan.mi leaves
 # the data set out of its pooled results: it did not converge, or its standard
 # errors could not be computed.
@@ -485,7 +496,7 @@ nomo_missing_mi_fit <- function(sets, spec, bar = NULL) {
   if (!is.null(spec$control)) args$control <- spec$control
   # lavaan.mi needs a named list back. The values are collected here instead of
   # read from its result, which drops them all when the first fit fails.
-  args[[nomo_missing_mi_fun()]] <- function(obj) {
+  args$fun <- function(obj) {
     kept <- nomo_missing_mi_values(obj, spec)
     if (!is.null(kept)) values[[length(values) + 1L]] <<- kept
     nomo_progress_tick(bar)
@@ -968,12 +979,16 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
         "Each imputed data set is complete, so MLR's handling of missing values brings",
         "nothing to it. Jia (2024) found that with nonnormal items MLR's test rejected",
         "a correct model too often in almost every condition, even with complete data.",
-        "MLM did better, though somewhat liberal in small samples."
+        "MLM did better, though somewhat liberal in small samples. Jia et al. (2026)",
+        "recommend MLM or MLMV, and not MLR, after imputation."
       ),
-      reference = "Jia (2024)"
+      reference = "Jia (2024); Jia et al. (2026)"
     )
   }
 
+  # MLM and MLMV: the scaling is for nonnormal items, which Jia et al. studied.
+  scaled <- !identical(i$estimator, "ML")
+  items <- v$n_missing[v$role == "item"]
   log <- add(
     log, "imputation_pooling",
     sprintf(
@@ -993,28 +1008,36 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
           "found it at least as reliable as D3, and D2 usually the least reliable in",
           "small samples, with much missing data, and with many parameters tested."
         ),
-        if (!identical(i$estimator, "ML")) {
+        if (scaled) {
           paste(
-            "The unscaled statistic is pooled and then given the average scaling, the",
-            "order of Jia's (2024) two best strategies for nonnormal items, which used D3."
+            "The unscaled statistic is pooled and then given the average scaling. With",
+            "nonnormal continuous items, Jia et al. (2026) found that D4 used this way kept",
+            "its error rate about as well as D3, and better than D2. All three rejected a",
+            "correct model too often when the values most likely to be missing were those in",
+            "the long tail of a skewed item."
           )
         }
       ), collapse = " ")
     } else {
       paste(
         nomo_missing_mi_caution,
-        "D2 is the only method available without maximum likelihood. Grund et al.",
-        "(2023) found it sometimes too liberal in other models, and Sriutaisuk et al.",
-        "(2025) found it conservative with ordinal items, with low power at 40% missing",
+        "D2 is the only method available without maximum likelihood. With ordinal items,",
+        "Liu and Sriutaisuk (2020) found that it often rejected a correct model too often",
+        "when every item of the model had missing values, and that it was near the",
+        "nominal error rate or conservative in most conditions with complete items in the",
+        "model.",
+        sprintf("Here %d of the model's %d items had missing values.", sum(items > 0L),
+                length(items)),
+        "Sriutaisuk et al. (2025) found it conservative, with low power at 40% missing",
         "data. Do not rest a conclusion about fit on these values alone. lavaan.mi's fit",
         "measures take the p value from the chi-square distribution instead, which makes",
         "it too small with few imputations or much missing information."
       )
     },
     reference = if (identical(i$pool_method, "D4")) {
-      "Chan & Meng (2022); Grund et al. (2023)"
+      paste0("Chan & Meng (2022); Grund et al. (2023)", if (scaled) "; Jia et al. (2026)")
     } else {
-      "Grund et al. (2023); Sriutaisuk et al. (2025)"
+      "Liu & Sriutaisuk (2020); Sriutaisuk et al. (2025)"
     }
   )
 
@@ -1034,10 +1057,19 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
       if (identical(i$pool_method, "D2")) {
         paste(
           "D2 lowers the statistic when much information is missing, while RMSEA still",
-          "counts every case, so RMSEA in particular can look too good. With ordinal",
-          "items, Shi, Lee, et al. (2020, as Shi et al., 2024, report) found the means of",
-          "CFI and TLI over the imputed data sets generally close to the complete-data",
-          "values, and the mean RMSEA generally too high."
+          "counts every case, so RMSEA in particular can look too good. When every item has",
+          "missing values, D2 can be too high for a correct model instead (Liu &",
+          "Sriutaisuk, 2020), and the indices can then look too bad. With ordinal items,",
+          "Shi, Lee, et al. (2020, as Shi et al., 2024, report) found the means of CFI and",
+          "TLI over the imputed data sets generally close to the complete-data values, and",
+          "the mean RMSEA generally too high."
+        )
+      } else {
+        paste(
+          "RMSEA can look too good. With nonnormal continuous items, Jia et al. (2026)",
+          "found it too low on average for a misspecified model, whichever method pooled",
+          "the test, and most with few cases and many missing values. CFI was closer to its",
+          "population value in most conditions."
         )
       },
       paste(
@@ -1046,7 +1078,11 @@ nomo_missing_mi_log_methods <- function(log, mi, i, v, add) {
         "order."
       )
     ), collapse = " "),
-    reference = if (identical(i$pool_method, "D2")) "Shi et al. (2024)" else ""
+    reference = if (identical(i$pool_method, "D2")) {
+      "Liu & Sriutaisuk (2020); Shi et al. (2024)"
+    } else {
+      "Jia et al. (2026)"
+    }
   )
 }
 

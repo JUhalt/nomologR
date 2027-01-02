@@ -623,9 +623,9 @@ of the time. They recommend maximum likelihood or multiple imputation instead.
 
 Adding `"mi"` to `strategies` fills in the missing values several times with
 mice, fits the model to each imputed data set with lavaan.mi, and pools the
-estimates by Rubin's (1987) rules. It needs both packages, and lavaan.mi must be
-attached. The default number of imputations can take minutes, so this article
-does not run it:
+estimates by Rubin's (1987) rules. It needs both packages and lavaan 0.7-4 or
+later, and lavaan.mi must be attached. The default number of imputations can take
+minutes, so this article does not run it:
 
 ```{r missing-mi, eval=FALSE}
 library(lavaan.mi)
@@ -644,10 +644,18 @@ The number of imputations comes from a pilot of 20 and von Hippel's (2020)
 two-stage rule, unless `imputations` sets it. mice runs more iterations than its
 default, which is too few when a whole scale is missing for the same cases.
 
-With ordered items the test is pooled with D2, which was sometimes too liberal in
-other models (Grund et al., 2023) and too conservative with ordinal items
-(Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are computed from it and share its
-error, so do not rest a conclusion about fit on these values alone.
+With continuous items, RMSEA under multiple imputation can look too good. In
+simulations with nonnormal items it was too low on average for a misspecified
+model, most with few cases and many missing values, while CFI was closer to its
+population value in most conditions (Jia et al., 2026).
+
+With ordered items the test is pooled with D2. In simulations with ordinal items,
+D2 often rejected a correct model too often when every item had missing values,
+and was near the nominal error rate or conservative in most conditions when the
+model also held complete items (Liu & Sriutaisuk, 2020). With 40% of the values
+missing it had low power (Sriutaisuk et al., 2025). CFI, TLI, and RMSEA are
+computed from it and share its error, so do not rest a conclusion about fit on
+these values alone.
 
 FIML and multiple imputation both suit data that are missing at random, and they
 can still disagree, for two main reasons. If you named auxiliary variables, only
@@ -879,8 +887,9 @@ The missing-data comparison follows Enders and Bandalos (2001), whose
 simulations compared FIML with listwise and pairwise deletion under MCAR and
 MAR, and Schafer and Graham (2002), who review the older methods and explain
 why MAR cannot be tested from the data at hand. Multiple imputation follows Rubin
-(1987), with mice (van Buuren & Groothuis-Oudshoorn, 2011) and the choices Jia
-(2024) and Grund et al. (2023) support for the pooled test.
+(1987), with mice (van Buuren & Groothuis-Oudshoorn, 2011). Its pooled test
+follows Jia (2024), Jia et al. (2026), and Grund et al. (2023) for continuous
+items, and Liu and Sriutaisuk (2020) for ordered ones.
 
 The [research basis](research-basis.html) article places each of these methods
 between historical and contemporary practice, and
