@@ -612,7 +612,7 @@ nomo_missing(
 
 The output records how the values were imputed, how many imputed data
 sets were used and why, and how many were left out because the model did
-not converge.
+not converge. Multiple imputation is experimental.
 
 #### Calibration and validation samples
 
@@ -1537,9 +1537,10 @@ the next.
   are covered; a table’s formatting may still be corrected toward APA
   style.
 - **Experimental.** `nomo_method_variance()`, `nomo_power_simulate()`,
-  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, and `nomo_stability()` are
-  experimental and may change during 1.x without a deprecation period,
-  with changes listed in NEWS.
+  `nomo_fit_cutoffs()`, `nomo_bayes_cfa()`, `nomo_stability()`, and
+  multiple imputation in `nomo_missing()` are experimental and may
+  change during 1.x without a deprecation period, with changes listed in
+  NEWS.
 
 The full policy is on the package help page, `?nomologR`. The
 `contentvalidR` handoff is versioned by schema. Within a version, fields

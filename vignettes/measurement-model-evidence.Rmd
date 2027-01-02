@@ -624,8 +624,8 @@ of the time. They recommend maximum likelihood or multiple imputation instead.
 Adding `"mi"` to `strategies` fills in the missing values several times with
 mice, fits the model to each imputed data set with lavaan.mi, and pools the
 estimates by Rubin's (1987) rules. It needs both packages and lavaan 0.7-4 or
-later, and lavaan.mi must be attached. The default number of imputations can take
-minutes, so this article does not run it:
+later, and lavaan.mi must be attached. It is experimental. The default number of
+imputations can take minutes, so this article does not run it:
 
 ```{r missing-mi, eval=FALSE}
 library(lavaan.mi)

@@ -115,6 +115,11 @@ nomo_missing_half_se_reference <- paste(
 #' [nomologR-package] says when a bar is shown.
 #'
 #' @section Multiple imputation:
+#' **Experimental.** This strategy is experimental. Its arguments and output may
+#' change during 1.x, without a deprecation period, as it is tried on more kinds
+#' of data. Any change will be described in NEWS; see the package help page,
+#' `?nomologR`, for the stability policy. The other strategies are covered by it.
+#'
 #' Multiple imputation needs two suggested packages: mice (van Buuren &
 #' Groothuis-Oudshoorn, 2011) imputes the values, and lavaan.mi (Jorgensen,
 #' 2026) fits the model to each imputed data set and pools the test. Attach the

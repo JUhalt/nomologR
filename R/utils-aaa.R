@@ -97,9 +97,9 @@
 #' headings, number formats, and notes, may still be corrected where it departs
 #' from APA style, with the correction described in NEWS.
 #'
-#' **Experimental.** Five functions are experimental. They may
-#' change during 1.x without a deprecation period, with each change described in
-#' NEWS:
+#' **Experimental.** Five functions, and one strategy of a sixth, are
+#' experimental. They may change during 1.x without a deprecation period, with
+#' each change described in NEWS:
 #'
 #' * [nomo_stability()]. Its arguments and output may change as it is tried on
 #'   more kinds of data.
@@ -111,6 +111,9 @@
 #'   extended beyond continuous items.
 #' * [nomo_power_simulate()]. The metric of its estimates and its summaries may
 #'   be refined as it is extended beyond complete continuous data.
+#' * `"mi"`, multiple imputation, in [nomo_missing()]. Its settings, pooling, and
+#'   output may change as it is tried on more kinds of data. The other strategies
+#'   are not experimental.
 #'
 #' **The contentvalidR handoff.** The exchange object is versioned by its
 #' producer. Within a schema version, fields are only added, and nomologR

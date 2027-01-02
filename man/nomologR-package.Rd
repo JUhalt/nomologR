@@ -109,9 +109,9 @@ of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.
 
-\strong{Experimental.} Five functions are experimental. They may
-change during 1.x without a deprecation period, with each change described in
-NEWS:
+\strong{Experimental.} Five functions, and one strategy of a sixth, are
+experimental. They may change during 1.x without a deprecation period, with
+each change described in NEWS:
 \itemize{
 \item \code{\link[=nomo_stability]{nomo_stability()}}. Its arguments and output may change as it is tried on
 more kinds of data.
@@ -123,6 +123,9 @@ small samples and extended to structural models.
 extended beyond continuous items.
 \item \code{\link[=nomo_power_simulate]{nomo_power_simulate()}}. The metric of its estimates and its summaries may
 be refined as it is extended beyond complete continuous data.
+\item \code{"mi"}, multiple imputation, in \code{\link[=nomo_missing]{nomo_missing()}}. Its settings, pooling, and
+output may change as it is tried on more kinds of data. The other strategies
+are not experimental.
 }
 
 \strong{The contentvalidR handoff.} The exchange object is versioned by its

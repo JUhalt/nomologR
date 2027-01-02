@@ -52,10 +52,10 @@
 
 ## Multiple imputation in `nomo_missing()` (#195)
 
-- `strategies` may now name `"mi"` for a `nomo_cfa`. `mice` imputes the items,
-  `lavaan.mi` fits the model to each imputed data set, and the estimates are
-  pooled by Rubin's rules and compared with the other strategies'. Nothing
-  changes unless `"mi"` is asked for.
+- `strategies` may now name `"mi"` (experimental) for a `nomo_cfa`. `mice`
+  imputes the items, `lavaan.mi` fits the model to each imputed data set, and
+  the estimates are pooled by Rubin's rules and compared with the other
+  strategies'. Nothing changes unless `"mi"` is asked for.
 - Continuous items are imputed by normal theory and the test is pooled with D4.
   A model fitted with MLR is refitted with MLM. Ordered items are imputed as
   categories and keep their estimator. Their test is pooled with D2, and the
