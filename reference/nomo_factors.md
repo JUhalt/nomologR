@@ -159,6 +159,9 @@ nomo_factors(
   else the items that carry the smallest eigenvalue. If `TRUE`,
   smoothing is explicit, recorded, and performed with
   [`psych::cor.smooth()`](https://rdrr.io/pkg/psych/man/cor.smooth.html).
+  A nearly singular matrix, whose smallest eigenvalue is from 1e-10 to
+  1e-08, is then used as it is, because smoothing would bring it closer
+  to singular; that is recorded too.
 
 - guidance:
 
@@ -343,7 +346,8 @@ conditions. *Psychological Methods, 17*(3), 354-373.
 
 Other item audit and exploratory structure:
 [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
-[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
+[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md),
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
 
 ## Examples
 

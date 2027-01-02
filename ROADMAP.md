@@ -59,11 +59,14 @@ printed output followed on 2026-12-27: one rule for tables on a narrow
 console, shared with `contentvalidR`
 ([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
 indices with two decimals
-([\#201](https://github.com/JUhalt/nomologR/pull/201)). R-universe
-builds only GitHub releases, so it installs 1.0.1 until the next one.
-**Distribution:** [R-universe](https://juhalt.r-universe.dev), which
-builds each GitHub release. The package is not on CRAN yet: CRAN
-returned `v0.3.0` with two requests, both since met
+([\#201](https://github.com/JUhalt/nomologR/pull/201)). Bootstrap
+stability of an exploratory analysis
+([\#196](https://github.com/JUhalt/nomologR/issues/196)) followed on
+2027-01-02. R-universe builds only GitHub releases, so it installs 1.0.1
+until the next one. **Distribution:**
+[R-universe](https://juhalt.r-universe.dev), which builds each GitHub
+release. The package is not on CRAN yet: CRAN returned `v0.3.0` with two
+requests, both since met
 ([\#39](https://github.com/JUhalt/nomologR/issues/39)), and 1.0.1 was
 submitted on 2026-12-21
 ([\#175](https://github.com/JUhalt/nomologR/issues/175)); see
@@ -563,9 +566,9 @@ Multiple-imputation integration
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
 covers listwise, FIML, and pairwise sensitivity meanwhile.
 
-Bootstrap stability of the number of factors and the EFA structure
-([\#196](https://github.com/JUhalt/nomologR/issues/196)); scope approved
-2026-12-24.
+Bootstrap stability of the number of factors and the EFA structure,
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+([\#196](https://github.com/JUhalt/nomologR/issues/196)).
 
 Bootstrap intervals for HTMT in
 [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md),

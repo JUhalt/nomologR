@@ -495,6 +495,26 @@ than inferred from integer storage alone:
 efa_ord <- nomo_efa(likert, factors = 2, types = ordinal_types)
 ```
 
+#### How much the result depends on these cases
+
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+draws new samples from your cases, with replacement, and repeats the
+analysis on each. It reports how often each criterion suggests each
+number of factors, how often each item keeps its primary factor, and the
+standard error of every loading.
+
+``` r
+
+stability <- nomo_stability(dat2, efa, counts = fac, seed = 2026)   # 200 resamples
+stability
+plot(stability)
+```
+
+Use the shares to see which items and factors hold up less well than the
+others. A share is not the chance that a new sample would agree with
+yours, and none is called stable or unstable. The function is
+experimental.
+
 The full walkthrough is [From item audit to exploratory
 structure](https://juhalt.github.io/nomologR/articles/exploratory-workflow.html).
 
@@ -1428,15 +1448,16 @@ simulated for your own model with
 ([\#23](https://github.com/JUhalt/nomologR/issues/23)), a Bayesian CFA
 beside maximum likelihood with
 [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
-([\#192](https://github.com/JUhalt/nomologR/issues/192)), one rule for
+([\#192](https://github.com/JUhalt/nomologR/issues/192)), bootstrap
+stability of the number of factors and the exploratory structure with
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+([\#196](https://github.com/JUhalt/nomologR/issues/196)), one rule for
 tables on a narrow console
 ([\#198](https://github.com/JUhalt/nomologR/issues/198)), and fit
 indices with two decimals
 ([\#201](https://github.com/JUhalt/nomologR/pull/201)).
 
-Bootstrap stability of the number of factors and the exploratory
-structure ([\#196](https://github.com/JUhalt/nomologR/issues/196)) has
-an approved scope. Other extensions, such as multiple imputation
+Other extensions, such as multiple imputation
 ([\#195](https://github.com/JUhalt/nomologR/issues/195)),
 content-informed priors
 ([\#49](https://github.com/JUhalt/nomologR/issues/49)), IRT/DIF,
@@ -1591,8 +1612,9 @@ the next.
   [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md),
   [`nomo_power_simulate()`](https://juhalt.github.io/nomologR/reference/nomo_power_simulate.md),
   [`nomo_fit_cutoffs()`](https://juhalt.github.io/nomologR/reference/nomo_fit_cutoffs.md),
+  [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
   and
-  [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md)
+  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
   are experimental and may change during 1.x without a deprecation
   period, with changes listed in NEWS.
 

@@ -585,12 +585,96 @@ search for a better model, add correlated residuals, change the factor
 count, or remove indicators behind the user’s back.</p>
 </div>
 <div class="section level2">
+<h2 id="how-much-do-the-results-depend-on-these-cases">How much do the results depend on these cases?<a class="anchor" aria-label="anchor" href="#how-much-do-the-results-depend-on-these-cases"></a>
+</h2>
+<p>The number of factors and the loadings above come from one sample.
+<code><a href="../reference/nomo_stability.html">nomo_stability()</a></code> draws new samples from the same cases,
+with replacement, and repeats both analyses on each with the settings
+you chose. Twenty resamples keep this article quick; use at least 200,
+the default, for results you report.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stability</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_stability.html">nomo_stability</a></span><span class="op">(</span></span>
+<span>  <span class="va">nomo_demo_continuous</span>,</span>
+<span>  <span class="va">efa</span>,</span>
+<span>  counts <span class="op">=</span> <span class="va">fac</span>,</span>
+<span>  resamples <span class="op">=</span> <span class="fl">20</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">2026</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">stability</span></span>
+<span><span class="co">#&gt; &lt;nomo_stability&gt; Bootstrap stability of an exploratory analysis</span></span>
+<span><span class="co">#&gt; Cases: 500 | Items: 10 | Factors in the EFA: 2</span></span>
+<span><span class="co">#&gt; Resamples: 20 | With an EFA solution: 20 | Seed: 2026</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Number of factors suggested</span></span>
+<span><span class="co">#&gt;   Criterion           Full sample     2</span></span>
+<span><span class="co">#&gt;   Parallel analysis             2  1.00</span></span>
+<span><span class="co">#&gt;   MAP (original TR2)            2  1.00</span></span>
+<span><span class="co">#&gt;   MAP (revised TR4)             2  1.00</span></span>
+<span><span class="co">#&gt;   Share of resamples that suggested each number of factors. Resamples repeat</span></span>
+<span><span class="co">#&gt;   cases, so their correlations are noisier than a new sample's. Parallel</span></span>
+<span><span class="co">#&gt;   analysis and the empirical Kaiser criterion tend to suggest more factors in</span></span>
+<span><span class="co">#&gt;   them, and MAP fewer, so the number of factors can look less certain than it</span></span>
+<span><span class="co">#&gt;   is.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Structure</span></span>
+<span><span class="co">#&gt;   Factor       Items  Same items   SE</span></span>
+<span><span class="co">#&gt;   All factors     10         .80  .09</span></span>
+<span><span class="co">#&gt;   F1               5         .80  .09</span></span>
+<span><span class="co">#&gt;   F2               5         .80  .09</span></span>
+<span><span class="co">#&gt;   Share of resamples in which exactly the same items loaded most on the</span></span>
+<span><span class="co">#&gt;   factor, with its Monte Carlo standard error.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Items</span></span>
+<span><span class="co">#&gt;   Item  Factor  Same factor  Weak primary  Cross-loading  Low communality</span></span>
+<span><span class="co">#&gt;   a1    F1             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   a2    F1             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   a3    F1             1.00          .00            .00              .05</span></span>
+<span><span class="co">#&gt;   a4    F1             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   a5    F1              .80          .25            .85*             .30</span></span>
+<span><span class="co">#&gt;   b1    F2             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   b2    F2             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   b3    F2             1.00          .00            .00              .00</span></span>
+<span><span class="co">#&gt;   b4    F2             1.00          .00            .00              .60*</span></span>
+<span><span class="co">#&gt;   b5    F2             1.00          .95*           .00             1.00*</span></span>
+<span><span class="co">#&gt;   Share of resamples in which the item loaded most on the same factor, and in</span></span>
+<span><span class="co">#&gt;   which it had each mark of nomo_efa(). * The item has this mark in the full</span></span>
+<span><span class="co">#&gt;   sample.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Flagged</span></span>
+<span><span class="co">#&gt;   - Number of resamples (Review): 20 resamples were drawn, fewer than 200. Use</span></span>
+<span><span class="co">#&gt;     at least 200 for results you report.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; The shares show how often resamples of these cases agree with the full sample,</span></span>
+<span><span class="co">#&gt; which is not how often a new sample would. No value marks a result as stable,</span></span>
+<span><span class="co">#&gt; and no item was removed.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; See summary(x) for the loadings and their standard errors and plot(x) for the</span></span>
+<span><span class="co">#&gt; item shares.</span></span></code></pre></div>
+<p>Read the shares as descriptions. An item that changes factor in many
+resamples may measure both constructs, or may be measured too weakly for
+this sample to place it. Here <code>a5</code> was built to load on both
+factors, so it is the item to watch. No share is a pass mark, and
+<code>nomologR</code> marks none as stable.</p>
+<p>Do not read a share as the chance that a new sample would agree. A
+resample repeats some cases, so its correlations are noisier than a new
+sample’s, and the criteria for the number of factors disagree more
+often. Parallel analysis and the empirical Kaiser criterion tend to
+suggest more factors than they would in a new sample, and MAP fewer,
+most of all in small samples with modest loadings. A share below 1 for
+the full-sample count is therefore not by itself a reason to doubt it.
+<code><a href="../reference/nomo_stability.html">?nomo_stability</a></code> shows how large the difference was in
+simulated data.</p>
+<p>The bootstrap treats this sample as the population. It cannot show
+that the cases or the items were well chosen, and it does not replace a
+new sample.</p>
+</div>
+<div class="section level2">
 <h2 id="researcher-control-remains-explicit">Researcher control remains explicit<a class="anchor" aria-label="anchor" href="#researcher-control-remains-explicit"></a>
 </h2>
 <p>The default is common-factor MINRES extraction with oblimin rotation.
 Researchers may choose another common-factor extraction or rotation, but
 those choices remain visible in the result and decision log.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa_varimax</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
 <span>  <span class="va">nomo_demo_continuous</span>,</span>
 <span>  factors <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -622,7 +706,7 @@ assumption.</p>
 scores. <code>nomo_demo_ordinal</code> stores the same latent responses
 as five-category ordered factors, so <code>nomologR</code> uses
 polychoric correlations automatically:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fac_ord</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_factors.html">nomo_factors</a></span><span class="op">(</span><span class="va">nomo_demo_ordinal</span>, n_iter <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">2026</span><span class="op">)</span></span>
 <span><span class="va">fac_ord</span><span class="op">$</span><span class="va">correlation_method</span></span>
 <span><span class="co">#&gt; [1] "polychoric"</span></span>
@@ -647,7 +731,7 @@ factors, integer storage alone does not tell <code>nomologR</code>
 whether the researcher intends a continuous or ordinal model. Declare
 the modeling level explicitly. This chunk only illustrates the syntax,
 because the teaching data already store ordered factors:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">efa_declared</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nomo_efa.html">nomo_efa</a></span><span class="op">(</span></span>
 <span>  <span class="va">my_likert_items</span>,</span>
 <span>  factors <span class="op">=</span> <span class="fl">2</span>,</span>
@@ -674,8 +758,11 @@ evidence-based retention, and oblique rotation when factors may
 correlate (Fabrigar et al., 1999; Conway &amp; Huffcutt, 2003; Browne,
 2001; Watkins, 2018). Parallel analysis originates with Horn (1965); the
 eigenvalue-greater-than-one rule with Guttman (1954) and Kaiser (1960).
-See the <a href="research-basis.html">research basis</a> article for
-full references and the broader historical-to-contemporary map.</p>
+The stability of items and structure over resamples follows Christensen
+and Golino (2021), and the standard errors of the loadings Zientek and
+Thompson (2007). See the <a href="research-basis.html">research
+basis</a> article for full references and the broader
+historical-to-contemporary map.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

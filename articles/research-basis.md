@@ -54,13 +54,13 @@ computational engine, and references.
 
 methods <- nomo_methods()
 nrow(methods)
-#> [1] 104
+#> [1] 105
 table(methods$stage, methods$lineage)
 #>              
 #>               contemporary emerging historical
 #>   cfa                   15        2          3
 #>   compare                6        0          0
-#>   efa                    4        0          3
+#>   efa                    4        1          3
 #>   factors                7        1          4
 #>   invariance             8        0          0
 #>   network                5        0          1
@@ -139,7 +139,7 @@ question it answered. The tables below are drawn from
 so they cannot drift from what the package computes.
 
 A method is dated only from the publication that introduced it, and only
-when the registry cites that publication. 54 of the 104 methods are not
+when the registry cites that publication. 55 of the 105 methods are not
 yet dated, because the registry cites a later review or critique instead
 of the original. Adding those originating references is ongoing work.
 
@@ -359,6 +359,21 @@ cross-loading and residual diagnostics; and item guidance with
 explanations, flagging an item for review or concern and never for
 deletion. Orthogonal rotation is allowed but recorded as a choice that
 needs justification.
+
+**Stability.**
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+repeats the factor count and the EFA on bootstrap resamples of the
+cases. Zientek and Thompson (2007) rotate every resample’s solution
+toward a common target before computing the standard errors of its
+loadings, and the package does the same. Item stability and structural
+consistency were defined by Christensen and Golino (2021) for
+exploratory graph analysis. They are computed here before the rotation
+toward the target, which would make them look better than they are. The
+range of about .65 to .75 that those authors discuss was not derived for
+factor analysis, so no cutoff is applied. Resamples repeat cases, so the
+factor-count criteria disagree more in them than in new samples; the
+output says so, and the help page gives the size of the difference in
+simulated data. The function is experimental.
 
 ## 4. Confirmatory measurement model — `nomo_cfa()`
 
@@ -705,14 +720,10 @@ agreement between strategies is reported as insensitivity, not as
 evidence that either is unbiased. Mean substitution is explained and not
 offered.
 
-**Candidate (1.x).** **Candidate (1.x).** Multiple imputation as a
-strategy in
+**Candidate (1.x).** Multiple imputation as a strategy in
 [`nomo_missing()`](https://juhalt.github.io/nomologR/reference/nomo_missing.md)
 is proposed for a 1.x release
-([\#195](https://github.com/JUhalt/nomologR/issues/195)), and so are
-bootstrap summaries of how stable the number of factors and the
-exploratory structure are
-([\#196](https://github.com/JUhalt/nomologR/issues/196)).
+([\#195](https://github.com/JUhalt/nomologR/issues/195)).
 
 ## References
 
@@ -822,6 +833,11 @@ measurement invariance. *Structural Equation Modeling, 14*(3), 464–504.
 Cheung, G. W., & Rensvold, R. B. (2002). Evaluating goodness-of-fit
 indexes for testing measurement invariance. *Structural Equation
 Modeling, 9*(2), 233–255. <https://doi.org/10.1207/S15328007SEM0902_5>
+
+Christensen, A. P., & Golino, H. (2021). Estimating the stability of
+psychological dimensions via bootstrap exploratory graph analysis: A
+Monte Carlo simulation and tutorial. *Psych, 3*(3), 479–500.
+<https://doi.org/10.3390/psych3030032>
 
 Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues
 in objective scale development. *Psychological Assessment, 7*(3),
@@ -1331,3 +1347,7 @@ categorical outcomes. *Psychometrika, 81*(4), 1014–1045.
 Yung, Y.-F., Thissen, D., & McLeod, L. D. (1999). On the relationship
 between the higher-order factor model and the hierarchical factor model.
 *Psychometrika, 64*(2), 113–128. <https://doi.org/10.1007/BF02294531>
+
+Zientek, L. R., & Thompson, B. (2007). Applying the bootstrap to the
+multivariate case: Bootstrap component/factor analysis. *Behavior
+Research Methods, 39*(2), 318–325. <https://doi.org/10.3758/BF03193163>

@@ -533,6 +533,96 @@ Residuals are diagnostic evidence. `nomologR` does not search for a
 better model, add correlated residuals, change the factor count, or
 remove indicators behind the user’s back.
 
+## How much do the results depend on these cases?
+
+The number of factors and the loadings above come from one sample.
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+draws new samples from the same cases, with replacement, and repeats
+both analyses on each with the settings you chose. Twenty resamples keep
+this article quick; use at least 200, the default, for results you
+report.
+
+``` r
+
+stability <- nomo_stability(
+  nomo_demo_continuous,
+  efa,
+  counts = fac,
+  resamples = 20,
+  seed = 2026
+)
+stability
+#> <nomo_stability> Bootstrap stability of an exploratory analysis
+#> Cases: 500 | Items: 10 | Factors in the EFA: 2
+#> Resamples: 20 | With an EFA solution: 20 | Seed: 2026
+#> 
+#> Number of factors suggested
+#>   Criterion           Full sample     2
+#>   Parallel analysis             2  1.00
+#>   MAP (original TR2)            2  1.00
+#>   MAP (revised TR4)             2  1.00
+#>   Share of resamples that suggested each number of factors. Resamples repeat
+#>   cases, so their correlations are noisier than a new sample's. Parallel
+#>   analysis and the empirical Kaiser criterion tend to suggest more factors in
+#>   them, and MAP fewer, so the number of factors can look less certain than it
+#>   is.
+#> 
+#> Structure
+#>   Factor       Items  Same items   SE
+#>   All factors     10         .80  .09
+#>   F1               5         .80  .09
+#>   F2               5         .80  .09
+#>   Share of resamples in which exactly the same items loaded most on the
+#>   factor, with its Monte Carlo standard error.
+#> 
+#> Items
+#>   Item  Factor  Same factor  Weak primary  Cross-loading  Low communality
+#>   a1    F1             1.00          .00            .00              .00
+#>   a2    F1             1.00          .00            .00              .00
+#>   a3    F1             1.00          .00            .00              .05
+#>   a4    F1             1.00          .00            .00              .00
+#>   a5    F1              .80          .25            .85*             .30
+#>   b1    F2             1.00          .00            .00              .00
+#>   b2    F2             1.00          .00            .00              .00
+#>   b3    F2             1.00          .00            .00              .00
+#>   b4    F2             1.00          .00            .00              .60*
+#>   b5    F2             1.00          .95*           .00             1.00*
+#>   Share of resamples in which the item loaded most on the same factor, and in
+#>   which it had each mark of nomo_efa(). * The item has this mark in the full
+#>   sample.
+#> 
+#> Flagged
+#>   - Number of resamples (Review): 20 resamples were drawn, fewer than 200. Use
+#>     at least 200 for results you report.
+#> 
+#> The shares show how often resamples of these cases agree with the full sample,
+#> which is not how often a new sample would. No value marks a result as stable,
+#> and no item was removed.
+#> 
+#> See summary(x) for the loadings and their standard errors and plot(x) for the
+#> item shares.
+```
+
+Read the shares as descriptions. An item that changes factor in many
+resamples may measure both constructs, or may be measured too weakly for
+this sample to place it. Here `a5` was built to load on both factors, so
+it is the item to watch. No share is a pass mark, and `nomologR` marks
+none as stable.
+
+Do not read a share as the chance that a new sample would agree. A
+resample repeats some cases, so its correlations are noisier than a new
+sample’s, and the criteria for the number of factors disagree more
+often. Parallel analysis and the empirical Kaiser criterion tend to
+suggest more factors than they would in a new sample, and MAP fewer,
+most of all in small samples with modest loadings. A share below 1 for
+the full-sample count is therefore not by itself a reason to doubt it.
+[`?nomo_stability`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+shows how large the difference was in simulated data.
+
+The bootstrap treats this sample as the population. It cannot show that
+the cases or the items were well chosen, and it does not replace a new
+sample.
+
 ## Researcher control remains explicit
 
 The default is common-factor MINRES extraction with oblimin rotation.
@@ -630,7 +720,9 @@ retention, and oblique rotation when factors may correlate (Fabrigar et
 al., 1999; Conway & Huffcutt, 2003; Browne, 2001; Watkins, 2018).
 Parallel analysis originates with Horn (1965); the
 eigenvalue-greater-than-one rule with Guttman (1954) and Kaiser (1960).
-See the [research
+The stability of items and structure over resamples follows Christensen
+and Golino (2021), and the standard errors of the loadings Zientek and
+Thompson (2007). See the [research
 basis](https://juhalt.github.io/nomologR/articles/research-basis.md)
 article for full references and the broader historical-to-contemporary
 map.

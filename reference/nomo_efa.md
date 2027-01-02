@@ -110,13 +110,16 @@ nomo_efa(
 - smooth:
 
   Optional logical. If `NULL` (default), smoothing is inherited from a
-  supplied `nomo_factors` object when that object explicitly used
-  smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
-  correlation matrix stops the analysis, and the error names the item
-  pairs that correlate above .99 in absolute value, or else the items
-  that carry the smallest eigenvalue. If `TRUE`,
+  supplied `nomo_factors` object whose matrix needed `smooth = TRUE`;
+  otherwise `FALSE`. If `FALSE`, a non-positive-definite correlation
+  matrix stops the analysis, and the error names the item pairs that
+  correlate above .99 in absolute value, or else the items that carry
+  the smallest eigenvalue. If `TRUE`,
   [`psych::cor.smooth()`](https://rdrr.io/pkg/psych/man/cor.smooth.html)
-  is used explicitly and the intervention is recorded.
+  is used explicitly and the intervention is recorded. A nearly singular
+  matrix, whose smallest eigenvalue is from 1e-10 to 1e-08, is then used
+  as it is, because smoothing would bring it closer to singular; that is
+  recorded too.
 
 - guidance:
 
@@ -260,7 +263,8 @@ practice. *Journal of Black Psychology, 44*(3), 219-246.
 
 Other item audit and exploratory structure:
 [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
-[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md)
+[`nomo_screen()`](https://juhalt.github.io/nomologR/reference/nomo_screen.md),
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
 
 ## Examples
 

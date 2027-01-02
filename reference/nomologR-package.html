@@ -84,7 +84,8 @@ runs the stages in order, pauses at each consequential decision for the
 researcher to make, and logs every design choice. Each stage can also be run
 on its own:</p><ol><li><p>Item and data audit: <code><a href="nomo_screen.html">nomo_screen()</a></code>.</p></li>
 <li><p>Dimensionality and exploratory structure: <code><a href="nomo_factors.html">nomo_factors()</a></code>, then
-<code><a href="nomo_efa.html">nomo_efa()</a></code>. Article: <code><a href="../articles/exploratory-workflow.html">vignette("exploratory-workflow")</a></code>.</p></li>
+<code><a href="nomo_efa.html">nomo_efa()</a></code>. <code><a href="nomo_stability.html">nomo_stability()</a></code> shows how often both results come back
+when the cases are resampled. Article: <code><a href="../articles/exploratory-workflow.html">vignette("exploratory-workflow")</a></code>.</p></li>
 <li><p>Confirmatory measurement model: <code><a href="nomo_model.html">nomo_model()</a></code> writes the model and
 <code><a href="nomo_cfa.html">nomo_cfa()</a></code> fits it. <code><a href="nomo_split.html">nomo_split()</a></code> holds out validation cases and
 <code><a href="nomo_compare.html">nomo_compare()</a></code> compares rival models. <code><a href="nomo_esem.html">nomo_esem()</a></code> checks the model
@@ -150,9 +151,11 @@ new decision-log rows. Address fields by name, not position.</p>
 of the object it returns are covered. The formatting of a table, meaning its
 headings, number formats, and notes, may still be corrected where it departs
 from APA style, with the correction described in NEWS.</p>
-<p><strong>Experimental.</strong> Four functions are experimental. They may
+<p><strong>Experimental.</strong> Five functions are experimental. They may
 change during 1.x without a deprecation period, with each change described in
-NEWS:</p><ul><li><p><code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>. Its output may be reorganized as the marker
+NEWS:</p><ul><li><p><code><a href="nomo_stability.html">nomo_stability()</a></code>. Its arguments and output may change as it is tried on
+more kinds of data.</p></li>
+<li><p><code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>. Its output may be reorganized as the marker
 technique is extended beyond continuous indicators.</p></li>
 <li><p><code><a href="nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code>. Its priors and output may change as it is tested on
 small samples and extended to structural models.</p></li>
@@ -175,8 +178,9 @@ real data. While they run, they show a progress bar with the steps done and
 an estimate of the time left: the null data sets of the parallel analysis
 in <code><a href="nomo_factors.html">nomo_factors()</a></code>, the replications of <code><a href="nomo_power_simulate.html">nomo_power_simulate()</a></code>, the
 samples of <code><a href="nomo_fit_cutoffs.html">nomo_fit_cutoffs()</a></code>, the prior sets of <code><a href="nomo_bayes_cfa.html">nomo_bayes_cfa()</a></code>, the
-bootstrap resamples of <code><a href="nomo_reliability.html">nomo_reliability()</a></code> when they are drawn in this
-session rather than on workers, the levels fitted by <code><a href="nomo_invariance.html">nomo_invariance()</a></code>
+bootstrap resamples of <code><a href="nomo_stability.html">nomo_stability()</a></code> and <code><a href="nomo_reliability.html">nomo_reliability()</a></code> when they
+are analyzed in this session rather than on workers, the levels fitted by
+<code><a href="nomo_invariance.html">nomo_invariance()</a></code>
 and <code><a href="nomo_invariance_longitudinal.html">nomo_invariance_longitudinal()</a></code>, the refits of <code><a href="nomo_missing.html">nomo_missing()</a></code>, the
 models of <code><a href="nomo_method_variance.html">nomo_method_variance()</a></code>, and the sensitivity refits of a
 <code><a href="nomo_network.html">nomo_network()</a></code> with single indicators. The guided workflow, <code><a href="nomo_run.html">nomo_run()</a></code>,

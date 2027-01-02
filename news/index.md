@@ -2,6 +2,68 @@
 
 ## nomologR (development version)
 
+### How stable is an exploratory analysis? ([\#196](https://github.com/JUhalt/nomologR/issues/196))
+
+- [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+  (experimental) draws new samples from your cases, with replacement,
+  and repeats the exploratory analysis on each. It reports how often
+  each criterion suggests each number of factors, how often each item
+  keeps its primary factor and its
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md)
+  marks, how often the whole structure comes back, and the bootstrap
+  standard error of every loading. Each share has its Monte Carlo
+  standard error.
+- Resamples use the settings of the full-sample
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md)
+  and
+  [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+  results. The null eigenvalues of parallel analysis are computed once,
+  from the full sample. Criteria that simulate their own data, such as
+  NEST, are not repeated.
+- A share is not the chance that a new sample would agree. Resamples
+  repeat cases, so parallel analysis and the empirical Kaiser criterion
+  tend to suggest more factors in them than in new samples, and MAP
+  fewer. The output says so, and the help page gives the size of the
+  difference in simulated data.
+- Shares for items and structure come from each resample’s own rotation,
+  with its factors matched to the full sample’s. Standard errors come
+  from a rotation toward the full-sample loadings, which would make the
+  shares look too good. For an item that loads on more than one factor,
+  they are somewhat too small.
+- Resamples that fail are counted with the reason. Improper (Heywood)
+  solutions are counted and kept. With `smooth = TRUE` in
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
+  a resample whose correlation matrix is not positive definite is
+  smoothed, counted, and kept. No share is called stable, and no item is
+  removed.
+- The same seed gives the same result on one process or several
+  (`workers`), and with any
+  [`RNGkind()`](https://rdrr.io/r/base/Random.html).
+- `GPArotation` and `parallel` are now imported. `psych` already needed
+  both, so nothing new is installed.
+
+### A singular correlation matrix is always smoothed ([\#205](https://github.com/JUhalt/nomologR/issues/205))
+
+- With `smooth = TRUE`,
+  [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+  and
+  [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md)
+  could say that they had smoothed a singular correlation matrix when it
+  was unchanged, as when one item is the sum of others.
+  [`psych::cor.smooth()`](https://rdrr.io/pkg/psych/man/cor.smooth.html)
+  acts only when the smallest eigenvalue is not above zero, and rounding
+  can leave it just above. The empirical Kaiser criterion was then not
+  available. Such a matrix is now always smoothed. Matrices that were
+  smoothed before give the same results, apart from rounding, and
+  [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+  no longer passes on psych’s warning about it. The decision log records
+  the smoothing, as before.
+- A nearly singular matrix, whose smallest eigenvalue is from 1e-10 to
+  1e-08, still needs `smooth = TRUE` and is still used as it is, because
+  smoothing would bring it closer to singular. The output now says that;
+  it used to say that the matrix had been smoothed. `smoothed` is then
+  `FALSE`.
+
 ### Fit indices have two decimals ([\#201](https://github.com/JUhalt/nomologR/issues/201))
 
 - CFI, TLI, RMSEA, SRMR, and RMSR now print with two decimals, not

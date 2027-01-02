@@ -65,6 +65,8 @@ report-ready tables, and archive evidence and decisions.
   [`print(`*`<summary_nomo_scores>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_single_indicator>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_split>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<nomo_stability>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
+  [`print(`*`<summary_nomo_stability>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   [`print(`*`<summary_nomo_validity>`*`)`](https://juhalt.github.io/nomologR/reference/printing.md)
   : Print a result or its summary
@@ -111,6 +113,10 @@ and contemporary practice, and the literature behind it.
   : Summarize a guided exploratory factor analysis
 - [`plot(`*`<nomo_efa>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_efa.md)
   : Plot exploratory factor-analysis evidence
+- [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+  : Bootstrap stability of an exploratory factor analysis
+- [`plot(`*`<nomo_stability>`*`)`](https://juhalt.github.io/nomologR/reference/plot.nomo_stability.md)
+  : Plot bootstrap stability
 
 ## 3. Confirmatory measurement model
 

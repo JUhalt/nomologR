@@ -351,7 +351,8 @@ ed.). McGraw-Hill.
 
 Other item audit and exploratory structure:
 [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md),
-[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md)
+[`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
 
 ## Examples
 

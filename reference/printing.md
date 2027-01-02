@@ -128,6 +128,12 @@ print(x, digits = NULL, ...)
 # S3 method for class 'nomo_split'
 print(x, digits = NULL, ...)
 
+# S3 method for class 'nomo_stability'
+print(x, digits = NULL, ...)
+
+# S3 method for class 'summary_nomo_stability'
+print(x, digits = NULL, ...)
+
 # S3 method for class 'nomo_validity'
 print(x, digits = NULL, ...)
 

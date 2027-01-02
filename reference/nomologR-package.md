@@ -35,6 +35,8 @@ choice. Each stage can also be run on its own:
     [`nomo_factors()`](https://juhalt.github.io/nomologR/reference/nomo_factors.md),
     then
     [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md).
+    [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+    shows how often both results come back when the cases are resampled.
     Article:
     [`vignette("exploratory-workflow")`](https://juhalt.github.io/nomologR/articles/exploratory-workflow.md).
 
@@ -175,9 +177,13 @@ of a table, meaning its headings, number formats, and notes, may still
 be corrected where it departs from APA style, with the correction
 described in NEWS.
 
-**Experimental.** Four functions are experimental. They may change
+**Experimental.** Five functions are experimental. They may change
 during 1.x without a deprecation period, with each change described in
 NEWS:
+
+- [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md).
+  Its arguments and output may change as it is tried on more kinds of
+  data.
 
 - [`nomo_method_variance()`](https://juhalt.github.io/nomologR/reference/nomo_method_variance.md).
   Its output may be reorganized as the marker technique is extended
@@ -215,9 +221,11 @@ the samples of
 the prior sets of
 [`nomo_bayes_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_bayes_cfa.md),
 the bootstrap resamples of
+[`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md)
+and
 [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md)
-when they are drawn in this session rather than on workers, the levels
-fitted by
+when they are analyzed in this session rather than on workers, the
+levels fitted by
 [`nomo_invariance()`](https://juhalt.github.io/nomologR/reference/nomo_invariance.md)
 and
 [`nomo_invariance_longitudinal()`](https://juhalt.github.io/nomologR/reference/nomo_invariance_longitudinal.md),

@@ -53,6 +53,11 @@ default.
   column; see
   [`nomo_efa()`](https://juhalt.github.io/nomologR/reference/nomo_efa.md).
 
+- `nomo_stability`: `"factor_counts"` (default), `"structure"`,
+  `"items"`, `"loadings"`, `"diagnostics"`, `"replications"`,
+  `"decision_log"`; see
+  [`nomo_stability()`](https://juhalt.github.io/nomologR/reference/nomo_stability.md).
+
 - `nomo_cfa`: `"fit"`, `"loadings"`, `"factor_correlations"`,
   `"heywood"`, `"residuals"`, `"modification_indices"`,
   `"decision_log"`; see
