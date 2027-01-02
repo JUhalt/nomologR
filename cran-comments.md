@@ -102,9 +102,12 @@ The note:
   R-devel (tests 4.1 and 3.8, vignettes 1.8, examples 0.5).
 * Examples. Every exported function has examples that run in the ordinary
   check, except `nomo_report()` and `nomo_revise()`, whose examples are
-  wrapped whole in `\donttest{}`. The first renders a report, which needs
-  pandoc. The second runs a guided workflow twice, once for the parent and
-  once for the revision, and no smaller call shows it. The other examples in
+  wrapped whole in `\donttest{}`, and `nomo_fit_cutoffs()` and its plot,
+  whose calls are. The first renders a report, which needs pandoc. The second
+  runs a guided workflow twice, once for the parent and once for the revision,
+  and no smaller call shows it. The third fits a model to at least 40
+  simulated samples, which takes over 5 seconds of processor time where the
+  linear algebra library uses several threads. The other examples in
   `\donttest{}` follow a quick example that runs, and show slower uses: a
   Monte Carlo simulation, bootstrap intervals, ordered indicators with
   polychoric correlations, partial and longitudinal invariance, a model
