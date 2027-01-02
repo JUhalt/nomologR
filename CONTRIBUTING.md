@@ -96,11 +96,12 @@ required copyright and third-party notices.
 
 ## Distribution
 
-`nomologR` is distributed through [R-universe](https://juhalt.r-universe.dev),
-which builds each GitHub release, usually within a few hours. It is not on CRAN
-yet: CRAN returned `v0.3.0` with two requests, both since met
-([#39](https://github.com/JUhalt/nomologR/issues/39)), and 1.0.1
-was submitted on 2026-12-21. CRAN-readiness checks have been part of release
+`nomologR` is distributed through [CRAN](https://CRAN.R-project.org/package=nomologR)
+and [R-universe](https://juhalt.r-universe.dev), which builds each GitHub
+release, usually within a few hours. 1.0.1 is the first version on CRAN, which
+had returned `v0.3.0` with two requests, both since met
+([#39](https://github.com/JUhalt/nomologR/issues/39)). CRAN asks for updates no
+more than every one to two months. CRAN-readiness checks have been part of release
 certification since `v0.2.0`
 ([#37](https://github.com/JUhalt/nomologR/issues/37)).
 
