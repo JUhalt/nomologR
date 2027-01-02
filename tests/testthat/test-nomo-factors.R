@@ -1334,6 +1334,38 @@ test_that("EKC is available in the core set for ordinary Pearson data", {
 })
 
 
+test_that("a nearly singular matrix is used as it is, and the output says so (#205)", {
+  # The last item is almost exactly the mean of two others.
+  set.seed(206)
+  f <- rnorm(250)
+  dat <- as.data.frame(replicate(8, 0.7 * f + rnorm(250, sd = 0.7)))
+  dat$mean <- (dat$V1 + dat$V2) / 2 + rnorm(250, sd = 8e-05)
+  expect_error(nomo_factors(dat, n_iter = 10, seed = 206), "not positive definite")
+  out <- nomo_factors(dat, n_iter = 10, seed = 206, smooth = TRUE)
+  expect_gt(out$original_min_eigen, 1e-10)
+  expect_lt(out$original_min_eigen, 1e-08)
+  expect_equal(out$min_eigen, out$original_min_eigen, tolerance = 1e-06)
+  expect_true(out$kmo$available)
+  expect_false(out$smoothed)
+  row <- out$decision_log[out$decision_log$metric == "correlation_smoothing", ]
+  expect_identical(row$severity, "concern")
+  expect_match(row$observation, "use it as it is", fixed = TRUE)
+  printed <- gsub("\\s+", " ", paste(capture.output(print(out)), collapse = " "))
+  expect_match(printed, "The correlation matrix is nearly singular. It was used as it is",
+               fixed = TRUE)
+  expect_no_match(printed, "explicitly smoothed", fixed = TRUE)
+
+  # nomo_efa() takes the request from it, and records the same.
+  out$plausible_factors <- 1L
+  efa <- nomo_efa(dat, factors = out)
+  expect_identical(efa$original_min_eigen, out$original_min_eigen)
+  expect_false(efa$smoothed)
+  row <- efa$decision_log[efa$decision_log$metric == "smoothing", ]
+  expect_match(row$observation, "use it as it is", fixed = TRUE)
+  expect_error(nomo_efa(dat, factors = out, smooth = FALSE), "not positive definite")
+})
+
+
 test_that("EKC that cannot be computed is listed as skipped, with the reason (#205)", {
   # EFAtools refuses some matrices. The other criteria are still reported.
   testthat::local_mocked_bindings(nomo_factors_ekc = function(...) {

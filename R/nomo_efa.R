@@ -57,12 +57,14 @@
 #'   If `NULL`, the value is inherited from a supplied `nomo_factors` object
 #'   when possible; otherwise `"pairwise"` is used.
 #' @param smooth Optional logical. If `NULL` (default), smoothing is inherited
-#'   from a supplied `nomo_factors` object when that object explicitly used
-#'   smoothing; otherwise `FALSE`. If `FALSE`, a non-positive-definite
+#'   from a supplied `nomo_factors` object whose matrix needed
+#'   `smooth = TRUE`; otherwise `FALSE`. If `FALSE`, a non-positive-definite
 #'   correlation matrix stops the analysis, and the error names the item pairs
 #'   that correlate above .99 in absolute value, or else the items that carry
 #'   the smallest eigenvalue. If `TRUE`, [psych::cor.smooth()] is used
-#'   explicitly and the intervention is recorded.
+#'   explicitly and the intervention is recorded. A nearly singular matrix, whose
+#'   smallest eigenvalue is from 1e-10 to 1e-08, is then used as it is, because
+#'   smoothing would bring it closer to singular; that is recorded too.
 #' @param guidance Guidance settings from [nomo_defaults()].
 #'   A list holding only the settings to change is completed from the defaults;
 #'   a name that is not a setting is an error.
@@ -304,7 +306,8 @@ nomo_efa <- function(data,
       types_inherited_from_factors <- TRUE
     }
     if (is.null(smooth)) {
-      smooth <- isTRUE(factor_object$smoothed)
+      smooth <- isTRUE(factor_object$smoothed) ||
+        isTRUE(factor_object$original_min_eigen <= 1e-08)
     }
 
     plausible <- suppressWarnings(
@@ -477,8 +480,8 @@ nomo_efa <- function(data,
         call. = FALSE
       )
     }
-    corr <- nomo_factors_smooth(corr)
-    smoothed <- TRUE
+    smoothed <- original_min_eigen < nomo_factors_smooth_to
+    if (smoothed) corr <- nomo_factors_smooth(corr)
   }
 
   common_n_available <- missing == "complete" || !anyNA(analysis_data)
@@ -1155,6 +1158,21 @@ nomo_efa_log <- function(k,
       severity = "review",
       observation = "The observed correlation matrix was explicitly smoothed before EFA.",
       recommendation = "Report the smoothing and investigate redundancy, sparse categories, missingness, or coding."
+    )
+  } else if (isTRUE(original_min_eigen <= 1e-08)) {
+    log <- nomo_log_add(
+      log,
+      stage = "efa",
+      object = "correlation_matrix",
+      metric = "smoothing",
+      value = original_min_eigen,
+      reference = "No silent positive-definite repair",
+      severity = "review",
+      observation = paste(
+        "The observed correlation matrix is nearly singular. `smooth = TRUE` let the",
+        "EFA use it as it is, because smoothing would bring it closer to singular."
+      ),
+      recommendation = "Report this and look for an item that is almost a sum or mean of others."
     )
   }
 
