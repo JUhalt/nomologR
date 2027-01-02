@@ -61,8 +61,12 @@ nomo_validity(
   same cases as the CFA: `"fiml"` when the CFA used full-information
   maximum likelihood, `"pairwise"` when it used pairwise deletion, and
   `"listwise"` otherwise. Other supported values are `"listwise"`,
-  `"pairwise"`, `"direct"`, `"ml"`, and `"fiml"`. The handling used and
-  the number of cases appear in `htmt_status` and the decision log.
+  `"pairwise"`, `"direct"`, `"ml"`, and `"fiml"`. Under all but
+  `"listwise"`, a pair of constructs with two items that no case has
+  both of gets no value, and the other pairs are computed from the items
+  of their own two constructs; see **Items never answered by the same
+  person**. The handling used and the number of cases appear in
+  `htmt_status` and the decision log.
 
 - fornell_larcker:
 
@@ -121,7 +125,8 @@ A `nomo_validity` object. The fields to read are:
   when it could exceed the HTMT-family reference: the upper limit of its
   interval (Rönkkö & Cho, 2022), or the estimate when there is no
   interval, is above it. A correlation beyond 1 in absolute value is a
-  concern. A correlation the model fixes, such as the zero correlations
+  concern. One between two constructs that no case has items of both of
+  is `NA`. A correlation the model fixes, such as the zero correlations
   of a bifactor model or `A ~~ 0*B`, is listed at its fixed value. It is
   a constraint, not an estimate, and so no evidence that two constructs
   are separate: [`print()`](https://rdrr.io/r/base/print.html),
@@ -132,10 +137,17 @@ A `nomo_validity` object. The fields to read are:
   [`nomo_apa_table()`](https://juhalt.github.io/nomologR/reference/nomo_apa_table.md)
   leave it out, and the summary names the pair as fixed.
 
-- `htmt2` and `htmt`: heterotrait-monotrait ratios per pair.
+- `htmt2` and `htmt`: heterotrait-monotrait ratios per pair. An estimate
+  is `NA` for a pair with items that were never answered by the same
+  person, `Inf` when a correlation within a construct is exactly zero
+  (for HTMT, when all of them are), and `NaN`, undefined, when one
+  between the two constructs is zero as well. A correlation below 1e-12
+  in absolute value counts as zero.
 
 - `discriminant`: each pair's separation evidence with its reference and
-  interpretation. When `ci = "bootstrap"` gave intervals, this table,
+  interpretation. An infinite or undefined value is a concern, and a
+  pair without one is for review, because its evidence has to come from
+  elsewhere. When `ci = "bootstrap"` gave intervals, this table,
   `htmt2`, and `htmt` end with the columns `ci_lower`, `ci_upper`, and
   `ci_n_success`, the number of resamples that gave a value. `ci_upper`
   can be `Inf`, as **Bootstrap intervals for HTMT2 and HTMT** explains.
@@ -143,9 +155,11 @@ A `nomo_validity` object. The fields to read are:
 - `htmt_status`: which HTMT variants were computed, and why any was not.
   For a computed variant, `missing` is the missing-data handling used
   and `n` the number of cases: the complete cases under listwise
-  deletion, the smallest pairwise count under pairwise deletion, and
-  every case with an indicator observed otherwise. HTMT is not defined
-  with one construct or for a construct with one indicator, which has no
+  deletion, the smallest pairwise count behind a value that is given
+  under pairwise deletion, and every case with an indicator observed
+  otherwise. A variant is not available when every pair has items that
+  were never answered by the same person. HTMT is not defined with one
+  construct or for a construct with one indicator, which has no
   within-construct correlations; such pairs are left out, and the
   decision log records it as information rather than as missing
   evidence.
@@ -154,10 +168,11 @@ A `nomo_validity` object. The fields to read are:
   columns of the `ci_status` of
   [`nomo_reliability()`](https://juhalt.github.io/nomologR/reference/nomo_reliability.md).
   `available` is `TRUE` when every HTMT-family value has an interval,
-  and `reason` says why one has none and what happened in resamples that
-  failed, gave an infinite value, or gave a warning. Where HTMT itself
-  is not computed, as with several groups, one construct, or
-  `htmt = "none"`, there is no interval either, and `reason` says why.
+  and `reason` says why one has none, which pairs have no value to give
+  one for, and what happened in resamples that failed, gave an infinite
+  value, or gave a warning. Where HTMT itself is not computed, as with
+  several groups, one construct, or `htmt = "none"`, there is no
+  interval either, and `reason` says why.
 
 - `fornell_larcker_pairs`: the historical comparison, when requested.
 
@@ -181,11 +196,12 @@ In the `"discriminant"` table of
 [`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md),
 `signal` is the HTMT-family flag (HTMT2, or HTMT when HTMT2 was not
 computed). Where neither was computed, as with several groups, a
-cross-loading, or `htmt = "none"`, it is the latent correlation's
-`attention`, so the pair is still evaluated; a latent correlation beyond
-1 is a concern either way. Beside an HTMT-family value, a latent
-correlation flagged for review is recorded in the decision log as
-information, and the summary names the pair.
+cross-loading, items never answered by the same person, or
+`htmt = "none"`, it is the latent correlation's `attention`, so the pair
+is still evaluated; a latent correlation beyond 1 is a concern either
+way. Beside an HTMT-family value, a latent correlation flagged for
+review is recorded in the decision log as information, and the summary
+names the pair.
 
 Other fields record the call, the settings used, and intermediate engine
 results. They may change between releases and are not part of the stable
@@ -216,6 +232,42 @@ as a concern: AVE and HTMT do not depend on the signs, but a
 unit-weighted score does. When most of a factor's loadings are negative,
 the concern adds that the factor's correlations with other factors
 change sign.
+
+## Items never answered by the same person
+
+In a planned-missing design, two items can be on different forms, so
+that no case has both. Nothing is then known of their correlation, but
+lavaan fills in a value the data do not support: exactly 0 under
+pairwise deletion, and 0 or another arbitrary value under full
+information. With a 0, HTMT2 would be 0 for two constructs the items
+belong to, which looks like clear separation, and infinite when the
+items belong to the same construct. So **no HTMT2 or HTMT is given** for
+a pair of constructs when two of their items, from either construct or
+one from each, have no case in common. The pair's row stays, with `NA`
+and the items by name, and its flag in
+[`summary()`](https://rdrr.io/r/base/summary.html) and
+[`nomo_table()`](https://juhalt.github.io/nomologR/reference/nomo_table.md)
+rests on the latent correlation. Listwise deletion uses complete cases
+only, where this cannot happen.
+
+**Every other pair** is then computed from the items of its own two
+constructs, in the estimate and in every resample. With all items at
+once, the value lavaan fills in can change the other correlations too:
+under full information and with strong loadings, the other pairs' HTMT2
+and HTMT came out too low. When every two items have cases in common,
+all items are used at once, as
+[`semTools::htmt()`](https://rdrr.io/pkg/semTools/man/htmt.html) does.
+
+The latent correlation is good evidence here when the CFA was fitted
+with `missing = "fiml"`, which uses the items each case has. A CFA with
+pairwise deletion takes the unknown correlation as 0 too, so its latent
+correlations can be off. When no case has items of both constructs, the
+latent correlation is unknown as well. It is then `NA` in
+`latent_correlations` and left out of the other tables, whatever `htmt`
+is, and for a construct with one item too. The output says when either
+is so.
+[`nomo_cfa()`](https://juhalt.github.io/nomologR/reference/nomo_cfa.md)
+still lists the value lavaan gives.
 
 ## Bootstrap intervals for HTMT2 and HTMT
 
@@ -270,8 +322,11 @@ the reference.
 
 **Failed resamples.** A resample gives no value when, for example, an
 indicator has no variance in it, or no case in it has both of two
-indicators. `ci_n_success` counts the resamples each interval rests on,
-and `ci_status` says how many were left out and why. An interval is
+indicators that an HTMT2 or HTMT in the results rests on. A pair of
+constructs without a value, because it has items that were never
+observed together in the data, has no interval either, and does not make
+resamples fail. `ci_n_success` counts the resamples each interval rests
+on, and `ci_status` says how many were left out and why. An interval is
 given only when at least half of the resamples gave a value. The ones
 that fail are not a random part of them, so once they are the majority,
 the rest no longer show how the value varies from sample to sample.

@@ -22,7 +22,9 @@ plot(x, type = c("ave", "discriminant"), ...)
   not computed, and the latent correlation with its interval when
   neither was. HTMT2 and HTMT have their bootstrap interval when
   [`nomo_validity()`](https://juhalt.github.io/nomologR/reference/nomo_validity.md)
-  was given `ci = "bootstrap"`.
+  was given `ci = "bootstrap"`. An infinite ratio is drawn at the right
+  edge and labeled `Inf`. A pair without a value, or whose ratio is
+  undefined, is not drawn, and the caption names it.
 
 - ...:
 
