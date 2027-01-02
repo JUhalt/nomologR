@@ -707,7 +707,7 @@ nomo_factors_npd_message <- function(corr, smooth_advice) {
     return(paste(
       state, found,
       "Look for a duplicated column or a recoded copy of an item, and name only",
-      "one item of each such pair in `items`; `smooth = TRUE` would hide the",
+      "one item of each such pair in `items`; smoothing would hide the",
       "redundancy, not remove it."
     ))
   }
