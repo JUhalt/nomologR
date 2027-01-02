@@ -1,9 +1,10 @@
 # contentvalidR handoff fixtures
 
-Forty-two handoff objects produced by contentvalidR itself, for testing a
+Fifty-one handoff objects produced by contentvalidR itself, for testing a
 reader without contentvalidR installed. Each is genuine producer output, never
 edited afterwards: from a release tag for 0.6.0 through 0.10.1, from the
-release candidate's commit for 0.99.0, and from the 1.0.0 commit for 1.0.0.
+release candidate's commit for 0.99.0, from the 1.0.0 commit for 1.0.0, and from
+the release tag for 1.4.0.
 `MANIFEST.csv` records each file's tag, the commit SHA it was built from, and
 its md5. No delivery changed a file stored before it, byte for byte. The five
 0.10.0 files come from the
@@ -17,18 +18,21 @@ later tagged `v1.0.0-rc.1`, so the manifest gives that tag for the eight files.
 The eight 1.0.0 files were made the same way on the same day, from untagged
 commit f75d82f (DESCRIPTION 1.0.0), contentvalidR's 1.0.0 on its master, and
 nomologR again found the same objects. That commit was later tagged `v1.0.0`,
-so the manifest gives that tag for the eight files.
+so the manifest gives that tag for the eight files. The nine 1.4.0 files come from
+the `v1.4.0` tag (7eb6ddb), made by contentvalidR on 2027-01-02; nomologR again
+found the same objects. No handoffs are stored for 1.0.1 through 1.3.0.
 
-| fit | 0.6.0 | 0.7.0 | 0.8.0 | 0.9.0 | 0.10.0 | 0.10.1 | 0.99.0 | 1.0.0 | what it exercises |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `walkthrough-sort` | plain | `keying` + `response_min/max` set | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `n_constructs_given` added | as 0.99.0 | the walkthrough item sort: 12 items, 10 carried, 2 held back; EF2 and TF2 reverse-worded (`keying = -1`), scale 1-5 |
-| `expert-krippendorff` | yes | yes, keying/scale `NA` | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded | as 0.99.0 | a relevance panel with one `panel_statistics` row (Krippendorff's alpha with a bootstrap interval) |
-| `delphi` | yes | yes, keying/scale `NA` | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded, one `note` added | as 0.99.0 | a three-round Delphi; `round` varies by item |
-| `expert-nine` | — | yes | yes | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded | as 0.99.0 | nine experts, one item per count relevant (9, 8, 7, 6); the one input whose decision depends on the producer |
-| `walkthrough-sort-none-reversed` | — | — | — | yes | as 0.9.0 | as 0.10.0 | `n_constructs_given` added | as 0.99.0 | the same sort with `reverse_keyed = character(0)` and `response_scale = c(1, 5)`: keying recorded as checked, no item reversed |
-| `congruence-targeted` | — | — | — | — | — | — | yes | as 0.99.0 | item-objective congruence with a target mapping: five experts, items C1, C2 and C3 written for objectives A, B and C; C2 falls below the criterion and is held back (`items` is `C1 C3`) |
-| `congruence-untargeted` | — | — | — | — | — | — | yes | as 0.99.0 | the same ratings without a target mapping, so every item is "Descriptive only", handed off with `keep = c("Supported", "Descriptive only")` (`items` is `C1 C2 C3`, no scales) |
-| `congruence-untargeted-default` | — | — | — | — | — | — | yes | as 0.99.0 | the same fit with the default `keep = "Supported"`, which carries no item; a reader refuses it |
+| fit | 0.6.0 | 0.7.0 | 0.8.0 | 0.9.0 | 0.10.0 | 0.10.1 | 0.99.0 | 1.0.0 | 1.4.0 | what it exercises |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `walkthrough-sort` | plain | `keying` + `response_min/max` set | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `n_constructs_given` added | as 0.99.0 | as 1.0.0 | the walkthrough item sort: 12 items, 10 carried, 2 held back; EF2 and TF2 reverse-worded (`keying = -1`), scale 1-5 |
+| `expert-krippendorff` | yes | yes, keying/scale `NA` | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded | as 0.99.0 | as 1.0.0 | a relevance panel with one `panel_statistics` row (Krippendorff's alpha with a bootstrap interval) |
+| `delphi` | yes | yes, keying/scale `NA` | as 0.7.0 | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded, one `note` added | as 0.99.0 | as 1.0.0 | a three-round Delphi; `round` varies by item |
+| `expert-nine` | — | yes | yes | as 0.8.0 | as 0.9.0 | as 0.10.0 | `rule` and `citation` reworded | as 0.99.0 | as 1.0.0 | nine experts, one item per count relevant (9, 8, 7, 6); the one input whose decision depends on the producer |
+| `walkthrough-sort-none-reversed` | — | — | — | yes | as 0.9.0 | as 0.10.0 | `n_constructs_given` added | as 0.99.0 | as 1.0.0 | the same sort with `reverse_keyed = character(0)` and `response_scale = c(1, 5)`: keying recorded as checked, no item reversed |
+| `congruence-targeted` | — | — | — | — | — | — | yes | as 0.99.0 | as 1.0.0 | item-objective congruence with a target mapping: five experts, items C1, C2 and C3 written for objectives A, B and C; C2 falls below the criterion and is held back (`items` is `C1 C3`) |
+| `congruence-untargeted` | — | — | — | — | — | — | yes | as 0.99.0 | as 1.0.0 | the same ratings without a target mapping, so every item is "Descriptive only", handed off with `keep = c("Supported", "Descriptive only")` (`items` is `C1 C2 C3`, no scales) |
+| `congruence-untargeted-default` | — | — | — | — | — | — | yes | as 0.99.0 | as 1.0.0 | the same fit with the default `keep = "Supported"`, which carries no item; a reader refuses it |
+| `delphi-two-sided` | — | — | — | — | — | — | — | — | yes | a two-round Delphi of twenty experts with a two-sided rule: T1 reaches consensus and is carried, T2 reaches consensus against, T3 is held back by its minority, and T4 has no consensus |
 
 **0.9.0 files are identical to their 0.8.0 counterparts** in every field
 except `provenance$package_version` and `provenance$created`: the same schema
@@ -71,6 +75,16 @@ the index of item-objective congruence with one row per item.
 except `provenance$package_version` and `provenance$created`. Between its
 release candidate and 1.0.0, contentvalidR changed nothing these eight fits
 hand off.
+
+**1.4.0 files are identical to their 1.0.0 counterparts** in the eight fits
+both have, except `provenance$package_version`, `provenance$created`, and one
+`item_statistics$value` in `delphi` that differs in the last binary digit.
+
+`delphi-two-sided` starts at 1.4.0, the first producer with a two-sided
+consensus rule (`disagree_cut`). It is schema version 1 with the same fields and
+columns. What is new is in the values: the recommendation "Consensus against",
+with the status "Review", and a row per item for the statistic "proportion
+disagreeing", whose criterion is `NA` and whose `note` gives both cut-offs.
 
 ## What a reader should find
 
@@ -139,6 +153,18 @@ S2 and S4 are the two different reasons a stability statistic is `NA`, and
 `proportion unchanged` tells them apart: 1 for S2, `NA` for S4. S1's weighted
 kappa is the only statistic in the file whose interval has no width.
 
+## The two-sided Delphi
+
+Twenty experts rated four items from 1 to 9. Consensus needs at least 70% at 7 or
+higher and fewer than 15% at 3 or lower; consensus against is the mirror of that.
+
+| item | agree | disagree | recommendation | carried |
+| --- | --- | --- | --- | --- |
+| T1 | .80 | .10 | Consensus | yes |
+| T2 | .05 | .75 | Consensus against | no |
+| T3 | .75 | .20 | No consensus: the minority is too large | no |
+| T4 | .50 | .25 | No consensus | no |
+
 ## Regenerating
 
 `make-handoff-fixtures.R` embeds every input, so it runs from anywhere with
@@ -172,6 +198,11 @@ both. All eight were identical. Both runs were on 2026-11-21, so the files
 were also the same byte for byte. The 1.0.0 files were checked the same way
 from commit f75d82f, in a process of their own, with the same result: eight
 identical objects, the same byte for byte.
+
+On 2027-01-02 the script gained the two-sided Delphi, which it writes for a
+producer that has `disagree_cut` and skips for an older one. nomologR ran it on
+an export of the `v1.4.0` tag and compared the nine objects in the same way: all
+identical, the same byte for byte.
 
 The third congruence fit was first named `congruence-untargeted-default-keep`,
 and contentvalidR delivered its 0.99.0 file under that name. The path

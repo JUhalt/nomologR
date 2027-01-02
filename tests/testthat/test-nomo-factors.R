@@ -1340,7 +1340,8 @@ test_that("a nearly singular matrix is used as it is, and the output says so (#2
   f <- rnorm(250)
   dat <- as.data.frame(replicate(8, 0.7 * f + rnorm(250, sd = 0.7)))
   dat$mean <- (dat$V1 + dat$V2) / 2 + rnorm(250, sd = 8e-05)
-  expect_error(nomo_factors(dat, n_iter = 10, seed = 206), "not positive definite")
+  expect_error(nomo_factors(dat, n_iter = 10, seed = 206),
+               "is nearly singular.*With `smooth = TRUE` the analysis uses the matrix as it is")
   out <- nomo_factors(dat, n_iter = 10, seed = 206, smooth = TRUE)
   expect_gt(out$original_min_eigen, 1e-10)
   expect_lt(out$original_min_eigen, 1e-08)
@@ -1362,7 +1363,11 @@ test_that("a nearly singular matrix is used as it is, and the output says so (#2
   expect_false(efa$smoothed)
   row <- efa$decision_log[efa$decision_log$metric == "smoothing", ]
   expect_match(row$observation, "use it as it is", fixed = TRUE)
-  expect_error(nomo_efa(dat, factors = out, smooth = FALSE), "not positive definite")
+  expect_error(nomo_efa(dat, factors = out, smooth = FALSE), "is nearly singular")
+  for (shown in list(efa, summary(efa))) {
+    shown <- gsub("\\s+", " ", paste(capture.output(print(shown)), collapse = " "))
+    expect_match(shown, "Correlation matrix.{0,20}The observed correlation matrix is nearly singular.")
+  }
 })
 
 

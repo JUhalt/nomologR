@@ -449,6 +449,10 @@ test_that("redundant item sets stop unless smoothing is explicit", {
   out <- nomo_efa(dat, factors = 2, smooth = TRUE)
   expect_true(out$smoothed)
   expect_true(any(out$decision_log$metric == "smoothing"))
+  for (shown in list(out, summary(out))) {
+    shown <- gsub("\\s+", " ", paste(capture.output(print(shown)), collapse = " "))
+    expect_match(shown, "was explicitly smoothed before EFA", fixed = TRUE)
+  }
 })
 
 

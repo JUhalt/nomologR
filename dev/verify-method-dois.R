@@ -75,7 +75,12 @@ check_one <- function(row) {
     year = NA, title = NA, registered = ""
   )
 
-  csl <- fetch_csl(row$doi)
+  # The registry drops a request now and then, so a failure is tried again.
+  for (attempt in 1:4) {
+    csl <- fetch_csl(row$doi)
+    if (!is.null(csl)) break
+    Sys.sleep(2 * attempt)
+  }
   if (is.null(csl)) {
     result$registered <- "DOI did not resolve to citation metadata"
     return(result)
@@ -83,12 +88,16 @@ check_one <- function(row) {
   result$resolves <- TRUE
 
   citation <- row$citation
-  cited_year <- as.integer(sub("^.*?\\((\\d{4})\\).*$", "\\1", citation, perl = TRUE))
+  # A year can carry a letter, as in (2023a).
+  cited_year <- as.integer(sub("^.*?\\((\\d{4})[a-z]?\\).*$", "\\1", citation, perl = TRUE))
 
   family <- if (length(csl$author)) csl$author[[1]]$family else NA_character_
   if (is.null(family)) family <- NA_character_
+  # Crossref may register a name without its particle: "Buuren", not "van Buuren".
+  plain <- sub("^((van|von|de|der|den|du|la|le) )+", "", citation)
   result$author <- !is.na(family) &&
-    startsWith(normalize(citation), normalize(family))
+    (startsWith(normalize(citation), normalize(family)) ||
+       startsWith(normalize(plain), normalize(family)))
 
   year <- csl_year(csl)
   result$year <- !is.na(year) && !is.na(cited_year) && abs(year - cited_year) <= 1L
