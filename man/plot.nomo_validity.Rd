@@ -14,7 +14,8 @@ draws each pair at the value that sets its flag: HTMT2, HTMT when HTMT2
 was not computed, and the latent correlation with its interval when
 neither was. HTMT2 and HTMT have their bootstrap interval when
 \code{\link[=nomo_validity]{nomo_validity()}} was given \code{ci = "bootstrap"}. An infinite ratio is drawn
-at the right edge and labeled \code{Inf}.}
+at the right edge and labeled \code{Inf}. A pair without a value, or whose
+ratio is undefined, is not drawn, and the caption names it.}
 
 \item{...}{Unused.}
 }

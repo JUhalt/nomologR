@@ -175,7 +175,7 @@ nomo_report_column_labels <- function(names, protected = character()) {
 # the unit as "% missing" does.
 nomo_report_metric_kinds <- c(
   htmt_missing_data = "count", htmt_single_indicator = "count",
-  htmt_no_joint_cases = "count",
+  htmt_no_joint_cases = "count", latent_no_joint_cases = "count",
   missingness = "pct_sign", all_missing = "pct_sign",
   missing_mechanism = "pct_sign", response_concentration = "pct_sign",
   floor_concentration = "pct_sign", ceiling_concentration = "pct_sign"

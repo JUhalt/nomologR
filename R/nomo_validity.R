@@ -26,23 +26,32 @@
 #'
 #' @section Items never answered by the same person:
 #' In a planned-missing design, two items can be on different forms, so that no
-#' case has both. Nothing is then known of their correlation, but lavaan gives
-#' it as exactly 0 under full information and pairwise deletion. With that 0,
-#' HTMT2 would be 0 for two constructs the items belong to, which looks like
-#' clear separation, and infinite when the items belong to the same construct.
-#' So **no HTMT2 or HTMT is given** for a pair of constructs when two of their
-#' items, from either construct or one from each, have no case in common. The
-#' pair's row stays, with `NA` and the items by name, and its flag in
-#' `summary()` and [nomo_table()] rests on the latent correlation. Other pairs
-#' are not affected. Listwise deletion uses complete cases only, where this
-#' cannot happen.
+#' case has both. Nothing is then known of their correlation, but lavaan fills
+#' in a value the data do not support: exactly 0 under pairwise deletion, and 0
+#' or another arbitrary value under full information. With a 0, HTMT2 would be
+#' 0 for two constructs the items belong to, which looks like clear separation,
+#' and infinite when the items belong to the same construct. So **no HTMT2 or
+#' HTMT is given** for a pair of constructs when two of their items, from either
+#' construct or one from each, have no case in common. The pair's row stays,
+#' with `NA` and the items by name, and its flag in `summary()` and
+#' [nomo_table()] rests on the latent correlation. Listwise deletion uses
+#' complete cases only, where this cannot happen.
+#'
+#' **Every other pair** is then computed from the items of its own two
+#' constructs, in the estimate and in every resample. With all items at once,
+#' the value lavaan fills in can change the other correlations too: under full
+#' information and with strong loadings, the other pairs' HTMT2 and HTMT came
+#' out too low. When every two items have cases in common, all items are used
+#' at once, as [semTools::htmt()] does.
 #'
 #' The latent correlation is good evidence here when the CFA was fitted with
 #' `missing = "fiml"`, which uses the items each case has. A CFA with pairwise
 #' deletion takes the unknown correlation as 0 too, so its latent correlations
 #' can be off. When no case has items of both constructs, the latent
-#' correlation is unknown as well, and these tables leave it out. The output
-#' says when either is so.
+#' correlation is unknown as well. It is then `NA` in `latent_correlations` and
+#' left out of the other tables, whatever `htmt` is, and for a construct with
+#' one item too. The output says when either is so. [nomo_cfa()] still lists
+#' the value lavaan gives.
 #'
 #' @section Bootstrap intervals for HTMT2 and HTMT:
 #' HTMT2 and HTMT are point estimates. With `ci = "bootstrap"`, each one also
@@ -130,7 +139,8 @@
 #'   it used pairwise deletion, and `"listwise"` otherwise. Other supported
 #'   values are `"listwise"`, `"pairwise"`, `"direct"`, `"ml"`, and `"fiml"`.
 #'   Under all but `"listwise"`, a pair of constructs with two items that no
-#'   case has both of gets no value; see **Items never answered by the same
+#'   case has both of gets no value, and the other pairs are computed from the
+#'   items of their own two constructs; see **Items never answered by the same
 #'   person**.
 #'   The handling used and the number of cases appear in `htmt_status` and the
 #'   decision log.
@@ -167,7 +177,8 @@
 #'     `reference` and `attention`. A correlation is flagged for review when it
 #'     could exceed the HTMT-family reference: the upper limit of its interval
 #'     (Rönkkö & Cho, 2022), or the estimate when there is no interval, is
-#'     above it. A correlation beyond 1 in absolute value is a concern. A
+#'     above it. A correlation beyond 1 in absolute value is a concern. One
+#'     between two constructs that no case has items of both of is `NA`. A
 #'     correlation the model fixes, such as the zero correlations of a
 #'     bifactor model or `A ~~ 0*B`, is listed at its fixed value. It is a
 #'     constraint, not an estimate, and so no evidence that two constructs are
@@ -176,15 +187,17 @@
 #'     fixed.
 #'   * `htmt2` and `htmt`: heterotrait-monotrait ratios per pair. An estimate
 #'     is `NA` for a pair with items that were never answered by the same
-#'     person, and `Inf` when a correlation within a construct is exactly zero
-#'     (for HTMT, when all of them are).
+#'     person, `Inf` when a correlation within a construct is exactly zero (for
+#'     HTMT, when all of them are), and `NaN`, undefined, when one between the
+#'     two constructs is zero as well. A correlation below 1e-12 in absolute
+#'     value counts as zero.
 #'   * `discriminant`: each pair's separation evidence with its reference and
-#'     interpretation. An infinite value is a concern, and a pair without one
-#'     is for review, because its evidence has to come from elsewhere. When
-#'     `ci = "bootstrap"` gave intervals, this table, `htmt2`, and `htmt` end
-#'     with the columns `ci_lower`, `ci_upper`, and `ci_n_success`, the number
-#'     of resamples that gave a value. `ci_upper` can be `Inf`, as **Bootstrap
-#'     intervals for HTMT2 and HTMT** explains.
+#'     interpretation. An infinite or undefined value is a concern, and a pair
+#'     without one is for review, because its evidence has to come from
+#'     elsewhere. When `ci = "bootstrap"` gave intervals, this table, `htmt2`,
+#'     and `htmt` end with the columns `ci_lower`, `ci_upper`, and
+#'     `ci_n_success`, the number of resamples that gave a value. `ci_upper`
+#'     can be `Inf`, as **Bootstrap intervals for HTMT2 and HTMT** explains.
 #'   * `htmt_status`: which HTMT variants were computed, and why any was not.
 #'     For a computed variant, `missing` is the missing-data handling used and
 #'     `n` the number of cases: the complete cases under listwise deletion, the
@@ -412,10 +425,23 @@ nomo_validity <- function(fit,
   }
 
   latent_correlations <- nomo_validity_latent_correlations(fit_info$fit)
+  latent_unlinked <- nomo_validity_unlinked(fit_info)
   if (nrow(latent_correlations)) {
+    # The data say nothing about the correlation of two constructs that no case
+    # has an item of both of. lavaan leaves it at its start, near 0, which would
+    # read as separation, so it is not given (#207). One that the model fixes is
+    # a constraint, whatever the data are.
+    unlinked <- !nomo_validity_latent_fixed(latent_correlations, fit_info$fit)$fixed &
+      !is.na(nomo_validity_apart_row(latent_correlations, latent_unlinked, block = TRUE))
+    latent_correlations[unlinked, c("correlation", "ci_lower", "ci_upper")] <- NA_real_
     latent_correlations <- nomo_validity_latent_attention(
       latent_correlations, htmt_reference
     )
+    latent_correlations$interpretation[unlinked] <- paste(
+      "No case has items of both constructs, so their latent correlation is unknown.",
+      "The value lavaan gives for it is no evidence and is left out."
+    )
+    latent_unlinked <- latent_correlations[unlinked, c("construct_1", "construct_2", "block")]
   }
 
   htmt_inputs <- nomo_validity_htmt_inputs(fit_info)
@@ -478,73 +504,39 @@ nomo_validity <- function(fit,
     }
     htmt_apart <- nomo_validity_htmt_apart(htmt_inputs, htmt_missing_used)
     htmt_apart$pairs$cfa_zero <- nomo_validity_cfa_zero(fit_info$fit)
-    htmt_n <- nomo_validity_htmt_n(htmt_inputs$data, htmt_missing_used, htmt_apart$used)
+    htmt_n <- NA_integer_
     # Whether no pair of constructs is left to give a value for (#207).
     if (nrow(htmt_apart$pairs) == choose(length(htmt_inputs$items), 2L)) {
       apart_reason <- paste0(
-        "No pair of constructs has a value, because ",
+        "No pair of constructs ",
+        if (length(htmt_inputs$single)) "with at least two indicators each ",
+        "has a value, because ",
         nomo_validity_apart_why(unique(unlist(htmt_apart$pairs$items))), "."
       )
+    } else {
+      htmt_n <- nomo_validity_htmt_n(htmt_inputs$data, htmt_missing_used, htmt_apart$used)
     }
 
-    if (want_htmt2) {
-      htmt2_error <- NULL
-      htmt2_matrix <- tryCatch(
-        semTools::htmt(
-          model = htmt_inputs$model,
-          data = htmt_inputs$data,
-          missing = htmt_missing_used,
-          ordered = if (length(htmt_inputs$ordered)) htmt_inputs$ordered else NULL,
-          absolute = TRUE,
-          htmt2 = TRUE
-        ),
-        error = function(e) {
-          htmt2_error <<- conditionMessage(e)
-          NULL
-        }
-      )
+    # Both ratios come from the same correlations (nomo_validity_htmt_ratios()).
+    htmt_blocks <- nomo_validity_htmt_blocks(htmt_inputs$model, htmt_apart$pairs)
+    methods <- c(if (want_htmt2) "HTMT2", if (want_htmt) "HTMT")
+    htmt_error <- apart_reason
+    matrices <- tryCatch(
+      nomo_validity_htmt_matrices(htmt_inputs, htmt_blocks, htmt_missing_used, methods),
+      error = function(e) {
+        htmt_error <<- conditionMessage(e)
+        NULL
+      }
+    )
+    htmt2_matrix <- matrices[["HTMT2"]]
+    htmt_matrix <- matrices[["HTMT"]]
+    for (method in methods) {
       htmt_status <- dplyr::bind_rows(
         htmt_status,
-        add_status(
-          "HTMT2", TRUE, !is.null(htmt2_matrix) && !nzchar(apart_reason),
-          if (is.null(htmt2_error)) apart_reason else htmt2_error,
-          missing = htmt_missing_used, n = htmt_n
-        )
+        add_status(method, TRUE, !nzchar(htmt_error), htmt_error,
+                   missing = htmt_missing_used, n = htmt_n)
       )
     }
-
-    if (want_htmt) {
-      htmt_error <- NULL
-      htmt_matrix <- tryCatch(
-        semTools::htmt(
-          model = htmt_inputs$model,
-          data = htmt_inputs$data,
-          missing = htmt_missing_used,
-          ordered = if (length(htmt_inputs$ordered)) htmt_inputs$ordered else NULL,
-          absolute = TRUE,
-          htmt2 = FALSE
-        ),
-        error = function(e) {
-          htmt_error <<- conditionMessage(e)
-          NULL
-        }
-      )
-      htmt_status <- dplyr::bind_rows(
-        htmt_status,
-        add_status(
-          "HTMT", TRUE, !is.null(htmt_matrix) && !nzchar(apart_reason),
-          if (is.null(htmt_error)) apart_reason else htmt_error,
-          missing = htmt_missing_used, n = htmt_n
-        )
-      )
-    }
-  }
-
-  # Both triangles of each matrix.
-  for (i in seq_len(NROW(htmt_apart$pairs))) {
-    at <- unlist(htmt_apart$pairs[i, c("construct_1", "construct_2")], use.names = FALSE)
-    if (is.matrix(htmt2_matrix)) htmt2_matrix[rbind(at, rev(at))] <- NA_real_
-    if (is.matrix(htmt_matrix)) htmt_matrix[rbind(at, rev(at))] <- NA_real_
   }
 
   htmt2 <- if (is.matrix(htmt2_matrix)) {
@@ -591,7 +583,7 @@ nomo_validity <- function(fit,
           },
           nomo_validity_apart_latent(pair)
         )
-      } else if (is.infinite(estimate)) {
+      } else if (is.infinite(estimate) || is.nan(estimate)) {
         paste0(
           method, " ", nomo_validity_not_finite_text(method, estimate),
           ". This is no evidence that the two constructs are separate. Inspect the ",
@@ -629,13 +621,13 @@ nomo_validity <- function(fit,
   if (!nzchar(ci_status$reason)) {
     boot <- nomo_validity_bootstrap_ci(
       discriminant, htmt_inputs, htmt_missing_used, ci_settings,
-      estimated = is.na(apart_row), used = htmt_apart$used
+      estimated = is.na(apart_row), blocks = htmt_blocks
     )
     ci_status <- boot$status
     if (nrow(htmt_apart$pairs)) {
       ci_status$reason <- trimws(paste0(
         ci_status$reason, " No interval is given for ",
-        nomo_validity_up_to_three(paste(
+        nomo_validity_name_pairs(paste(
           htmt_apart$pairs$construct_1, htmt_apart$pairs$construct_2, sep = " vs. "
         )),
         ": there is no ", nomo_present_or(unique(discriminant$method)),
@@ -661,7 +653,7 @@ nomo_validity <- function(fit,
   fornell <- list(matrix = NULL, pairs = tibble::tibble(), reason = "Not requested.")
   if (fornell_larcker) {
     if (fit_info$ngroups == 1L && fit_info$nlevels == 1L) {
-      fornell <- nomo_validity_fornell_larcker(fit_info$fit, ave)
+      fornell <- nomo_validity_fornell_larcker(fit_info$fit, ave, latent_unlinked)
     } else {
       fornell$reason <- paste(
         "Legacy Fornell-Larcker output is currently restricted to a single-group,",
@@ -853,15 +845,7 @@ nomo_validity <- function(fit,
       }
     }
     with_htmt <- nomo_validity_has_ratio(htmt_value)
-    # One between constructs that no case has items of both of is no evidence,
-    # and the row for the missing ratio says so (#207).
-    unlinked <- if (any(!is.na(apart_row))) {
-      nomo_validity_apart_row(latent_correlations, htmt_apart$pairs) %in%
-        which(!htmt_apart$pairs$linked)
-    } else {
-      FALSE
-    }
-    logged <- is.finite(latent_correlations$correlation) & !unlinked & (
+    logged <- is.finite(latent_correlations$correlation) & (
       latent_correlations$attention != "info" | !with_htmt
     )
     # A correlation the model fixes is logged as the constraint it is, never
@@ -962,6 +946,12 @@ nomo_validity <- function(fit,
         observation = discriminant$interpretation[[i]],
         recommendation = if (severity == "info") {
           "Interpret this alongside latent correlations and theoretical distinctiveness."
+        } else if (!is.finite(discriminant$estimate[[i]])) {
+          paste(
+            "Find out why items of one construct do not correlate: inspect their content,",
+            "coding, and loadings. Report the latent correlation as this pair's",
+            "construct-separation evidence."
+          )
         } else {
           "Investigate construct overlap, item wording/content, cross-loadings, and theory; do not automatically merge constructs or delete indicators."
         },
@@ -989,18 +979,58 @@ nomo_validity <- function(fit,
       observation = paste0(
         "No ", nomo_present_or(unique(discriminant$method)), " value is given for ",
         if (one) "this pair" else paste("these", nrow(apart), "pairs of constructs"),
-        ", because ", nomo_validity_apart_why(items), ".", nomo_validity_apart_latent(apart)
+        ", because ", nomo_validity_apart_why(items), ".", nomo_validity_apart_latent(apart),
+        if (!nzchar(apart_reason)) {
+          paste(
+            " The ratio of every other pair of constructs was computed from the items of its",
+            "own two constructs, which no unknown correlation affects."
+          )
+        }
       ),
       recommendation = paste(
         "Report that", if (one) "this pair has" else "these pairs have",
-        "no HTMT-family value, and why. Use the latent correlation, where the",
-        "model estimates one from the data, as the construct-separation evidence."
+        "no HTMT-family value, and why.",
+        if (any(apart$linked)) {
+          paste(
+            "Use the latent correlation, where the model estimates one from the data,",
+            "as the construct-separation evidence."
+          )
+        } else {
+          "These data cannot show whether the constructs are distinct; that needs cases with items of both."
+        }
       ),
       rationale = paste(
-        "lavaan gives two items that no case has both of a correlation of exactly",
-        "0. An HTMT-family value computed with it would say nothing about the",
-        "constructs."
+        "lavaan fills in a correlation for two items that no case has both of,",
+        if (identical(htmt_missing_used, "pairwise")) "exactly 0." else "0 or another arbitrary value.",
+        "An HTMT-family value computed with it would say nothing about the constructs."
       )
+    )
+  }
+
+  # Pairs of constructs without a latent correlation for the same reason, but
+  # without a row above: HTMT was not requested or is not defined for them (#207).
+  unlinked <- latent_unlinked[
+    is.na(nomo_validity_apart_row(latent_unlinked, if (!all(is.na(apart_row))) htmt_apart$pairs)),
+  ]
+  if (nrow(unlinked)) {
+    log <- nomo_log_add(
+      log,
+      stage = "validity",
+      object = nomo_validity_up_to_three(
+        nomo_validity_pair_label(unlinked$construct_1, unlinked$construct_2, unlinked$block)
+      ),
+      metric = "latent_no_joint_cases",
+      value = nrow(unlinked),
+      reference = "lavaan::lavInspect(fit, \"data\")",
+      severity = "review",
+      observation = nomo_validity_unlinked_text(nomo_validity_unit(
+        paste(unlinked$construct_1, unlinked$construct_2, sep = " vs. "), unlinked$block
+      )),
+      recommendation = paste(
+        "These data cannot show whether the constructs are distinct; that needs",
+        "cases with items of both."
+      ),
+      rationale = "A correlation that no case informs can take any value without changing how well the model fits."
     )
   }
 
@@ -1032,7 +1062,7 @@ nomo_validity <- function(fit,
     }
   }
   single <- htmt_inputs$single
-  if (length(single) && nrow(htmt_status) && any(htmt_status$available)) {
+  if (length(single) && htmt != "none") {
     log <- nomo_log_add(
       log,
       stage = "validity",
@@ -1046,7 +1076,9 @@ nomo_validity <- function(fit,
         paste(single, collapse = ", "), ", ",
         nomo_present_noun(length(single), "a construct", "constructs"),
         " with one indicator and so no within-construct correlations.",
-        if (all(is.na(apart_row))) " They were computed for the other pairs."
+        if (all(is.na(apart_row)) && any(htmt_status$available)) {
+          " They were computed for the other pairs."
+        }
       ),
       recommendation = "The latent correlation is the construct-separation evidence for those pairs.",
       rationale = "A statistic is reported only where it is defined."
@@ -1185,6 +1217,8 @@ nomo_validity <- function(fit,
     htmt_status = htmt_status,
     htmt_applicable = htmt_applicable,
     htmt_apart = if (!all(is.na(apart_row))) htmt_apart$pairs,
+    htmt_single = single,
+    latent_unlinked = latent_unlinked,
     htmt2_matrix = htmt2_matrix,
     htmt_matrix = htmt_matrix,
     htmt2 = htmt2,

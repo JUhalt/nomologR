@@ -361,6 +361,32 @@ apart_fit <- local({
 
 apart_validity <- function(...) suppressWarnings(nomo_validity(...))
 
+# Strong loadings and constructs above the HTMT reference, where the correlation
+# lavaan makes up for a1 and b1 changes the others. `complete` has every value.
+strong_data <- function(complete = FALSE) {
+  withr::with_seed(207, {
+    n <- 400L
+    common <- stats::rnorm(n)
+    factors <- replicate(3L, sqrt(.88) * common + sqrt(.12) * stats::rnorm(n))
+    items <- .9 * factors[, rep(1:3, each = 3L)] + sqrt(.19) * matrix(stats::rnorm(9L * n), n)
+  })
+  data <- stats::setNames(as.data.frame(items), paste0(rep(c("a", "b", "c"), each = 3L), 1:3))
+  if (!complete) {
+    data[1:200, "a1"] <- NA
+    data[201:400, "b1"] <- NA
+  }
+  data
+}
+
+# semTools::htmt() on the items of two constructs of `apart_model` alone.
+own_htmt <- function(pair, data, missing, htmt2 = TRUE) {
+  items <- paste0(rep(tolower(pair), each = 3L), 1:3)
+  model <- paste(vapply(pair, function(f) {
+    paste(f, "=~", paste0(tolower(f), 1:3, collapse = " + "))
+  }, character(1)), collapse = "\n")
+  semTools::htmt(model, data = data[items], missing = missing, htmt2 = htmt2)[2L, 1L]
+}
+
 # Complete data in which a1, a2, and b1 are exactly uncorrelated, as in a
 # balanced design of two-category items. HTMT2 is infinite for A and C, whose
 # only zero is within A, and 0/0 for A and B, which also have one between them.

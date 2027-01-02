@@ -737,25 +737,27 @@ nomo_validity_htmt_missing <- function(fit) {
 
 # The cases the HTMT correlations rest on under each handling: the complete
 # cases, the smallest pairwise count, or every case with any indicator observed.
-# `used` marks the correlations behind a value that is given (#207), so that a
-# pairwise count of 0 is not reported for values that do not rest on it.
-nomo_validity_htmt_n <- function(data, missing, used = TRUE) {
+# `used` marks the correlations behind a value that is given (#207), so that
+# neither a pairwise count of 0 nor a case without any of their indicators is
+# reported for values that do not rest on it.
+nomo_validity_htmt_n <- function(data, missing, used = matrix(TRUE, ncol(data), ncol(data))) {
   observed <- !is.na(as.matrix(data))
   as.integer(switch(
     missing,
     listwise = sum(rowSums(!observed) == 0L),
     pairwise = min(crossprod(observed)[used]),
-    sum(rowSums(observed) > 0L)
+    sum(rowSums(observed[, colSums(used) > 0, drop = FALSE]) > 0L)
   ))
 }
 
 
 # The pairs of constructs whose ratio would use two indicators that no case has
 # both of (#207). Planned missing data can have such indicators. Nothing is known
-# of their correlation, but lavaan::lavCor() gives it as exactly 0 under full
-# information and pairwise deletion. A 0 between two constructs makes HTMT2 0 and
-# lowers HTMT, and a 0 within one makes HTMT2 infinite and raises HTMT. Listwise
-# deletion uses complete cases, which have every indicator.
+# of their correlation, but lavaan::lavCor() gives one: exactly 0 under pairwise
+# deletion, and 0 or another arbitrary value under full information. A 0 between
+# two constructs makes HTMT2 0 and lowers HTMT, and a 0 within one makes HTMT2
+# infinite and raises HTMT. Listwise deletion uses complete cases, which have
+# every indicator.
 #
 # `pairs` has those pairs in model order, with the indicators by name in `items`.
 # `linked` is FALSE when no case has an indicator of both constructs. The data
@@ -768,8 +770,7 @@ nomo_validity_htmt_apart <- function(inputs, missing) {
   joint <- crossprod(!is.na(as.matrix(inputs$data[items])))
   never <- joint == 0 & lower.tri(joint) & !identical(missing, "listwise")
   pairs <- utils::combn(names(inputs$items), 2L)
-  used <- diag(TRUE, length(items))
-  dimnames(used) <- dimnames(joint)
+  used <- joint < 0
   without <- lapply(seq_len(ncol(pairs)), function(i) {
     own <- construct %in% pairs[, i]
     at <- which(never & outer(own, own), arr.ind = TRUE)
@@ -790,11 +791,116 @@ nomo_validity_htmt_apart <- function(inputs, missing) {
 }
 
 
+# The indicators whose correlations are computed together, for the estimate and
+# for every resample: as a rule all of them at once, as semTools::htmt() does.
+#
+# When two indicators have no case in common, all correlations cannot be computed
+# at once. Under full information lavaan then fits a model in which the unknown
+# one is fixed, and with strong loadings that distorts the others too: pairs of
+# constructs without such indicators came out about .05 too low (#207). Under
+# pairwise deletion the 0 it fills in can make the whole matrix not positive
+# definite, which is an error. The indicators of a pair without such
+# indicators all have joint cases, so each of these pairs is computed from its
+# own.
+#
+# A block has the indicators and the model rows of its constructs, the pairs of
+# constructs it gives a ratio for, as positions in nomo_matrix_pairs(), and the
+# cells of its own matrix they are in. `apart` is the table of pairs without a
+# ratio, from nomo_validity_htmt_apart().
+nomo_validity_htmt_blocks <- function(model, apart = NULL) {
+  model <- lavaan::lavaanify(model)
+  model <- model[model$op == "=~", , drop = FALSE]
+  constructs <- unique(model$lhs)
+  # The order of the lower triangle, and its names for a pair.
+  at <- utils::combn(length(constructs), 2L)
+  pairs <- tibble::tibble(construct_1 = constructs[at[2L, ]], construct_2 = constructs[at[1L, ]])
+  sets <- if (NROW(apart)) {
+    as.list(which(is.na(nomo_validity_apart_row(pairs, apart))))
+  } else {
+    list(seq_len(nrow(pairs)))
+  }
+  list(constructs = constructs, sets = lapply(sets, function(set) {
+    own <- constructs[constructs %in% unlist(pairs[set, ])]
+    rows <- model[model$lhs %in% own, , drop = FALSE]
+    list(
+      items = unique(rows$rhs), model = rows, pairs = set,
+      cells = cbind(match(pairs$construct_1[set], own), match(pairs$construct_2[set], own))
+    )
+  }))
+}
+
+
+# The ratios of one block, a matrix for each of `methods`, from the correlations
+# of its indicators in `data`. The estimate and each resample are computed here,
+# so they cannot differ in how.
+#
+# Nothing here calls another function of this package, so that a worker needs
+# only lavaan and semTools (nomo_validity_boot_workers()).
+nomo_validity_htmt_ratios <- function(data, block, missing, ordered, methods, pearson = FALSE) {
+  own <- data[, block$items, drop = FALSE]
+  if (ncol(own) < ncol(data)) {
+    # A case on a form without any of these indicators is not an empty case,
+    # which lavaan would warn about.
+    own <- own[rowSums(!is.na(own)) > 0 | rowSums(!is.na(data)) == 0, , drop = FALSE]
+    ordered <- ordered[ordered %in% block$items]
+  }
+  if (pearson) {
+    r <- stats::cor(own, use = "complete.obs")
+  } else {
+    # lavaan prints a table of the variables before some of its errors.
+    utils::capture.output(r <- lavaan::lavCor(
+      own, missing = missing, ordered = if (length(ordered)) ordered
+    ))
+  }
+  # semTools::htmt() averages over the correlations there are, so a missing
+  # one would change what is estimated without a word.
+  if (anyNA(r)) stop("a correlation was undefined, as for an indicator without variance")
+  r <- matrix(r, nrow = ncol(own), dimnames = list(colnames(own), colnames(own)))
+  # A correlation that is zero up to rounding, as one of two-category items
+  # can be, would give a ratio of a few thousand in place of an infinite one.
+  r[abs(r) < 1e-12] <- 0
+  ratios <- lapply(methods, function(method) {
+    # The one warning says that the model is already a parameter table.
+    suppressWarnings(semTools::htmt(
+      model = block$model, sample.cov = r, absolute = TRUE, htmt2 = method == "HTMT2"
+    ))
+  })
+  names(ratios) <- methods
+  ratios
+}
+
+
+# The estimates: for each method, the matrix over all constructs, NA where a
+# pair has no ratio. `blocks` is from nomo_validity_htmt_blocks().
+nomo_validity_htmt_matrices <- function(inputs, blocks, missing, methods) {
+  k <- length(blocks$constructs)
+  out <- matrix(NA_real_, k, k, dimnames = list(blocks$constructs, blocks$constructs))
+  diag(out) <- 1
+  class(out) <- c("lavaan.matrix.symmetric", "matrix")
+  out <- rep(list(out), length(methods))
+  names(out) <- methods
+  for (block in blocks$sets) {
+    ratios <- nomo_validity_htmt_ratios(inputs$data, block, missing, inputs$ordered, methods)
+    at <- rbind(block$cells, block$cells[, 2:1])
+    for (method in methods) {
+      from <- ratios[[method]]
+      own <- rownames(from)
+      diag(out[[method]])[match(own, blocks$constructs)] <- diag(from)
+      out[[method]][cbind(own[at[, 1L]], own[at[, 2L]])] <- from[at]
+    }
+  }
+  out
+}
+
+
 # The row of `apart`, the pairs found above, for each row of a table of pairs,
 # or NA. The HTMT-family tables name a pair in the other order.
-nomo_validity_apart_row <- function(tab, apart) {
+# `block = TRUE` also matches the group.
+nomo_validity_apart_row <- function(tab, apart, block = FALSE) {
   key <- function(x) {
-    paste(pmin(x$construct_1, x$construct_2), pmax(x$construct_1, x$construct_2), sep = "\r")
+    if (!NROW(x)) return(character())
+    paste(pmin(x$construct_1, x$construct_2), pmax(x$construct_1, x$construct_2),
+          if (block) x$block, sep = "\r")
   }
   match(key(tab), key(apart))
 }
@@ -805,6 +911,42 @@ nomo_validity_up_to_three <- function(x, sep = ", ") {
   more <- length(x) - 3L
   if (more > 0L) x <- c(x[1:3], paste("and", more, "more"))
   paste(x, collapse = sep)
+}
+
+
+# Pairs of constructs in a sentence: "A vs. B and A vs. C", or three of them and
+# the number of others.
+nomo_validity_name_pairs <- function(x) {
+  if (length(x) > 3L) nomo_validity_up_to_three(x) else nomo_present_or(x, "and")
+}
+
+
+# The pairs of constructs that no case has an indicator of both of, and whose
+# latent correlation the data therefore say nothing about (#207), whether or not
+# a ratio is defined or was requested for them: a construct with one indicator is
+# among them. `block` is the group, as in nomo_validity_latent_correlations().
+# With two levels, the cases of a cluster can link two constructs, so a
+# multilevel model has none here.
+nomo_validity_unlinked <- function(fit_info) {
+  none <- tibble::tibble(construct_1 = character(), construct_2 = character(),
+                         block = character())
+  # A fit to a covariance matrix has no data to look at.
+  data <- tryCatch(lavaan::lavInspect(fit_info$fit, "data"), error = function(e) NULL)
+  if (is.null(data) || fit_info$nlevels != 1L) return(none)
+  if (!is.list(data)) data <- list(overall = data)
+  loads <- unique(as.data.frame(fit_info$parameter_estimates)[c("lhs", "op", "rhs")])
+  loads <- loads[loads$op == "=~", , drop = FALSE]
+  constructs <- unique(loads$lhs)
+  dplyr::bind_rows(none, lapply(names(data), function(block) {
+    observed <- !is.na(data[[block]])
+    answered <- vapply(constructs, function(f) {
+      rowSums(observed[, loads$rhs[loads$lhs == f], drop = FALSE]) > 0
+    }, logical(nrow(observed)))
+    joint <- crossprod(answered)
+    at <- which(joint == 0 & upper.tri(joint), arr.ind = TRUE)
+    tibble::tibble(construct_1 = constructs[at[, "row"]], construct_2 = constructs[at[, "col"]],
+                   block = rep(block, nrow(at)))
+  }))
 }
 
 
@@ -843,12 +985,22 @@ nomo_validity_apart_latent <- function(apart) {
     },
     if (nrow(none)) {
       paste0(
-        " For ",
-        nomo_validity_up_to_three(paste(none$construct_1, none$construct_2, sep = " vs. ")),
-        ", no one answered items of both constructs, so the latent correlation is unknown ",
-        "too, and the value lavaan gives for it is no evidence."
+        " ", nomo_validity_unlinked_text(paste(none$construct_1, none$construct_2, sep = " vs. ")),
+        " There is no evidence of their separation in these data."
       )
     }
+  )
+}
+
+
+# What is said of pairs of constructs that no case links.
+nomo_validity_unlinked_text <- function(pairs) {
+  one <- length(pairs) == 1L
+  paste0(
+    "For ", nomo_validity_name_pairs(pairs), ", no one answered items of both constructs, so ",
+    if (one) "the latent correlation is" else "the latent correlations are",
+    " unknown, and the ", if (one) "value lavaan gives for it is" else "values lavaan gives for them are",
+    " no evidence."
   )
 }
 
@@ -872,7 +1024,9 @@ nomo_validity_not_finite_text <- function(method, value) {
 }
 
 
-nomo_validity_fornell_larcker <- function(fit, ave) {
+# `unlinked` has the pairs of constructs whose latent correlation is unknown,
+# which have no comparison (#207).
+nomo_validity_fornell_larcker <- function(fit, ave, unlinked = NULL) {
   cor_lv <- tryCatch(
     lavaan::lavInspect(fit, "cor.lv"),
     error = function(e) NULL
@@ -905,14 +1059,16 @@ nomo_validity_fornell_larcker <- function(fit, ave) {
   }
 
   mat <- cor_lv[factors, factors, drop = FALSE]
+  for (i in seq_len(NROW(unlinked))) {
+    at <- match(unlist(unlinked[i, c("construct_1", "construct_2")]), factors)
+    # A construct without an AVE is not in the comparison.
+    if (!anyNA(at)) mat[rbind(at, rev(at))] <- NA_real_
+  }
   diag_values <- ave_named[factors]
   diag_values[!is.finite(diag_values) | diag_values < 0] <- NA_real_
   diag(mat) <- sqrt(diag_values)
 
-  corr_pairs <- nomo_matrix_pairs(
-    cor_lv[factors, factors, drop = FALSE],
-    value_name = "latent_correlation"
-  )
+  corr_pairs <- nomo_matrix_pairs(mat, value_name = "latent_correlation")
   if (nrow(corr_pairs)) {
     corr_pairs$sqrt_ave_1 <- sqrt(ave_named[corr_pairs$construct_1])
     corr_pairs$sqrt_ave_2 <- sqrt(ave_named[corr_pairs$construct_2])

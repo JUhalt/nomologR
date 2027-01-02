@@ -134,7 +134,7 @@ test_that("a resample's values are those of semTools::htmt() on its cases", {
 
   compare <- function(data, missing, pearson, ordered = NULL) {
     found <- nomo_validity_boot_stat(
-      rows, if (pearson) as.matrix(data) else data, lavaan::lavaanify(htmt_ci_model),
+      rows, if (pearson) as.matrix(data) else data, nomo_validity_htmt_blocks(htmt_ci_model)$sets,
       missing, ordered, methods, pearson, size = 6L
     )
     direct <- unlist(lapply(methods, function(method) {
@@ -505,9 +505,9 @@ test_that("a resample in which two indicators were never observed together has n
   data <- htmt_ci_overlap()[1:60, ]
   data$a1[1:28] <- NA
   data$b1[34:60] <- NA
-  model <- lavaan::lavaanify("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3")
+  blocks <- nomo_validity_htmt_blocks("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3")$sets
   stat <- function(rows, missing) {
-    nomo_validity_boot_stat(rows, data, model, missing, NULL, c("HTMT2", "HTMT"), FALSE, 2L)
+    nomo_validity_boot_stat(rows, data, blocks, missing, NULL, c("HTMT2", "HTMT"), FALSE, 2L)
   }
   apart <- c(1:28, 34:60)
   # lavaan gives the correlation as 0, which would make HTMT2 0 as well.
@@ -525,9 +525,9 @@ test_that("a resample in which two indicators were never observed together has n
 test_that("a resample keeps lavaan's reason for a failure or a warning, and prints nothing", {
   skip_on_cran()
   data <- as.data.frame(lapply(htmt_ci_overlap(), function(v) as.integer(cut(v, 3L))))
-  model <- lavaan::lavaanify("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3")
+  blocks <- nomo_validity_htmt_blocks("A =~ a1 + a2 + a3\nB =~ b1 + b2 + b3")$sets
   stat <- function(data, missing = "listwise", ordered = names(data)) {
-    nomo_validity_boot_stat(seq_len(nrow(data)), data, model, missing, ordered,
+    nomo_validity_boot_stat(seq_len(nrow(data)), data, blocks, missing, ordered,
                             c("HTMT2", "HTMT"), FALSE, 2L)
   }
   data$a1 <- 2L
@@ -879,12 +879,11 @@ test_that("pairs with a ratio get intervals although other items were never answ
   expect_identical(boot$ci_status$min_successful_draws, 20L)
   expect_identical(boot$ci_status$reason,
                    "No interval is given for A vs. B: there is no HTMT2 or HTMT value to give one for.")
-  # The limits are those of semTools::htmt() on the same resamples.
+  # The limits are those of semTools::htmt() on the same resamples, from the items
+  # of the two constructs alone, as the estimate is.
   data <- apart_data()
   draws <- withr::with_seed(1, lapply(1:20, function(i) sample.int(400L, replace = TRUE)))
-  values <- vapply(draws, function(at) {
-    suppressWarnings(semTools::htmt(apart_model, data = data[at, ], missing = "fiml"))[["A", "C"]]
-  }, numeric(1))
+  values <- vapply(draws, function(at) own_htmt(c("A", "C"), data[at, ], "fiml"), numeric(1))
   expect_equal(c(rows$ci_lower[[2L]], rows$ci_upper[[2L]]),
                stats::quantile(values, c(.025, .975), names = FALSE), tolerance = 1e-8)
 
@@ -906,18 +905,75 @@ test_that("pairs with a ratio get intervals although other items were never answ
 
 test_that("a resample fails only for items that a ratio with an estimate rests on (#207)", {
   skip_on_cran()
-  used <- matrix(TRUE, 9L, 9L)
-  used[1L, 4L] <- used[4L, 1L] <- FALSE
-  stat <- function(...) {
-    nomo_validity_boot_stat(1:400, apart_data(), lavaan::lavaanify(apart_model),
-                            "pairwise", NULL, "HTMT", FALSE, 3L, ...)
+  stat <- function(apart = NULL, data = apart_data()) {
+    nomo_validity_boot_stat(1:400, data, nomo_validity_htmt_blocks(apart_model, apart)$sets,
+                            "pairwise", NULL, "HTMT", FALSE, 3L)
   }
   expect_identical(stat()$error, "two indicators were never observed together")
-  given <- stat(used = used)
+  apart <- tibble::tibble(construct_1 = "A", construct_2 = "B")
+  given <- stat(apart)
   expect_identical(given$error, "")
-  # lavaan's warning about them says nothing new of the resample.
   expect_identical(given$warning, "")
-  expect_true(all(is.finite(given$values)))
+  expect_identical(is.na(given$values), c(TRUE, FALSE, FALSE))
+  # One pair can fail, and leaves the other its value.
+  data <- apart_data()
+  data$a2 <- 1
+  given <- stat(apart, data)
+  expect_identical(is.na(given$values), c(TRUE, TRUE, FALSE))
+  expect_match(given$error, "no variance", fixed = TRUE)
+
+  # Over all resamples: c1 and c2 are never together, so C has no ratio, and c2
+  # has no variance in a third of the resamples. A with B does not need it.
+  data <- apart_data("c1", "c2")
+  data$c2 <- c(1, rep(0, 199), rep(NA, 200))
+  inputs <- list(
+    data = data, model = apart_model, ordered = character(),
+    items = list(A = paste0("a", 1:3), B = paste0("b", 1:3), C = paste0("c", 1:3))
+  )
+  found <- nomo_validity_htmt_apart(inputs, "pairwise")
+  expect_identical(found$pairs$construct_2, c("C", "C"))
+  out <- nomo_validity_bootstrap_ci(
+    tibble::tibble(method = rep("HTMT2", 3L)), inputs, "pairwise", settings_of(),
+    estimated = c(TRUE, FALSE, FALSE), blocks = nomo_validity_htmt_blocks(apart_model, found$pairs)
+  )
+  expect_identical(out$intervals$ci_n_success, c(20L, 0L, 0L))
+  expect_identical(out$status$reason, "")
+})
+
+
+test_that("lavaan's warning of few joint cases is still reported (#207)", {
+  skip_on_cran()
+  # a1 and b1 share 20 of 400 cases, and every two items some.
+  some <- apart_data(character(), character())
+  some[1:190, "a1"] <- NA
+  some[211:400, "b1"] <- NA
+  boot <- suppressWarnings(nomo_validity(
+    nomo_cfa(apart_model, data = some, missing = "fiml"), ci = "bootstrap", ci_boot = 20,
+    ci_seed = 1
+  ))
+  expect_true(all(is.finite(boot$discriminant$ci_upper)))
+  expect_match(boot$ci_status$reason,
+               "gave a warning and were kept (most often: due to missing values", fixed = TRUE)
+  expect_match(boot$ci_status$reason, "less than 10% coverage", fixed = TRUE)
+  expect_true("bootstrap_ci" %in% boot$decision_log$metric)
+})
+
+
+test_that("intervals of strongly related constructs are not too low in such a design (#207)", {
+  skip_on_cran()
+  data <- strong_data()
+  boot <- suppressWarnings(nomo_validity(
+    nomo_cfa(apart_model, data = data, missing = "fiml"), htmt = "htmt2", ci = "bootstrap",
+    ci_boot = 20, ci_seed = 1
+  ))
+  draws <- withr::with_seed(1, lapply(1:20, function(i) sample.int(400L, replace = TRUE)))
+  values <- vapply(draws, function(at) own_htmt(c("B", "C"), data[at, ], "fiml"), numeric(1))
+  row <- boot$htmt2[boot$htmt2$construct_1 == "C" & boot$htmt2$construct_2 == "B", ]
+  expect_equal(c(row$ci_lower, row$ci_upper),
+               stats::quantile(values, c(.025, .975), names = FALSE), tolerance = 1e-8)
+  complete <- semTools::htmt(apart_model, data = strong_data(complete = TRUE))[["C", "B"]]
+  expect_gt(row$ci_upper, complete)
+  expect_lt(row$ci_lower, complete)
 })
 
 
@@ -929,4 +985,29 @@ test_that("an infinite estimate has its interval, and the APA note defines each 
   notes <- squash(apa$notes$general)
   expect_match(notes, "A ratio of \u221e is infinite", fixed = TRUE)
   expect_false(grepl("no finite upper limit", notes, fixed = TRUE))
+  # An undefined one has a dash without an interval, which the note explains.
+  expect_identical(apa$body[["HTMT2 [95% CI]"]][[1L]], "\u2014")
+  expect_match(notes, "\u2014 = undefined (zero divided by zero) or not computed.", fixed = TRUE)
+
+  # Neither interval is counted or read as evidence of separation.
+  text <- boot$discriminant$interpretation[[1L]]
+  expect_match(text, "It does not stand in for the estimate: resampling only raises", fixed = TRUE)
+  expect_false(grepl("below the reference", text, fixed = TRUE))
+  for (shown in list(boot, summary(boot))) {
+    shown <- squash(printed(shown))
+    expect_match(shown, "The upper limit of the HTMT2 interval is below the reference (0.85) for B vs. C.",
+                 fixed = TRUE)
+    expect_match(shown, paste(
+      "HTMT2 is infinite or undefined for A vs. B and A vs. C, so its interval there is no",
+      "evidence of separation."
+    ), fixed = TRUE)
+  }
+  # With no other pair, the limits are not counted at all.
+  alone <- boot$discriminant[1L, ]
+  alone$HTMT2 <- NaN
+  alone$HTMT2_ci_upper <- .3
+  shown <- squash(utils::capture.output(
+    nomo_validity_present_intervals(boot$ci_status, alone, .85)
+  ))
+  expect_false(grepl("below the reference", shown, fixed = TRUE))
 })

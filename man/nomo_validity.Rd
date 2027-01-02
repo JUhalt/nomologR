@@ -41,7 +41,8 @@ when the CFA used full-information maximum likelihood, \code{"pairwise"} when
 it used pairwise deletion, and \code{"listwise"} otherwise. Other supported
 values are \code{"listwise"}, \code{"pairwise"}, \code{"direct"}, \code{"ml"}, and \code{"fiml"}.
 Under all but \code{"listwise"}, a pair of constructs with two items that no
-case has both of gets no value; see \strong{Items never answered by the same
+case has both of gets no value, and the other pairs are computed from the
+items of their own two constructs; see \strong{Items never answered by the same
 person}.
 The handling used and the number of cases appear in \code{htmt_status} and the
 decision log.}
@@ -86,7 +87,8 @@ indicator; its row has an \code{NA} estimate and the attention
 \code{reference} and \code{attention}. A correlation is flagged for review when it
 could exceed the HTMT-family reference: the upper limit of its interval
 (Rönkkö & Cho, 2022), or the estimate when there is no interval, is
-above it. A correlation beyond 1 in absolute value is a concern. A
+above it. A correlation beyond 1 in absolute value is a concern. One
+between two constructs that no case has items of both of is \code{NA}. A
 correlation the model fixes, such as the zero correlations of a
 bifactor model or \code{A ~~ 0*B}, is listed at its fixed value. It is a
 constraint, not an estimate, and so no evidence that two constructs are
@@ -95,15 +97,17 @@ separate: \code{print()}, \code{summary()}, \code{plot()}, \code{\link[=nomo_tab
 fixed.
 \item \code{htmt2} and \code{htmt}: heterotrait-monotrait ratios per pair. An estimate
 is \code{NA} for a pair with items that were never answered by the same
-person, and \code{Inf} when a correlation within a construct is exactly zero
-(for HTMT, when all of them are).
+person, \code{Inf} when a correlation within a construct is exactly zero (for
+HTMT, when all of them are), and \code{NaN}, undefined, when one between the
+two constructs is zero as well. A correlation below 1e-12 in absolute
+value counts as zero.
 \item \code{discriminant}: each pair's separation evidence with its reference and
-interpretation. An infinite value is a concern, and a pair without one
-is for review, because its evidence has to come from elsewhere. When
-\code{ci = "bootstrap"} gave intervals, this table, \code{htmt2}, and \code{htmt} end
-with the columns \code{ci_lower}, \code{ci_upper}, and \code{ci_n_success}, the number
-of resamples that gave a value. \code{ci_upper} can be \code{Inf}, as \strong{Bootstrap
-intervals for HTMT2 and HTMT} explains.
+interpretation. An infinite or undefined value is a concern, and a pair
+without one is for review, because its evidence has to come from
+elsewhere. When \code{ci = "bootstrap"} gave intervals, this table, \code{htmt2},
+and \code{htmt} end with the columns \code{ci_lower}, \code{ci_upper}, and
+\code{ci_n_success}, the number of resamples that gave a value. \code{ci_upper}
+can be \code{Inf}, as \strong{Bootstrap intervals for HTMT2 and HTMT} explains.
 \item \code{htmt_status}: which HTMT variants were computed, and why any was not.
 For a computed variant, \code{missing} is the missing-data handling used and
 \code{n} the number of cases: the complete cases under listwise deletion, the
@@ -185,23 +189,32 @@ correlations with other factors change sign.
 \section{Items never answered by the same person}{
 
 In a planned-missing design, two items can be on different forms, so that no
-case has both. Nothing is then known of their correlation, but lavaan gives
-it as exactly 0 under full information and pairwise deletion. With that 0,
-HTMT2 would be 0 for two constructs the items belong to, which looks like
-clear separation, and infinite when the items belong to the same construct.
-So \strong{no HTMT2 or HTMT is given} for a pair of constructs when two of their
-items, from either construct or one from each, have no case in common. The
-pair's row stays, with \code{NA} and the items by name, and its flag in
-\code{summary()} and \code{\link[=nomo_table]{nomo_table()}} rests on the latent correlation. Other pairs
-are not affected. Listwise deletion uses complete cases only, where this
-cannot happen.
+case has both. Nothing is then known of their correlation, but lavaan fills
+in a value the data do not support: exactly 0 under pairwise deletion, and 0
+or another arbitrary value under full information. With a 0, HTMT2 would be
+0 for two constructs the items belong to, which looks like clear separation,
+and infinite when the items belong to the same construct. So \strong{no HTMT2 or
+HTMT is given} for a pair of constructs when two of their items, from either
+construct or one from each, have no case in common. The pair's row stays,
+with \code{NA} and the items by name, and its flag in \code{summary()} and
+\code{\link[=nomo_table]{nomo_table()}} rests on the latent correlation. Listwise deletion uses
+complete cases only, where this cannot happen.
+
+\strong{Every other pair} is then computed from the items of its own two
+constructs, in the estimate and in every resample. With all items at once,
+the value lavaan fills in can change the other correlations too: under full
+information and with strong loadings, the other pairs' HTMT2 and HTMT came
+out too low. When every two items have cases in common, all items are used
+at once, as \code{\link[semTools:htmt]{semTools::htmt()}} does.
 
 The latent correlation is good evidence here when the CFA was fitted with
 \code{missing = "fiml"}, which uses the items each case has. A CFA with pairwise
 deletion takes the unknown correlation as 0 too, so its latent correlations
 can be off. When no case has items of both constructs, the latent
-correlation is unknown as well, and these tables leave it out. The output
-says when either is so.
+correlation is unknown as well. It is then \code{NA} in \code{latent_correlations} and
+left out of the other tables, whatever \code{htmt} is, and for a construct with
+one item too. The output says when either is so. \code{\link[=nomo_cfa]{nomo_cfa()}} still lists
+the value lavaan gives.
 }
 
 \section{Bootstrap intervals for HTMT2 and HTMT}{

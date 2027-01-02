@@ -2872,5 +2872,5 @@ test_that("the report shows an infinite HTMT2, and why a pair has none (#207)", 
   # A number of pairs of items, not a ratio.
   expect_identical(log$Value[log$Metric == "htmt_no_joint_cases"], "1")
   expect_match(nomologR:::nomo_report_component_summary_text(val),
-               "items a1 and b1 were never answered by the same person", fixed = TRUE)
+               "items a1 and b1 were\\s+never answered by the same person")
 })

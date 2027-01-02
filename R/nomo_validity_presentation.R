@@ -218,9 +218,7 @@ nomo_validity_fixed_pairs <- function(x) {
 # constructs are separate: a bifactor model's six zeros had been tabled as
 # ".00 [.00, .00]" and counted as six pairs without a separation flag. Such a
 # pair keeps its row only when it has an HTMT-family value, which is computed
-# from the data, or has none because its items were never observed together. A
-# latent correlation between two constructs that no case has items of both of is
-# left out as well: lavaan gives it as 0, and the data say nothing about it
+# from the data, or has none because its items were never observed together
 # (#207). Everything that shows pairs reads this table, so the filter is here
 # once: nomo_table(), summary(), print()'s count, the plot, and the APA table.
 #
@@ -230,10 +228,6 @@ nomo_validity_discriminant_table <- function(x, attention = FALSE) {
   order <- nomo_validity_construct_order(x)
   latent <- nomo_validity_orient_pairs(x$latent_correlations, order)
   latent <- latent[!nomo_validity_latent_fixed(latent, x$fit)$fixed, , drop = FALSE]
-  if (NROW(x$htmt_apart)) {
-    unlinked <- x$htmt_apart[!x$htmt_apart$linked, , drop = FALSE]
-    latent <- latent[is.na(nomo_validity_apart_row(latent, unlinked)), , drop = FALSE]
-  }
   if (nrow(latent)) {
     # A saved object from before latent correlations were flagged (#145).
     if (!"attention" %in% names(latent)) {
@@ -394,18 +388,34 @@ nomo_validity_present_intervals <- function(status, discriminant, reference) {
                     c("HTMT2", "HTMT"))
   if (!length(methods)) return(invisible(NULL))
   pairs <- paste(discriminant$construct_1, discriminant$construct_2, sep = " vs. ")
+  # An infinite or undefined ratio is a concern, and the resamples of the zero
+  # correlations behind it give an interval that is too low. It is not counted
+  # as one below the reference (#207).
+  not_finite <- function(method) {
+    value <- discriminant[[method]]
+    which(nomo_validity_has_ratio(value) & !is.finite(value))
+  }
   said <- vapply(methods, function(method) {
     upper <- discriminant[[paste0(method, "_ci_upper")]]
     given <- !is.na(upper)
+    given[not_finite(method)] <- FALSE
+    if (!any(given)) return("")
     nomo_validity_limits_text(pairs[given], upper[given] < reference, reference)
   }, character(1))
   # HTMT2 and HTMT often agree, and are then named together.
-  for (text in unique(said)) {
+  for (text in setdiff(said, "")) {
     same <- methods[said == text]
     nomo_present_text(sprintf(
       "The upper %s of the %s %s %s.",
       nomo_present_noun(length(same), "limit", "limits"), nomo_present_or(same, "and"),
       nomo_present_noun(length(same), "interval is", "intervals are"), text
+    ))
+  }
+  for (method in methods) {
+    if (!length(not_finite(method))) next
+    nomo_present_text(sprintf(
+      "%s is infinite or undefined for %s, so its interval there is no evidence of separation.",
+      method, nomo_validity_name_pairs(pairs[not_finite(method)])
     ))
   }
   # A pair with a ratio but no interval is not among those counted above.
@@ -442,6 +452,28 @@ nomo_validity_latent_beside <- function(x) {
   beside <- tab[tab$latent_r_attention == "review" & tab$signal == "info", , drop = FALSE]
   nomo_validity_unit(paste(beside$construct_1, beside$construct_2, sep = " vs. "),
                      beside$block)
+}
+
+
+# The separation flags in words, for nomo_validity() and nomo_run(): "none" or
+# their number, and "not evaluated" when no pair has any evidence. `evaluated`
+# is "2 of 3 pairs evaluated" when only some have, so that "none" is not read as
+# an answer for all of them (#207). It is "" otherwise.
+nomo_validity_separation_counts <- function(discriminant) {
+  signal <- discriminant[["signal"]]
+  missing <- signal %in% "unavailable"
+  if (length(signal) && all(missing)) return(list(flags = "not evaluated", evaluated = ""))
+  pair <- paste(discriminant[["construct_1"]], discriminant[["construct_2"]], sep = "\r")
+  total <- length(unique(pair))
+  list(
+    flags = nomo_present_flag_counts(signal),
+    evaluated = if (any(missing)) {
+      sprintf("%d of %s evaluated", total - length(unique(pair[missing])),
+              nomo_present_count(total, "pair"))
+    } else {
+      ""
+    }
+  )
 }
 
 
@@ -486,11 +518,11 @@ nomo_validity_present_facts <- function(cases, constructs, ngroups, nlevels, ave
     "not evaluated (the model fixes every factor correlation)"
   } else if (!pairs) {
     "not applicable (one construct)"
-  } else if (all(discriminant[["signal"]] == "unavailable")) {
-    sprintf("not evaluated (%s)", nomo_present_count(pairs, "pair"))
   } else {
-    sprintf("%s (%s%s)", nomo_present_flag_counts(discriminant$signal),
-            nomo_present_count(pairs, "pair"), within)
+    counted <- nomo_validity_separation_counts(discriminant)
+    sprintf("%s (%s%s)", counted$flags,
+            if (nzchar(counted$evaluated)) counted$evaluated else nomo_present_count(pairs, "pair"),
+            if (counted$flags == "not evaluated") "" else within)
   }
   nomo_present_facts(c(
     paste0("Convergent flags: ", convergent_text),
@@ -500,26 +532,50 @@ nomo_validity_present_facts <- function(cases, constructs, ngroups, nlevels, ave
 }
 
 
-# Why some pairs have no ratio, in one note for print() and summary() (#207).
-# `apart` is the result's `htmt_apart`, NULL when every pair has one, and in a
-# result saved before there was such a check.
-nomo_validity_apart_note <- function(apart, discriminant, status) {
-  if (!NROW(apart)) return("")
-  one <- nrow(apart) == 1L
-  latent <- discriminant$latent_r[!is.na(nomo_validity_apart_row(discriminant, apart))]
-  paste0(
-    "No ", nomo_present_or(status$method[status$requested]), " value is given for ",
-    nomo_validity_up_to_three(paste(apart$construct_1, apart$construct_2, sep = " vs. ")),
-    ": ", if (one) "it" else "each", " would need the correlation of items that were ",
-    "never answered by the same person. ",
-    if (all(is.finite(latent))) {
-      paste(if (one) "The flag rests" else "Their flags rest", "on the latent correlation.")
-    } else {
-      paste("The flag rests on the latent correlation where there is one; a pair",
-            "without one has no construct-separation evidence.")
-    },
-    nomo_validity_apart_latent(apart)
-  )
+# Why some pairs have no ratio, or no latent correlation, in one note for print()
+# and summary() (#207). `x` is either object. Nothing when every pair has both,
+# and for a result saved before there was such a check.
+nomo_validity_apart_note <- function(x, discriminant) {
+  apart <- x$htmt_apart
+  note <- character()
+  if (NROW(apart)) {
+    one <- nrow(apart) == 1L
+    latent <- is.finite(discriminant$latent_r[!is.na(nomo_validity_apart_row(discriminant, apart))])
+    note <- c(
+      paste0(
+        "No ", nomo_present_or(x$htmt_status$method[x$htmt_status$requested]),
+        " value is given for ",
+        nomo_validity_name_pairs(paste(apart$construct_1, apart$construct_2, sep = " vs. ")),
+        ", because ", nomo_validity_apart_why(unique(unlist(apart$items))), "."
+      ),
+      if (length(x$htmt_single)) {
+        paste0("Pairs with ", nomo_present_or(x$htmt_single), " have none either, because it is ",
+               "not defined for a construct with one indicator.")
+      },
+      if (all(latent)) {
+        if (one) {
+          "The flag rests on the latent correlation."
+        } else {
+          "Their flags rest on the latent correlations."
+        }
+      } else if (any(latent)) {
+        paste("Their flags rest on the latent correlations where there are any; a pair",
+              "without one has no construct-separation evidence.")
+      } else {
+        paste("There is no construct-separation evidence for",
+              if (one) "this pair." else "these pairs.")
+      },
+      trimws(nomo_validity_apart_latent(apart[apart$linked, , drop = FALSE]))
+    )
+  }
+  unlinked <- x$latent_unlinked
+  if (NROW(unlinked)) {
+    unlinked <- nomo_validity_unit(
+      paste(unlinked$construct_1, unlinked$construct_2, sep = " vs. "), unlinked$block
+    )
+    note <- c(note, nomo_validity_unlinked_text(unlinked))
+  }
+  paste(note[nzchar(note)], collapse = " ")
 }
 
 
@@ -528,10 +584,15 @@ nomo_validity_apart_note <- function(apart, discriminant, status) {
 # fixes every one, as a bifactor model does, there is none to show (#145).
 nomo_validity_htmt_note <- function(x, discriminant, fixed) {
   status <- x$htmt_status
-  if (NROW(x$htmt_apart)) return(nomo_validity_apart_note(x$htmt_apart, discriminant, status))
-  if (!nrow(status) || any(status$available)) return("")
-  carried <- if (nrow(fixed) && !any(is.finite(discriminant[["latent_r"]]))) {
+  apart <- nomo_validity_apart_note(x, discriminant)
+  if (NROW(x$htmt_apart) || !nrow(status) || any(status$available)) return(apart)
+  estimated <- any(is.finite(discriminant[["latent_r"]]))
+  carried <- if (nrow(fixed) && !estimated) {
     ", and the model fixes every factor correlation, so there is no construct-separation evidence to show."
+  } else if (nzchar(apart) && !estimated) {
+    paste0(", and there is no construct-separation evidence to show. ", apart)
+  } else if (nzchar(apart)) {
+    paste0(", so the latent correlations carry the construct-separation evidence. ", apart)
   } else {
     ", so the latent correlations carry the construct-separation evidence."
   }
@@ -539,10 +600,10 @@ nomo_validity_htmt_note <- function(x, discriminant, fixed) {
     return(paste0("HTMT-family values were not requested", carried))
   }
   if (identical(x$htmt_applicable, FALSE)) {
-    return(paste0(
-      "HTMT-family values are not defined for this model: ",
-      sub("^HTMT/HTMT2 ", "HTMT ", status$reason[[1L]])
-    ))
+    return(trimws(paste(
+      "HTMT-family values are not defined for this model:",
+      sub("^HTMT/HTMT2 ", "HTMT ", status$reason[[1L]]), apart
+    )))
   }
   paste0("HTMT-family values could not be computed (see x$htmt_status)", carried)
 }
@@ -721,6 +782,8 @@ summary.nomo_validity <- function(object, ...) {
     htmt_status = object$htmt_status,
     htmt_applicable = object$htmt_applicable,
     htmt_apart = object$htmt_apart,
+    htmt_single = object$htmt_single,
+    latent_unlinked = object$latent_unlinked,
     ci_status = object$ci_status,
     ngroups = object$ngroups,
     nlevels = object$nlevels,
@@ -824,7 +887,7 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
       },
       keep_if_room = kept
     )
-    apart <- nomo_validity_apart_note(x$htmt_apart, show, x$htmt_status)
+    apart <- nomo_validity_apart_note(x, show)
     if (nzchar(apart)) nomo_present_text(apart, indent = 2L)
     beyond <- pmax(abs(show$latent_r_ci_lower), abs(show$latent_r_ci_upper)) > 1
     if (any(beyond, na.rm = TRUE)) {
@@ -899,8 +962,11 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
     }
   }
 
-  # Each flag in full, as the decision log explains it.
+  # Each flag in full, as the decision log explains it. The note under the
+  # separation table has said why a pair has no value. Its log row is for review,
+  # but it is not a flag of the pair, which the table shows without one (#207).
   log <- x$decision_log
+  log <- log[!log$metric %in% c("htmt_no_joint_cases", "latent_no_joint_cases"), , drop = FALSE]
   unit <- gsub(" vs ", " vs. ", log$object, fixed = TRUE)
   unit[unit == "measurement_model"] <- ""
   nomo_present_flagged(unit = unit, status = log$severity, text = log$observation)
@@ -955,7 +1021,8 @@ print.summary_nomo_validity <- function(x, digits = NULL, ...) {
 #'   was not computed, and the latent correlation with its interval when
 #'   neither was. HTMT2 and HTMT have their bootstrap interval when
 #'   [nomo_validity()] was given `ci = "bootstrap"`. An infinite ratio is drawn
-#'   at the right edge and labeled `Inf`.
+#'   at the right edge and labeled `Inf`. A pair without a value, or whose
+#'   ratio is undefined, is not drawn, and the caption names it.
 #' @param ... Unused.
 #' @return A `ggplot2` object. The conceptual 0-to-1 coefficient range is shown
 #'   by default and expands only if an empirical value lies outside it. Each
@@ -1026,6 +1093,15 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
   dat$pair <- paste(dat$construct_1, dat$construct_2, sep = " vs. ")
   missing <- dat[is.na(dat$estimate), , drop = FALSE]
   dat <- dat[!is.na(dat$estimate), , drop = FALSE]
+  undefined <- is.nan(missing$estimate)
+  if (!nrow(dat) && any(undefined)) {
+    stop(
+      missing$source[undefined][[1L]], " is undefined for ",
+      nomo_validity_name_pairs(unique(missing$pair[undefined])),
+      " (zero divided by zero), so there is no value to plot; see `summary(x)`.",
+      call. = FALSE
+    )
+  }
   if (!nrow(dat)) {
     stop(
       "No HTMT-family value or latent correlation is available to plot; inspect ",
@@ -1086,7 +1162,19 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
       nomo_validity_not_finite_text(method, Inf), "."
     )
   }
-  for (rows in split(missing, is.nan(missing$estimate))) {
+  # Why a pair is drawn at its latent correlation, or not at all.
+  apart <- x$htmt_apart
+  if (NROW(apart)) {
+    one <- nrow(apart) == 1L
+    caption <- paste0(
+      caption, " ",
+      nomo_validity_name_pairs(paste(apart$construct_1, apart$construct_2, sep = " vs. ")),
+      if (one) " has no " else " have no ",
+      nomo_present_or(x$htmt_status$method[x$htmt_status$requested]), ": some of ",
+      if (one) "its" else "their", " items were never answered by the same person."
+    )
+  }
+  for (rows in split(missing, undefined)) {
     caption <- paste0(
       caption, " Not drawn: ", paste(unique(rows$pair), collapse = ", "),
       if (is.nan(rows$estimate[[1L]])) {
@@ -1107,6 +1195,8 @@ plot.nomo_validity <- function(x, type = c("ave", "discriminant"), ...) {
     ) +
     ggplot2::geom_point(ggplot2::aes(shape = flag, colour = flag), size = 3) +
     nomo_plot_status_scales(dat$flag) +
+    # The bars are drawn first and may lack a pair, which would then go last.
+    ggplot2::scale_y_discrete(limits = levels(dat$pair)) +
     ggplot2::coord_cartesian(
       xlim = nomo_plot_x_limits(c(dat$estimate, intervals$ci_lower, intervals$ci_upper)),
       # A point on the edge of the panel is drawn whole.

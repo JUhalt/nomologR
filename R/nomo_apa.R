@@ -1351,6 +1351,15 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
   for (method in c("HTMT2", "HTMT")) body[[method]][tab[[method]] %in% Inf] <- "\u221e"
   infinite <- any(c(tab$HTMT2, tab$HTMT) %in% Inf)
   undefined <- any(is.nan(c(tab$HTMT2, tab$HTMT)))
+  # The pairs the note names, every one of them, as it goes into a manuscript.
+  apart <- x$htmt_apart
+  off <- apart$linked & apart$cfa_zero
+  name_pairs <- function(pairs) {
+    nomo_present_or(nomo_apa_keep(nomo_validity_unit(
+      paste(pairs$construct_1, "with", pairs$construct_2),
+      if ("block" %in% names(pairs)) pairs$block else rep("overall", nrow(pairs))
+    )), "and")
+  }
   # A ratio has its bootstrap interval when one was requested (#203), at its
   # own level, which can differ from the 95% of the correlations.
   ratios <- c(HTMT2 = any(nomo_validity_has_ratio(tab$HTMT2)),
@@ -1361,14 +1370,16 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
   unbounded <- FALSE
   for (method in booted) {
     upper <- tab[[paste0(method, "_ci_upper")]]
-    given <- !is.na(upper)
+    lacking <- lacking || any(is.na(upper) & nomo_validity_has_ratio(tab[[method]]))
+    # An undefined ratio has a dash alone: an interval beside it would read as
+    # the evidence that the ratio cannot give (#207).
+    given <- !is.na(upper) & !is.nan(tab[[method]])
     interval <- nomo_validity_interval_cell(tab[[paste0(method, "_ci_lower")]], upper,
                                             x$htmt_reference)
     interval <- sub("Inf", "\u221e", interval, fixed = TRUE)
     body[[method]][given] <- paste(body[[method]], interval)[given]
     draws <- c(draws, tab[[paste0(method, "_ci_n_success")]][given])
-    lacking <- lacking || any(!given & nomo_validity_has_ratio(tab[[method]]))
-    unbounded <- unbounded || any(upper %in% Inf)
+    unbounded <- unbounded || any(upper[given] %in% Inf)
   }
   if (!groups(tab$block)) body$Group <- NULL
   body <- body[, setdiff(names(body), names(ratios)[!ratios]), drop = FALSE]
@@ -1412,16 +1423,27 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
           "zero; it is no evidence that the constructs are distinct."
         )
       },
-      if (NROW(x$htmt_apart)) {
+      if (NROW(apart)) {
         sprintf(
           paste(
-            "No ratio is given for %s, because it would need the correlation of",
+            "No ratio is given for %s, because %s would need the correlation of",
             "indicators that no case has both of."
           ),
-          nomo_validity_up_to_three(paste(
-            nomo_apa_keep(x$htmt_apart$construct_1), "with", nomo_apa_keep(x$htmt_apart$construct_2)
-          ))
+          name_pairs(apart), if (nrow(apart) == 1L) "it" else "each"
         )
+      },
+      if (any(off)) {
+        sprintf(
+          paste(
+            "The confirmatory factor analysis used pairwise deletion, which takes such",
+            "a correlation as 0, so *r* for %s can be off."
+          ),
+          name_pairs(apart[off, ])
+        )
+      },
+      if (NROW(x$latent_unlinked)) {
+        sprintf("No *r* is given for %s, because no case has indicators of both constructs.",
+                name_pairs(x$latent_unlinked))
       },
       nomo_apa_fit_sample_note(x$fit),
       nomo_apa_improper_note(x$fit),
@@ -1432,7 +1454,7 @@ nomo_apa_table.nomo_validity <- function(x, type = c("discriminant", "convergent
           "by itself establish discriminant validity."
         ), nomo_apa_number(x$htmt_reference, nomo_present_decimals(x$htmt_reference),
                            bounded = FALSE))
-      } else if (!NROW(x$htmt_apart)) {
+      } else if (!NROW(apart)) {
         "Heterotrait-monotrait ratios were not computed for this model."
       },
       if (nrow(fixed)) {

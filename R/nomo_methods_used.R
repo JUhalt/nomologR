@@ -453,7 +453,8 @@ nomo_methods_used.nomo_validity <- function(x, ...) {
     used <- c(used, "fornell_larcker")
   }
 
-  if (is.data.frame(x$latent_correlations) && nrow(x$latent_correlations)) {
+  # One that no case informs is not given, and so not cited (#207).
+  if (any(is.finite(x$latent_correlations[["correlation"]]))) {
     used <- c(used, "latent_correlation_ci")
   }
 
